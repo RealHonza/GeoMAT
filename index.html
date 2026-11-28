@@ -50,7 +50,7 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.594", APP_DATE="28. 11. 2026";
+<script>const APP_VERSION="1.596", APP_DATE="28. 11. 2026";
 const ZPRT_VER_K="geomat.report.version.v1";
 function zprtDark(){
   // Starší varianty se v Nastavení zobrazovaly jako Světlá.
@@ -5858,7 +5858,7 @@ function dxfOf(o){
   const fx=px=>(px-ccx)/s-v.cy, fy=py=>-(v.cx+(py-ccy)/s);   // jako v grafu: x = -Y (Y doleva), y = -X (X dolů)
   const L={PILOTY_odhad_PD:5,BODY_PD:7,ODCHYLKY_ok:3,ODCHYLKY_nad:1,ODCHYLKY_bez_hodnoceni:7,PILOTY_nazev:7,BODY_mereno:200,BODY_vypocteno:4,PILOTY_spojnice:8,BODY_PD_bez_piloty:8,PILOTY_prumer:6,NADPIS:7,BODY_vyrazeno:9,BODY_popis:8,PILOTY_mereno:200,BODY_nepouzito:30,HLAVICKA:8,LEGENDA:7};
   if(gPiles().some(p=>p.centresOnly))L.BODY_stred_zamereny=4;
-  const ascii=dxfAscii;
+  const ascii=dxfPlanText;
   const n4=v=>v.toFixed(4), e=[];
   const g=(c,val)=>e.push(c+"\n"+val);
   const aci={[GC.off]:9,[GC.ok]:3,[GC.bad]:1,[GC.pile]:4,[GC.ref]:7,[GC.pt]:200,[GC.txt]:7,[GC.gray]:8,[GC.real]:200,[GC.unp]:30,[GC.frame]:8,[GC.grid]:8};
@@ -7821,17 +7821,34 @@ function zprtTabBounds(){
   }
   return b;
 }
-function zprtTabValues(v){
-  const c=s=>{const t=String(s??"").replace(/[\x00-\x1f]+/g," ").replace(/\s+/g," ").trim().slice(0,250);return t==="-"?"":t;};
+function zprtTabValues(v){   // 1.595: nevyplněný údaj se do pole zapíše jako XXX
+  const c=s=>{const t=String(s??"").replace(/[\x00-\x1f]+/g," ").replace(/\s+/g," ").trim().slice(0,250);return t==="-"?"":t;},x=s=>s||ZPRT_TAB_NONE;
   const two=s=>{const p=String(s??"").split(/\s*;\s*|\n/).map(c).filter(Boolean);return [p[0]||"",p.slice(1).join("; ")];};
   const [m1,m2]=two(v.meril),[z1,z2]=two(v.zprac),akce=c(v.akce),usek=c(v.usek),both=!!(akce&&usek);
-  return {obj:c(v.obj),ku:c(v.ku),nazev:c(v.nazev),meril:m1,meril_2:m2,zprac:z1,zprac_2:z2,zamereno:c(v.zamereno),datum:c(v.datum),
-    zakazka:c(v.zakazka),sys:c(v.sys),vys:c(v.vys),akce:both?"":akce||usek,akce_1:both?akce:"",usek_2:both?usek:""};
+  return {obj:x(c(v.obj)),ku:x(c(v.ku)),nazev:x(c(v.nazev)),meril:x(m1),meril_2:m2,zprac:x(z1),zprac_2:z2,zamereno:x(c(v.zamereno)),datum:x(c(v.datum)),
+    zakazka:x(c(v.zakazka)),sys:x(c(v.sys)),vys:x(c(v.vys)),akce:both?"":x(akce||usek),akce_1:both?akce:"",usek_2:both?usek:""};
+}
+/* 1.595: dlouhé texty – šířka buňky [m], počet řádků, výška a rozestup řádků při zalomení (ROMANS ve vzoru 1:200); text delší než buňka se zalomí do 2 řádků, případně zúží šířkovým faktorem (min. 0,5) */
+const ZPRT_TAB_NONE="XXX";
+const ZPRT_TAB_FIT={obj:{w:14.6,n:2,h:.36,p:.48,c:.113},ku:{w:10.6,n:2,h:.36,p:.48,c:.069},akce:{w:14.2,n:2,h:.5,p:.84},akce_1:{w:14.2},usek_2:{w:14.2},nazev:{w:17.2,n:2,h:.5,p:.84},
+  meril:{w:5.4},meril_2:{w:5.4},zprac:{w:5.4},zprac_2:{w:5.4},zamereno:{w:5.4},datum:{w:5.4},zakazka:{w:5.4},sys:{w:3.8,n:2,h:.42,p:.6},vys:{w:3.8,n:2,h:.42,p:.6}};
+const ZPRT_TAB_CW=Object.assign(Object.fromEntries([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((k,i)=>[k,[18,21,21,21,19,18,21,22,8,16,21,17,24,22,22,21,22,21,20,16,22,18,24,20,18,20][i]])),
+  Object.fromEntries([..."abcdefghijklmnopqrstuvwxyz"].map((k,i)=>[k,[19,19,18,19,18,12,19,19,8,10,17,8,30,19,19,19,19,13,17,12,19,16,22,17,16,17][i]])),{" ":16,".":10,",":10,":":10,";":10,"-":18,"/":22,"&":26,"(":14,")":14,"'":8,"\"":16});
+function zprtTabWidth(s,h){ let w=0; for(const ch of String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,""))w+=ZPRT_TAB_CW[ch]??20; return w/21*h*1.04; }   // šířka textu písmem ROMANS (Hershey simplex)
+function zprtTabFit(key,text,h){   // → [{s,h,f,dy}] řádky s výškou, šířkovým faktorem a posunem středu
+  const F=ZPRT_TAB_FIT[key]; if(!F)return [{s:text,h,f:1,dy:0}];
+  const fac=(s,hh)=>Math.max(.5,Math.min(1,F.w/zprtTabWidth(s,hh))), one=fac(text,h), words=text.split(" ");
+  if(one>=.8||!(F.n>1)||words.length<2)return [{s:text,h,f:one,dy:0}];
+  let best=null;
+  for(let i=1;i<words.length;i++){ const a=words.slice(0,i).join(" "),b=words.slice(i).join(" "),m=Math.max(zprtTabWidth(a,F.h),zprtTabWidth(b,F.h)); if(!best||m<best.m)best={a,b,m}; }
+  const c=F.c||0;   // c: posun ke středu řádku tabulky
+  return [{s:best.a,h:F.h,f:fac(best.a,F.h),dy:c+F.p/2},{s:best.b,h:F.h,f:fac(best.b,F.h),dy:c-F.p/2}];
 }
 function zprtTabDxf(v,dx,dy){
   const L=ZPRT_TAB_DXF.split("\n"),P=[];for(let i=0;i+1<L.length;i+=2)P.push([L[i],L[i+1]]);
   const val=zprtTabValues(v),out=[],fmt=x=>String(Number(x.toFixed(6)));
-  let sec="",i=0;
+  let sec="",i=0,seed=0,seedAt=-1;
+  for(const [c,t] of P)if(c==="5"){const n=parseInt(t,16);if(n>seed)seed=n;}
   while(i<P.length){
     const [c,t]=P[i];
     if(c==="0"&&t==="SECTION"){sec=P[i+1]?.[1]||"";}
@@ -7842,26 +7859,65 @@ function zprtTabDxf(v,dx,dy){
         for(;i<P.length&&["10","20","30"].includes(P[i][0]);i++)out.push([P[i][0],P[i][0]==="10"?fmt(dx+(max?ZPRT_TAB_W:0)):P[i][0]==="20"?fmt(dy+(max?ZPRT_TAB_H:0)):"0.0"]);
         continue;
       }
+      if(sec==="HEADER"&&c==="9"&&t==="$HANDSEED"){out.push([c,t]);seedAt=out.length;out.push(P[i+1].slice());i+=2;continue;}
       out.push([c,t]);i++;continue;
     }
     let j=i+1;while(j<P.length&&P[j][0]!=="0")j++;
-    const rec=P.slice(i,j).map(p=>p.slice());i=j;
+    let recs=[P.slice(i,j).map(p=>p.slice())];i=j;
     if(sec==="ENTITIES"){
-      if(t==="TEXT"){const f=rec.find(p=>p[0]==="1"),m=f&&/^@(\w+)@$/.exec(f[1]);if(m){if(!val[m[1]])continue;f[1]=val[m[1]];}}
-      let elevation=t==="HATCH";   // první 10/20/30 šrafy je výškový bod (0,0,z), neposouvá se
-      for(const p of rec){
-        if(elevation&&["10","20","30"].includes(p[0])){if(p[0]==="30")elevation=false;continue;}
-        if(p[0]==="10"||p[0]==="11")p[1]=fmt(Number(p[1])+dx);
-        else if(p[0]==="20"||p[0]==="21")p[1]=fmt(Number(p[1])+dy);
+      if(t==="TEXT"){const f=recs[0].find(p=>p[0]==="1"),m=f&&/^@(\w+)@$/.exec(f[1]);if(m){
+        if(!val[m[1]])continue;
+        const h=Number(recs[0].find(p=>p[0]==="40")[1]);
+        recs=zprtTabFit(m[1],val[m[1]],h).map((q,k)=>{
+          const r=recs[0].map(p=>p.slice());r.find(p=>p[0]==="1")[1]=q.s;r.find(p=>p[0]==="40")[1]=fmt(q.h);
+          if(k)r.find(p=>p[0]==="5")[1]=(++seed).toString(16).toUpperCase();
+          if(q.f<1){const w=r.findIndex(p=>p[0]==="41");if(w>=0)r[w][1]=fmt(q.f);else r.splice(r.findIndex(p=>p[0]==="40")+1,0,["41",fmt(q.f)]);}
+          const dh=(q.h-h)/2;   // střed řádku zůstane ve středu buňky i při menší výšce
+          for(const p of r)if(p[0]==="20"||p[0]==="21")p[1]=fmt(Number(p[1])+q.dy+(p[0]==="20"?-dh:0));
+          return r;});
+      }}
+      for(const rec of recs){
+        let elevation=t==="HATCH";   // první 10/20/30 šrafy je výškový bod (0,0,z), neposouvá se
+        for(const p of rec){
+          if(elevation&&["10","20","30"].includes(p[0])){if(p[0]==="30")elevation=false;continue;}
+          if(p[0]==="10"||p[0]==="11")p[1]=fmt(Number(p[1])+dx);
+          else if(p[0]==="20"||p[0]==="21")p[1]=fmt(Number(p[1])+dy);
+        }
       }
     }
-    else if(sec==="TABLES"&&t==="VPORT"&&rec.some(p=>p[0]==="2"&&p[1].toUpperCase()==="*ACTIVE")){
+    else if(sec==="TABLES"&&t==="VPORT"&&recs[0].some(p=>p[0]==="2"&&p[1].toUpperCase()==="*ACTIVE")){
       const set={"12":dx+ZPRT_TAB_W/2,"22":dy+ZPRT_TAB_H/2,"40":ZPRT_TAB_H*1.3};
-      for(const p of rec)if(Object.hasOwn(set,p[0]))p[1]=fmt(set[p[0]]);
+      for(const p of recs[0])if(Object.hasOwn(set,p[0]))p[1]=fmt(set[p[0]]);
     }
-    out.push(...rec);
+    for(const rec of recs)out.push(...rec);
   }
+  if(seedAt>=0)out[seedAt][1]=(seed+1).toString(16).toUpperCase();
   return out.map(([c,t])=>c+"\r\n"+t).join("\r\n")+"\r\n";
+}
+/* 1.595: popisové pole i v exportech plánu do DXF (2D i 3D) – údaje z uloženého protokolu modulu, umístění 100 m východně od nejvýchodnějšího prvku, spodní hrana v úrovni nejjižnějšího */
+function zprtTabStored(mode){
+  if(!Object.hasOwn(ZPRT_MODES,mode))return null;
+  if(!$("zprt").hidden)return zprtMode===mode?zprtValues():null;   // otevřený protokol se nepřepisuje
+  const keep=[zprtMode,zprtTask,zprtDateDefault,zprtDateEdited];
+  try{ zprtMode=mode; zprtLoad(); return zprtValues(); }
+  finally{ [zprtMode,zprtTask,zprtDateDefault,zprtDateEdited]=keep; }
+}
+function zprtTabPlan(module,spatial){   // → {entities,layers,styles,bounds} záznamy ve tvaru R12 pro projectCADAttachDXF
+  try{
+    const v=zprtTabStored(module); if(!v)return null;
+    const b=projectCADDXFBounds(module,spatial),dx=b.max[0]+ZPRT_TAB_GAP,dy=b.min[1];
+    const recs=projectCADDXFRecords(zprtTabDxf(v,dx,dy)),get=(r,c)=>r.tags.find(t=>t[0]===c)?.[1];
+    const esc=s=>String(s).replace(/[^\x20-\x7e]/g,ch=>"\\U+"+ch.charCodeAt(0).toString(16).toUpperCase().padStart(4,"0"));
+    const drop=c=>[5,102,330,100,347,348,390,420,421,430,440].includes(c)||c>=450&&c<=470||c>=1000;
+    let sec="";const entities=[],layers=[],styles=[];
+    for(const r of recs){
+      if(r.type==="SECTION"){sec=get(r,2);continue;}
+      if(r.type==="LAYER"&&/^ROZPIS_/i.test(get(r,2)||""))layers.push({type:"LAYER",tags:[[2,get(r,2)],[70,"0"],[62,"163"],[6,"CONTINUOUS"],[370,get(r,370)||"-3"]]});
+      if(r.type==="STYLE"&&/^(ROMANS|DYN_DIM)$/i.test(get(r,2)||""))styles.push({type:"STYLE",tags:[[2,get(r,2)],[70,"0"],[40,"0"],[41,"1"],[50,"0"],[71,"0"],[42,"0.2"],[3,get(r,3)||"txt"],[4,""]]});
+      if(sec==="ENTITIES"&&r.type!=="ENDSEC")entities.push({type:r.type,tags:r.tags.filter(t=>!drop(t[0])).map(([c,t])=>[c,c===1?esc(t):t])});
+    }
+    return {entities,layers,styles,bounds:{min:[dx,dy,0],max:[dx+ZPRT_TAB_W,dy+ZPRT_TAB_H,0]}};
+  }catch(error){ gmDiagnostic?.("report.titleblock.dxf",error); return null; }
 }
 function zprtTabExport(){
   if(zprtBusy||$("zprtDraft").open)return;
@@ -9356,7 +9412,7 @@ function kgDxfOf(spatial){
   const height=.08*kgPct()/100;
   const entity=(type,layer)=>{put(0,type);put(8,layer);};
   const text=(p,label,layer)=>{
-    const ascii=dxfAscii(label).replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,250);if(!ascii)return;
+    const ascii=dxfPlanText(label).replace(/[\x00-\x1f\x7f]/g," ").trim().slice(0,250);if(!ascii)return;
     entity("TEXT",layer);position(10,p);put(40,number(height));put(1,ascii);
   };
   put(999,"GeoMAT "+APP_VERSION+"; ZSS SK; metres; CAD X=-Y; CAD Y=-X; "+(spatial?"CAD Z=Z":"CAD Z=0"));
@@ -12434,7 +12490,7 @@ function rgDxfOf(mode="local"){   // rozvržení stejné jako v grafu (stejné p
   if(general)Object.assign(L,{ROVINA_definice:5,ROVINA_popis:5,ROVINA_souradnice:5});
   RG_MAPC.forEach(q=>{ L[q.ly]=q.aci; }); Object.assign(L,{VRSTEVNICE:8,VRSTEVNICE_0:7,VRSTEVNICE_tol:1,VRSTEVNICE_popis:8,TIN:8});   // mapa odchylek (plochy tříd jako SOLID), vrstevnice ve skutečné výšce (rovina + ΔZ), síť trojúhelníků
   const BAD=[RG_MC.x.ov.p,RG_MC.x.ov.n,RG_MC.o.ov.s];   // červené odstíny: popisky ΔZ / h nad mezní odchylkou (odlišené + / − i jednotný odstín)
-  const ascii=dxfAscii;
+  const ascii=dxfPlanText;
   const n4=v2=>v2.toFixed(4), e=[];
   const g=(c,val)=>e.push(c+"\n"+val);
   const aci={"#222222":7,"#8a8f98":8,"#d97706":30,"#1b7a3a":3,"#0c371a":3,"#d92d20":1,"#62140e":1,"#3b8d56":3,"#125327":3,"#de4a3f":1,"#941f16":1,"#c6dece":3,"#135529":3,"#f6cac7":1,"#981f16":1,"#7f1d1d":1,"#450a0a":1,"#f59e0b":30,"#e3e6ea":8,"#888888":8,"#2b5ea7":5};
@@ -13467,7 +13523,7 @@ function pg3BindViewport(){
 async function pgPdf3A3(){if(!pg3Active()||PG3.transition||!pg3State())return null;pg3Stop();gRender();const sc=PG3.scene,m=PG3.model,v=PG3.view,G=PG3.gl;if(!sc||!G||!pg3Draw(sc,m,v))throw Error(gmPreviewText("Prostorový pohled se nepodařilo vykreslit."));const canvas=$('g3canvas'),width=canvas.width,height=canvas.height,rgba=new Uint8Array(width*height*4);G.gl.readPixels(0,0,width,height,G.gl.RGBA,G.gl.UNSIGNED_BYTE,rgba);if(G.gl.isContextLost&&G.gl.isContextLost())throw Error(gmT("camera.error.context"));const rgb=new Uint8Array(width*height*3);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const a=((height-1-y)*width+x)*4,b=(y*width+x)*3;rgb[b]=rgba[a];rgb[b+1]=rgba[a+1];rgb[b+2]=rgba[a+2];}const result={...sc,items:projectCADPDFOverlay(sc,'zss',m,v),frame:sc.frame.map(i=>({...i})),page:sc.W>=sc.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};let bytes=rgb,deflated=false;if(typeof CompressionStream!=='undefined')try{bytes=new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());deflated=true;}catch(e){}const table=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0')),parts=[];for(let i=0;i<bytes.length;i+=16384)parts.push(Array.from(bytes.subarray(i,i+16384),v=>table[v]).join(''));result.image={width,height,deflated,hex:parts.join('')};return result;}
 async function pgSavePdf3(){if(!piles.length||!pg3Active()||!pg3State()||PG3.pdfBusy||PG3.transition)return;const filename=base()+'_piloty_3D_A3.pdf';PG3.pdfBusy=true;pg3Ui();try{const sc=await pgPdf3A3();if(sc)download(filename,pdfOf([sc]),false,'application/pdf');}catch(e){gmDiagnostic("export.PDF3D",e);toast(gmT("export.pdf.three.failed")+e.message);}finally{PG3.pdfBusy=false;pg3Ui();}}
 function pgDxf3(){
-  const m=pg3Model();if(!m)return '';const L={STREDY_vypoctene:4,STREDY_zamerene:3,BODY_merene:200,BODY_PD:7,KRUZNICE_odhad:5,KRUZNICE_merene:200,ODCHYLKY_ok:3,ODCHYLKY_nad:1,ODCHYLKY_bez_hodnoceni:7,POPIS:7},a=[],g=(c,v)=>a.push(c+'\n'+v),num=v=>Number(v).toFixed(6),ascii=dxfAscii,P=(c,p)=>{g(c,num(p.s));g(c+10,num(p.z));g(c+20,num(p.d));};
+  const m=pg3Model();if(!m)return '';const L={STREDY_vypoctene:4,STREDY_zamerene:3,BODY_merene:200,BODY_PD:7,KRUZNICE_odhad:5,KRUZNICE_merene:200,ODCHYLKY_ok:3,ODCHYLKY_nad:1,ODCHYLKY_bez_hodnoceni:7,POPIS:7},a=[],g=(c,v)=>a.push(c+'\n'+v),num=v=>Number(v).toFixed(6),ascii=dxfPlanText,P=(c,p)=>{g(c,num(p.s));g(c+10,num(p.z));g(c+20,num(p.d));};
   g(999,'GeoMAT '+APP_VERSION+'; ZSS pilot; 3D JTSK; metres; CAD X=-Y; CAD Y=-X; CAD Z=Z');g(999,'Actual heights, no deformation; horizontal circles are cross-sections, not cylinders; arrows PD -> measured centre; dp=horizontal deviation, dY/dX/dZ in mm');if(m.missing)g(999,'PD without height omitted from 3D geometry: '+m.pts.filter(p=>p.virtual).slice(0,100).map(p=>ascii(p.label)).join(', '));g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1009');g(0,'ENDSEC');g(0,'SECTION');g(2,'TABLES');dxfR12LineTypes(g);g(0,'TABLE');g(2,'LAYER');g(70,Object.keys(L).length+1);for(const [name,color] of [['0',7],...Object.entries(L)]){g(0,'LAYER');g(2,name);g(70,0);g(62,color);g(6,'CONTINUOUS');}g(0,'ENDTAB');dxfR12TextStyles(g);g(0,'ENDSEC');g(0,'SECTION');g(2,'ENTITIES');
   const spacing=gPiles().map(p=>p.nn).filter(v=>Number.isFinite(v)&&v>.02).sort((a,b)=>a-b),height=Math.max(.03,Math.min(.25,(spacing[spacing.length>>1]||1)*.06)),text=(p,s,layer='POPIS')=>{g(0,'TEXT');g(8,layer);P(10,p);g(40,num(height));g(1,ascii(s));g(50,0);};
   for(const p of m.pts){if(p.virtual)continue;g(0,'POINT');g(8,p.kind==='centre'?(p.owner.direct?'STREDY_zamerene':'STREDY_vypoctene'):p.kind==='pd'?'BODY_PD':'BODY_merene');P(10,p);if(p.kind==='centre'||p.kind==='pd'||$('gl').checked)text({...p,s:p.s+height*.7,z:p.z+height*.7},p.label+(p.kind==='pd'?gmPreviewText(" PD"):''));if($('gz').checked&&p.kind==='measured')text({...p,z:p.z-height*1.5},'Z '+gmDec(p.height.toFixed(3)));}
@@ -13759,7 +13815,7 @@ function projectCADNormalizeDXF(text,report={}){
  return out.map(([c,v])=>c+'\r\n'+v).join('\r\n')+'\r\n';
 }
 
-function projectCADCompleteDXF(text,module,spatial){
+function projectCADCompleteDXF(text,module,spatial,extra=null){
  const records=s=>{const lines=s.replace(/\r/g,'').split('\n'),out=[];let r;for(let i=0;i+1<lines.length;i+=2){const c=Number(lines[i]),v=lines[i+1];if(c===0){r={type:v,tags:[]};out.push(r);}else if(r)r.tags.push([c,v]);}return out;};
  const get=(r,c,d)=>r.tags.find(t=>t[0]===c)?.[1]??d,sectionize=s=>{const out=new Map();let part=null;for(const r of records(s)){if(r.type==='SECTION'){part=[];out.set(get(r,2,''),part);}else if(r.type==='ENDSEC')part=null;else if(part)part.push(r);}return out;},tableize=list=>{const out=new Map();let part=null;for(const r of list){if(r.type==='TABLE'){part={head:r,entries:[]};out.set(get(r,2,''),part);}else if(r.type==='ENDTAB')part=null;else if(part)part.entries.push(r);}return out;};
  const canonical=sectionize(CAD_R2000_TEMPLATE),source=sectionize(text),tables=tableize(canonical.get('TABLES')),incoming=tableize(source.get('TABLES')),owners=new Map();
@@ -13767,7 +13823,7 @@ function projectCADCompleteDXF(text,module,spatial){
  const blockTable=tables.get('BLOCK_RECORD'),sourceBlocks=incoming.get('BLOCK_RECORD');for(const r of sourceBlocks.entries){const name=get(r,2,'').toUpperCase(),target=blockTable.entries.find(t=>get(t,2,'').toUpperCase()===name);if(target)owners.set(get(r,5,''),get(target,5,''));}
  const remap=r=>({...r,tags:r.tags.map(([c,v])=>[c,([330,331,332,333,334,335,336,337,338,339,340,350,360].includes(c)&&owners.has(v))?owners.get(v):v])});
  for(const [name,t] of incoming){const target=tables.get(name);if(!target){tables.set(name,{head:remap(t.head),entries:t.entries.map(remap)});continue;}const present=new Set(target.entries.map(r=>get(r,2,'').toUpperCase()));for(const r of t.entries){const key=get(r,2,'').toUpperCase();if(!present.has(key)){target.entries.push(remap(r));present.add(key);}}}
- const bounds=projectCADDXFBounds(module,spatial),center=[(bounds.min[0]+bounds.max[0])/2,(bounds.min[1]+bounds.max[1])/2],height=Math.max(1,bounds.max[1]-bounds.min[1],(bounds.max[0]-bounds.min[0])/1.5)*1.2;const viewport=tables.get('VPORT')?.entries.find(r=>get(r,2,'').toUpperCase()==='*ACTIVE');if(viewport){for(const [c,v] of [[12,center[0]],[22,center[1]],[40,height],[41,1.5]]){const k=viewport.tags.findIndex(t=>t[0]===c);if(k>=0)viewport.tags[k]=[c,String(v)];else viewport.tags.push([c,String(v)]);}}
+ const bounds=projectCADDXFBounds(module,spatial);if(extra)for(let k=0;k<3;k++){bounds.min[k]=Math.min(bounds.min[k],extra.min[k]);bounds.max[k]=Math.max(bounds.max[k],extra.max[k]);}const center=[(bounds.min[0]+bounds.max[0])/2,(bounds.min[1]+bounds.max[1])/2],height=Math.max(1,bounds.max[1]-bounds.min[1],(bounds.max[0]-bounds.min[0])/1.5)*1.2;const viewport=tables.get('VPORT')?.entries.find(r=>get(r,2,'').toUpperCase()==='*ACTIVE');if(viewport){for(const [c,v] of [[12,center[0]],[22,center[1]],[40,height],[41,1.5]]){const k=viewport.tags.findIndex(t=>t[0]===c);if(k>=0)viewport.tags[k]=[c,String(v)];else viewport.tags.push([c,String(v)]);}}
  const mergedTables=[];for(const t of tables.values()){const head=remap(t.head),n=head.tags.findIndex(t=>t[0]===70);if(n>=0)head.tags[n]=[70,String(t.entries.length)];mergedTables.push(head);for(const entry of t.entries)mergedTables.push(entry);mergedTables.push({type:'ENDTAB',tags:[]});}canonical.set('TABLES',mergedTables);
  const blockNames=new Set(canonical.get('BLOCKS').filter(r=>r.type==='BLOCK').map(r=>get(r,2,'').toUpperCase()));let append=false;for(const r of source.get('BLOCKS')){if(r.type==='BLOCK')append=!blockNames.has(get(r,2,'').toUpperCase());if(append)canonical.get('BLOCKS').push(remap(r));if(r.type==='ENDBLK')append=false;}
  canonical.set('ENTITIES',source.get('ENTITIES').map(remap));
@@ -13787,7 +13843,8 @@ function projectCADDXFPoint(module,spatial,p){if(spatial)return [-p[0],-p[1],p[2
 function projectCADDXFVector(module,spatial,p){if(spatial)return [-p[0],-p[1],p[2]];if(module!=='rv'||RV.plane==='h')return [-p[0],-p[1],0];const f=rvPlaneFrame();if(RV.plane==='v')return [f.ey*p[0]+f.ex*p[1],p[2],0];const dot=a=>a.reduce((s,v,i)=>s+v*p[i],0);return [-dot(f.ey),-dot(f.ex),0];}
 function projectCADDXFRecords(text){const lines=text.replace(/\r/g,'').split('\n');while(lines.length&&lines.at(-1)==='')lines.pop();const records=[];let rec=null;for(let i=0;i+1<lines.length;i+=2){const c=Number(lines[i]),v=lines[i+1];if(c===0){rec={type:v,tags:[]};records.push(rec);}else if(rec)rec.tags.push([c,v]);}return records;}
 function projectCADAttachDXF(text,module,spatial=false){
- const models=projectCADPlanModels(module,spatial).filter(g=>g.entities.some(e=>e.visible));if(!models.length)return text;
+ const tab=zprtTabPlan(module,spatial);   // 1.595: popisové pole výkresu
+ const models=projectCADPlanModels(module,spatial).filter(g=>g.entities.some(e=>e.visible));
  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),unit=a=>{const n=length(a);return a.map(v=>v/n);},add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),eps=1e-10,TAU=Math.PI*2;
  const str=v=>String(v??'').replace(/[\r\n\x00-\x1f]/g,' ').replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0')),num=v=>{if(!Number.isFinite(v))throw Error(gmPreviewText("Neplatná souřadnice podkladu při exportu DXF."));return Number(v.toPrecision(16)).toString();},tag=(c,v)=>[c,typeof v==='number'?num(v):String(v)];
  const get=(r,c,d)=>r.tags.find(t=>t[0]===c)?.[1]??d,set=(r,c,v)=>{const i=r.tags.findIndex(t=>t[0]===c);if(i<0)r.tags.push(tag(c,v));else r.tags[i]=tag(c,v);};
@@ -13825,12 +13882,13 @@ function projectCADAttachDXF(text,module,spatial=false){
   else if(e.kind==='text')textEntity(g,e);
   if(e.thickness&&length(vector(e.thickness))>eps&&e.kind==='line'){const a=point(e.points[0]),b=point(e.points[1]),t=vector(e.thickness);line(e,add(a,t),add(b,t));line(e,a,add(a,t));line(e,b,add(b,t));}
  }
- if(!cad.length)return text;
- const layers=tableData.get('LAYER')||[];for(const name of cadLayers)layers.push(newRec('LAYER',[tag(2,str(name)),tag(70,0),tag(62,9),tag(6,'CONTINUOUS'),tag(370,13)]));tableData.set('LAYER',layers);tableData.set('STYLE',styles);
+ const layers=tableData.get('LAYER')||[];for(const name of cadLayers)layers.push(newRec('LAYER',[tag(2,str(name)),tag(70,0),tag(62,9),tag(6,'CONTINUOUS'),tag(370,13)]));
+ if(tab){for(const r of tab.layers)if(!used.has(get(r,2,'').toUpperCase())){used.add(get(r,2,'').toUpperCase());layers.push(r);}for(const r of tab.styles)if(!styleNames.has(get(r,2,'').toUpperCase())){styleNames.add(get(r,2,'').toUpperCase());styles.push(r);}}
+ tableData.set('LAYER',layers);tableData.set('STYLE',styles);
  // Add real owner handles and subclass markers to the existing R12 measurement entities.
  const blockNames=['*Model_Space','*Paper_Space',...blocks.filter(r=>r.type==='BLOCK').map(r=>get(r,2,''))],blockHandles=new Map(blockNames.map(name=>[name,handle()])),tableHandles=new Map();
  for(const type of tableData.keys())tableHandles.set(type,handle());tableHandles.set('BLOCK_RECORD',handle());if(!tableData.has('APPID')){tableData.set('APPID',[newRec('APPID',[tag(2,'ACAD'),tag(70,0)])]);tableHandles.set('APPID',handle());}
- const commonCodes=new Set([8,62,6,48,60,67,410,370]),subclasses={LINE:'AcDbLine',CIRCLE:'AcDbCircle',POINT:'AcDbPoint',SOLID:'AcDbTrace',TRACE:'AcDbTrace','3DFACE':'AcDbFace',INSERT:'AcDbBlockReference',ELLIPSE:'AcDbEllipse',SPLINE:'AcDbSpline'};
+ const commonCodes=new Set([8,62,6,48,60,67,410,370]),subclasses={LINE:'AcDbLine',CIRCLE:'AcDbCircle',POINT:'AcDbPoint',SOLID:'AcDbTrace',TRACE:'AcDbTrace','3DFACE':'AcDbFace',INSERT:'AcDbBlockReference',ELLIPSE:'AcDbEllipse',SPLINE:'AcDbSpline',HATCH:'AcDbHatch'};
  function modern(r,owner,parent=null,parent3d=false){
   const h=handle(),common=r.tags.filter(t=>commonCodes.has(t[0])),data=r.tags.filter(t=>![5,330,100].includes(t[0])&&!commonCodes.has(t[0]));if(!common.some(t=>t[0]===8))common.unshift(tag(8,'0'));
   const tags=[tag(5,h),tag(330,parent||owner),tag(100,'AcDbEntity'),...common];
@@ -13845,15 +13903,16 @@ function projectCADAttachDXF(text,module,spatial=false){
  const out=[],push=(c,v)=>out.push(tag(c,v)),sectionStart=name=>{push(0,'SECTION');push(2,name);},sectionEnd=()=>push(0,'ENDSEC'),record=r=>{push(0,r.type);for(const t of r.tags)out.push(t);};
  // Retain explanatory measurement comments from before the original HEADER section.
  const firstSection=text.indexOf('0\nSECTION\n');if(firstSection>0){const intro=text.slice(0,firstSection).trimEnd().split('\n');for(let i=0;i+1<intro.length;i+=2)if(Number(intro[i])===999)push(999,intro[i+1]);}
- push(999,'GeoMAT project background; PD_<original layer>; grey; geometry in metres; '+(spatial?'3D actual JTSK heights, no exaggeration':'2D orthogonal projection; project Z=0'));sectionStart('HEADER');push(9,'$ACADVER');push(1,'AC1015');push(9,'$DWGCODEPAGE');push(3,'ANSI_1252');push(9,'$INSUNITS');push(70,6);push(9,'$MEASUREMENT');push(70,1);sectionEnd();
+ if(models.length)push(999,'GeoMAT project background; PD_<original layer>; grey; geometry in metres; '+(spatial?'3D actual JTSK heights, no exaggeration':'2D orthogonal projection; project Z=0'));if(tab)push(999,'GeoMAT title block; layers ROZPIS_*; 100 m east of the easternmost feature, bottom edge at the southernmost feature');sectionStart('HEADER');push(9,'$ACADVER');push(1,'AC1015');push(9,'$DWGCODEPAGE');push(3,'ANSI_1252');push(9,'$INSUNITS');push(70,6);push(9,'$MEASUREMENT');push(70,1);sectionEnd();
  sectionStart('TABLES');const recordClass={LAYER:'AcDbLayerTableRecord',LTYPE:'AcDbLinetypeTableRecord',STYLE:'AcDbTextStyleTableRecord',APPID:'AcDbRegAppTableRecord'};
  for(const [type,list] of tableData){const owner=tableHandles.get(type);record(newRec('TABLE',[tag(2,type),tag(5,owner),tag(330,'0'),tag(100,'AcDbSymbolTable'),tag(70,list.length)]));for(const r of list){let data=r.tags.filter(t=>![5,330,100].includes(t[0]));if(type==='LTYPE')data=data.flatMap(t=>t[0]===49?[t,tag(74,0)]:[t]);record(newRec(type,[tag(5,handle()),tag(330,owner),tag(100,'AcDbSymbolTableRecord'),tag(100,recordClass[type]||'AcDbSymbolTableRecord'),...data]));}record(newRec('ENDTAB'));}
  const bt=tableHandles.get('BLOCK_RECORD');record(newRec('TABLE',[tag(2,'BLOCK_RECORD'),tag(5,bt),tag(330,'0'),tag(100,'AcDbSymbolTable'),tag(70,blockNames.length)]));for(const name of blockNames)record(newRec('BLOCK_RECORD',[tag(5,blockHandles.get(name)),tag(330,bt),tag(100,'AcDbSymbolTableRecord'),tag(100,'AcDbBlockTableRecord'),tag(2,name)]));record(newRec('ENDTAB'));sectionEnd();
  sectionStart('BLOCKS');const block=(name,data,content)=>{const owner=blockHandles.get(name);record(newRec('BLOCK',[tag(5,handle()),tag(330,owner),tag(100,'AcDbEntity'),tag(8,'0'),tag(100,'AcDbBlockBegin'),...data]));for(const e of entities(content,owner))record(e);record(newRec('ENDBLK',[tag(5,handle()),tag(330,owner),tag(100,'AcDbEntity'),tag(8,'0'),tag(100,'AcDbBlockEnd')]));};
  for(const name of ['*Model_Space','*Paper_Space'])block(name,[tag(2,name),tag(70,0),...pTags(10,[0,0,0]),tag(3,name),tag(1,'')],[]);
  for(let i=0;i<blocks.length;i++){const r=blocks[i];if(r.type!=='BLOCK')continue;const content=[];while(i+1<blocks.length&&blocks[i+1].type!=='ENDBLK')content.push(blocks[++i]);if(i+1<blocks.length)i++;block(get(r,2,''),r.tags.filter(t=>![5,330,100,8].includes(t[0])),content);}sectionEnd();
- sectionStart('ENTITIES');for(const r of entities(cad.concat(baseEntities),blockHandles.get('*Model_Space')))record(r);sectionEnd();push(0,'EOF');
- return projectCADCompleteDXF(out.map(([c,v])=>c+'\n'+v).join('\n')+'\n',module,spatial);
+ for(const r of baseEntities)r.tags=r.tags.map(t=>t[0]===1||t[0]===3?[t[0],str(t[1])]:t);   // 1.595: diakritika popisků jako \\U+XXXX
+ sectionStart('ENTITIES');for(const r of entities(cad.concat(baseEntities,tab?tab.entities:[]),blockHandles.get('*Model_Space')))record(r);sectionEnd();push(0,'EOF');
+ return projectCADCompleteDXF(out.map(([c,v])=>c+'\n'+v).join('\n')+'\n',module,spatial,tab?.bounds);
 }
 
 /* Independent, bounded camera history. A drag/wheel sequence is one view change. */
@@ -14216,7 +14275,7 @@ function tpCadGL(m,v,G,draw){if(typeof CAD_PLAN_READY==='undefined'||!CAD_PLAN_R
  if(!c||c.m!==m||c.bucket!==bucket||c.models.length!==models.length||c.models.some((g,i)=>g!==models[i])){if(c){for(const b of [c.buffer,c.pbuffer])if(b)gl.deleteBuffer(b);}const lines=[],pts=[],vertex=p=>[...tpRelative([-p[0],-p[1],p[2]],m),.667,.667,.667,1,0];for(const g of models)for(const l of projectCADPaths(g,v.scale).lines){if(l.point)pts.push(...vertex(l.a));else lines.push(...vertex(l.a),...vertex(l.b));}const make=values=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(values),gl.STATIC_DRAW);return b;};c=G.cad={m,bucket,models,buffer:make(lines),count:lines.length/8,pbuffer:make(pts),pcount:pts.length/8};}
  gl.uniform1f(G.bias,-.00001);gl.uniform1f(G.dash,0);draw({buffer:c.buffer,count:c.count},gl.LINES);draw({buffer:c.pbuffer,count:c.pcount},gl.POINTS,0,4);
 }
-function trCadAttachDXF(text,spatial){if(typeof CAD_PLAN_READY==='undefined'||!CAD_PLAN_READY||!projectCADPlanModels('tr',spatial).length)return text;try{return projectCADAttachDXF(text,'tr',spatial);}catch(error){gmDiagnostic('terrain.dxf.underlay',error);toast(gmPreviewText("Podklad DXF se nepodařilo připojit do exportu: ")+gmDXFMessage(error.message));return text;}}
+function trCadAttachDXF(text,spatial){const r12=()=>text.replace(/[^\x00-\x7e]/g,c=>dxfAscii(c));if(typeof CAD_PLAN_READY==='undefined'||!CAD_PLAN_READY)return r12();try{return projectCADAttachDXF(text,'tr',spatial);}catch(error){gmDiagnostic('terrain.dxf.underlay',error);toast(gmPreviewText("Podklad DXF se nepodařilo připojit do exportu: ")+gmDXFMessage(error.message));return r12();}}
 function trCadAutoHeights(){const out=[],add=pts=>{for(const p of pts||[])if(p&&!p.synthetic&&!p.breakVertex&&Number.isFinite(p.z))out.push(p.z);};
  try{const st=typeof TR_MEAS_BATCH!=='undefined'?TR_MEAS_BATCH.state:null;if(typeof trBatchOn==='function'&&trBatchOn()&&st?.status==='ready'&&trBatchCurrent(st))for(const r of st.rows)add(r.geometry?.model?.points);else add(TRMODEL?.m?.model?.points);}catch(error){}
  if(!out.length)for(const f of TERRAIN.m.files||[])for(const q of f.surfaces||[])add(q.points);return out;}
@@ -15453,6 +15512,8 @@ function tpSplitUI(){const show=tp3State();$('tpm').classList.toggle('split',TPL
  planViewButtons([$('tpsp'),$('trOpenSplit')],state);$('tpsp').title=gmPreviewText(VT[state]);tpLaunchUI();}
 function planIsTyping(target){const tag=target?.tagName;return tag==='SELECT'||tag==='TEXTAREA'||tag==='INPUT'&&!/^(checkbox|radio|range|button|file)$/.test(target.type)||!!target?.isContentEditable||!!target?.closest?.('[contenteditable="true"]');}
 function dxfAscii(value){const text=String(value).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[·•]/g,'-').replace(/×/g,'x').replace(/²/g,'2').replace(/³/g,'3').replace(/≈/g,'~').replace(/±/g,'+/-').replace(/[–—−]/g,'-').replace(/′/g,"'").replace(/ΔZ/g,'dZ').replace(/Δ/g,'D').replace(/[„“”]/g,'"').replace(/[‘’‚]/g,"'").replace(/…/g,'...');return Array.from(text,c=>FOLD[c]||({'Ø':'O','ẞ':'SS'})[c]||c).join('').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'?');}
+/* 1.595: texty exportů plánu do DXF (R2000) – zachová diakritiku, Ø/±/° jako řídicí kódy AutoCADu; převod na \\U+XXXX udělá projectCADAttachDXF */
+function dxfPlanText(value){const text=String(value).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[·•]/g,'-').replace(/×/g,'x').replace(/≈/g,'~').replace(/±/g,'%%p').replace(/°/g,'%%d').replace(/[Ø⌀]/g,'%%c').replace(/[–—−]/g,'-').replace(/′/g,"'").replace(/ΔZ/g,'dZ').replace(/Δ/g,'D').replace(/[„“”]/g,'"').replace(/[‘’‚]/g,"'").replace(/…/g,'...').normalize('NFC');return text.replace(/[^\x20-\x7e]/gu,c=>/\p{L}|[²³µ]/u.test(c)?c:'?');}
 function tpLayout(W,H,groups=tpModelGroups()){const status=tpAuditStatus({groups}),tiny=H<150,compact=H<240;
  const legend=$('tpLegend').checked&&!tpEditing(),width=W-tpAxisMargin(W,H)-Math.min(18,W*.05);
  const ls=planLegendSize(W,H,!!TPLAN.pdf),lh=ls*1.4;   // 1.395: společná velikost legendy (ZSS pilot, Rovinnost)
@@ -16304,7 +16365,7 @@ function tpHcDxf(d,g,num,spatial,height){
   for(const p of P){g(0,'VERTEX');g(8,layer);pt(10,p,path.level);g(70,spatial?32:0);}g(0,'SEQEND');g(8,layer);
   if(!path.major)continue;let length=0;for(let i=1;i<P.length;i++)length+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const text=tpHcText(path.level,d.step*d.major),gap=Math.max(60*height,1);if(length<text.length*height*1.5)continue;
   let walked=0,i=1;for(let at=length<2*gap?length/2:gap/2;at<length;at+=gap){while(i<P.length){const s=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(walked+s>=at)break;walked+=s;i++;}if(i>=P.length)break;const a=P[i-1],b=P[i],sl=Math.hypot(b[0]-a[0],b[1]-a[1]),r=sl?(at-walked)/sl:0,q=[a[0]+r*(b[0]-a[0]),a[1]+r*(b[1]-a[1])];let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;
-   g(0,'TEXT');g(8,prefix+'_VRST_Z_POPIS');g(7,'STANDARD');pt(10,q,path.level);g(40,num(height));g(1,dxfAscii(text));g(50,num(ang));g(72,1);pt(11,q,path.level);g(73,2);}
+   g(0,'TEXT');g(8,prefix+'_VRST_Z_POPIS');g(7,'STANDARD');pt(10,q,path.level);g(40,num(height));g(1,dxfPlanText(text));g(50,num(ang));g(72,1);pt(11,q,path.level);g(73,2);}
  }
 }
 
@@ -16669,7 +16730,7 @@ function tpDxf(spatial){const issue=tpDxfIssue();if(issue)throw Error(issue);con
  }const baOn=trBAOn()&&$('tpDomainShow').checked&&m.groups.some(g=>g.key==='m');if(baOn)layers.push(['PLOCHA_BILANCE',200]);const ptMarks=tpPtMarks(m);for(const pre of new Set(ptMarks.map(q=>tpGroupDXFPrefix(q.group))))layers.push([pre+'_BODY_UPRAVY',30]);const hc=tpHcData(m);if(hc)for(const pre of new Set(hc.paths.map(q=>tpGroupDXFPrefix(q.group))))layers.push([pre+'_VRST_Z',32],[pre+'_VRST_Z_HLAVNI',34],[pre+'_VRST_Z_POPIS',34]);g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1009');for(const [name,bounds] of [['$EXTMIN',m.min],['$EXTMAX',m.max]]){g(9,name);g(10,num(bounds[0]));g(20,num(bounds[1]));g(30,num(spatial?bounds[2]:0));}g(999,'GeoMAT '+APP_VERSION+' DMT; metres; CAD X=-Y, Y=-X; '+(spatial?'Z=displayed height; Reference includes active comparison shift':'Z=0; plan projection'));if(baOn){for(const line of trBAInfo())g(999,line);g(999,'layer PLOCHA_BILANCE = balance area polygon; '+(spatial?'draped on measurement TIN, gaps outside the model':'Z=0'));}if(trCompareOn()&&$('tpShowm').checked){const state=TR_COMPARE.state;if(state&&trCompareCurrent(state)){g(999,'COMPARE REFERENCE: '+dxfAscii(state.input.referenceLabel).slice(0,210));if(state.input.lsq){const f=state.input.lsq;g(999,'LSQ PLANE: Z='+num(f.z0)+' + '+num(f.a)+'*(Y-'+num(f.y0)+') + '+num(f.b)+'*(X-'+num(f.x0)+'); RMS='+num(f.rms)+' m; N='+(f.total-f.excluded));}if(state.input.shift)g(999,'REFERENCE VERTICAL SHIFT='+num(state.input.shift)+' m');for(const row of (state.status==='ready'?state.rows.filter(row=>trTableVisible(row.id)):[])){const r=row.result;if(!r)continue;g(999,'COMPARE SOURCE: '+dxfAscii(row.label).slice(0,210));g(999,'COMPARE M-REFERENCE AREA='+num(r.area)+' m2; M_OUTSIDE='+num(r.measurementOutside)+'; R_OUTSIDE='+num(r.referenceOutside));g(999,'ABOVE='+num(r.above)+' m3; BELOW='+num(r.below)+' m3; BALANCE='+num(r.balance)+' m3');}}}for(const group of m.groups){g(999,'SOURCE '+tpGroupDXFPrefix(group)+': '+dxfAscii(group.label).slice(0,180));if(group.key==='p'&&(group.alpha??1)<1)g(999,'REFERENCE SURFACE OPACITY='+Math.round(100*group.alpha)+' %'+(group.alpha>0?' (R12 3DFACE stays opaque)':' (no 3DFACE, TIN as LINE)'));const state=tpGroupVolume(group);if(state?.status==='ready'){const r=state.result;g(999,tpGroupDXFPrefix(group)+' VOLUME Z0='+num(r.level)+' m; ABOVE='+num(r.above)+' m3; BELOW='+num(r.below)+' m3');g(999,'BALANCE ABOVE-BELOW='+num(r.balance)+' m3; AREA='+num(r.area)+' m2; TRIANGLES='+r.triangles);}}g(0,'ENDSEC');g(0,'SECTION');g(2,'TABLES');dxfR12LineTypes(g);g(0,'TABLE');g(2,'LAYER');g(70,layers.length);for(const [name,color] of layers){g(0,'LAYER');g(2,name);g(70,0);g(62,color);g(6,'CONTINUOUS');}g(0,'ENDTAB');dxfR12TextStyles(g);g(0,'ENDSEC');g(0,'SECTION');g(2,'ENTITIES');const extent=Math.max(m.max[0]-m.min[0],m.max[1]-m.min[1],1),height=extent*.008*TPLAN.font/100;
  for(const group of m.groups){const prefix=tpGroupDXFPrefix(group),edges=new Set();for(const t of group.model.kept){const points=t.f.map(i=>group.points[i].p);if($('tpFill').checked&&(group.alpha??1)>0){g(0,'3DFACE');g(8,prefix+'_TIN');points.concat(points[2]).forEach((p,i)=>point(10+i,p));g(70,$('tpEdges').checked?0:15);}else if($('tpEdges').checked)for(const [i,j] of [[0,1],[1,2],[2,0]]){const key=[points[i],points[j]].map(p=>[num(-p.y),num(-p.x),num(spatial?p.z:0)].join(',')).sort().join('|');if(edges.has(key))continue;edges.add(key);g(0,'LINE');g(8,prefix+'_TIN');point(10,points[i]);point(11,points[j]);}}if(group.key==='m'&&$('tpOutline').checked)for(const [a,b] of tpOutlineEdges(group.model.kept)){
  g(0,'LINE');g(8,prefix+'_OBVOD');point(10,group.points[a].p);point(11,group.points[b].p);
- }if($('tpDomainShow').checked)for(const e of group.model.domainEdges||[]){g(0,'LINE');g(8,prefix+(e.kind==='hole'?'_OTVORY':'_HRANICE'));point(10,group.points[e.a].p);point(11,group.points[e.b].p);}if($('tpBreakShow').checked)for(const e of group.model.breakEdges||[]){g(0,'LINE');g(8,prefix+'_POVINNE_HRANY');point(10,group.points[e.a].p);point(11,group.points[e.b].p);}for(const q of group.points){const p=q.p;if($('tpPoints').checked){g(0,'POINT');g(8,prefix+'_BODY');point(10,p);}const text=[$('tpNames').checked?String(p.id):'',$('tpHeights').checked?terrainFormat(p.z):''].filter(Boolean).join(' ');if(text.trim()){g(0,'TEXT');g(8,prefix+'_POPIS');g(7,'STANDARD');point(10,p);g(40,num(height));g(1,dxfAscii(text).slice(0,250));g(50,0);}const code=$('tpCodes').checked?String(p.code||'').trim():'';if(code){g(0,'TEXT');g(8,prefix+'_KOD');g(7,'STANDARD');point(10,{...p,x:p.x+height*1.4});g(40,num(height*.9));g(1,dxfAscii(code).slice(0,250));g(50,0);}}}if(hc?.paths.length)tpHcDxf(hc,g,num,spatial,height);if(ptMarks.length){g(999,'EDITED POINTS: diamond = Z changed, triangle = added, crossed circle = excluded from TIN');for(const q of ptMarks){const k=height*.6/5,cx=-q.p.y,cy=q.p.x;for(const [u,v] of tpPtShape(q.e.k,{x:0,y:0},5)){g(0,'LINE');g(8,tpGroupDXFPrefix(q.group)+'_BODY_UPRAVY');point(10,{y:-(cx+u[0]*k),x:cy+u[1]*k,z:q.p.z});point(11,{y:-(cx+v[0]*k),x:cy+v[1]*k,z:q.p.z});}}}if(tpDeltaLines()&&TR_DELTA_MAP.state?.status==='ready'&&trDeltaCurrent(TR_DELTA_MAP.state))for(const path of TR_DELTA_MAP.state.contours){const group=m.groups.find(g=>g.key==='m'&&(g.sourceId||'combined')===path.sourceId);if(!group)continue;const zl=$('tpZero').checked&&tpZeroPath(path);g(999,(zl?'ZERO LINE dZ=0':'CONTOUR dZ='+num(path.level))+' m; '+(TR_DELTA_MAP.state.smooth>1?'smoothed display':'linear TIN')+'; Z = measured height');for(let i=1;i<path.points.length;i++){g(0,'LINE');g(8,tpGroupDXFPrefix(group)+(zl?'_NULOVA_CARA':'_VRSTEVNICE'));g(62,zl?7:Math.abs(path.level)<1e-12?7:8);point(10,path.points[i-1]);point(11,path.points[i]);}}if(baOn){const segs=spatial?tpBalanceAreaSegments(m):trBASegments().map(([a,b])=>[{...a,z:0},{...b,z:0}]);for(const [u,v] of segs){g(0,'LINE');g(8,'PLOCHA_BILANCE');point(10,u);point(11,v);}}g(0,'ENDSEC');g(0,'EOF');return a.join('\n')+'\n';}
+ }if($('tpDomainShow').checked)for(const e of group.model.domainEdges||[]){g(0,'LINE');g(8,prefix+(e.kind==='hole'?'_OTVORY':'_HRANICE'));point(10,group.points[e.a].p);point(11,group.points[e.b].p);}if($('tpBreakShow').checked)for(const e of group.model.breakEdges||[]){g(0,'LINE');g(8,prefix+'_POVINNE_HRANY');point(10,group.points[e.a].p);point(11,group.points[e.b].p);}for(const q of group.points){const p=q.p;if($('tpPoints').checked){g(0,'POINT');g(8,prefix+'_BODY');point(10,p);}const text=[$('tpNames').checked?String(p.id):'',$('tpHeights').checked?terrainFormat(p.z):''].filter(Boolean).join(' ');if(text.trim()){g(0,'TEXT');g(8,prefix+'_POPIS');g(7,'STANDARD');point(10,p);g(40,num(height));g(1,dxfPlanText(text).slice(0,250));g(50,0);}const code=$('tpCodes').checked?String(p.code||'').trim():'';if(code){g(0,'TEXT');g(8,prefix+'_KOD');g(7,'STANDARD');point(10,{...p,x:p.x+height*1.4});g(40,num(height*.9));g(1,dxfPlanText(code).slice(0,250));g(50,0);}}}if(hc?.paths.length)tpHcDxf(hc,g,num,spatial,height);if(ptMarks.length){g(999,'EDITED POINTS: diamond = Z changed, triangle = added, crossed circle = excluded from TIN');for(const q of ptMarks){const k=height*.6/5,cx=-q.p.y,cy=q.p.x;for(const [u,v] of tpPtShape(q.e.k,{x:0,y:0},5)){g(0,'LINE');g(8,tpGroupDXFPrefix(q.group)+'_BODY_UPRAVY');point(10,{y:-(cx+u[0]*k),x:cy+u[1]*k,z:q.p.z});point(11,{y:-(cx+v[0]*k),x:cy+v[1]*k,z:q.p.z});}}}if(tpDeltaLines()&&TR_DELTA_MAP.state?.status==='ready'&&trDeltaCurrent(TR_DELTA_MAP.state))for(const path of TR_DELTA_MAP.state.contours){const group=m.groups.find(g=>g.key==='m'&&(g.sourceId||'combined')===path.sourceId);if(!group)continue;const zl=$('tpZero').checked&&tpZeroPath(path);g(999,(zl?'ZERO LINE dZ=0':'CONTOUR dZ='+num(path.level))+' m; '+(TR_DELTA_MAP.state.smooth>1?'smoothed display':'linear TIN')+'; Z = measured height');for(let i=1;i<path.points.length;i++){g(0,'LINE');g(8,tpGroupDXFPrefix(group)+(zl?'_NULOVA_CARA':'_VRSTEVNICE'));g(62,zl?7:Math.abs(path.level)<1e-12?7:8);point(10,path.points[i-1]);point(11,path.points[i]);}}if(baOn){const segs=spatial?tpBalanceAreaSegments(m):trBASegments().map(([a,b])=>[{...a,z:0},{...b,z:0}]);for(const [u,v] of segs){g(0,'LINE');g(8,'PLOCHA_BILANCE');point(10,u);point(11,v);}}g(0,'ENDSEC');g(0,'EOF');return a.join('\n')+'\n';}
 function trExportState(){return terrainAdmin()&&document.body.classList.contains('mterrain');}
 /* ---------- Protokol PDF – DMT: úvodní strana A4, strana Výpočet kubatur A4 a plán PDF 2D A3 ---------- */
 // stejné podmínky jako tlačítko PDF 2D: modul DMT, zobrazené body, žádná rozpracovaná úprava TIN, hranic ani povinných hran, neběží jiný export
@@ -17889,6 +17950,8 @@ gmJobResume();
 }
 </script>
 <script type="application/json" id="gmLanguageDictionary">{
+ "Odškrtnutý bod": "Deselected point",
+ "PDF plán: PDF 2D s celým půdorysem, případně PDF 3D s aktuálním pohledem plánu.": "PDF plan: PDF 2D with the whole plan view, or PDF 3D with the current plan view.",
  "Hladiny DXF: rozsvícení a zhasnutí hladin načtených výkresů DXF.": "DXF layers: turn the layers of loaded DXF drawings on and off.",
  "Hladiny DXF jsou dostupné po načtení výkresu DXF.": "DXF layers are available after loading a DXF drawing.",
  "Hladiny DXF: některé hladiny jsou zhasnuté. Otevře seznam hladin načtených výkresů DXF.": "DXF layers: some layers are off. Opens the list of layers of the loaded DXF drawings.",
@@ -17909,7 +17972,6 @@ gmJobResume();
  "odlehlých vyřazeno": "outliers excluded",
  "odlehlé vrácené do výběru": "outliers reinstated",
  "Odlehlý od projektu": "Outlier relative to design",
- "odlehlé": "outliers",
  "Jen odlehlé": "Outliers only",
  "Body mimo nastavený dosah všech použitelných prvků DXF.": "Points outside the configured reach of any usable DXF element.",
  "Žádný prvek DXF v dosahu ⟦0⟧ mm.": "No DXF element within ⟦0⟧ mm.",
@@ -17934,8 +17996,6 @@ gmJobResume();
  "Smer": "Direction",
  "Odchylka [mm]": "Deviation [mm]",
  "Přepne všechny dostupné volby zobrazení plánu.": "Toggles all available plan display options.",
- "Celý výkres (F): zobrazí celý aktuální plán.": "Fit drawing (F): shows the entire current plan.",
- "Prostorový pohled": "3D view",
  "Prostorový pohled otevřete kliknutím na navigační šipku u kostky, výběrem její boční stěny či rohu nebo tažením kostky. Výkres můžete natočit také tažením se stisknutou klávesou Shift. Tlačítko Půdorys nebo klávesa Home vrátí poslední 2D výřez. Zaměřené body a 3D DXF se vykreslují ve skutečných výškách. 2D DXF se v prostorovém pohledu zobrazí ve zvolené referenční výšce Z (výchozí 0 m).": "Open the 3D view using a navigation arrow, a side face or corner of the view cube, or by dragging the cube. You can also rotate the drawing by holding Shift while dragging. Plan view or Home returns to the last 2D view. Surveyed points and 3D DXF are drawn at their actual elevations. In 3D, 2D DXF is drawn at the selected reference elevation (0 m by default).",
  "Zaměření skutečného stavu svislých konstrukcí · 3D": "As-built survey of vertical structures · 3D",
  "Y, X, Z [m] · skutečné výšky": "Y, X, Z [m] · actual elevations",
@@ -17945,7 +18005,6 @@ gmJobResume();
  "Pořadí bodu (číslo řádku).": "Point order (row number).",
  "Název zaměřeného bodu.": "Name of the surveyed point.",
  "Roh: bod u vrcholu se dvěma stěnami, odchylky kolmo na obě stěny. Volný konec: bod u konce prvku, odchylka kolmo na stěnu a podél ní. Kolmo: jen kolmá vzdálenost k nejbližšímu prvku DXF. Bez protějšku: v okolí není nic k vyhodnocení.": "Corner: a point at a vertex with two walls, deviations perpendicular to both walls. Free end: a point at the end of an element, deviation perpendicular to the wall and along it. Perpendicular: only the perpendicular distance to the nearest DXF element. No match: there is nothing to evaluate nearby.",
- "Odchylka v prvním směru bez znaménka; šipka ukazuje směr od projektu ke skutečnosti (sever nahoru). Popisek: ⊥A = kolmo na stěnu A, ⊥ = kolmo na stěnu. Zeleně do mezní odchylky, červeně nad ní.": "Deviation in the first direction without sign; the arrow shows the direction from the project to the as-built state (north up). Label: ⊥A = perpendicular to wall A, ⊥ = perpendicular to the wall. Green up to the tolerance, red above it.",
  "Odchylka ve druhém směru bez znaménka; šipka ukazuje směr od projektu ke skutečnosti (sever nahoru). Popisek: ⊥B = kolmo na stěnu B, podél = ve směru stěny u volného konce. Zeleně do mezní odchylky, červeně nad ní.": "Deviation in the second direction without sign; the arrow shows the direction from the project to the as-built state (north up). Label: ⊥B = perpendicular to wall B, along = in the wall direction at a free end. Green up to the tolerance, red above it.",
  "Typ prvku DXF a hladina, ke kterým je bod vyhodnocen. Název výkresu je v nápovědě buňky.": "DXF element type and layer the point is evaluated against. The drawing name is in the cell tooltip.",
  "Vzdálenost od vrcholu, úhel stěn nebo důvod, proč bod nelze vyhodnotit.": "Distance from the vertex, wall angle or the reason why the point cannot be evaluated.",
@@ -17960,7 +18019,6 @@ gmJobResume();
  "volný konec ve vzdálenosti ⟦0⟧ mm": "free end at a distance of ⟦0⟧ mm",
  "u vrcholu byl v obou směrech použit bližší bod; ": "a closer point was used in both directions at the vertex; ",
  "pata kolmice neleží na žádném prvku DXF do ⟦0⟧ mm": "the foot of the perpendicular lies on no DXF element within ⟦0⟧ mm",
- "žádný prvek DXF do ⟦0⟧ mm": "no DXF element within ⟦0⟧ mm",
  "<span class=\"sl\">Body:</span>": "<span class=\"sl\">Points:</span>",
  "Body vyhodnocené u rohu (vrcholu se dvěma stěnami) kolmo na obě stěny.": "Points evaluated at a corner (a vertex with two walls) perpendicular to both walls.",
  "Body vyhodnocené u volného konce prvku kolmo na stěnu a podél ní.": "Points evaluated at a free end of an element perpendicular to the wall and along it.",
@@ -18109,7 +18167,6 @@ gmJobResume();
  "Data": "Data",
  "DXF": "DXF",
  "DXF: výkres pro CAD v půdorysu (DXF 2D) nebo se skutečnými výškami (DXF 3D).": "DXF: CAD drawing in plan view (DXF 2D) or with true heights (DXF 3D).",
- "A3 půdorys": "A3 plan view",
  "aktuální pohled": "current view",
  "PDF plán: PDF 2D A3 s celým půdorysem, případně PDF 3D s aktuálním pohledem plánu.": "PDF plan: PDF 2D A3 with the whole plan view, or PDF 3D with the current plan view.",
  "Data: textové soubory STX a CSV s výsledky.": "Data: STX and CSV text files with the results.",
@@ -18310,10 +18367,7 @@ gmJobResume();
  "Pouze zobrazení · výpočty beze změny": "Display only · no effect on calculations",
  "Upravit TIN": "Edit TIN",
  "Zaškrtnout / odškrtnout vše": "Select / deselect all",
- "Výchozí volby plánu": "Default plan options",
  "Rozdělená obrazovka": "Split screen",
- "Zavřít plán (Escape)": "Close plan (Escape)",
- "PDF 2D: respektuje zobrazené modely a volby plánu.": "PDF 2D: uses visible models and plan options.",
  "PDF 3D: respektuje zobrazené modely a volby plánu.": "PDF 3D: uses visible models and plan options.",
  "DXF 2D: respektuje zobrazené modely a volby plánu.": "DXF 2D: uses visible models and plan options.",
  "DXF 3D: respektuje zobrazené modely a volby plánu.": "DXF 3D: uses visible models and plan options.",
@@ -18329,7 +18383,6 @@ gmJobResume();
  "Rozlišit zdroje barvou": "Colour by source",
  "Které měřené body se v plánu zobrazí. Použité: body zahrnuté do vyhodnocení. Všechny: také odškrtnuté a odlehlé body. Volba Žádné ponechá v půdorysu šipky a zapnuté hodnoty odchylek.": "Which measured points to show. Used: points included in the evaluation. All: also includes unchecked points and outliers. None keeps deviation arrows and enabled values visible in plan view.",
  "Zobrazí výšky Z měřených bodů v metrech na tři desetinná místa. Lze kombinovat s čísly bodů.": "Show measured point elevations in metres to three decimal places. Can be combined with point names.",
- "Logo firmy (stejné jako v záhlaví Protokolu PDF) vpravo dole pod plánem, nad hlavičkou, ve 2D i 3D. Výchozí vypnuto.": "Show the company logo at the bottom right, above the footer, in 2D and 3D. Off by default.",
  "Výsledky se změnily. Vyberte popisek znovu.": "The results changed. Select the label again.",
  "Přetáhněte popisek odchylky. Dvojklik vrátí jeho automatickou polohu.": "Drag a deviation label. Double-click it to restore its automatic position.",
  "Dvojklikem na popisek zadejte novou odchylku v milimetrech. Hodnota i opravené souřadnice se zaokrouhlí na celé milimetry.": "Double-click a label to enter a new deviation in millimetres. The value and corrected coordinates are rounded to whole millimetres.",
@@ -19063,7 +19116,6 @@ gmJobResume();
  "Stejné omezené PN vyhlazení jako v Rovinnosti. Výpočty kubatur zůstávají z původního lineárního TIN. Ve 3D zůstává skutečná výška měření, vyhlazuje se pouze zobrazení ΔZ.": "Uses the same bounded PN smoothing as Flatness. Volumes use the original linear TIN. The survey retains its true 3D elevation. Smoothing affects only the displayed ΔZ.",
  "Hlavní vrstevnice jsou silnější a mají popis výšky natočený podél čáry": "Index contours are thicker and have elevation labels aligned to the contour.",
  "Tažením kostky nebo Shift + tažením výkresu natočíte stěnu. Kliknutím na stěnu kostky nastavíte standardní pohled. Dvojklik a tlačítko Půdorys vrátí 2D. Šipky při zaměření kostky natáčejí, Home vrátí Půdorys.": "Drag the cube or Shift-drag the drawing to rotate the view. Click a cube face for a standard view. Double-click or choose Top view to return to 2D. With the cube focused, the arrow keys orbit and Home returns to Top view.",
- "Zkratka F. Celý výkres: vrátí zobrazení tak, aby byly vidět všechny modely (zruší přiblížení a posun).": "Shortcut F. Fit drawing: resets the view so that all models are visible (clears zoom and pan).",
  "Klikejte na body sítě. Enter nebo opakovaný klik na poslední bod linii ukončí, Escape ji zruší. Po použití úprav se linie vloží jako povinná hrana a síť se přetrianguluje.": "Click mesh points. Press Enter or click the last point again to finish. Escape cancels. Applying the edits adds the line as a breakline and retriangulates the mesh.",
  "Najeďte na vnitřní hranu: oranžově se ukáže nová úhlopříčka, šedě hrana, kterou otočit nelze. Otočit lze jen hranu mezi dvěma trojúhelníky, které spolu tvoří konvexní čtyřúhelník. Povinné hrany se neotáčejí.": "Hover over an interior edge. Orange shows the alternative diagonal, while grey indicates an edge that cannot be flipped. Only the common edge of two triangles forming a convex quadrilateral can be flipped. Breaklines cannot be flipped.",
  "Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání.": "Searches without regard to case or diacritics and highlights matches in green. Enter or Tab moves to the next match, Shift+Enter or Shift+Tab to the previous one, and Esc clears the search.",
@@ -19698,7 +19750,6 @@ gmJobResume();
  "Max. hrana": "Max. edge",
  "Plán – F: celý výkres, Home: výchozí 2D pohled, M: měření": "Plan – F: fit drawing, Home: default 2D view, M: measure",
  "RUB": "BACK",
- "Zkratka F. Celý výkres: vrátí zobrazení tak, aby byly vidět všechny body (zruší přiblížení a posun).": "Shortcut F. Fit drawing: resets the view so that all points are visible (clears zoom and pan).",
  "Rovina": "Plane",
  "Import projektu DXF": "Import design DXF",
  "Resetovat modul ZSS pilot?": "Reset ABS piles?",
@@ -20292,7 +20343,6 @@ gmJobResume();
  "Odlišit kladné a záporné odchylky odstínem. Zapnuto (výchozí): kladná odchylka (nad rovinou, u latě hrb) světlejším a záporná (pod rovinou, prohlubeň) tmavším odstínem zelené i červené – v tabulce, souhrnu i plánu (PDF, DXF). Vypnuto: jeden základní odstín zelené (do mezní odchylky) a červené (nad mezní odchylkou), znaménko ukazuje jen číslo. Pamatuje se v prohlížeči.": "Distinguish positive and negative deviations by shade. On (default): a positive deviation (above the plane, a bump for the straightedge) in a lighter and a negative one (below the plane, a hollow) in a darker shade of green and red – in the table, summary and plan (PDF, DXF). Off: one base shade of green (within tolerance) and red (above tolerance); only the number shows the sign. Remembered in the browser.",
  "Vrátí nastavení (vyhodnocení Odchylky od roviny, jednotky mm, přesnost 1 mm, mezní odchylka 10 mm, odlišené odstíny + / −, CSV s des. čárkou a parametry latě: 2 m, rozpětí 1,6 m, pás ±0,1 m, mezní odchylka 2 mm, varianta ±) na výchozí hodnoty a přepočítá tabulku. Filtr bodů vrátí na Všechny body a smaže vlastní kódy i rozsah názvů. Načtené soubory, zadaná rovina a volby robustní filtrace zůstanou.": "Restore plane deviation assessment, mm units, 1 mm precision, 10 mm tolerance, separate positive and negative shades, and the CSV decimal comma. Restore straightedge settings to a 2 m length, 1.6 m span, a ±0.1 m band, 2 mm tolerance and ± mode. Recalculate the table, select All points and clear custom codes and point name bounds. Loaded files, the plane and robust filter settings are retained.",
  "Zkratka Shift+C. Uloží tabulku odchylek jako CSV pro Excel: výška roviny a mezní odchylka v záhlaví, pak zaškrtnuté body podle filtru v zobrazeném pořadí (Y, X, Z, ΔZ ve zvolených jednotkách a přesnosti, vyhodnocení vůči mezní odchylce, kód). Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení Rovinnosti (skupina Body a výstup).": "Shortcut Shift+C. Saves the deviation table as CSV for Excel: plane elevation and tolerance in the header, then the selected points according to the filter in the displayed order (Y, X, Z, ΔZ in the selected units and precision, assessment against the tolerance, code). The decimal separator is set by the “Decimal comma in CSV” option in the Flatness settings (Points and output group).",
- "Zkratka Shift+P. Uloží PDF A3 s celým výkresem plánu na jedné stránce (na šířku nebo na výšku podle tvaru plánu): půdorys bodů obarvených podle odchylky ΔZ s popisky. Nezávisí na aktuálním přiblížení; velikost písma lze změnit posuvníkem v plánu. Stejné tlačítko je i v liště plánu.": "Shortcut Shift+P. Saves an A3 PDF with the whole plan drawing on one page (landscape or portrait according to the shape of the plan): a plan view of the points coloured by the ΔZ deviation, with labels. It does not depend on the current zoom; the text size can be changed with the slider in the plan. The same button is also in the plan toolbar.",
  "Uloží výkres do DXF pro CAD: měřené body (křížky jako bodové prvky – blok KRIZEK), odchylky ΔZ a názvy bodů v samostatných vrstvách. Texty mají velikost podle posuvníku velikosti písma. Stejné tlačítko je i v liště plánu.": "Saves the drawing to DXF for CAD: survey points (crosses as point entities – block KRIZEK), ΔZ deviations and point names on separate layers. Texts are sized according to the text size slider. The same button is also in the plan toolbar.",
  "Filtr bodů: určuje, které body se zobrazí v tabulce a zkopírují do schránky. Podle mezní odchylky: do mezní odchylky (vyhovující), nad mezní odchylkou (nevyhovující, včetně nad 150 %), nad 150 % mezní odchylky a nevyhovující body nad rovinou (k odbourání) nebo pod rovinou (k doplnění). Podle polohy k rovině: nad, pod, v rovině, nejvyšší a nejnižší. Souhrn pod tabulkou platí vždy pro všechny zaškrtnuté body.": "Point filter: determines which points are shown in the table and copied to the clipboard. By tolerance: within tolerance (conforming), above tolerance (non-conforming, including above 150 %), above 150 % of tolerance, and non-conforming points above the plane (for removal) or below the plane (for fill). By position relative to the plane: above, below, on the plane, highest and lowest. The summary below the table always applies to all selected points.",
  "jen do mezní odchylky": "within tolerance only",
@@ -20306,9 +20356,6 @@ gmJobResume();
  "Rovinnost latí: h = Z bodu − výška latě v místě bodu (lať mezi dvěma zaměřenými body, bod uprostřed). Ze všech poloh latě se ukáže ta s největší odchylkou. Kladná = hrb, záporná = prohlubeň. Do mezní odchylky latě včetně zeleně, nad ní červeně, nad 150 % i podbarvení; „—“ = bod bez latě (okraj plochy, řídké body). Tooltip buňky ukáže konce latě.": "Straightedge flatness: h = point Z − straightedge elevation at the point (straightedge between two surveyed points, point in the middle). Of all straightedge positions, the one with the largest deviation is shown. Positive = bump, negative = hollow. Up to and including the straightedge tolerance green, above it red, above 150 % also shaded; “—” = point without a straightedge (edge of the surface, sparse points). The cell tooltip shows the straightedge ends.",
  "Četnost měřených bodů, nikoli podíl plochy. Použité body po filtraci a ručním výběru; filtr zobrazení tabulky nemá vliv. Výška sloupce udává počet bodů v jeho intervalu. Plná svislá čára označuje nulu, přerušované hranice mezní odchylky.": "Frequency of survey points, not a share of the area. Used points after filtering and manual selection; the table display filter has no effect. The bar height gives the number of points in its interval. The solid vertical line marks zero, the dashed ones the tolerance limits.",
  "Odškrtnutý bod se nezapočítá do souhrnu ani do kopírování. ΔZ = Z bodu − výška roviny. Kladná odchylka = bod nad rovinou (světlejší odstín), záporná = pod rovinou (tmavší odstín). Do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % mezní odchylky je červeně podbarvená i buňka. Tučně nejvyšší a nejnižší bod.": "A deselected point is not counted in the summary or the copy. ΔZ = point Z − plane elevation. Positive deviation = point above the plane (lighter shade), negative = below the plane (darker shade). Up to and including the tolerance green, above it red, above 150 % of the tolerance the cell is also shaded red. The highest and lowest points in bold.",
- "Hromadně zapne všechny volby zobrazení v plánu (odškrtnuté a odlehlé body, názvy bodů, odchylky ΔZ, vrstevnice, TIN, hlavička, mřížka, legenda a kubatury). Je-li vše zapnuté, vypne je. Volbu značek, mapy, kroku, sytosti, vyhlazení a max. hrany nemění.": "Enable all plan display options, including excluded points and outliers, names, deviations, contours, TIN, header and legend. Click again when all are on to turn them off.",
- "Vrátí volby zobrazení v plánu na výchozí hodnoty (značky křížky; odchylky ΔZ, mřížka a legenda zapnuty; názvy bodů, odškrtnuté a odlehlé body a hlavička vypnuty; mapa ve třídách podle mezní odchylky se sytostí 60 %, vrstevnice s automatickým krokem, bez sítě, max. hrana auto) a velikost písma na 100 %.": "Restores the plan display options to their defaults (crosses as symbols; ΔZ deviations, grid and legend on; point names, deselected points, outliers and header off; map in classes by tolerance with 60 % opacity, contours with automatic interval, no mesh, max. edge auto) and the text size to 100 %.",
- "Zkratka Shift+P. Uloží PDF A3 s celým výkresem plánu na jedné stránce (na šířku nebo na výšku podle tvaru plánu): půdorys bodů obarvených podle odchylky ΔZ s popisky. Nezávisí na aktuálním přiblížení; velikost písma lze změnit posuvníkem v plánu.": "Shortcut Shift+P. Saves an A3 PDF with the whole plan drawing on one page (landscape or portrait according to the shape of the plan): a plan view of the points coloured by the ΔZ deviation, with labels. It does not depend on the current zoom; the text size can be changed with the slider in the plan.",
  "Uloží výkres do DXF pro CAD: měřené body (křížky jako bodové prvky – blok KRIZEK), odchylky ΔZ a názvy bodů v samostatných vrstvách. Texty mají velikost podle posuvníku velikosti písma.": "Saves the drawing to DXF for CAD: survey points (crosses as point entities – block KRIZEK), ΔZ deviations and point names on separate layers. Texts are sized according to the text size slider.",
  "Velikost popisků v plánu (názvy bodů, odchylky ΔZ, souřadnice os a legenda). Dvojklik na posuvník vrátí výchozí velikost.": "Plan label size for names, deviations, grid and legend. Double-click to restore the default.",
  "Značky měřených bodů v plánu. Křížky (výchozí): kladná odchylka (bod nad rovinou) v základním odstínu, záporná (pod rovinou) v tmavším; nad 150 % mezní odchylky silnější čára. Kolečka: kladná odchylka světlá výplň s barevným obrysem, záporná tmavá plná výplň; nad 150 % mezní odchylky tmavý silný obrys.": "Survey point symbols in the plan. Crosses (default): a positive deviation (point above the plane) in the base shade, a negative one (below the plane) in a darker one; above 150 % of the tolerance a thicker line. Circles: a positive deviation with a light fill and a coloured outline, a negative one with a dark solid fill; above 150 % of the tolerance a dark thick outline.",
@@ -20321,18 +20368,11 @@ gmJobResume();
  "Barevná mapa odchylek mezi body (lineární interpolace v trojúhelnících mezi zaškrtnutými body; odškrtnuté a odlehlé body se nepoužijí, v režimu latě jen body s latí). Třídy podle mezní odchylky (výchozí): zeleně do mezní odchylky (0 až + světlejší, − až 0 tmavší), oranžově nad mezní odchylkou a červeně nad 150 % (k odbourání), světle modře pod mezní odchylkou a tmavě modře pod 150 % (k doplnění). Plynulá škála: modrá – bílá – červená do ±2× mezní odchylky. Duha: symetrická škála kolem nuly podle odchylek v mapě. Legenda ukáže plochu tříd v m² a v %. Výchozí bez mapy.": "Colour map of deviations between points (linear interpolation in triangles between the selected points; deselected points and outliers are not used, in straightedge mode only points with a straightedge). Classes by tolerance (default): green within tolerance (0 to + lighter, − to 0 darker), orange above tolerance and red above 150 % (for removal), light blue below tolerance and dark blue below 150 % (for fill). Continuous scale: blue – white – red up to ±2× the tolerance. Rainbow: a symmetric scale around zero according to the deviations in the map. The legend shows the area of the classes in m² and %. No map by default.",
  "Vrstevnice odchylek: čára 0 (rovina, u latě h = 0) tlustě, hranice ±mezní odchylky čárkovaně tmavě červeně, ostatní tence. Popisky ve směru čáry, kde je místo. Výchozí vypnuto.": "Deviation contours: the 0 line (plane, h = 0 for the straightedge) thick, the ±tolerance boundaries dashed dark red, the others thin. Labels along the line where there is space. Off by default.",
  "Zobrazí trojúhelníkovou síť (TIN), ze které se mapa a vrstevnice počítají. Výchozí vypnuto.": "Show the TIN used to construct the map and contours. Off by default.",
- "Souřadnicová mřížka ve 2D i 3D, také v PDF. Ve 2D popisy souřadnic na okraji zůstanou; ve 3D leží mřížka v referenční rovině a lze ji zobrazit i bez výplně roviny. Výchozí zapnuto.": "Coordinate grid in 2D, 3D and PDF. 2D border coordinate labels are retained. The 3D grid lies in the reference plane.",
- "Zobrazí / skryje legendu pod plánem (jen značky, které se v plánu vyskytují). Výchozí zapnuto.": "Show the legend below the plan. Only visible symbol types are listed. On by default.",
  "Doplní do legendy plánu, PDF a DXF kubatury vůči rovině (odbourání, doplnění, bilance, nad / pod mezní odchylkou) a vyrovnanou výšku. Počítá se vždy z lineárního TIN zaškrtnutých bodů, i bez zapnuté mapy. Jen s legendou. Výchozí zapnuto.": "Adds to the plan, PDF and DXF legend the volumes relative to the plane (removal, fill, balance, above / below tolerance) and the balanced elevation. It is always calculated from the linear TIN of the selected points, even without the map turned on. Only with the legend. On by default.",
- "Logo firmy (stejné jako v záhlaví Protokolu PDF) vpravo dole pod plánem, nad hlavičkou, ve 2D i 3D. Platí i pro PDF, do DXF se nepřenáší. Výchozí vypnuto.": "Company logo (the same as in the PDF report header) at the bottom right below the plan, above the header, in 2D and 3D. Also used in the PDF; not exported to DXF. Off by default.",
- "Zobrazí / skryje údaje o měření vpravo nahoře (soubor měření a datum) a autora s verzí dole vpravo. Po odškrtnutí zůstane mimo rám jen nadpis vlevo nahoře. Výchozí vypnuto.": "Show survey file and date at the top right and author and version at the bottom right. The title stays visible when turned off.",
  "Krok vrstevnic. Auto: podle mezní odchylky asi 2–3 vrstevnice do mezní odchylky (mezní odchylka 5 mm → po 2 mm), ale vždy tak, aby přes celé rozpětí odchylek vyšlo zhruba 4 až 25 vrstevnic; vypočtený krok je v nabídce v závorce. Nabízejí se jen kroky, které k rozpětí odchylek dávají smysl (nejvýš 40 vrstevnic, aspoň 2 a ne jemnější než nastavená Přesnost); ostatní jsou zašedlé. Zvolený krok, který se k datům přestane hodit, se nahradí krokem auto (je to vidět v nabídce). Hranice ±mezní odchylka se kreslí vždy.": "Contour interval. Auto: based on the tolerance, about 2–3 contours within the tolerance (tolerance 5 mm → every 2 mm), but always so that roughly 4 to 25 contours result across the whole deviation range; the calculated interval is shown in brackets in the menu. Only intervals that make sense for the deviation range are offered (at most 40 contours, at least 2 and not finer than the set Precision); the others are greyed out. A selected interval that no longer suits the data is replaced by the auto interval (this is visible in the menu). The ±tolerance boundaries are always drawn.",
  "Vyhlazení plochy. Lineární TIN (výchozí): uvnitř trojúhelníku se odchylka dopočítá lineárně. Hladká plocha: každý trojúhelník se rozdělí na menší (2×, 4× nebo 8× na hraně, tj. 4, 16 nebo 64 dílčích) a výška se v nich dopočte hladkou kubickou plochou; sklon v každém bodě se určí z jeho sousedů. Mapa, vrstevnice, plochy tříd, údaj při najetí myší, PDF i DXF vycházejí ze stejné plochy. Výšky v zaměřených bodech zůstanou přesně zachované, plocha nepřestřelí za hodnoty vrcholů trojúhelníku (vrcholy a prohlubně zůstanou v zaměřených bodech). U velkých měření se stupeň automaticky sníží (nejvýš asi 80 000 dílčích trojúhelníků). Volba TIN ukazuje vždy původní síť z bodů.": "Surface smoothing. Linear TIN (default): within a triangle the deviation is interpolated linearly. Smooth surface: each triangle is split into smaller ones (2×, 4× or 8× per edge, i.e. 4, 16 or 64 sub-triangles) and the elevation in them is interpolated with a smooth cubic surface; the slope at each point is determined from its neighbours. The map, contours, class areas, the hover value, PDF and DXF are all based on the same surface. Elevations at the surveyed points are preserved exactly; the surface does not overshoot the values at the triangle vertices (peaks and hollows stay at the surveyed points). For large surveys the level is reduced automatically (at most about 80,000 sub-triangles). The TIN option always shows the original mesh from the points.",
  "Nejdelší hrana trojúhelníku v m. Delší trojúhelníky se vynechají, takže šachty, výřezy a vnitřní rohy zůstanou prázdné. Prázdné pole = auto, šedě vypsaná: větší z hodnot 2,5× typická vzdálenost bodů k nejbližšímu sousedovi a 1,3× delší hrana sítě – 90. percentil).": "Longest triangle edge in m. Longer triangles are omitted, so shafts, cut-outs and inner corners remain empty. Empty field = auto, shown in grey: the greater of 2.5× the typical distance of points to their nearest neighbour and 1.3× the longer mesh edge – 90th percentile).",
- "Tažením kostky nebo Shift + tažením výkresu natočíte stěnu. Kliknutím na stěnu kostky nastavíte standardní pohled. Dvojklik a tlačítko Čelní pohled vrátí 2D. Šipky při zaměření kostky natáčejí, Home vrátí Čelní pohled.": "Drag the cube or Shift + drag the drawing to rotate the wall. Click a cube face to set a standard view. Double-click or the Front view button returns to 2D. With the cube focused, the arrow keys rotate and Home returns to Front view.",
  "Zvětší pouze vykreslené kolmé odchylky od roviny. Výpočty, popisky a exporty zůstávají skutečné. V čelním 2D pohledu se zvětšení nepoužije.": "Exaggerates only displayed perpendicular deviations. Calculations, labels and exports use true values. The control is inactive in the 2D front view.",
- "Hromadně zapne všechny volby zobrazení v plánu (odhad piloty, měřené body = všechny, PD bez piloty, hlavička, legenda a další). Je-li vše zapnuté, vypne je (měřené body = žádné).": "Turns on all plan display options at once (pile outline, survey points = all, unmatched design points, header, legend and others). If everything is on, it turns them off (survey points = none).",
- "Vrátí volby zobrazení v plánu na výchozí hodnoty (PD bez piloty, mřížka a legenda zapnuty; odhad piloty, duplicitní piloty, vypočtené středy, hlavička, měřená kružnice, popis bodů a průměry vypnuty; měřené body = žádné). Vrátí také velikost písma a šipek (100 %).": "Restores the plan display options to their defaults (unmatched design points, grid and legend on; pile outline, duplicate piles, calculated centres, header, fitted circle, point labels and diameters off; survey points = none). Also restores the text and arrow size (100 %).",
  "Zkratka Shift+P. Uloží PDF A3 s celým výkresem na jedné stránce (na šířku nebo na výšku podle tvaru plánu): drobný čitelný text a malé šipky, aby se vešlo co nejvíc informací. Nezávisí na aktuálním přiblížení; velikost písma lze změnit posuvníkem.": "Shortcut Shift+P. Saves an A3 PDF with the whole drawing on one page (landscape or portrait according to the shape of the plan): small legible text and small arrows to fit as much information as possible. It does not depend on the current zoom; the text size can be changed with the slider.",
  "Uloží výkres do DXF pro CAD (kružnice pilot, body a středy jako křížky – blok KRIZEK, odchylky a popisy ve vrstvách). Texty mají velikost podle posuvníku velikosti písma.": "Saves the drawing to DXF for CAD (pile circles, points and centres as crosses – block KRIZEK, deviations and labels on layers). Texts are sized according to the text size slider.",
  "Velikost popisků v plánu a v exportech (PDF, DXF). Dvojklik na posuvník vrátí výchozí velikost.": "Font size for labels in the plan, PDF and DXF. Double-click to restore the default.",
@@ -20352,9 +20392,6 @@ gmJobResume();
  "Které měřené body se v plánu zobrazí. Žádné: žádné body. Použité: jen body, ze kterých jsou středy vypočteny (fialové ×; vypnuté body v kroužku). Všechny: navíc i body, které nejsou součástí žádné kružnice ani středu piloty (oranžové ×; vypnuté piloty a body mimo kód ZSS/PIL také). Platí i pro PDF a DXF (vrstva BODY_mereno, u všech i BODY_nepouzito).": "Choose no survey points, used points only, or all points including unassigned or excluded points. Used points are purple crosses and unused points orange. Also used in PDF and DXF (BODY_mereno and BODY_nepouzito).",
  "Zobrazí / skryje u měřených bodů jejich čísla (popis vedle fialového křížku). Je dostupný jen při zobrazených měřených bodech (jinak je šedý). Platí i pro PDF a DXF (vrstva BODY_popis).": "Show point names beside survey crosses. Available when survey points are visible. Also used in PDF and DXF (BODY_popis).",
  "Zobrazí výšky Z měřených bodů v metrech na tři desetinná místa. Lze kombinovat s čísly bodů. Výchozí vypnuto; dostupné při zobrazených měřených bodech. Platí i pro PDF a DXF.": "Show survey point elevations in metres to three decimals. May be combined with point names. Off by default, available with visible survey points, including in PDF and DXF.",
- "Souřadnicová mřížka ve 2D a 3D, také v PDF. Popisy souřadnic ve 2D zůstanou. Ve 3D leží mřížka ve vodorovné pomocné rovině s uvedenou výškou Z.": "Show the coordinate grid in 2D, 3D and PDF. The 3D grid lies in a horizontal plane at the indicated Z.",
- "Zobrazí / skryje legendu pod rámem výkresu (barevné značky s popisky a poznámku o šipce). V legendě jsou jen prvky, které jsou v plánu zapnuté. Platí i pro PDF a DXF (vrstva LEGENDA).": "Show a legend below the drawing with symbols for visible items and an arrow note. Applies to PDF and DXF (LEGENDA).",
- "Zobrazí / skryje údaje o měření vpravo nahoře, poznámku o šipce vlevo dole a autora dole vpravo. Po odškrtnutí zůstane mimo rám jen nadpis vlevo nahoře. Výchozí vypnuto. Platí i pro PDF a DXF (vrstva HLAVICKA).": "Show survey information at the top right, the arrow note at the lower left and author at the lower right. With this off, the top-left title stays visible. Also applies to PDF and DXF (HLAVICKA).",
  "Zkratka F. Celý výkres: vrátí zobrazení tak, aby byly vidět všechny piloty (zruší přiblížení a posun).": "Shortcut F. Fit drawing: resets the view so that all piles are visible (clears zoom and pan).",
  "(uložení tabulky): podrobná tabulka pro Excel.": "(table export) writes a detailed table for Excel.",
  "a": "and",
@@ -21710,12 +21747,10 @@ gmJobResume();
  "Mezní odchylka ±": "Tolerance ±",
  ". Prázdné pole =": ". Leave the field empty for",
  "(výchozí 0 = bez hodnocení) obarví ΔZ podle absolutní hodnoty: do mezní odchylky zeleně, nad ní červeně, nad 150 % mezní odchylky i s podbarvenou buňkou.": " (default 0 = not evaluated) colours ΔZ by its absolute value: green within the limit, red above it, and a shaded cell above 150% of the limit.",
- "Zkratka Shift+P. PDF 2D A3: celý půdorys zobrazených modelů na jedné stránce podle voleb plánu (povrch, body, popisky, ΔZ, vrstevnice, legenda). Nezávisí na přiblížení; plán nemusí být otevřený.": "Shortcut Shift+P. PDF 2D A3: one page with the full plan of visible models, following plan settings for surface, points, labels, ΔZ, contours and legend. Zoom has no effect and the plan can be closed.",
  "DXF 2D: ověřené zobrazené modely v půdorysu (Z = 0), vrstvy TIN, body, popisky, hranice, povinné hrany a vrstevnice podle voleb plánu.": "DXF 2D: verified visible models in plan at Z = 0. Includes TIN, points, labels, boundaries, breaklines and contours as selected in the plan.",
  "DXF nebude použito pro tvorbu DMT.": "The DXF will not be used to build the DTM.",
  "Výkres neobsahuje viditelné prvky 3DFACE ani POINT, proto se načte pouze jako podklad – stejně jako projekt DXF v modulu ZSS pilot. Do TIN, kubatur, porovnání ani plochy ΔZ nevstupuje; zobrazí se šedě v plánu (volba Podklad DXF), v PDF a v DXF.": "The drawing contains no visible 3DFACE or POINT entities, so it is loaded only as an underlay – just like the DXF design in the Pile layout module. It is not used for the TIN, volumes, comparison or the ΔZ map; it is shown in grey in the plan (DXF underlay option), in PDF and in DXF.",
  "Podklad DXF": "DXF underlay",
- "Načtěte v sekci 2. Reference DXF bez prvků 3DFACE / POINT; načte se jako podklad.": "Load a DXF without 3DFACE / POINT entities in section 2. Reference; it is loaded as an underlay.",
  "Obnovit výchozí posun Z — 0 m. Původní výšky 3D podkladu zůstanou zachované.": "Reset Z offset to default — 0 m. Original heights of a 3D underlay are kept.",
  "DXF bez viditelných prvků 3DFACE a POINT (např. jen čáry, oblouky a texty výkresu) se v referenci nepoužije pro tvorbu DMT. Po varování se načte jako podklad – stejně jako projekt DXF v ZSS pilot: v importním okně zvolíte jednotky, souřadnicovou konvenci a referenční posun Z (ručně nebo tlačítkem Automaticky podle minima měření). Podklad se zobrazí šedě v plánu (volba Výkres → Podklad DXF), v PDF i v DXF a nevstupuje do TIN, kubatur ani porovnání. Kliknutím na název otevřete nastavení, × podklad odebere.": "A DXF without visible 3DFACE and POINT entities (e.g. only lines, arcs and texts of a drawing) is not used in the reference to build the DTM. After a warning it is loaded as an underlay – just like the DXF design in Pile layout: in the import window you choose units, coordinate convention and reference Z offset (manually or with Automatic, based on the survey minimum). The underlay is shown in grey in the plan (Drawing → DXF underlay), in PDF and in DXF, and is not used for the TIN, volumes or comparison. Click the name to open its settings; × removes the underlay.",
  "Podklad DXF není načtený. V sekci 2. Reference načtěte DXF bez prvků 3DFACE / POINT a potvrďte import.": "No DXF underlay is loaded. In section 2. Reference load a DXF without 3DFACE / POINT entities and confirm the import.",
@@ -21764,7 +21799,6 @@ gmJobResume();
  "změřeno ⟦0⟧ mm": "measured ⟦0⟧ mm",
  "Žádná odchylka není ručně opravená.": "No deviation is corrected manually.",
  "Body lze přidávat klikem jen ve 2D plánu. Vraťte pohled tlačítkem Půdorys nebo klávesou Home.": "Points can be added by clicking only in the 2D plan. Return with the Plan button or the Home key.",
- "Přidat bod: doplní měřený bod, který chybí v souborech měření. Zadává se klikem do plánu (odchylka se převezme z plochy TIN) nebo souřadnicemi Y, X a Z. Bod se zařadí do tabulky stejně jako bod z načteného souboru měření.": "Add point: adds a surveyed point that is missing from the survey files. Enter it by clicking in the plan (the deviation is taken from the TIN surface) or with Y, X and Z coordinates. The point is listed in the table just like a point from a loaded survey file.",
  "Klik do plánu přidá bod v místě kliknutí s odchylkou podle plochy (TIN), nebo zadejte Y, X a Z a stiskněte Enter. Bod se ihned uloží a promítne do tabulky, souhrnu, mapy i výstupů. Klik na přidaný bod ho vybere k úpravě. Názvy N1, N2…": "A click in the plan adds a point at the clicked position with the deviation from the surface (TIN), or enter Y, X and Z and press Enter. The point is saved immediately and included in the table, summary, map and outputs. Clicking an added point selects it for editing. Names N1, N2…",
  "(Upravit TIN ve skupině Nástroje plánu, zkratka E uvnitř editoru, pro všechny typy rovin): doplní měřený bod, který chybí v souborech měření. Klik do 2D plánu přidá bod v místě kliknutí a odchylku převezme z plochy (TIN): u vodorovné roviny dopočte Z, u svislé a obecné roviny polohu kolmo k rovině. Mimo plochu nebo v režimu latě se souřadnice jen předvyplní a doplníte je ručně. Bod lze zadat i souřadnicemi Y, X a Z (všechny jsou povinné). Body dostanou názvy N1, N2… a zařadí se do tabulky (s označením „přidaný“), souhrnu, robustní filtrace, mapy, vrstevnic, kubatur i výstupů stejně jako bod z načteného souboru měření. Klik na přidaný bod ho vybere k úpravě souřadnic, × v seznamu ho odebere. Zpět / Znovu (Ctrl+Z / Ctrl+Y) vrací kroky. Přidané body se ukládají v prohlížeči i v zakázce; Reset modulu a odebrání měření je smažou.": "(Edit TIN in the plan Tools group, shortcut E inside the editor, for all plane types): adds a surveyed point that is missing from the survey files. A click in the 2D plan adds a point at the clicked position and takes the deviation from the surface (TIN): for a horizontal plane it calculates Z, for vertical and general planes the position perpendicular to the plane. Outside the surface or in straightedge mode the coordinates are only prefilled and you complete them manually. The point can also be entered with Y, X and Z coordinates (all are required). Points are named N1, N2… and are included in the table (marked “added”), summary, robust filtering, map, contours, volumes and outputs just like a point from a loaded survey file. Clicking an added point selects it for editing its coordinates, × in the list removes it. Undo / Redo (Ctrl+Z / Ctrl+Y) revert steps. Added points are stored in the browser and in the project file; module Reset and removing the survey delete them.",
  "Ručně přidaný bod (Upravit TIN → Přidat bod)": "Manually added point (Edit TIN → Add point)",
@@ -21998,16 +22032,13 @@ gmJobResume();
  "Posouvá označení po řádcích tabulky (ZSS pilot, Rovinnost, ZSS SK)": "Moves the selection through table rows (ABS piles, Flatness, ABS vertical)",
  "Plán je k dispozici po načtení zaměřených bodů a projektového DXF.": "The plan is available after loading surveyed points and a DXF design.",
  "Otevře plán na celé obrazovce: půdorys zaměřených bodů se šipkami odchylek od projektu DXF (zeleně do mezní odchylky, červeně nad ní) na šedém podkladu výkresu. Klik na bod označí jeho řádek v tabulce a naopak. Zkratka V přepíná zobrazení.": "Opens the plan full screen: a floor plan of the surveyed points with arrows of the deviations from the DXF project (green up to the tolerance, red above it) on the grey drawing underlay. Clicking a point selects its table row and vice versa. Shortcut V switches the view.",
- "Vrátí výchozí volby plánu a velikost písma i šipek na 100 %.": "Restores the default plan options and sets font and arrow size to 100%.",
  "Zabalit záhlaví plánu: skryje písmo, šipky a zaškrtávací volby, plán se zvětší.": "Collapse the plan header: hides the font, arrows and check options; the plan gets larger.",
  "Rozbalit záhlaví plánu: zobrazí písmo, šipky a zaškrtávací volby.": "Expand the plan header: shows the font, arrows and check options.",
  "Velikost popisků v plánu (názvy bodů, odchylky, souřadnice os). Dvojklik na posuvník vrátí výchozí velikost.": "Size of the labels in the plan (point names, deviations, axis coordinates). Double-click the slider to restore the default size.",
  "Velikost šipek odchylek v plánu. Dvojklik na posuvník vrátí výchozí velikost.": "Size of the deviation arrows in the plan. Double-click the slider to restore the default size.",
- "Zaměřené body a popisky u nich": "Surveyed points and their labels",
  "Popíše šipky odchylkou v mm (bez znaménka, směr ukazuje šipka). Když není místo, popisek se vynechá (přiblížením se zobrazí další). Výchozí zapnuto.": "Labels the arrows with the deviation in mm (without sign; the arrow shows the direction). If there is no room, the label is omitted (zoom in to show more). On by default.",
  "Zobrazí oranžově i body, ke kterým se v DXF nenašel protějšek (roh, konec ani prvek s patou kolmice). Výchozí zapnuto.": "Also shows in orange the points for which no counterpart was found in the DXF (corner, end or element with a perpendicular foot). On by default.",
  "Bez protějšku": "Without counterpart",
- "Souřadnicová mřížka. Popisy souřadnic na okraji zůstanou. Výchozí zapnuto.": "Coordinate grid. The coordinate labels at the edge remain. On by default.",
  "Plán – F: celý výkres": "Plan – F: whole drawing",
  "Bod bez protějšku v DXF": "Point without a counterpart in the DXF",
  "Zaměření skutečného stavu svislých konstrukcí · 2D půdorys": "As-built survey of vertical structures · 2D floor plan",
