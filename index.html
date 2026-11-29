@@ -50,7 +50,7 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.631", APP_DATE="29. 11. 2026";
+<script>const APP_VERSION="1.639", APP_DATE="29. 11. 2026";
 const ZPRT_VER_K="geomat.report.version.v1";
 function zprtDark(){
   // Starší varianty se v Nastavení zobrazovaly jako Světlá.
@@ -888,7 +888,9 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:
 .measure-toggle[aria-pressed="true"]{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
 .measure-toggle[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--ac) 88%,#000)}
 .measure-panel{position:relative;flex:none;background:var(--card);border-top:1px solid var(--bd);padding:8px 48px 8px 14px;font-size:12px;max-height:32vh;overflow:auto}
-.measure-close{position:absolute;right:8px;top:6px;display:grid;place-items:center;width:28px;height:28px;min-width:28px;padding:0;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--mut);font-size:23px;line-height:1;cursor:pointer}.measure-close:hover{color:var(--fg);border-color:var(--bd);background:var(--bg)}.measure-close:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.measure-panel[hidden]{display:none}.measure-points{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.measure-points label{display:inline-flex;align-items:center;gap:5px;font-weight:600}#trModelParams .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;min-height:30px;color:var(--zc,var(--ac))}#trModelParams .tr-settings-head::-webkit-details-marker{display:none}.tr-settings-caption{display:inline-flex;align-items:center;gap:6px;min-width:0}.tr-settings-arrow{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}details:not([open])>.tr-settings-head .tr-settings-arrow{transform:rotate(-90deg)}#trModelParams .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin-left:auto}.tr-settings-reset .ic{width:18px;height:18px}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-head::-webkit-details-marker{display:none}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin:-7px 0 -7px auto}@media(pointer:coarse){:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px;margin-block:-12px}}/* 1.631: ↺ Body a výstup v ZSS SK, PaV, ZSS pilot a Rovinnosti jako v DMT; záporný okraj drží výšku nadpisu jako u sousedních skupin */@media(pointer:coarse){#trModelParams .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px}}.tr-domain{margin-top:9px}.tr-domain>summary{cursor:pointer;font-weight:600}.tr-domain .pf{align-items:center;margin-top:7px}.tr-domain .pf>label{display:flex;align-items:center;gap:6px}.tr-domain .tr-check-row{gap:8px}.tr-domain .tr-check-row>span:last-child{flex:none}#tpDomainPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid var(--ac)}#tpDomainPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpDomainPanel[hidden],#tpBreakPanel[hidden],#trBreakOptions[hidden],#trBreakChordRow[hidden]{display:none}#tpBreakPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid #7c3aed}#tpBreakPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpBreakName,#tpBreakSearch{height:30px;box-sizing:border-box;width:150px;max-width:30vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}#tpBreakList{max-height:160px;overflow:auto}#trBreakChord{width:8em}#trBreakChordRow{margin:8px 0}#trBreakCoordWarn .coord-warning-title{color:var(--red);display:flex;gap:6px}#tpDomainY,#tpDomainX{box-sizing:border-box;width:9.5em;max-width:32vw;height:30px;padding:3px 6px}#tpDomainList{max-height:160px;overflow:auto}#tpDomainPanel .measure-points label:has(input[type="checkbox"]){font-size:12px;font-weight:400}#tpMeasureSearch{height:30px;width:155px;max-width:32vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}.measure-points select{height:30px;width:155px;max-width:32vw;padding:3px 6px}.measure-points button{height:30px;padding:3px 9px}.measure-points [role="status"]{color:var(--mut);font-size:12px}.measure-values{display:flex;align-items:center;gap:9px 22px;flex-wrap:wrap;margin-top:5px}.measure-values:empty{display:none}.measure-values>span:not(.measure-details){display:flex;gap:7px;align-items:baseline}.measure-values small{color:var(--mut)}.measure-values b{font-variant-numeric:tabular-nums;color:var(--fg)}.measure-details{color:var(--mut);font-variant-numeric:tabular-nums}
+.measure-close{position:absolute;right:8px;top:6px;display:grid;place-items:center;width:28px;height:28px;min-width:28px;padding:0;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--mut);font-size:23px;line-height:1;cursor:pointer}.measure-close:hover{color:var(--fg);border-color:var(--bd);background:var(--bg)}.measure-close:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.measure-panel[hidden]{display:none}.measure-points{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.measure-points label{display:inline-flex;align-items:center;gap:5px;font-weight:600}#trModelParams .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;min-height:30px;color:var(--zc,var(--ac))}#trModelParams .tr-settings-head::-webkit-details-marker{display:none}.tr-settings-caption{display:inline-flex;align-items:center;gap:6px;min-width:0}.tr-settings-arrow{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}details:not([open])>.tr-settings-head .tr-settings-arrow{transform:rotate(-90deg)}#trModelParams .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin-left:auto}.tr-settings-reset .ic{width:18px;height:18px}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-head::-webkit-details-marker{display:none}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin:-7px 0 -7px auto}@media(pointer:coarse){:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px;margin-block:-12px}}/* 1.632: PaV – v Nastavení přibyl Kódovník (přehled vrstev, barev, čar a kódů; kresba linií podle kódů zatím nepřibyla) */
+/* 1.631: ↺ Body a výstup v ZSS SK, PaV, ZSS pilot a Rovinnosti jako v DMT; záporný okraj drží výšku nadpisu jako u sousedních skupin */@media(pointer:coarse){#trModelParams .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px}}.tr-domain{margin-top:9px}.tr-domain>summary{cursor:pointer;font-weight:600}.tr-domain .pf{align-items:center;margin-top:7px}.tr-domain .pf>label{display:flex;align-items:center;gap:6px}.tr-domain .tr-check-row{gap:8px}.tr-domain .tr-check-row>span:last-child{flex:none}#tpDomainPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid var(--ac)}#tpDomainPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpDomainPanel[hidden],#tpBreakPanel[hidden],#trBreakOptions[hidden],#trBreakChordRow[hidden]{display:none}#tpBreakPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid #7c3aed}#tpBreakPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpBreakName,#tpBreakSearch{height:30px;box-sizing:border-box;width:150px;max-width:30vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}#tpBreakList{max-height:160px;overflow:auto}#trBreakChord{width:8em}#trBreakChordRow{margin:8px 0}#trBreakCoordWarn .coord-warning-title{color:var(--red);display:flex;gap:6px}#tpDomainY,#tpDomainX{box-sizing:border-box;width:9.5em;max-width:32vw;height:30px;padding:3px 6px}#tpDomainList{max-height:160px;overflow:auto}#tpDomainPanel .measure-points label:has(input[type="checkbox"]){font-size:12px;font-weight:400}#tpMeasureSearch{height:30px;width:155px;max-width:32vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}.measure-points select{height:30px;width:155px;max-width:32vw;padding:3px 6px}.measure-points button{height:30px;padding:3px 9px}.measure-points [role="status"]{color:var(--mut);font-size:12px}.measure-values{display:flex;align-items:center;gap:9px 22px;flex-wrap:wrap;margin-top:5px}.measure-values:empty{display:none}.measure-values>span:not(.measure-details){display:flex;gap:7px;align-items:baseline}.measure-values small{color:var(--mut)}.measure-values b{font-variant-numeric:tabular-nums;color:var(--fg)}.measure-details{color:var(--mut);font-variant-numeric:tabular-nums}
+#pavKodTab .pav-generated-code{color:var(--grn)}
 .measure-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
 @media(max-width:600px){.measure-panel{padding:6px 44px 6px 8px}#trModelParams .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;min-height:30px;color:var(--zc,var(--ac))}#trModelParams .tr-settings-head::-webkit-details-marker{display:none}.tr-settings-caption{display:inline-flex;align-items:center;gap:6px;min-width:0}.tr-settings-arrow{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}details:not([open])>.tr-settings-head .tr-settings-arrow{transform:rotate(-90deg)}#trModelParams .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin-left:auto}.tr-settings-reset .ic{width:18px;height:18px}@media(pointer:coarse){#trModelParams .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px}}.tr-domain{margin-top:9px}.tr-domain>summary{cursor:pointer;font-weight:600}.tr-domain .pf{align-items:center;margin-top:7px}.tr-domain .pf>label{display:flex;align-items:center;gap:6px}.tr-domain .tr-check-row{gap:8px}.tr-domain .tr-check-row>span:last-child{flex:none}#tpDomainPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid var(--ac)}#tpDomainPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpDomainPanel[hidden],#tpBreakPanel[hidden],#trBreakOptions[hidden],#trBreakChordRow[hidden]{display:none}#tpBreakPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid #7c3aed}#tpBreakPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpBreakName,#tpBreakSearch{height:30px;box-sizing:border-box;width:150px;max-width:30vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}#tpBreakList{max-height:160px;overflow:auto}#trBreakChord{width:8em}#trBreakChordRow{margin:8px 0}#trBreakCoordWarn .coord-warning-title{color:var(--red);display:flex;gap:6px}#tpDomainY,#tpDomainX{box-sizing:border-box;width:9.5em;max-width:32vw;height:30px;padding:3px 6px}#tpDomainList{max-height:160px;overflow:auto}#tpDomainPanel .measure-points label:has(input[type="checkbox"]){font-size:12px;font-weight:400}#tpMeasureSearch{height:30px;width:155px;max-width:32vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}.measure-points select{width:115px}.measure-values{gap:5px 12px}}
 
@@ -1983,6 +1985,19 @@ body.mpav :is(#gm,#rgm,#tpm){display:none!important}
     <div class="fld fsep"><label title="CSV s desetinnou čárkou. Zapnuto: čísla v uloženém CSV mají desetinnou čárku (vhodné pro český Excel). Vypnuto: desetinná tečka."><input type="checkbox" id="pavcomma" checked> CSV s des. čárkou</label><small class="hp">CSV i kopírování do schránky; vypnuto = desetinná tečka</small></div>
   </div>
 </details>
+  <details class="pg grp" id="pavKodGrp"><summary class="tr-settings-head"><span class="tr-settings-caption">Kódovník</span></summary><!-- 1.632: kódovník PaV – zatím jen přehled (kresba linií podle kódů přibude) -->
+  <div class="pf"><div class="fld" style="flex:1 1 100%;overflow:auto">
+  <ul style="margin:0 0 6px;padding-left:18px;font-size:12.5px;color:var(--mut)">
+  <li>Číslo na konci kódu (O2, DH2): vrstva podle kódu bez čísla, do čáry se spojují body se stejným celým kódem (O2 je samostatná čára).</li>
+  <li>Podtržítko (PL_RZ, D_BV): základní kód je část před podtržítkem (PL, D).</li>
+  <li>Kód T: bod s výškou, kreslí se jen do vrstev GKNR_00 až GKNR_03.</li>
+  <li>KR je vždy křoví měřené jedním bodem (blok), KRO křoví měřené obvodem (body se spojí do čáry).</li>
+  <li>DNAD je samostatný kód (ne varianta D), kreslí se do vrstvy GKNR_budova_nad.</li>
+  <li>Automatické bodové značky: ST, ZN, SL, VP, SP, SV, SVO, SK, SH, VO a HYP. Značky se vkládají v pevné orientaci.</li>
+  <li>Mimo kódovník zůstávají vrstevnice, rozpiska, rámeček, katastrální mapa, ADJUST, 0 a Defpoints.</li>
+  </ul>
+  <table style="width:100%;border-collapse:collapse;font-size:12.5px" id="pavKodTab"><thead><tr><th style="text-align:left">Vzor</th><th style="text-align:left">GeoMAT</th><th style="text-align:left">Barva / čára / tloušťka</th><th style="text-align:left">Kód</th></tr></thead><tbody><tr><th colspan="4" style="text-align:left;color:var(--ac);padding-top:8px">Body (kód T se kreslí jen sem)</th></tr><tr><td>61_bod</td><td>GKNR_00_bod</td><td>7</td><td>–</td></tr><tr><td>62_bod_cislo</td><td>GKNR_01_bod</td><td>3</td><td>–</td></tr><tr><td>63_bod_vyska</td><td>GKNR_02_vyska</td><td>22</td><td>–</td></tr><tr><td>64_bod_kod</td><td>GKNR_03_kod</td><td>4</td><td>–</td></tr><tr><th colspan="4" style="text-align:left;color:var(--ac);padding-top:8px">Polohopis</th></tr><tr><td>budova</td><td>GKNR_budova</td><td>5 / plná / 0,50</td><td>D, D_BV</td></tr><tr><td>budova nadzemní část</td><td>GKNR_budova_nad</td><td>5 / DASHDOT (čerchovaná) / tenká</td><td>DNAD (převis, přístřešek)</td></tr><tr><td>zed</td><td>GKNR_zed</td><td>1 / plná / 0,30</td><td>ZD, PRI (prefabrikovaná rozvodná skříň)</td></tr><tr><td>plot</td><td>GKNR_plot</td><td>92 / plná / 0,30</td><td>PL, PL_RZ</td></tr><tr><td>obrubnik</td><td>GKNR_obrubnik</td><td>6 / plná</td><td>O, SN (snížený nájezd u obruby)</td></tr><tr><td>asfalt</td><td>GKNR_asfalt</td><td>7 / plná</td><td>A</td></tr><tr><td>dlazba</td><td>GKNR_dlazba</td><td>7 / plná</td><td>DL</td></tr><tr><td>beton</td><td>GKNR_beton</td><td>6 / plná</td><td>B</td></tr><tr><td>vjezd</td><td>GKNR_vjezd</td><td>2 / plná / 0,30</td><td>VJ</td></tr><tr><td>schody</td><td>GKNR_schody</td><td>7 / plná</td><td>SCH</td></tr><tr><td>zlab</td><td>GKNR_zlab</td><td>54 / DASHED</td><td>ZL</td></tr><tr><td>terenni_hrana</td><td>GKNR_terenni_hrana</td><td>44 / plná</td><td>DH, HH, DHH</td></tr><tr><td>krovi</td><td>GKNR_krovi</td><td>40 / blok (KR), plná (KRO)</td><td>KR (křoví jedním bodem, blok), KRO (křoví obvodem, čára), ZH, ZAH (záhon)</td></tr><tr><td>stromy</td><td>GKNR_strom</td><td>3 / blok 313</td><td><span class="pav-generated-code">ST</span></td></tr><tr><td>kovové prvky</td><td>GKNR_drobne_prvky</td><td>20</td><td>KOS (koš), <span class="pav-generated-code">SL</span> (sloup), BB (billboard)</td></tr><tr><td>dopravní značky</td><td>GKNR_drobne_prvky</td><td>20 / blok 527</td><td><span class="pav-generated-code">ZN</span></td></tr><tr><td>popisky</td><td>GKNR_popisky</td><td>7</td><td>–</td></tr><tr><td>popisky (legenda)</td><td>GKNR_legenda</td><td>7</td><td>–</td></tr><tr><th colspan="4" style="text-align:left;color:var(--ac);padding-top:8px">Inženýrské sítě</th></tr><tr><td>VODA</td><td>GKNR_IS_vodovod</td><td>122</td><td>HUV: hlavní uzávěr vodovodu; <span class="pav-generated-code">HYP</span>: hydrant podzemní; HYN: hydrant nadzemní; <span class="pav-generated-code">SV</span>: šoupě voda</td></tr><tr><td>PLYN</td><td>GKNR_IS_plyn</td><td>2</td><td>HUP: hlavní uzávěr plynu; <span class="pav-generated-code">SP</span>: šoupě plyn</td></tr><tr><td>KANALIZACE</td><td>GKNR_IS_kanalizace</td><td>44</td><td><span class="pav-generated-code">SK</span>: šachta kulatá (poklop); <span class="pav-generated-code">SH</span>: šachta hranatá (poklop); <span class="pav-generated-code">VP</span>: vpusť; POKL: poklop; <span class="pav-generated-code">SVO</span>: svod dešťové vody ze střechy</td></tr><tr><td>ELEKTRIKA</td><td>GKNR_IS_elektro</td><td>202</td><td>E: elektrická skříň</td></tr><tr><td>ELEKTRIKA_veřejné osvětlení</td><td>GKNR_IS_verejne_osvetleni</td><td>190</td><td><span class="pav-generated-code">VO</span></td></tr></tbody></table></div></div>
+</details>
   <div class="fld"><button type="button" id="pavfoldb" class="wi io" aria-label="Zabalit všechna nastavení" aria-controls="pavparams" aria-expanded="true" title="Zabalit všechna nastavení"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" id="pavpdef" aria-label="Výchozí hodnoty" class="wi io" title="Nastavení už je na výchozích hodnotách (formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, rozsah názvů 1 až 3999, CSV s des. čárkou), není co vracet."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 </div></div></section>
 <section class="xzone zexp" id="pavxzone" aria-labelledby="pavExportTitle"><div class="zh"><span class="znum" title="4. Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg></span><h2 class="zt" id="pavExportTitle">Export</h2></div><div class="xacts"><button class="wi xpri" type="button" id="pavxprt" disabled title="Zkratka Shift+R. Protokol obsahuje úvodní stranu, tabulku výsledků a půdorys A3."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Protokol</button><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmpdf" title="PDF plán: PDF 2D s celým půdorysem, případně PDF 3D s aktuálním pohledem plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg><span>PDF plán</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmpdf" role="menu" hidden><button type="button" class="wi" id="pavxpdf" disabled title="Zkratka Shift+P. Uloží celý půdorys na jednu stránku PDF ve zvoleném formátu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" id="pavPdfPaperCaption">A3</small></button><button type="button" class="wi" id="pavxpdf3" disabled title="Uloží prostorový pohled na celý model na jednu stránku PDF A3 v orientaci podle plánu. Tlačítko je dostupné ve 3D."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D<small class="xsub">celý model</small></button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmdxf" title="DXF: výkres pro CAD v půdorysu (DXF 2D) nebo se skutečnými výškami (DXF 3D)."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"></path></svg><span>DXF</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmdxf" role="menu" hidden><button type="button" class="wi" id="pavxdxf" disabled title="Uloží půdorys v metrech. CAD X = −Y, CAD Y = −X, CAD Z = 0."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button><button type="button" class="wi" id="pavxdxf3" disabled title="Uloží prostorový výkres v metrech. CAD X = −Y, CAD Y = −X, CAD Z = výška bodu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmdata" title="Data: textové soubory STX, CSV a výsledky DOCX."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><span>Data</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmdata" role="menu" hidden><button class="wi" id="pavxstx" disabled title="Zkratka Shift+T. Uloží zaškrtnuté body podle filtru v zobrazeném pořadí do STX (název, Y, X, Z a kód)."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg>STX</button><button class="wi" id="pavxcsv" disabled title="Zkratka Shift+C. Uloží zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí jako CSV pro Excel (oddělovač středník, název podle načteného souboru s příponou _pav.csv). Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení, skupina Body a výstup."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"></path><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"></path></svg>CSV</button><button type="button" class="wi" id="pavxdocx" disabled title="Uloží zaškrtnuté body podle filtru v zobrazeném pořadí do editovatelného dokumentu DOCX."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"></path><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"></path></svg>DOCX</button></div></div></div></section>
@@ -2016,6 +2031,7 @@ body.mpav :is(#gm,#rgm,#tpm){display:none!important}
     <label><input type="checkbox" id="pvnm" checked> Názvy</label>
     <label><input type="checkbox" id="pvheight" checked> Výšky</label>
     <label><input type="checkbox" id="pvcode" checked> Kódy</label>
+    <label><input type="checkbox" id="pvsymbols" checked> Bodové značky</label>
     </span></div>
     <div class="plan-opt-group" id="pvdrawing" data-plan-drawing="pv" data-grid="pvgr" data-legend="pvll" data-header="pvhd" data-logo="pvlogo"></div>
     </span></span>
@@ -2644,8 +2660,8 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <ul><li>1. Zaměřené body: načtení souborů STX, TXT a CSV s názvem bodu, Y, X, Z a volitelným kódem. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst měření.</li>
 <li>2. Podklad: nepovinné výkresy DXF, například katastrální mapa. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst podklad.</li>
 <li>3. Nastavení: skupina Body a výstup. Formát PDF 2D (A4 až A0), přesnost souřadnic Y, X a Z cm nebo mm (apriorně cm; v cm se hodnoty zaokrouhlí, v mm se doplní nuly), výška textu v DXF (apriorně 0,25 m), volba Všechny body, vlastní kódy a předpony názvů, rozsah názvů s apriorními hranicemi 1 až 3999, hranice včetně, a CSV s desetinnou čárkou. Kódy i rozsah rozhodují, které body se zobrazí v tabulce a v plánu. Hranice potvrdí Enter nebo opuštění pole, prázdné pole mez neomezuje a obě prázdná pole filtr vypnou. Nastavení i zabalení sekce (šipka vpravo) se pamatují v prohlížeči a ukládají se do zakázky. Výchozí hodnoty (tlačítko vpravo) vrátí A3, cm, 0,25 m, všechny body, rozsah 1 až 3999 a CSV s des. čárkou a smažou vlastní kódy; jsou zašedlé, když není co vracet. Samotnou skupinu Body a výstup vrátí na výchozí hodnoty tlačítko ↺ v jejím záhlaví; ostatní nastavení nezmění a je zašedlé, když není co vracet.</li>
-<li>4. Export: Protokol (Shift+R) obsahuje úvodní stranu s údaji z okna protokolu, seznam souřadnic zaškrtnutých bodů podle filtru s přesností souřadnic z Nastavení a půdorys A3. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Kresba linií podle liniových kódů a kódovník přibudou v dalších verzích.</li>
-<li>5. Výsledky: tabulka bodů, které vyhovují výběru kódů a rozsahu názvů z Nastavení, v pořadí ze souborů, se sloupci pořadí, číslo bodu, Y, X, Z, kód a poznámka. Kliknutím na záhlaví sloupec seřadíte vzestupně, dalším kliknutím sestupně a třetím se vrátíte k původnímu pořadí; body bez hodnoty jsou na konci. Poznámka upozorní na zdrojový soubor při více načtených souborech, duplicitní název, shodnou polohu do 1 mm a chybějící kód. Zaškrtávátkem v prvním sloupci bod vyřadíte: zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF; zaškrtávátko v záhlaví zaškrtne nebo odškrtne všechny body. Filtr bodů v záhlaví zobrazí jen body s kódem, jen body bez kódu, jen duplicitní názvy nebo jen shodnou polohu; u každé volby je počet bodů a platí i pro kopírování do schránky a CSV, plán, PDF ani DXF neovlivní. Hledání v záhlaví zvýrazní nalezené, Enter nebo Tab přejde na další nález, Shift+Enter nebo Shift+Tab na předchozí a Esc hledání smaže. Tlačítko Obnovit výchozí výběr znovu zaškrtne odškrtnuté body, vrátí filtr na všechny body a zruší řazení i hledání, tlačítko Kopírovat do schránky zkopíruje zaškrtnuté body zobrazené tabulky pro vložení do Excelu. Z hlavičky lze otevřít rozdělené zobrazení nebo plán ve 2D a 3D s volitelným podkladem DXF. Klik na bod v plánu označí jeho řádek v tabulce a naopak, šipky ↑ ↓ posouvají označení po řádcích a najetí myší na bod ukáže jeho číslo, kód a souřadnice. Pod tabulkou je souhrn počtu zaškrtnutých bodů a jejich počtů podle kódů (bez ohledu na filtr) a legenda značek plánu.</li>
+<li>4. Export: Protokol (Shift+R) obsahuje úvodní stranu s údaji z okna protokolu, seznam souřadnic zaškrtnutých bodů podle filtru s přesností souřadnic z Nastavení a půdorys A3 se stejnými body. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Kresba linií podle liniových kódů a kódovník přibudou v dalších verzích.</li>
+<li>5. Výsledky: tabulka bodů, které vyhovují výběru kódů a rozsahu názvů z Nastavení, v pořadí ze souborů, se sloupci pořadí, číslo bodu, Y, X, Z, kód a poznámka. Kliknutím na záhlaví sloupec seřadíte vzestupně, dalším kliknutím sestupně a třetím se vrátíte k původnímu pořadí; body bez hodnoty jsou na konci. Poznámka upozorní na zdrojový soubor při více načtených souborech, duplicitní název, shodnou polohu do 1 mm a chybějící kód. Zaškrtávátkem v prvním sloupci bod vyřadíte: zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF; zaškrtávátko v záhlaví zaškrtne nebo odškrtne všechny body. Filtr bodů v záhlaví zobrazí jen body s kódem, jen body bez kódu, jen duplicitní názvy nebo jen shodnou polohu; u každé volby je počet bodů a platí pro kopírování do schránky, export dat i pro tabulku a půdorys v protokolu. Samostatný plán a jeho exporty PDF a DXF mají vlastní výběr bodů. Hledání v záhlaví zvýrazní nalezené, Enter nebo Tab přejde na další nález, Shift+Enter nebo Shift+Tab na předchozí a Esc hledání smaže. Tlačítko Obnovit výchozí výběr znovu zaškrtne odškrtnuté body, vrátí filtr na všechny body a zruší řazení i hledání, tlačítko Kopírovat do schránky zkopíruje zaškrtnuté body zobrazené tabulky pro vložení do Excelu. Z hlavičky lze otevřít rozdělené zobrazení nebo plán ve 2D a 3D s volitelným podkladem DXF. Klik na bod v plánu označí jeho řádek v tabulce a naopak, šipky ↑ ↓ posouvají označení po řádcích a najetí myší na bod ukáže jeho číslo, kód a souřadnice. Pod tabulkou je souhrn počtu zaškrtnutých bodů a jejich počtů podle kódů (bez ohledu na filtr) a legenda značek plánu.</li>
 <li>6. Plán: popisky bodů mají barvy vrstev DXF – číslo bodu zeleně (GKNR_01_bod), výška Z červenohnědě (GKNR_02_vyska) a kód tyrkysově (GKNR_03_kod); v plánu a PDF jsou zelená a tyrkysová ztmavené, aby byly na bílém pozadí dobře čitelné, DXF má původní barvy vrstev. Volby Názvy, Výšky a Kódy ve skupině Body a popisky jsou výchozí zapnuté. Nabídka Upravit ve skupině Nástroje plánu nabízí Přidat bod, Opravit výšku a Opravit polohu; úpravy jsou možné jen ve 2D půdorysu. Přidat bod: klik do plánu přidá bod v místě kliknutí, nebo zadejte číslo, Y, X, volitelně Z a kód a stiskněte Enter. Číslo se předvyplní dalším volným číslem, musí být jedinečné; přidaný bod se zařadí na konec tabulky s poznámkou přidaný bod. Klik na přidaný bod ho vybere k úpravě, × v seznamu ho odebere. Opravit výšku: klik na bod v plánu nebo na řádek tabulky bod vybere, zadejte novou výšku Z a stiskněte Enter. Opravit polohu: po výběru bodu klikněte do plánu na novou polohu, nebo zadejte Y a X a stiskněte Enter. Opravené hodnoty se zaokrouhlí na milimetry, bod má v tabulce poznámku opravená výška nebo opravená poloha a tlačítko Původní hodnota vrátí hodnotu ze souboru měření. Popisky se neposouvají: jsou vztažené k bodu stejně jako v DXF, takže se s opraveným bodem posunou. Úpravy jdou do tabulky, plánu, protokolu i všech exportů, jsou v logu a ukládají se s nastavením modulu i do zakázky. Na obrazovce jsou při otevřeném nástroji přidané body označené oranžovým trojúhelníkem, opravené výšky oranžovým kroužkem a opravené polohy čárkovanou spojnicí od původní polohy. Zpět (Ctrl+Z) a Znovu (Ctrl+Y) platí po dobu otevřeného nástroje, Escape nástroj zavře.</li></ul>
 <h3>Ukládání a reset</h3>
 <p>Reset (koš vpravo nahoře) po potvrzení smaže vše uložené v modulu PaV. Ostatní moduly ani přihlášení se nezmění. Generální reset na úvodní stránce smaže data všech modulů.</p>
@@ -2766,7 +2782,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <li><b>Posun podle PD</b>: po zadání dvou různých bodů lze rovinu rovnoběžně posunout podle minima, maxima, průměru nebo mediánu kolmých odchylek všech načtených PD. Výšky PD nejsou potřeba. Min posune rovinu na nejmenší kolmou souřadnici PD, max na největší; průměr vynuluje průměrnou odchylku PD, medián jejich medián. Výběr statistiky provede posun ihned; nabídka se pak vrátí na „Vybrat…“, takže lze znovu vybrat i stejnou statistiku. Oba definiční body dostanou stejný kolmý posun; nové zadání se uloží. Další změny PD rovinu automaticky neposouvají.</li>
 <li>Fungují tabulka, řazení, filtry, zaškrtávání, jednotky, přesnost a statistiky. Definice se pamatuje po obnovení stránky. Krátká základna vůči rozsahu měření vyvolá upozornění.</li>
 <li><b>Pohled na stěnu</b>: zobrazí se z kladné strany roviny; staničení s roste doprava a výška Z nahoru. Barvy a popisky ukazují kolmou odchylku d. Kolečko přibližuje kolem kurzoru, tažení posouvá, F vrátí celý výkres. V přepíná tabulku, rozdělenou obrazovku a celý pohled. Kliknutí propojuje bod s tabulkou; šipky mění výběr. Názvy, výšky, odchylky, značky, písmo, mřížka a legenda jsou nastavitelné. Osy mají stejné měřítko, Y, X, Z se nemění. Ve 2D plánu i PDF je dole měřítková lišta v metrech, která se přizpůsobuje přiblížení; platí také pro půdorys vodorovné plochy. Mřížku lze zapnout samostatně ve 2D i 3D, ve 3D také při skryté výplni referenční roviny.</li>
-<li><b>Sklon a odklon zaměřené plochy</b>: pod souhrnem se zobrazuje výsledek ortogonálního vyrovnání roviny ze všech zaškrtnutých bodů, se stejnou vahou a ze skutečných Y, X, Z. Filtr tabulky ani režim latě rozsah výpočtu nemění; vyřazené body se nepoužijí, ručně vrácené ano. U vodorovné plochy je sklon v mm/m a stupních a směr největšího stoupání od osy −X směrem k −Y (0° = −X, 90° = −Y, 180° = +X, 270° = +Y); nejde o zeměpisný azimut a neuplatňuje se meridiánová konvergence. U svislé plochy je odklon od svislice, jeho směr k +d / −d a samostatné natočení vůči stopě 1 → 2; kladné natočení stáčí stopu ve směru 1 → 2 ke straně +d. Jde o informaci o celkovém náklonu; zadaná rovina, odchylky, mezní odchylka a kubatury se nemění. Údaje jsou také v PDF 2D, PDF 3D a záhlaví CSV / kopírované tabulky; u exportů je uvedeno, že platí pro všechny zaškrtnuté body bez ohledu na filtr. Je potřeba alespoň 3 plošně rozmístěné body; téměř přímkové nebo prostorově nejednoznačné soubory se označí jako nespolehlivé. U vodorovné plochy bez sklonu se směr stoupání neurčuje.</li>
+<li><b>Sklon a odklon zaměřené plochy</b>: pod souhrnem se zobrazuje výsledek ortogonálního vyrovnání roviny ze všech zaškrtnutých bodů, se stejnou vahou a ze skutečných Y, X, Z. Filtr tabulky ani režim latě rozsah výpočtu nemění; vyřazené body se nepoužijí, ručně vrácené ano. U vodorovné plochy je sklon v mm/m a stupních a směr největšího stoupání od osy −X směrem k −Y (0° = −X, 90° = −Y, 180° = +X, 270° = +Y); nejde o zeměpisný azimut a neuplatňuje se meridiánová konvergence. U svislé plochy je odklon od svislice, jeho směr k +d / −d a samostatné natočení vůči stopě 1 → 2; kladné natočení stáčí stopu ve směru 1 → 2 ke straně +d. Jde o informaci o celkovém náklonu; zadaná rovina, odchylky, mezní odchylka a kubatury se nemění. Údaje jsou také v PDF 2D, PDF 3D a záhlaví CSV / kopírované tabulky; platí pro všechny zaškrtnuté body bez ohledu na filtr. Je potřeba alespoň 3 plošně rozmístěné body; téměř přímkové nebo prostorově nejednoznačné soubory se označí jako nespolehlivé. U vodorovné plochy bez sklonu se směr stoupání neurčuje.</li>
 <li><b>RMS od vyrovnané roviny</b>: odmocnina průměru čtverců kolmých vzdáleností všech použitých bodů od ortogonálně vyrovnané roviny, tedy √(Σd²/n). Má stejné jednotky a zobrazenou přesnost jako odchylky. Ukazuje, jak těsně body přiléhají k jedné rovině; nevyjadřuje přesnost měření a nenahrazuje kontrolu vůči zadané rovině ani vyhodnocení latí. Filtr tabulky výsledek nemění. Je v souhrnu, CSV / schránce a PDF 2D i 3D. Při neurčitelné vyrovnané rovině se RMS neuvádí.</li>
 <li><b>Opakovatelnost TIN</b>: před triangulací se body seřadí stálým pravidlem. Pokud čtyři body připouštějí obě úhlopříčky (leží na společné kružnici v mezích strojového zaokrouhlení), přednost dostane úhlopříčka podle stálého pořadí názvů bodů, nikoli pořadí řádků v souboru. Shodné názvy mají doplňkové řazení podle souřadnic. Souřadnice ani odchylky se nepřepisují. Téměř nulové okrajové trojúhelníky vzniklé pouze zaokrouhlením se vynechají. Stejné pravidlo používají mapa, vrstevnice, vyhlazení, kubatury i výstupy. U pravidelných sítí může mít volba úhlopříčky vliv na interpolovanou plochu; cílem pravidla je opakovatelné geometrické řešení.</li>
 <li><b>Lať na stěně</b>: výpočet probíhá v pohledu (s, Z) a výškovou veličinou je kolmá odchylka d. h je rozdíl d bodu a interpolované odchylky spojnice konců latě. Zůstávají délka, min. rozpětí, pás, mezní odchylka a varianty ± / jen prohlubeň. Mezní odchylka stěny je uživatelská; podlahové kategorie se pro ni nepoužívají. Vybráním bodu s latí se rozhodující spojnice vyznačí v pohledu.</li>
@@ -4707,7 +4723,7 @@ function projectCADZBind(){const input=$('cadZOffset');
 function projectCADAutoSource(module){
  if(module==='zss')return allRows.filter(p=>!p.invalid&&!skip.has(p.first)&&Number.isFinite(p.z)).map(p=>p.z);
  if(module==='zsssk')return ZK.pts.filter(p=>Number.isFinite(p.z)).map(p=>p.z);   // 1.519: ZSS SK – všechny načtené měřené body s výškou
- if(module==='pav')return PAV.pts.map(p=>p.z);
+ if(module==='pav')return pavPts().map(p=>p.z).filter(Number.isFinite);
  const source=rvFixApply(rvMeasPoints());
  if(RV.defOk){const keys=new Set(source.map(rvKey));return RV.rows.filter(r=>keys.has(r.key)&&r.use&&Number.isFinite(r.z)).map(r=>r.z);}
  if(RV.plane!=='h')throw Error(gmPreviewText("Pro automatické umístění nejprve zadejte platnou rovinu, aby bylo možné vyřadit odlehlé body."));
@@ -4741,7 +4757,7 @@ function projectCADAutoInfo(){
 }
 function projectCADAutoAvailability(){
  const button=$('cadZAuto');if(!CAD_DIALOG){button.disabled=true;return;}
- const module=CAD_DIALOG.module,hasPoints=module==='zss'?allRows.some(p=>!p.invalid&&!skip.has(p.first)&&Number.isFinite(p.z)):module==='zsssk'?ZK.pts.some(p=>Number.isFinite(p.z)):module==='pav'?PAV.pts.some(p=>Number.isFinite(p.z)):rvMeasPoints().some(p=>Number.isFinite(p.z)&&!RV.off.has(rvKey(p))),needsPlane=module==='rv'&&RV.plane!=='h'&&!RV.defOk;
+ const module=CAD_DIALOG.module,hasPoints=module==='zss'?allRows.some(p=>!p.invalid&&!skip.has(p.first)&&Number.isFinite(p.z)):module==='zsssk'?ZK.pts.some(p=>Number.isFinite(p.z)):module==='pav'?projectCADAutoSource(module).length>0:rvMeasPoints().some(p=>Number.isFinite(p.z)&&!RV.off.has(rvKey(p))),needsPlane=module==='rv'&&RV.plane!=='h'&&!RV.defOk;
  button.disabled=!hasPoints||needsPlane;button.title=needsPlane?gmPreviewText("Nejprve zadejte platnou rovinu pro filtraci odlehlých bodů."):!hasPoints?gmPreviewText("Nejsou k dispozici použité měřené body s výškou."):gmPreviewText("2D: umístit do minima použitých měřených bodů. 3D: posunout medián výšek geometrie DXF do minima měření. Odškrtnuté a automaticky vyřazené body se nepoužijí.");
 }
 function projectCADAutoPlace(){
@@ -8327,7 +8343,7 @@ try{const saved=JSON.parse(localStorage.getItem(FK_RVC)||'null');if(saved&&saved
 function rvCodeMatches(p){const code=String(p.code||'').trim().toUpperCase(),id=String(p.id||'').toUpperCase();return RV_FIXED_CODES.concat(RV_CODE.codes).some(c=>code===c||id.startsWith(c));}
 function rvCodePoints(){if(RV_CODE.all&&!gmNameRangeActive('rv'))return RV.pts;const version=GM_NAME_RANGES.rv.version;if(RV_CODE.source!==RV.pts||!RV_CODE.selected||RV_CODE.rangeVersion!==version||RV_CODE.cacheAll!==RV_CODE.all){RV_CODE.source=RV.pts;RV_CODE.rangeVersion=version;RV_CODE.cacheAll=RV_CODE.all;RV_CODE.selected=RV.pts.filter(p=>(RV_CODE.all||rvCodeMatches(p))&&gmNameRangePass('rv',p.id));}return RV_CODE.selected;}
 function rvCodeDefault(){return RV_CODE.all&&RV_CODE.codes.length===0&&!gmNameRangeActive('rv');}
-function rvCodeCSV(){const rows=RV_CODE.all?[]:[[gmPreviewText("Filtr_mereni"),gmPreviewText("kod nebo predpona nazvu")],[gmPreviewText("Kody_mereni"),RV_FIXED_CODES.concat(RV_CODE.codes).join(' / ')],[gmPreviewText("Nacteno_bodu_mereni"),RV.pts.length],[gmPreviewText("Vybrano_podle_kodu"),RV.pts.filter(rvCodeMatches).length]];if(gmNameRangeActive('rv'))rows.push([gmPreviewText("Rozsah_nazvu_od"),GM_NAME_RANGES.rv.from],[gmPreviewText("Rozsah_nazvu_do"),GM_NAME_RANGES.rv.to],[gmPreviewText("Razeni_nazvu"),gmPreviewText("prirozene; oddelovace, cislice, pismena; bez rozliseni velikosti pismen")],[gmPreviewText("Vybrano_kod_a_rozsah"),rvCodePoints().length]);return rows;}
+/* 1.632: rvCodeCSV odstraněna – export nepopisuje výběr kódů ani rozsah názvů */
 function rvCodeSave(){writeStorage(FK_RVC,JSON.stringify({schema:1,all:RV_CODE.all,codes:RV_CODE.codes.slice(),nameRange:gmNameRangeValue('rv')}));}
 function rvCodeMessage(text='',kind=''){const box=$('rvccmsg');box.textContent=text;box.className='stw '+kind;}
 function rvCodeRender(){
@@ -8593,10 +8609,10 @@ function pavCcAdd(){ if(PAV_SET.all) return; const v=$("pavccin").value.trim().t
   pavFilterChanged(); }
 /* PDF 2D a CSV vycházejí z bodů podle výběru v Nastavení */
 function pvBaseName(){ const n=PAV.files.length?String(PAV.files[0].n||""):""; return (n.replace(/\.[^.]+$/,"")||"pav")+(PAV.files.length>1?"_a_dalsi":""); }
-function pvPdfScene(paper=planPdfPaper("pav")){
+function pvPdfScene(paper=planPdfPaper("pav"),surveyPoints){
   const keep={active:PV3.active,yaw:PV3.yaw,pitch:PV3.pitch,roll:PV3.roll,view:PV.view&&{...PV.view},sp:PV3.view&&{...PV3.view}};
   const {W,H}=planPdfPage(paper,true);
-  try{ PV3.active=false; PV.view=null; PV3.view=null; const sc=pvScene(W,H); return {...sc,page:{W,H}}; }
+  try{ PV3.active=false; PV.view=null; PV3.view=null; const sc=pvScene(W,H,{surveyPoints}); return {...sc,page:{W,H}}; }
   finally{ PV.view=keep.view; Object.assign(PV3,{active:keep.active,yaw:keep.yaw,pitch:keep.pitch,roll:keep.roll,view:keep.sp}); }
 }
 function pvSavePdf(){ if(!pavPts().length) return; const paper=planPdfPaper("pav");
@@ -8605,13 +8621,67 @@ function pvSavePdf(){ if(!pavPts().length) return; const paper=planPdfPaper("pav
    všechny texty ve 3D se skutečnou výškou, apriorní velikost textů 0,25 m (bude nastavitelné). */
 /* 1.630: barvy vrstev DXF (ACI) a stejné barvy popisů v plánu (zskAciColor: 3 = #00ff00, 22 = #cc3300, 4 = #00ffff) */
 const PV_DXF_ACI={GKNR_00_bod:7,GKNR_01_bod:3,GKNR_02_vyska:22,GKNR_03_kod:4}, PV_LABEL_C={id:"#008000",z:"#cc3300",code:"#007c89"};   /* 1.631: plán a PDF – ztmavené odstíny barev vrstev DXF (ACI 3 zelená, ACI 4 tyrkysová) kvůli čitelnosti na bílém; DXF zapisuje dál původní barvy podle PV_DXF_ACI */
+// Bodové značky z PaV_vzor_200.dxf v lokálních osách CAD. Vkládací bod je [0,0].
+const PV_SYMBOL_BLOCKS={
+  "313":[[[-0.05,0.0],[0.0,0.0],[0.05,0.0]],[[2.0,0.0],[1.9,-0.43],[1.62,-0.78],[1.22,-0.97],[1.0,-1.0],[0.9,-1.43],[0.62,-1.78],[0.22,-1.97],[-0.23,-1.97],[-0.63,-1.78],[-0.91,-1.43],[-1.01,-1.0],[-1.23,-0.97],[-1.63,-0.78],[-1.91,-0.43],[-2.01,0.0],[-1.91,0.43],[-1.63,0.78],[-1.23,0.97],[-1.01,1.0],[-0.91,1.43],[-0.63,1.78],[-0.23,1.97],[0.22,1.97],[0.62,1.78],[0.9,1.43],[1.0,1.0],[1.22,0.97],[1.62,0.78],[1.9,0.43],[2.0,0.0]]],
+  "527":[[[0.0,0.0],[0.0,2.0],[1.0,2.0],[0.0,3.75],[-1.0,2.0],[0.0,2.0]],[[-0.5,0.0],[0.5,0.0]]],
+  "614":[[[0.15,0.48],[0.4,0.3],[0.5,0.01],[0.4,-0.28],[0.15,-0.46],[-0.16,-0.46],[-0.41,-0.28],[-0.51,0.01],[-0.41,0.3],[-0.16,0.48],[0.15,0.48]]],
+  "63":[[[0.5,0.0],[0.5,-0.5],[-0.5,-0.5],[-0.5,0.5],[0.5,0.5],[0.5,0.0],[-0.5,0.0]]],
+  "656":[
+    [[0.0,0.37],[0.15,0.37],[0.37,0.15],[0.37,-0.16],[0.15,-0.38],[-0.16,-0.38],[-0.38,-0.16],[-0.38,0.15],[-0.16,0.37],[-0.01,0.37],[0.14,0.33],[-0.16,0.33],[-0.22,0.28],[0.18,0.28],[0.26,0.2],[-0.3,0.2],[-0.34,0.12],[0.31,0.12],[0.31,0.04],[-0.34,0.04],[-0.34,-0.04],[0.31,-0.04],[0.31,-0.12],[-0.33,-0.12],[-0.29,-0.2],[0.27,-0.2],[0.19,-0.28],[-0.21,-0.28],[-0.16,-0.32],[0.15,-0.32]],
+    [[-0.01,0.37],[-0.01,1.64],[-0.01,1.93],[-0.2,1.93],[-0.53,2.12],[-0.73,2.46],[-0.73,2.85],[-0.54,3.19],[-0.2,3.38],[0.19,3.38],[0.53,3.19],[0.72,2.85],[0.72,2.46],[0.5,2.1],[0.19,1.93],[0.0,1.93]],
+    [[-0.52,2.12],[0.53,3.18]],
+    [[0.5,2.1],[-0.53,3.18]]
+  ],
+  "612":[
+    [[-0.5,1.75],[0.5,1.75]],
+    [[0.0,1.75],[0.0,0.72],[-0.2,0.72],[-0.54,0.53],[-0.73,0.19],[-0.73,-0.2],[-0.54,-0.54],[-0.2,-0.73],[0.19,-0.73],[0.53,-0.54],[0.72,-0.2],[0.72,0.19],[0.52,0.52],[0.19,0.72],[0.0,0.72]]
+  ],
+  SACHTA_HRANATA:[[[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25],[-.25,-.25]]]
+};
+const PV_SYMBOL_RADII={SOUPE:.1,SACHTA_KULATA:.15};
+const PV_SYMBOL_LAYERS={
+  GKNR_strom:{aci:3,color:"#008000"},
+  GKNR_drobne_prvky:{aci:20,color:"#a84320"},
+  GKNR_IS_kanalizace:{aci:44,color:"#996600"},
+  GKNR_IS_plyn:{aci:2,color:"#827000"},
+  GKNR_IS_vodovod:{aci:122,color:"#008060"},
+  GKNR_IS_verejne_osvetleni:{aci:190,color:"#681bc4"}
+};
+const PV_SYMBOLS={
+  ST:{block:"313",layer:"GKNR_strom",scale:.2},
+  ZN:{block:"527",layer:"GKNR_drobne_prvky",scale:.2},
+  SL:{block:"614",layer:"GKNR_drobne_prvky",scale:.2},
+  VP:{block:"63",layer:"GKNR_IS_kanalizace",scale:.4},
+  SP:{block:"SOUPE",layer:"GKNR_IS_plyn",scale:1},
+  SV:{block:"SOUPE",layer:"GKNR_IS_vodovod",scale:1},
+  SVO:{block:"614",layer:"GKNR_IS_kanalizace",scale:.2},
+  SK:{block:"SACHTA_KULATA",layer:"GKNR_IS_kanalizace",scale:1},
+  SH:{block:"SACHTA_HRANATA",layer:"GKNR_IS_kanalizace",scale:1},
+  VO:{block:"656",layer:"GKNR_IS_verejne_osvetleni",scale:.2},
+  HYP:{block:"612",layer:"GKNR_IS_vodovod",scale:.2}
+};
+function pvPointSymbol(p){
+  const code=String(p.code||"").trim().toUpperCase();
+  return $("pvsymbols").checked&&Object.hasOwn(PV_SYMBOLS,code)?PV_SYMBOLS[code]:null;
+}
+function pvSymbolBounds({block,scale}){
+  const radius=PV_SYMBOL_RADII[block];
+  return radius!==undefined?[[-radius*scale,-radius*scale],[radius*scale,radius*scale]]:
+    PV_SYMBOL_BLOCKS[block].flat().map(([x,y])=>[x*scale,y*scale]);
+}
 function pvHasExport(spatial){
   if(pavPts().some(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))&&(!spatial||Number.isFinite(p.z))))return true;
   try{ return projectCADPlanModels("pav",spatial).some(g=>g.entities.some(e=>e.visible)); }catch(e){ return false; }
 }
 function pvDxfOf(spatial){
   const pts=pavPts().filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))&&(!spatial||Number.isFinite(p.z)));   /* 1.630: bod bez Z (z = null) do DXF 3D nejde */
-  const layers=PV_DXF_ACI;
+  const layers={...PV_DXF_ACI},blocks=new Set(),symbols=pts.map(pvPointSymbol);
+  for(const symbol of symbols){
+    if(!symbol)continue;
+    layers[symbol.layer]=PV_SYMBOL_LAYERS[symbol.layer].aci;
+    blocks.add(symbol.block);
+  }
   const out=[],put=(c,v)=>out.push(c+"\n"+v),number=v=>Number(Number(v).toFixed(6));
   const size=pavTextH(),psize=.05;   // 1.617: výška popisů z Nastavení (apriorně 0,25 m); značka PDSIZE 0,05 jako ve vzoru
   const at=(code,p)=>{put(code,number(p[0]));put(code+10,number(p[1]));put(code+20,number(p[2]));};
@@ -8634,10 +8704,31 @@ function pvDxfOf(spatial){
   put(0,"SECTION");put(2,"TABLES");dxfR12LineTypes(put);dxfR12TextStyles(put);
   put(0,"TABLE");put(2,"LAYER");put(70,Object.keys(layers).length);
   for(const [name,color] of Object.entries(layers)){put(0,"LAYER");put(2,name);put(70,0);put(62,color);put(6,"CONTINUOUS");}
-  put(0,"ENDTAB");put(0,"ENDSEC");put(0,"SECTION");put(2,"ENTITIES");
-  for(const p of pts){
+  put(0,"ENDTAB");put(0,"ENDSEC");
+  if(blocks.size){
+    put(0,"SECTION");put(2,"BLOCKS");
+    for(const name of blocks){
+      const block="GKNR_ZNACKA_"+name;
+      entity("BLOCK","0");put(2,block);put(70,0);at(10,[0,0,0]);put(3,block);put(1,"");
+      const radius=PV_SYMBOL_RADII[name];
+      if(radius!==undefined){
+        entity("CIRCLE","0");at(10,[0,0,0]);put(40,number(radius));
+      }else for(const path of PV_SYMBOL_BLOCKS[name])for(let i=1;i<path.length;i++){
+        entity("LINE","0");at(10,[...path[i-1],0]);at(11,[...path[i],0]);
+      }
+      entity("ENDBLK","0");
+    }
+    put(0,"ENDSEC");
+  }
+  put(0,"SECTION");put(2,"ENTITIES");
+  for(const [i,p] of pts.entries()){
     const z=p.z==null?NaN:Number(p.z),cz=spatial&&Number.isFinite(z)?z:0,cx=number(-Number(p.y)),cy=number(-Number(p.x));
     entity("POINT","GKNR_00_bod");at(10,[cx,cy,cz]);
+    const symbol=symbols[i];
+    if(symbol){
+      entity("INSERT",symbol.layer);put(2,"GKNR_ZNACKA_"+symbol.block);at(10,[cx,cy,cz]);
+      put(41,symbol.scale);put(42,symbol.scale);put(43,1);
+    }
     text("GKNR_01_bod",[cx,cy,cz],String(p.id),1);
     if(Number.isFinite(z))text("GKNR_02_vyska",[cx,cy,cz],pavHTxt(z),3);
     const code=String(p.code||"").trim();
@@ -8670,7 +8761,7 @@ function pavCsvRows(sep){
   const q=v=>{ const s=gmCsvSafe(v); return (/["\r\n\t;]/.test(s)||s.includes(sep))?'"'+s.replace(/"/g,'""')+'"':s; };
   const list=pavTableRows().filter(r=>r.used);
   const rows=[[gmPreviewText("GeoMAT verze"),APP_VERSION],[gmPreviewText("Vyhodnocení"),gmPreviewText("Polohopis a výškopis – seznam bodů")],
-    [gmPreviewText("Rozsah bodů"),gmPreviewText("zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí")],[gmPreviewText("Počet bodů"),list.length],
+    [gmPreviewText("Počet bodů"),list.length],   /* 1.632: bez popisu filtru a pořadí */
     [gmPreviewText("Poradi"),gmPreviewText("Bod"),"Y","X","Z",gmPreviewText("Kod"),gmPreviewText("Poznamka")]];
   const pc=v=>Number.isFinite(v)?(comma?v.toFixed(pavHDec()).replace(".",","):v.toFixed(pavHDec())):"";   /* 1.621: Y, X i Z podle přesnosti souřadnic */
   list.forEach(r=>rows.push([r.i+1,r.p.id,pc(r.p.y),pc(r.p.x),pc(r.p.z),r.p.code||"",r.note||""]));
@@ -8710,8 +8801,8 @@ function pavDataStx(){
     return cols.join(" ");
   }).join("\r\n")+"\r\n";
 }
-function pavResultsPages(makePage){
-  const list=pavTableRows().filter(r=>r.used), dec=pavHDec();
+function pavResultsPages(makePage,list=pavTableRows().filter(r=>r.used)){
+  const dec=pavHDec();
   const num=(v,d)=>{ const [i,f]=Math.abs(v).toFixed(d).split("."); return (v<0?"−":"")+i+(gmLangEn()?".":",")+f; };
   const column=(cs,en,w,a,v)=>({t:[cs,en],w,a,v});
   const cols=[
@@ -8725,7 +8816,7 @@ function pavResultsPages(makePage){
   for(const c of cols)c.w*=ZPRT_TW/total;
   const C={cols,size:8.5,ev:()=>[null,null,null],
     title:zprtL("Výsledky PaV","Topographic survey results"),
-    head:zprtL("Zaškrtnuté body podle filtru v zobrazeném pořadí · přesnost souřadnic: ","Checked points by the filter in the displayed order · coordinate precision: ")+(dec===3?"mm":"cm")};
+    head:""};   /* 1.632: bez popisu filtru a pořadí */
   const TL=zprtTL(), per=Math.max(1,Math.floor((TL.bot-TL.hy-26)/TL.rh));
   return zprtChunks(list,per,per).map(chunk=>rvPrtTable(chunk,false,C,[],makePage));
 }
@@ -8735,8 +8826,9 @@ function pavProtocolIssue(){   // 1.622: důvod, proč nejde uložit protokol Pa
   return pavProtocolCan()?"":gmPreviewText("V aktuálním výběru není žádný zaškrtnutý bod. Změňte filtr nebo zaškrtněte body.");
 }
 function pavProtocolPdf(v){   // úvodní strana, tabulka bodů (přesnost souřadnic z Nastavení) a půdorys A3
-  const pages=[...zprtCover(v,ZPRT_ATTACHMENTS.pav),...pavResultsPages(zprtCanvas)];
-  return zprtDoc(v,pages,pvPdfScene(PDF_PAPER_DEFAULT),ZPRT_MODES.pav.doc);
+  const rows=pavTableRows().filter(r=>r.used);
+  const pages=[...zprtCover(v,ZPRT_ATTACHMENTS.pav),...pavResultsPages(zprtCanvas,rows)];
+  return zprtDoc(v,pages,pvPdfScene(PDF_PAPER_DEFAULT,rows.map(r=>r.p)),ZPRT_MODES.pav.doc);
 }
 $("pavxprt").onclick=()=>zprtOpen("pav");
 $("pavxpdf").onclick=pvSavePdf;
@@ -10989,10 +11081,10 @@ function rvMnSource(source){
 function rvMnSignature(points){let a=2166136261,b=5381;const text=points.map(p=>JSON.stringify([p.id,p.y,p.x,p.z,p.file||''])).sort().join('\n');for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b,33)^text.charCodeAt(i);}return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');}
 function rvMnState(value){return value&&['pd','meas'].includes(value.source)&&Number.isInteger(value.n)&&value.n>=3&&Number.isFinite(value.rms)&&value.rms>=0&&Array.isArray(value.center)&&value.center.length===3&&value.center.every(Number.isFinite)&&typeof value.signature==='string'&&/^[0-9a-f]{16}$/.test(value.signature)?{source:value.source,n:value.n,rms:value.rms,center:value.center,signature:value.signature}:null;}
 function rvMnChanged(){const m=RV.def.oFit;return !!m&&rvMnSignature(rvMnSource(m.source))!==m.signature;}
-function rvMnTexts(){
+function rvMnTexts(exp=false){   /* 1.632: exp = text do exportu bez zmínky o filtru */
  const m=RV.def.oFit;if(RV.plane!=='o'||!m)return [gmPreviewText("Určení roviny: třemi body.")];
  const f=rvGeneralFrame(),rmsUnit=RV.set&&RV.set.u==='m'?'m':'mm',rmsText=fmtCz((m.rms*(rmsUnit==='m'?1:1000)).toFixed(rmsUnit==='m'?6:3)),shift=f?-f.at({y:m.center[0],x:m.center[1],z:m.center[2]}).d:0;
- return [gmPreviewText("Určení roviny: ortogonální MNČ ze ⟦0⟧ ⟦1⟧; stejné váhy, bez ohledu na filtr tabulky.", [m.n, m.source==='pd'?gmPreviewText("bodů PD"):gmPreviewText("použitých měřených bodů")]),
+ return [gmPreviewText(exp?"Určení roviny: ortogonální MNČ ze ⟦0⟧ ⟦1⟧; stejné váhy.":"Určení roviny: ortogonální MNČ ze ⟦0⟧ ⟦1⟧; stejné váhy, bez ohledu na filtr tabulky.", [m.n, m.source==='pd'?gmPreviewText("bodů PD"):gmPreviewText("použitých měřených bodů")]),
  gmPreviewText("RMS zdrojových bodů při vyrovnání: ⟦0⟧ ⟦1⟧.", [rmsText, rmsUnit])+(Math.abs(shift)>5e-9?gmPreviewText(" Následný kolmý posun od vyrovnané roviny: ⟦0⟧.", [rvMm(shift)]):''),
  ...(rvMnChanged()?[gmPreviewText("Zdrojové body se změnily; automatický přepočet zatím nemá platný výsledek. Zůstává poslední platná rovina.")]:[])];
 }
@@ -11857,14 +11949,14 @@ function rvTiltSummary(sum){
  sum.insertAdjacentHTML('beforeend','<span class="vbr"></span>'+rvTiltTexts(t).map(text=>'<span class="sc" title="'+esc(title+(text.startsWith('RMS ')?gmPreviewText(" RMS = odmocnina průměru čtverců kolmých vzdáleností od vyrovnané roviny (dělení počtem bodů). Vyjadřuje rozptyl bodů kolem této roviny, nikoli přesnost měření ani odchylku od zadané roviny."):''))+'">'+esc(text)+'</span>').join(''));
 }
 function rvTiltCsv(f){
- const t=rvTiltGet(),rows=[[gmPreviewText("Odklon_metoda"),gmPreviewText("ortogonalni vyrovnani roviny; stejne vahy")],[gmPreviewText("Odklon_rozsah"),gmPreviewText("vsechny zaskrtnute body; nezavisle na filtru; XYZ")],[gmPreviewText("Odklon_pocet_bodu"),t.n]];
+ const t=rvTiltGet(),rows=[[gmPreviewText("Odklon_metoda"),gmPreviewText("ortogonalni vyrovnani roviny; stejne vahy")],[gmPreviewText("Odklon_pocet_bodu"),t.n]];
  if(!t.ok)return rows.concat([[gmPreviewText("Odklon_stav"),gmPreviewText(t.why)]]);if(RV.plane==='o'){const m=RV.set.u==='m',pr=RV_PR[RV.set.p];return rows.concat([[gmPreviewText("Odklon_stav"),gmPreviewText("vypocteno")],[gmPreviewText("Odklon_od_zadane_roviny_mm_na_m"),t.ratio==null?'':f(t.ratio,2)],[gmPreviewText("Odklon_od_zadane_roviny_stupne"),f(t.angle,3)],[gmPreviewText("Sklon_d_ve_smeru_plus_x_prime_mm_na_m"),t.slopeX==null?'':f(t.slopeX,2)],[gmPreviewText("Sklon_d_ve_smeru_plus_y_prime_mm_na_m"),t.slopeY==null?'':f(t.slopeY,2)],[gmPreviewText("RMS_k_vyrovnane_rovine_")+RV.set.u,f(m?rvR1(t.rms)/1000:rvR1(t.rms),m?pr.m:pr.mm)],[gmPreviewText("RMS_metoda"),gmPreviewText("sqrt(sum(kolma_vzdalenost^2)/n); stejne vahy; nejde o presnost mereni")]]);}rows.push([gmPreviewText("Odklon_stav"),gmPreviewText("vypocteno")],[RV.plane==='v'?gmPreviewText("Odklon_od_svislice_mm_na_m"):gmPreviewText("Sklon_mm_na_m"),t.ratio==null?'':f(t.ratio,2)],[RV.plane==='v'?gmPreviewText("Odklon_od_svislice_stupne"):gmPreviewText("Sklon_stupne"),f(t.angle,3)]);
  if(RV.plane==='h')rows.push([gmPreviewText("Smer_stoupani_stupne_od_minus_X_k_minus_Y"),t.azimuth==null?'':f((Math.round(t.azimuth*10)%3600)/10,1)],[gmPreviewText("Smer_stoupani_vztah"),gmPreviewText("0 = -X; 90 = -Y; 180 = +X; 270 = +Y; bez korekce meridianove konvergence")]);
  else rows.push([gmPreviewText("Odklon_smer"),gmPreviewText(t.direction)],[gmPreviewText("Natoceni_stopy_stupne"),t.yaw==null?'':f(t.yaw,3)],[gmPreviewText("Natoceni_znamenko"),gmPreviewText("+ ke strane +d; - ke strane -d ve smeru 1 -> 2")]);
  const m=RV.set.u==='m',pr=RV_PR[RV.set.p];rows.push([gmPreviewText("RMS_k_vyrovnane_rovine_")+RV.set.u,f(m?rvR1(t.rms)/1000:rvR1(t.rms),m?pr.m:pr.mm)],[gmPreviewText("RMS_metoda"),gmPreviewText("sqrt(sum(kolma_vzdalenost^2)/n); stejne vahy; nejde o presnost mereni")]);return rows;
 }
 function rvTiltPdf(sc){
- const size=Math.max(8,Math.min(11,sc.W/110)),texts=rvTiltTexts().concat([gmPreviewText("Ortogonální vyrovnání; ")+rvTiltGet().n+gmPreviewText(" zaškrtnutých bodů, všechny bez ohledu na filtr; původní XYZ.")]),rows=texts.flatMap(t=>rgWrapText(t.replace(/→/g,'->'),sc.W-52,size*.56)),start=sc.H+10,lh=size*1.5;
+ const size=Math.max(8,Math.min(11,sc.W/110)),texts=rvTiltTexts().concat([gmPreviewText("Ortogonální vyrovnání; ")+rvTiltGet().n+gmPreviewText(" zaškrtnutých bodů; původní XYZ.")   /* 1.632 */]),rows=texts.flatMap(t=>rgWrapText(t.replace(/→/g,'->'),sc.W-52,size*.56)),start=sc.H+10,lh=size*1.5;
  sc.frame.push({t:'line',x1:26,y1:sc.H+3,x2:sc.W-26,y2:sc.H+3,c:GC.grid,sw:.7});rows.forEach((s,i)=>sc.frame.push({t:'text',x:26,y:start+size+i*lh,s,size,c:GC.txt,a:'start',k:'odklon'}));sc.H+=Math.ceil(24+rows.length*lh);return sc;
 }
 
@@ -12154,7 +12246,7 @@ $("rvrobk").addEventListener("change",()=>{ const t=$("rvrobk").value.trim(), v=
 $("rvroff").onclick=()=>{ RV.off.clear(); rvOffSave(); RV.keep.clear(); rvKeepSave(); $("rvflt").value="all"; RV.sort.k=""; RV.sort.dir=1; $("rvtsr").value=""; $("rvtw").scrollTop=0; $("rvtw").scrollLeft=0; $("rvstf").textContent=""; rvResRender(); };
 // kopírování do schránky: body podle filtru v zobrazeném pořadí, oddělovač tabulátor (vložení do Excelu)
 // tabulka pro kopírování i CSV: body podle filtru v zobrazeném pořadí; sep = oddělovač sloupců (tabulátor / středník)
-function rvCsvCommon(f){return [[gmPreviewText("GeoMAT_verze"),APP_VERSION],[gmPreviewText("Typ_roviny"),RV.plane==='o'?gmPreviewText("obecna"):RV.plane==='v'?gmPreviewText("svisla"):gmPreviewText("vodorovna")],[gmPreviewText("Souradnice"),gmPreviewText("Y, X, Z v metrech; orientace dle souřadnicových os")],[gmPreviewText("Jednotky_odchylek"),RV.set.u],[gmPreviewText("Presnost_mm"),f(RV_PR[RV.set.p].st,1)],[gmPreviewText("Vyhodnoceni"),rvLM()?gmPreviewText("rovinnost_lati"):gmPreviewText("odchylky_od_roviny")],[gmPreviewText("Rozsah_bodu"),gmPreviewText("zaskrtnute body podle filtru tabulky v zobrazenem poradi")],[gmPreviewText("Rozsah_kubatur"),gmPreviewText("vsechny pouzite body; linearni TIN; nezavisle na filtru")],[gmPreviewText("Rozsah_sklonu_a_odklonu"),gmPreviewText("vsechny zaskrtnute body; XYZ; nezavisle na filtru") ]].concat(rvCodeCSV(),rvGeneralProjection().ok?[]:[[gmPreviewText("Povrch_stav"),gmPreviewText("nejednoznacny")],[gmPreviewText("Povrch_upozorneni"),rvGeneralProjection().why]]);}
+function rvCsvCommon(f){return [[gmPreviewText("GeoMAT_verze"),APP_VERSION],[gmPreviewText("Typ_roviny"),RV.plane==='o'?gmPreviewText("obecna"):RV.plane==='v'?gmPreviewText("svisla"):gmPreviewText("vodorovna")],[gmPreviewText("Souradnice"),gmPreviewText("Y, X, Z v metrech; orientace dle souřadnicových os")],[gmPreviewText("Jednotky_odchylek"),RV.set.u],[gmPreviewText("Presnost_mm"),f(RV_PR[RV.set.p].st,1)],[gmPreviewText("Vyhodnoceni"),rvLM()?gmPreviewText("rovinnost_lati"):gmPreviewText("odchylky_od_roviny")]].concat(/* 1.632: bez popisu filtru, pořadí a výběru kódů */rvGeneralProjection().ok?[]:[[gmPreviewText("Povrch_stav"),gmPreviewText("nejednoznacny")],[gmPreviewText("Povrch_upozorneni"),rvGeneralProjection().why]]);}
 function rvExpRows(sep){ if(RV.plane==="o")return rvGeneralExpRows(sep); if(RV.plane==="v") return rvWallExpRows(sep); if(RV.plane!=="h") return {n:0,t:""}; const cv=RV.view.filter(r=>r.use);
   const comma=RV.set.c!==false, f=(v,d)=>{ const s=v.toFixed(d); return comma?s.replace(".",","):s; };
   const coord=v=>{ const raw=String(v), t=/e/i.test(raw)||(raw.split(".")[1]||"").length>3?raw:v.toFixed(3); return comma?t.replace(".",","):t; };
@@ -12360,7 +12452,7 @@ function rg3LegendData(W,H){
   const width=Math.max(10,W-68),data=rgWallLegendData(planLegendSize(W,H)/11,width);   // 1.395: společná velikost legendy
   if(RV.plane==="h")data.notes=rgWrapText((rvLM()?gmPreviewText("Lať ⟦0⟧ m: barvy a popisky h [⟦1⟧], + hrb, − prohlubeň; mezní odchylka ⟦2⟧. Prostorová poloha vždy ze skutečného ΔZ.", [fmtCz(RV.set.L.toFixed(2)), RV.set.u, rvTolTxtE()]):gmPreviewText("ΔZ [⟦0⟧]: + nad rovinou, − pod rovinou; mezní odchylka ⟦1⟧.", [RV.set.u, rvTolTxt()]))+gmPreviewText(" Referenční rovina Z = ⟦0⟧ m.", [rvPtFmt(num(RV.def.h[0].z))]),width,data.ls*.95*.56);
   if(RV.plane==='o')data.notes=rgWrapText((rvLM()?gmPreviewText("Lať ⟦0⟧ m: barvy a popisky h [⟦1⟧]; mezní odchylka ⟦2⟧. Prostorová poloha vždy ze skutečného d.", [fmtCz(RV.set.L.toFixed(2)), RV.set.u, rvTolTxtE()]):gmPreviewText("d [⟦0⟧]: + na kladné straně, − za rovinou; mezní odchylka ⟦1⟧.", [RV.set.u, rvTolTxt()]))+gmPreviewText(" Místní osy x′, y′ v referenční rovině; d kolmo od ní. Původní Y, X, Z se nemění."),width,data.ls*.95*.56);
-  if(RV.plane==='o'&&RV.def.oFit)data.notes.push(...rgWrapText(rvMnTexts()[0],width,data.ls*.95*.56));
+  if(RV.plane==='o'&&RV.def.oFit)data.notes.push(...rgWrapText(rvMnTexts(true)[0],width,data.ls*.95*.56));
   { const tn=rvTinEditNote(); if(tn&&RV.plane!=='v')data.notes.push(...rgWrapText(tn,width,data.ls*.95*.56)); }
   const height=(data.maps.length+data.lines.length+data.notes.length)*data.lh;
   if(height>Math.max(60,H-Math.max(105,Math.ceil(88*rgHs(W,H)))-120)){
@@ -13406,7 +13498,7 @@ function rvGeneralPdf(sc,spatial=false){
     ...f.points.map((p,i)=>gmPreviewText("Bod ")+(i+1)+(RV.def.o[i].pid?' ('+RV.def.o[i].pid+')':'')+': Y '+num(p[0])+', X '+num(p[1])+', Z '+num(p[2])+' m.'),
     gmPreviewText("Jednotková normála n v (Y, X, Z): (")+f.n.map(v=>fmtCz(v.toFixed(9))).join('; ')+'). '+(f.reverse?gmPreviewText("Kladná strana je obrácená."):gmPreviewText("Výchozí orientace: bod 3 má kladné y′.")),
     gmPreviewText("STX: původní Y, X a kolmá odchylka d místo výšky Z; všechny hodnoty v metrech.")];
-  texts.push(...rvMnTexts());
+  texts.push(...rvMnTexts(true));
   const size=Math.max(8,Math.min(10,sc.W/110)),lh=size*1.5,rows=texts.flatMap(t=>rgWrapText(t,sc.W-52,size*.56)),start=sc.H+8;
   rows.forEach((t,i)=>sc.frame.push({t:'text',x:26,y:start+size+i*lh,s:t,size,c:GC.gray,a:'start',k:'definice'}));sc.H+=Math.ceil(22+rows.length*lh);
   for(const item of sc.items.concat(sc.frame))if(item.t==='text')item.s=String(item.s).replace(/′/g,"'").replace(/→/g,'->').replace(/↑/g,gmPreviewText("nahoru"));return sc;
@@ -13554,7 +13646,7 @@ function rvPrtTable(chunk,last,C,notes,makePage){
   const cv=makePage(595.28,841.89), TW=C.cols.reduce((a,c)=>a+c.w,0), L=(cv.W-TW)/2, fs=C.size, TL=zprtTL(), rh=TL.rh;
   zprtHeader(cv);
   cv.text(L,TL.ty,C.title??zprtL("Seznam odchylek bodů od roviny","List of point deviations from the plane"),TL.size,{b:true,c:TL.c});
-  const hd=(C.head??rvPrtHead()).replace(/→/g,"->"); cv.text(L,TL.ty+16,zprtWrap(cv,hd,8.5,false,TW)[0],8.5,{c:ZP_GRAY});
+  const hd=(C.head??rvPrtHead()).replace(/→/g,"->"); if(hd)cv.text(L,TL.ty+16,zprtWrap(cv,hd,8.5,false,TW)[0],8.5,{c:ZP_GRAY});
   const fit=(t,w,size,b)=>{ t=String(t); if(cv.width(t,size,b)<=w) return t; while(t.length>1&&cv.width(t+"…",size,b)>w) t=t.slice(0,-1); return t+"…"; };
   let y=TL.hy+8;   // pod podnadpisem
   cv.row?.(y,18,C.cols.map(c=>c.w));
@@ -14749,7 +14841,13 @@ function projectCADDXFBounds(module,spatial){
  }
  else if(module==='tr'){for(const q of tpScene().points)put(spatial?q.world:[q.world[0],q.world[1],0]);for(const g of projectCADPlanModels('tr',spatial)){const b=g.visibleBounds;if(!b)continue;put([-b.max[0],-b.max[1],spatial?b.min[2]:0]);put([-b.min[0],-b.min[1],spatial?b.max[2]:0]);}}
  else if(module==='pav'){   /* 1.615: rozsah výkresu PaV z bodů podle výběru v Nastavení a z podkladu DXF */
-  for(const p of pavPts()){const z=spatial?Number(p.z):0;if(!Number.isFinite(Number(p.y))||!Number.isFinite(Number(p.x)))continue;if(spatial&&!Number.isFinite(z))continue;put([-p.y,-p.x,z]);}
+  for(const p of pavPts()){
+    if(spatial&&!Number.isFinite(p.z))continue;
+    const z=spatial?p.z:0;
+    put([-p.y,-p.x,z]);
+    const symbol=pvPointSymbol(p);
+    if(symbol)for(const [x,y] of pvSymbolBounds(symbol))put([-p.y+x,-p.x+y,z]);
+  }
   for(const g of projectCADPlanModels('pav',spatial)){const b=g.visibleBounds;if(!b)continue;put([-b.max[0],-b.max[1],spatial?b.min[2]:0]);put([-b.min[0],-b.min[1],spatial?b.max[2]:0]);}}
  else if(!spatial){const b=module==='zss'?gBounds(0,gOpts(1)):rgBounds(rgRows(),true,false);put([-b[1],-b[3],0]);put([-b[0],-b[2],0]);}
  else {if(module==='zss'){const m=pg3Model();if(m){for(const p of m.pts)if(!p.virtual)put([p.s,p.z,p.d]);for(const p of m.circles)if(!p.virtual){put([p.s-p.r,p.z-p.r,p.d]);put([p.s+p.r,p.z+p.r,p.d]);}}}else {for(const p of rgRows())put([-p.y,-p.x,p.z]);if(RV.plane==='o'&&$('rgref').checked)for(const p of rvGeneralFrame()?.points||[])put([-p[0],-p[1],p[2]]);}
@@ -14976,7 +15074,14 @@ function planMeasurePoints(module){
  const zss=module==='zss',box=planMeasureBox(module),W=box.clientWidth,H=box.clientHeight,out=[],seen=new Set();
  const add=(kind,q,label,screen,source='')=>{if(![q.y,q.x].every(Number.isFinite)||!screen)return;const key=planMeasureKey(kind,q,label);if(seen.has(key))return;seen.add(key);out.push({key,kind,label:String(label),source,y:q.y,x:q.x,z:Number.isFinite(q.z)?q.z:null,...screen});};
  if(module==='pav'){
-   for(const {q,px,py,rad,depth} of PV.scene?.points||[])add('measured',q,q.id,{px,py,rad,depth,visible:true},q.file||'');
+   const sc=PV.scene;
+   if(!sc?.project||!$("pvpts").checked)return out;
+   const rad=Math.max(6,4*kgFb(W,H)*pvFont()/100+2);
+   for(const q of pavPts()){
+     if(sc.spatial&&!Number.isFinite(q.z))continue;
+     const p=sc.project([q.y,q.x,q.z]);
+     add('measured',q,q.id,{px:p.x,py:p.y,rad,depth:p.depth,visible:true},q.file||'');
+   }
    return out;
  }
  if(module==='zsssk'){
@@ -17979,7 +18084,7 @@ var PV_PLAN_READY=false;
 const PV3={active:false,yaw:0,pitch:0,roll:0,view:null,hoverFaces:[]};
 const PV={view:null,scene:null,size:"",pending:true,back:[],forward:[],wheelUntil:0};
 const PV_KEYS={view:"geomat.pav.view.v1",split:"geomat.pav.split.v1",options:"geomat.pav.plan.v1"};
-const PV_OPTIONS={pvpts:true,pvnm:true,pvheight:true,pvcode:true,   /* 1.631: výchozí zobrazení všech popisků (Názvy, Výšky, Kódy) */
+const PV_OPTIONS={pvpts:true,pvnm:true,pvheight:true,pvcode:true,pvsymbols:true,   /* 1.631: výchozí zobrazení všech popisků (Názvy, Výšky, Kódy) */
   pvgr:true,pvll:true,pvscale:true,pvhd:false,pvlogo:false};
 const pvState=()=>planViewState($("pvm"));
 const pvCan=()=>PAV.pts.length>0||projectCADGeometries("pav").length>0;
@@ -18094,10 +18199,16 @@ function pvPlot(W,H,spatial,navOverride){
   const nav=navOverride!==undefined?navOverride:(spatial&&!planSeparateNav()?planNavWidth():0);   /* 1.616: PDF 3D tiskne bez rezervy na navigační kostku */
   return {x:left,y:top,w:Math.max(20,W-left-18-nav),h:Math.max(20,H-top-bottom)};
 }
-function pvBounds(spatial){
+function pvBounds(spatial,surveyPoints){
   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
   const add=(y,x,z)=>[y,x,z].forEach((v,i)=>{lo[i]=Math.min(lo[i],v);hi[i]=Math.max(hi[i],v);});
-  for(const p of pavPts()){ if(Number.isFinite(p.z))add(p.y,p.x,p.z); else if(!spatial)add(p.y,p.x,0); }   /* 1.613: jen body v apriorním rozsahu; 1.630: bod bez Z jen v půdorysu */
+  for(const p of surveyPoints){
+    if(spatial&&!Number.isFinite(p.z))continue;
+    const z=p.z??0;
+    add(p.y,p.x,z);
+    const symbol=pvPointSymbol(p);
+    if(symbol)for(const [x,y] of pvSymbolBounds(symbol))add(p.y-x,p.x-y,z);
+  }
   for(const g of projectCADPlanModels("pav",spatial))if(g.visibleBounds){add(...g.visibleBounds.min);add(...g.visibleBounds.max);}
   return Number.isFinite(lo[0])?{lo,hi}:null;
 }
@@ -18118,7 +18229,8 @@ function pvProjection(bounds,pl,spatial,band){
 }
 function pvScene(W,H,opt){
   const spatial=PV3.active,hs=planHs(W,H),fs=kgFb(W,H)*pvFont()/100,pl=pvPlot(W,H,spatial,opt&&opt.nav);
-  const items=[],frame=[],points=[],bounds=pvBounds(spatial);
+  const surveyPoints=opt?.surveyPoints??pavPts();
+  const items=[],frame=[],points=[],bounds=pvBounds(spatial,surveyPoints);
   const label=(x,y,s,size,c=GC.txt,a="start")=>frame.push({t:"text",x,y,s,size,c,a});
   label(pl.x,20*hs,gmPreviewText(spatial?"Polohopis a výškopis · 3D":"Polohopis a výškopis · 2D půdorys"),14*hs);
   if(PAV.files.length)label(pl.x,36*hs,listName(PAV.files,65),11*hs);
@@ -18152,9 +18264,42 @@ function pvScene(W,H,opt){
     }
   }
   gmAppend(items,projectCADScene("pav",spatial,project,pl,v.s));
-  if($("pvpts").checked){
+  if($("pvsymbols").checked)for(const q of surveyPoints){
+    if(spatial&&!Number.isFinite(q.z))continue;
+    const symbol=pvPointSymbol(q);
+    if(!symbol)continue;
+    const color=PV_SYMBOL_LAYERS[symbol.layer].color;
+    const {block,scale}=symbol,radius=PV_SYMBOL_RADII[block];
+    const projectSymbol=(x,y)=>project([q.y-x*scale,q.x-y*scale,q.z??0]);
+    if(radius!==undefined){
+      if(spatial){
+        // Kružnice v rovině XY se v natočeném pohledu promítne jako elipsa.
+        const path=[];
+        for(let i=0;i<=64;i++){
+          const angle=i*2*Math.PI/64;
+          const p=projectSymbol(radius*Math.cos(angle),radius*Math.sin(angle));
+          path.push(p.x,p.y);
+        }
+        items.push({t:"pl",k:"pavSymbol",p:path,c:color,sw:1});
+      }else{
+        const p=projectSymbol(0,0);
+        items.push({t:"circ",k:"pavSymbol",x:p.x,y:p.y,r:radius*scale*v.s,c:color,sw:1});
+      }
+      continue;
+    }
+    for(const path of PV_SYMBOL_BLOCKS[block]){
+      const projected=path.map(([x,y])=>projectSymbol(x,y));
+      for(let i=1;i<projected.length;i++){
+        const a=projected[i-1],b=projected[i];
+        if(Math.max(a.x,b.x)<pl.x||Math.min(a.x,b.x)>pl.x+pl.w||
+           Math.max(a.y,b.y)<pl.y||Math.min(a.y,b.y)>pl.y+pl.h)continue;
+        items.push({t:"line",k:"pavSymbol",x1:a.x,y1:a.y,x2:b.x,y2:b.y,c:color,sw:1});
+      }
+    }
+  }
+  if(opt?.surveyPoints||$("pvpts").checked){
     const rad=Math.max(3,4*fs),occ=labelGrid(32),size=9*fs;
-    for(const q of pavPts()){
+    for(const q of surveyPoints){
       if(spatial&&!Number.isFinite(q.z))continue;   /* 1.630: přidaný bod bez Z se v prostorovém pohledu nezobrazí */
       const p=project([q.y,q.x,q.z]);
       if(p.x<pl.x||p.x>pl.x+pl.w||p.y<pl.y||p.y>pl.y+pl.h)continue;
@@ -18179,7 +18324,7 @@ function pvScene(W,H,opt){
     if(opt&&opt.screen&&!spatial)pavEditMarks(items,project,rad,fs);   /* 1.630: značky úprav (Upravit) jen na obrazovce */
     const selected=opt&&opt.screen?PAV.pts[PAV_TBL.sel]:null;   // 1.627: označený bod (jen na obrazovce, ne v PDF a DXF)
     if(selected){ const p=project([selected.y,selected.x,Number.isFinite(selected.z)?selected.z:0]); items.push({t:"circ",x:p.x,y:p.y,r:Math.max(9,rad+3),c:"#f59e0b",sw:2.2,k:"sel"}); }
-    if($("pvll").checked&&pavPts().length){
+    if($("pvll").checked&&surveyPoints.length){
       const x=pl.x+7,y=pl.y+pl.h+16;
       frame.push({t:"line",x1:x-4,y1:y-4,x2:x+4,y2:y+4,c:GC.pt,sw:1.3},{t:"line",x1:x-4,y1:y+4,x2:x+4,y2:y-4,c:GC.pt,sw:1.3});
       label(x+13,y+3,gmPreviewText("Měřený bod"),9*hs);
@@ -20141,6 +20286,19 @@ gmJobResume();
 "Výchozí hodnoty voleb plánu": "Default plan options",
 "Klik vrátí velikost na výchozích 100 %.": "Click to reset to 100%.",
 "Značky bodů": "Point symbols",
+"Bodové značky": "Point symbols",
+"KOS (koš),": "KOS (bin),",
+"(sloup), BB (billboard)": "(pole), BB (billboard)",
+"HUV: hlavní uzávěr vodovodu;": "HUV: main water shutoff valve;",
+": hydrant podzemní; HYN: hydrant nadzemní;": ": underground hydrant; HYN: above-ground hydrant;",
+": šoupě voda": ": water gate valve",
+"HUP: hlavní uzávěr plynu;": "HUP: main gas shutoff valve;",
+": šoupě plyn": ": gas gate valve",
+": šachta kulatá (poklop);": ": round manhole cover;",
+": šachta hranatá (poklop);": ": square manhole cover;",
+": vpusť; POKL: poklop;": ": drain inlet; POKL: cover;",
+": svod dešťové vody ze střechy": ": roof downspout",
+"Automatické bodové značky: ST, ZN, SL, VP, SP, SV, SVO, SK, SH, VO a HYP. Značky se vkládají v pevné orientaci.": "Automatic point symbols: ST, ZN, SL, VP, SP, SV, SVO, SK, SH, VO and HYP. Symbols are inserted in a fixed orientation.",
 "křížky": "crosses",
 "kolečka": "circles",
 "Odškrtnuté a odlehlé": "Deselected points and outliers",
@@ -21210,12 +21368,6 @@ gmJobResume();
 "Vyhodnoceni": "Assessment",
 "rovinnost_lati": "straightedge_flatness",
 "odchylky_od_roviny": "plane_deviations",
-"Rozsah_bodu": "Point_selection",
-"zaskrtnute body podle filtru tabulky v zobrazenem poradi": "included points in filtered table order",
-"Rozsah_kubatur": "Volume_scope",
-"vsechny pouzite body; linearni TIN; nezavisle na filtru": "all included points, linear TIN, independent of table filter",
-"Rozsah_sklonu_a_odklonu": "Slope_and_tilt_scope",
-"vsechny zaskrtnute body; XYZ; nezavisle na filtru": "all included points, XYZ, independent of table filter",
 "Povrch_stav": "Surface_status",
 "nejednoznacny": "ambiguous",
 "Povrch_upozorneni": "Surface_warning",
@@ -21681,7 +21833,7 @@ gmJobResume();
 ": po zadání dvou různých bodů lze rovinu rovnoběžně posunout podle minima, maxima, průměru nebo mediánu kolmých odchylek všech načtených PD. Výšky PD nejsou potřeba. Min posune rovinu na nejmenší kolmou souřadnici PD, max na největší; průměr vynuluje průměrnou odchylku PD, medián jejich medián. Výběr statistiky provede posun ihned; nabídka se pak vrátí na „Vybrat…“, takže lze znovu vybrat i stejnou statistiku. Oba definiční body dostanou stejný kolmý posun; nové zadání se uloží. Další změny PD rovinu automaticky neposouvají.": "offsets the plane parallel to itself after two distinct points have been defined. It uses the minimum, maximum, mean or median perpendicular deviation of all loaded design points. Their elevations are optional. Min and max use the extreme perpendicular coordinates; mean and median set the corresponding deviation statistic to zero. The choice applies immediately. The menu returns to Select… so the same statistic can be applied again. Both definition points receive the same perpendicular offset, and the updated definition is saved. Later design changes do not move the plane automatically.",
 "Fungují tabulka, řazení, filtry, zaškrtávání, jednotky, přesnost a statistiky. Definice se pamatuje po obnovení stránky. Krátká základna vůči rozsahu měření vyvolá upozornění.": "The table, sorting, filters, point selection, units, precision and statistics are available. The definition survives a reload. A baseline short relative to the survey extent triggers a warning.",
 ": zobrazí se z kladné strany roviny; staničení s roste doprava a výška Z nahoru. Barvy a popisky ukazují kolmou odchylku d. Kolečko přibližuje kolem kurzoru, tažení posouvá, F vrátí celý výkres. V přepíná tabulku, rozdělenou obrazovku a celý pohled. Kliknutí propojuje bod s tabulkou; šipky mění výběr. Názvy, výšky, odchylky, značky, písmo, mřížka a legenda jsou nastavitelné. Osy mají stejné měřítko, Y, X, Z se nemění. Ve 2D plánu i PDF je dole měřítková lišta v metrech, která se přizpůsobuje přiblížení; platí také pro půdorys vodorovné plochy. Mřížku lze zapnout samostatně ve 2D i 3D, ve 3D také při skryté výplni referenční roviny.": "shows the positive side with s increasing to the right and Z upwards. Colours and labels show d. Scroll to zoom at the cursor, drag to pan, press F to fit or V to cycle table, split and full view. Clicking a point links it with the table and the arrow keys change selection. Names, elevations, deviations, symbols, font, grid and legend are configurable. The axes have equal scale and original XYZ is preserved. The 2D plan and PDF have a scale bar in metres that follows zoom. The grid can be enabled independently in 2D and 3D, including when the reference plane fill is hidden.",
-": pod souhrnem se zobrazuje výsledek ortogonálního vyrovnání roviny ze všech zaškrtnutých bodů, se stejnou vahou a ze skutečných Y, X, Z. Filtr tabulky ani režim latě rozsah výpočtu nemění; vyřazené body se nepoužijí, ručně vrácené ano. U vodorovné plochy je sklon v mm/m a stupních a směr největšího stoupání od osy −X směrem k −Y (0° = −X, 90° = −Y, 180° = +X, 270° = +Y); nejde o zeměpisný azimut a neuplatňuje se meridiánová konvergence. U svislé plochy je odklon od svislice, jeho směr k +d / −d a samostatné natočení vůči stopě 1 → 2; kladné natočení stáčí stopu ve směru 1 → 2 ke straně +d. Jde o informaci o celkovém náklonu; zadaná rovina, odchylky, mezní odchylka a kubatury se nemění. Údaje jsou také v PDF 2D, PDF 3D a záhlaví CSV / kopírované tabulky; u exportů je uvedeno, že platí pro všechny zaškrtnuté body bez ohledu na filtr. Je potřeba alespoň 3 plošně rozmístěné body; téměř přímkové nebo prostorově nejednoznačné soubory se označí jako nespolehlivé. U vodorovné plochy bez sklonu se směr stoupání neurčuje.": "is calculated by orthogonally fitting the Y, X, Z of all included points with equal weights. Table filtering and straightedge mode do not affect the fit. Excluded points are omitted and reinstated points are included. For horizontal surfaces the slope is in mm/m and degrees. The steepest uphill direction runs from −X towards −Y (0° = −X, 90° = −Y, 180° = +X, 270° = +Y). This is a grid direction and does not apply meridian convergence. For vertical surfaces the summary gives tilt from vertical, direction towards +d or −d, and rotation relative to trace 1 → 2. Positive rotation turns the trace towards +d. Tilt is informational and does not alter the reference plane, deviations, tolerance or volumes. 2D and 3D PDFs and CSV or clipboard headers include it and state the point selection. At least three suitably distributed points are required. Nearly collinear or spatially ambiguous inputs are flagged as unreliable. A level surface has no uphill direction.",
+": pod souhrnem se zobrazuje výsledek ortogonálního vyrovnání roviny ze všech zaškrtnutých bodů, se stejnou vahou a ze skutečných Y, X, Z. Filtr tabulky ani režim latě rozsah výpočtu nemění; vyřazené body se nepoužijí, ručně vrácené ano. U vodorovné plochy je sklon v mm/m a stupních a směr největšího stoupání od osy −X směrem k −Y (0° = −X, 90° = −Y, 180° = +X, 270° = +Y); nejde o zeměpisný azimut a neuplatňuje se meridiánová konvergence. U svislé plochy je odklon od svislice, jeho směr k +d / −d a samostatné natočení vůči stopě 1 → 2; kladné natočení stáčí stopu ve směru 1 → 2 ke straně +d. Jde o informaci o celkovém náklonu; zadaná rovina, odchylky, mezní odchylka a kubatury se nemění. Údaje jsou také v PDF 2D, PDF 3D a záhlaví CSV / kopírované tabulky; platí pro všechny zaškrtnuté body bez ohledu na filtr. Je potřeba alespoň 3 plošně rozmístěné body; téměř přímkové nebo prostorově nejednoznačné soubory se označí jako nespolehlivé. U vodorovné plochy bez sklonu se směr stoupání neurčuje.": "is calculated by orthogonally fitting the Y, X, Z of all included points with equal weights. Table filtering and straightedge mode do not affect the fit. Excluded points are omitted and reinstated points are included. For horizontal surfaces the slope is in mm/m and degrees. The steepest uphill direction runs from −X towards −Y (0° = −X, 90° = −Y, 180° = +X, 270° = +Y). This is a grid direction and does not apply meridian convergence. For vertical surfaces the summary gives tilt from vertical, direction towards +d or −d, and rotation relative to trace 1 → 2. Positive rotation turns the trace towards +d. Tilt is informational and does not alter the reference plane, deviations, tolerance or volumes. 2D and 3D PDFs and CSV or clipboard headers include it; it applies to all checked points regardless of the filter. At least three suitably distributed points are required. Nearly collinear or spatially ambiguous inputs are flagged as unreliable. A level surface has no uphill direction.",
 ": odmocnina průměru čtverců kolmých vzdáleností všech použitých bodů od ortogonálně vyrovnané roviny, tedy √(Σd²/n). Má stejné jednotky a zobrazenou přesnost jako odchylky. Ukazuje, jak těsně body přiléhají k jedné rovině; nevyjadřuje přesnost měření a nenahrazuje kontrolu vůči zadané rovině ani vyhodnocení latí. Filtr tabulky výsledek nemění. Je v souhrnu, CSV / schránce a PDF 2D i 3D. Při neurčitelné vyrovnané rovině se RMS neuvádí.": "is the square root of the mean of the squared perpendicular distances of all used points from the orthogonally fitted plane, i.e. √(Σd²/n). It has the same units and displayed precision as the deviations. It shows how closely the points fit one plane; it does not express survey accuracy and does not replace the check against the specified plane or the straightedge assessment. The table filter does not change the result. It is in the summary, CSV / clipboard and PDF 2D and 3D. If the fitted plane cannot be determined, RMS is not given.",
 ": před triangulací se body seřadí stálým pravidlem. Pokud čtyři body připouštějí obě úhlopříčky (leží na společné kružnici v mezích strojového zaokrouhlení), přednost dostane úhlopříčka podle stálého pořadí názvů bodů, nikoli pořadí řádků v souboru. Shodné názvy mají doplňkové řazení podle souřadnic. Souřadnice ani odchylky se nepřepisují. Téměř nulové okrajové trojúhelníky vzniklé pouze zaokrouhlením se vynechají. Stejné pravidlo používají mapa, vrstevnice, vyhlazení, kubatury i výstupy. U pravidelných sítí může mít volba úhlopříčky vliv na interpolovanou plochu; cílem pravidla je opakovatelné geometrické řešení.": "uses a stable point order before triangulation. When four points allow either diagonal (they are concyclic within floating-point precision), a stable point-name order determines the diagonal. Coordinate order breaks ties between identical names. Original coordinates and deviations are retained. Near-zero boundary triangles caused only by rounding are skipped. The map, contours, smoothing, volumes and exports share the rule. On regular grids the chosen diagonal can affect interpolation.",
 ": výpočet probíhá v pohledu (s, Z) a výškovou veličinou je kolmá odchylka d. h je rozdíl d bodu a interpolované odchylky spojnice konců latě. Zůstávají délka, min. rozpětí, pás, mezní odchylka a varianty ± / jen prohlubeň. Mezní odchylka stěny je uživatelská; podlahové kategorie se pro ni nepoužívají. Vybráním bodu s latí se rozhodující spojnice vyznačí v pohledu.": "uses the (s, Z) view and takes perpendicular deviation d as the height variable. h is point d minus the interpolated d between the straightedge endpoints. Length, minimum span, band, tolerance and both variants are available. Enter a custom wall tolerance; floor categories do not apply. Selecting a point with a result highlights its governing straightedge in the view.",
@@ -22308,7 +22460,6 @@ gmJobResume();
 " zaškrtnutých bodů, se stejnou vahou. Filtr tabulky ani hodnoty h od latě jej nemění. Jde o celkový náklon plochy, bez změny vyhodnocení vůči zadané rovině.": " included points with equal weights. The table filter and straightedge h do not affect the fit. This measures the overall tilt without changing the reference assessment.",
 " RMS = odmocnina průměru čtverců kolmých vzdáleností od vyrovnané roviny (dělení počtem bodů). Vyjadřuje rozptyl bodů kolem této roviny, nikoli přesnost měření ani odchylku od zadané roviny.": " RMS is the root mean square of perpendicular distances to the fitted plane. It describes how closely the surveyed points lie on that plane.",
 "Ortogonální vyrovnání; ": "Orthogonal fit: ",
-" zaškrtnutých bodů, všechny bez ohledu na filtr; původní XYZ.": " included points using original XYZ, independent of the table filter.",
 "potřeba alespoň 3 zaškrtnuté body": "at least 3 selected points are needed",
 "body mají shodnou polohu": "the points coincide",
 "body leží téměř v přímce; nelze spolehlivě určit": "the points are nearly collinear and do not give a reliable fit",
@@ -22322,8 +22473,6 @@ gmJobResume();
 "k záporné straně (−d)": "towards the negative side (−d)",
 "Odklon_metoda": "Tilt_method",
 "ortogonalni vyrovnani roviny; stejne vahy": "orthogonal plane fit, equal weights",
-"Odklon_rozsah": "Tilt_scope",
-"vsechny zaskrtnute body; nezavisle na filtru; XYZ": "all included points, independent of filter, XYZ",
 "Odklon_pocet_bodu": "Tilt_point_count",
 "Odklon_stav": "Tilt_status",
 "vypocteno": "calculated",
@@ -22920,8 +23069,6 @@ gmJobResume();
 " <span class=\"m\">(bez projektu)</span>": " <span class=\"m\">(no design point)</span>",
 "<br>Odchylka od PD: <span class=\"⟦0⟧\">⟦1⟧ mm</span> <span class=\"m\">(ΔY ⟦2⟧, ΔX ⟦3⟧)</span>": "<br>Design deviation: <span class=\"⟦0⟧\">⟦1⟧ mm</span> <span class=\"m\">(ΔY ⟦2⟧, ΔX ⟦3⟧)</span>",
 "<br><span class=\"m\">Soubor: </span>": "<br><span class=\"m\">Source file: </span>",
-"kod nebo predpona nazvu": "code or point name prefix",
-"prirozene; oddelovace, cislice, pismena; bez rozliseni velikosti pismen": "natural order (separators, digits, letters), case-insensitive",
 "Bod ⟦0⟧": "Point ⟦0⟧",
 "nad +": "above +",
 "pod −": "below −",
@@ -22965,14 +23112,6 @@ gmJobResume();
 "Vrstevnice po ": "Contour interval ",
 " (automaticky omezeno)": " (automatically limited)",
 "Rozsah názvů: ⟦0⟧ až ⟦1⟧ (včetně); názvům vyhovuje ⟦2⟧ z ⟦3⟧ bodů.": "Point name range: ⟦0⟧ to ⟦1⟧ (inclusive). ⟦2⟧ of ⟦3⟧ points match.",
-"Filtr_mereni": "Survey_filter",
-"Kody_mereni": "Survey_codes",
-"Nacteno_bodu_mereni": "Survey_points_loaded",
-"Vybrano_podle_kodu": "Selected_by_code",
-"Rozsah_nazvu_od": "Point_name_from",
-"Rozsah_nazvu_do": "Point_name_to",
-"Razeni_nazvu": "Point_name_order",
-"Vybrano_kod_a_rozsah": "Selected_by_code_and_name",
 "SS": "Survey",
 "ZSS pilot": "ABS piles",
 "MNC_pocet_bodu": "LSQ_point_count",
@@ -23523,7 +23662,7 @@ gmJobResume();
 "Tabulka se zobrazí po načtení zaměřených bodů v sekci 1.": "The table appears after you load surveyed points in section 1.",
 "Rozsahu názvů nevyhovuje žádný bod. Hranice upravte v Nastavení, skupina Body a výstup.": "No point passes the name range. Adjust the bounds in Settings, group Points and output.",
 "Vymazat obě hranice; použijí se všechny načtené body.": "Clear both bounds; all loaded points will be used.",
-"5. Výsledky: tabulka bodů, které vyhovují výběru kódů a rozsahu názvů z Nastavení, v pořadí ze souborů, se sloupci pořadí, číslo bodu, Y, X, Z, kód a poznámka. Kliknutím na záhlaví sloupec seřadíte vzestupně, dalším kliknutím sestupně a třetím se vrátíte k původnímu pořadí; body bez hodnoty jsou na konci. Poznámka upozorní na zdrojový soubor při více načtených souborech, duplicitní název, shodnou polohu do 1 mm a chybějící kód. Zaškrtávátkem v prvním sloupci bod vyřadíte: zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF; zaškrtávátko v záhlaví zaškrtne nebo odškrtne všechny body. Filtr bodů v záhlaví zobrazí jen body s kódem, jen body bez kódu, jen duplicitní názvy nebo jen shodnou polohu; u každé volby je počet bodů a platí i pro kopírování do schránky a CSV, plán, PDF ani DXF neovlivní. Hledání v záhlaví zvýrazní nalezené, Enter nebo Tab přejde na další nález, Shift+Enter nebo Shift+Tab na předchozí a Esc hledání smaže. Tlačítko Obnovit výchozí výběr znovu zaškrtne odškrtnuté body, vrátí filtr na všechny body a zruší řazení i hledání, tlačítko Kopírovat do schránky zkopíruje zaškrtnuté body zobrazené tabulky pro vložení do Excelu. Z hlavičky lze otevřít rozdělené zobrazení nebo plán ve 2D a 3D s volitelným podkladem DXF. Klik na bod v plánu označí jeho řádek v tabulce a naopak, šipky ↑ ↓ posouvají označení po řádcích a najetí myší na bod ukáže jeho číslo, kód a souřadnice. Pod tabulkou je souhrn počtu zaškrtnutých bodů a jejich počtů podle kódů (bez ohledu na filtr) a legenda značek plánu.": "5. Results: a table of the points that pass the code selection and name range from Settings, in file order, with the columns order, point number, Y, X, Z, code and note. Click a header to sort the column ascending, click again to sort descending and a third time to return to the original order; points without a value are at the end. The note flags the source file when several files are loaded, a duplicate name, an identical position within 1 mm and a missing code. Use the checkbox in the first column to exclude a point: it stays greyed out in the table but is not shown in the plan and is not included in copying, CSV, PDF or DXF; the checkbox in the header checks or unchecks all points. The point filter in the header shows only points with a code, only points without a code, only duplicate names or only identical positions; each option shows its number of points, and the filter also applies to copying to the clipboard and to CSV, but does not affect the plan, PDF or DXF. Search in the header highlights matches, Enter or Tab moves to the next match, Shift+Enter or Shift+Tab to the previous one and Esc clears the search. The Restore default selection button re-checks unchecked points, resets the filter to all points and clears sorting and search, and the Copy to clipboard button copies the checked points of the displayed table for pasting into Excel. From the header you can open the split view or the plan in 2D and 3D with an optional DXF underlay. Clicking a point in the plan selects its row in the table and vice versa, the ↑ ↓ arrows move the selection through the rows, and hovering over a point shows its number, code and coordinates. Below the table there is a summary of the checked points and their counts per code (regardless of the filter) and a legend of the plan symbols.",
+"5. Výsledky: tabulka bodů, které vyhovují výběru kódů a rozsahu názvů z Nastavení, v pořadí ze souborů, se sloupci pořadí, číslo bodu, Y, X, Z, kód a poznámka. Kliknutím na záhlaví sloupec seřadíte vzestupně, dalším kliknutím sestupně a třetím se vrátíte k původnímu pořadí; body bez hodnoty jsou na konci. Poznámka upozorní na zdrojový soubor při více načtených souborech, duplicitní název, shodnou polohu do 1 mm a chybějící kód. Zaškrtávátkem v prvním sloupci bod vyřadíte: zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF; zaškrtávátko v záhlaví zaškrtne nebo odškrtne všechny body. Filtr bodů v záhlaví zobrazí jen body s kódem, jen body bez kódu, jen duplicitní názvy nebo jen shodnou polohu; u každé volby je počet bodů a platí pro kopírování do schránky, export dat i pro tabulku a půdorys v protokolu. Samostatný plán a jeho exporty PDF a DXF mají vlastní výběr bodů. Hledání v záhlaví zvýrazní nalezené, Enter nebo Tab přejde na další nález, Shift+Enter nebo Shift+Tab na předchozí a Esc hledání smaže. Tlačítko Obnovit výchozí výběr znovu zaškrtne odškrtnuté body, vrátí filtr na všechny body a zruší řazení i hledání, tlačítko Kopírovat do schránky zkopíruje zaškrtnuté body zobrazené tabulky pro vložení do Excelu. Z hlavičky lze otevřít rozdělené zobrazení nebo plán ve 2D a 3D s volitelným podkladem DXF. Klik na bod v plánu označí jeho řádek v tabulce a naopak, šipky ↑ ↓ posouvají označení po řádcích a najetí myší na bod ukáže jeho číslo, kód a souřadnice. Pod tabulkou je souhrn počtu zaškrtnutých bodů a jejich počtů podle kódů (bez ohledu na filtr) a legenda značek plánu.": "5. Results: a table of the points that pass the code selection and name range from Settings, in file order, with the columns order, point number, Y, X, Z, code and note. Click a header to sort the column ascending, click again to sort descending and a third time to return to the original order; points without a value are at the end. The note flags the source file when several files are loaded, a duplicate name, an identical position within 1 mm and a missing code. Use the checkbox in the first column to exclude a point: it stays greyed out in the table but is not shown in the plan and is not included in copying, CSV, PDF or DXF; the checkbox in the header checks or unchecks all points. The point filter in the header shows only points with a code, only points without a code, only duplicate names or only identical positions; each option shows its number of points, and the filter applies to clipboard copies, data exports, and both the table and the plan view in the report. The standalone plan and its PDF and DXF exports have their own point selection. Search in the header highlights matches, Enter or Tab moves to the next match, Shift+Enter or Shift+Tab to the previous one and Esc clears the search. The Restore default selection button re-checks unchecked points, resets the filter to all points and clears sorting and search, and the Copy to clipboard button copies the checked points of the displayed table for pasting into Excel. From the header you can open the split view or the plan in 2D and 3D with an optional DXF underlay. Clicking a point in the plan selects its row in the table and vice versa, the ↑ ↓ arrows move the selection through the rows, and hovering over a point shows its number, code and coordinates. Below the table there is a summary of the checked points and their counts per code (regardless of the filter) and a legend of the plan symbols.",
 "Filtr bodů: určuje, které body se zobrazí v tabulce, zkopírují do schránky a uloží do CSV. Podle kódu: jen body s kódem nebo jen body bez kódu. Kontrola bodů: jen body s duplicitním názvem nebo se shodnou polohou do 1 mm. Plán, PDF a DXF filtr neovlivní.": "Point filter: determines which points are shown in the table, copied to the clipboard and saved to CSV. By code: only points with a code or only points without a code. Point check: only points with a duplicate name or with an identical position within 1 mm. The plan, PDF and DXF are not affected by the filter.",
 "Zaškrtnout / odškrtnout všechny body najednou včetně bodů skrytých filtrem. Odškrtnutý bod zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF.": "Check / uncheck all points at once, including points hidden by the filter. An unchecked point stays greyed out in the table but is not shown in the plan and is not included in copying, CSV, PDF or DXF.",
 "Použít bod v plánu a výstupech. Odškrtnutý bod zůstane v tabulce zašedlý.": "Use the point in the plan and outputs. An unchecked point stays greyed out in the table.",
@@ -23539,12 +23678,10 @@ gmJobResume();
 "Počet bodů, které vyhovují výběru kódů a rozsahu názvů. Ostatní se v tabulce ani v plánu nezobrazí.": "Number of points that pass the code selection and name range. The others are not shown in the table or the plan.",
 "Vybraným kódům ani rozsahu názvů nevyhovuje žádný bod. Upravte vlastní kódy nebo zapněte Všechny body v Nastavení, skupina Body a výstup.": "No point passes the selected codes or the name range. Edit the custom codes or switch on All points in Settings, group Points and output.",
 "Polohopis a výškopis – seznam bodů": "Plan and heights – point list",
-"zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí": "checked points per the code selection, name range and filter in the displayed order",
-"Rozsah bodů": "Point scope",
 "Uloží body jako DXF 2D pro CAD: půdorys v Z = 0, vrstvy GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska a GKNR_03_kod, popisy a kódy podle výběru v Nastavení, skupina Body a výstup. Název souboru podle načteného souboru s příponou _pav_2D_JTSK.dxf.": "Saves the points as DXF 2D for CAD: plan view at Z = 0, layers GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska and GKNR_03_kod, labels and codes per the selection in Settings, group Points and output. The file name follows the loaded file with the suffix _pav_2D_JTSK.dxf.",
 "Uloží body jako DXF 3D pro CAD: skutečné výšky Z u značky i u popisů, vrstvy GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska a GKNR_03_kod, popisy a kódy podle výběru v Nastavení, skupina Body a výstup. Název souboru podle načteného souboru s příponou _pav_3D_JTSK.dxf.": "Saves the points as DXF 3D for CAD: real Z heights for the marker and the labels, layers GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska and GKNR_03_kod, labels and codes per the selection in Settings, group Points and output. The file name follows the loaded file with the suffix _pav_3D_JTSK.dxf.",
 "Uloží prostorový pohled na celý model na jednu stránku PDF A3 v orientaci podle plánu. Tlačítko je dostupné ve 3D.": "Saves a spatial view of the whole model on a single A3 PDF page in the plan orientation. The button is available in 3D.",
-"4. Export: Protokol (Shift+R) obsahuje úvodní stranu s údaji z okna protokolu, seznam souřadnic zaškrtnutých bodů podle filtru s přesností souřadnic z Nastavení a půdorys A3. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Kresba linií podle liniových kódů a kódovník přibudou v dalších verzích.": "4. Export: The protocol (Shift+R) contains a cover page with the details from the protocol window, a list of coordinates of the checked points per the filter with the coordinate precision from Settings, and an A3 plan. PDF plan saves PDF 2D of the whole plan in the chosen format (Shift+P) and PDF 3D of the spatial view on an A3 page (with the plan open in 3D). DXF saves DXF 2D and 3D; the points and their labels are on layers GKNR_00_bod (marker), GKNR_01_bod (point number), GKNR_02_vyska (height) and GKNR_03_kod (code), and in 3D both the marker and the labels carry the real Z height. Data saves STX (Shift+T), CSV for Excel (Shift+C) and DOCX results; they contain the checked points per the code selection, name range and filter in the displayed order. Line drawing by line codes and the codebook will come in later versions.",
+"4. Export: Protokol (Shift+R) obsahuje úvodní stranu s údaji z okna protokolu, seznam souřadnic zaškrtnutých bodů podle filtru s přesností souřadnic z Nastavení a půdorys A3 se stejnými body. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Kresba linií podle liniových kódů a kódovník přibudou v dalších verzích.": "4. Export: The protocol (Shift+R) contains a cover page with the details from the protocol window, a list of coordinates of the checked points per the filter with the coordinate precision from Settings, and an A3 plan showing the same points. PDF plan saves PDF 2D of the whole plan in the chosen format (Shift+P) and PDF 3D of the spatial view on an A3 page (with the plan open in 3D). DXF saves DXF 2D and 3D; the points and their labels are on layers GKNR_00_bod (marker), GKNR_01_bod (point number), GKNR_02_vyska (height) and GKNR_03_kod (code), and in 3D both the marker and the labels carry the real Z height. Data saves STX (Shift+T), CSV for Excel (Shift+C) and DOCX results; they contain the checked points per the code selection, name range and filter in the displayed order. Line drawing by line codes and the codebook will come in later versions.",
 "V aktuálním výběru není žádný zaškrtnutý bod. Změňte filtr nebo zaškrtněte body.": "There is no checked point in the current selection. Change the filter or check some points.",
 "Počet desetinných míst souřadnic Y, X a Z: v tabulce, ve schránce, v CSV, STX a DOCX; u výšek také v popisech plánu, PDF 2D i 3D a DXF.": "Number of decimal places for the Y, X and Z coordinates: in the table, the clipboard, CSV, STX and DOCX; for heights also in the labels of the plan, PDF 2D and 3D and DXF.",
 "Centimetry: souřadnice na dvě desetinná místa, např. 300,00. Výchozí volba.": "Centimetres: coordinates to two decimal places, e.g. 300.00. Default option.",
@@ -23562,7 +23699,9 @@ gmJobResume();
 "Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, jen body s kódem ZSS, bez vlastních kódů, bez rozsahu názvů, CSV s desetinnou čárkou.": "Restore defaults – Points and output: PDF 2D size A3, only points with code ZSS, no custom codes, no name range, CSV with decimal comma.",
 "Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, bez vlastních kódů, rozsah názvů 1 až 3999, CSV s desetinnou čárkou.": "Restore defaults – Points and output: PDF 2D size A3, coordinate precision cm, DXF text height 0.25 m, all points, no custom codes, name range 1 to 3999, CSV with decimal comma.",
 "Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, způsob zaměření Automaticky, jen body s kódem ZSS, PIL nebo ZSSPIL, bez vlastních kódů, bez rozsahu názvů, CSV s desetinnou čárkou.": "Restore defaults – Points and output: PDF 2D size A3, survey method Automatic, only points with code ZSS, PIL or ZSSPIL, no custom codes, no name range, CSV with decimal comma.",
-"Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, všechny body, bez vlastních kódů, bez rozsahu názvů, CSV s desetinnou čárkou.": "Restore defaults – Points and output: PDF 2D size A3, all points, no custom codes, no name range, CSV with decimal comma."
+"Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, všechny body, bez vlastních kódů, bez rozsahu názvů, CSV s desetinnou čárkou.": "Restore defaults – Points and output: PDF 2D size A3, all points, no custom codes, no name range, CSV with decimal comma.",
+"Určení roviny: ortogonální MNČ ze ⟦0⟧ ⟦1⟧; stejné váhy.": "Orthogonal least-squares plane from ⟦0⟧ ⟦1⟧, equally weighted.",
+" zaškrtnutých bodů; původní XYZ.": " included points using original XYZ."
 }</script>
 <script data-gm-language-runtime>
 function gmPreviewText(message,params=[]){
@@ -23886,7 +24025,7 @@ function gmPreviewText(message,params=[]){
  // Status updates must not change the card height: reuse a visible message line, otherwise only mark the form busy.
  function status(text){form.setAttribute('aria-busy',text?'true':'false');if(!error.hidden){authMessage=text||'';error.textContent=gmPreviewText(authMessage);}}
  let terrainRole=null;
- function showUser(user,notify=true){const admin=user?.role==='admin',icon=$('gmAuthAdmin'),tab=$('terrainTab');if(icon)icon.hidden=!admin;$('gmAuthAccountCrown').hidden=!admin;const tester=user?.role==='tester';$('gmAuthAccountUserIcon').hidden=!user||admin||tester;$('gmAuthAccountTesterIcon').hidden=!tester;$('gmAuthUser').hidden=!user||admin;const ub=$('gmAuthUser'),label=admin?gmPreviewText("administrátor"):tester?'tester':gmPreviewText("uživatel");ub.textContent=tester?'T':'U';ub.title=tester?'tester':gmPreviewText("uživatel");ub.setAttribute('aria-label',gmPreviewText("Účet: ")+(tester?'tester':gmPreviewText("uživatel")));if(!user)closeAccount(false);else $('gmAuthAccountRole').textContent=label;if(typeof logoSync==='function'&&!account.hidden)logoSync();if(tab){tab.hidden=!user;const off=!admin&&!tester;tab.classList.toggle('mod-off',off);if(off){tab.setAttribute('aria-disabled','true');tab.title=gmPreviewText('DMT – modul je ve vývoji, pro účet ⟦0⟧ zatím není dostupný.',[tester?'tester':gmPreviewText('uživatel')]);}else{tab.removeAttribute('aria-disabled');tab.title=gmPreviewText('Modul DMT: digitální model terénu ze zaměřených bodů a TIN sítí, porovnání povrchů a kubatury. Zkratka Shift+3.');}}const zsssk=$('zssSkTab');if(zsssk){zsssk.hidden=!(admin||tester);zsssk.classList.toggle('mod-off',!admin);if(!admin){zsssk.setAttribute('aria-disabled','true');zsssk.title=gmPreviewText('ZSS SK – modul je ve vývoji, pro účet ⟦0⟧ zatím není dostupný.',[tester?'tester':gmPreviewText('uživatel')]);}else{zsssk.removeAttribute('aria-disabled');zsssk.title=gmPreviewText('Modul ZSS SK: zaměření skutečného stavu svislých konstrukcí. Dostupný jen pro administrátora. Zkratka Shift+4.');}}const pav=$('pavTab');if(pav)pav.hidden=!admin;if(!admin&&$('mod-pav')&&!$('mod-pav').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(!admin&&$('mod-zsssk')&&!$('mod-zsssk').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(typeof gmHomeSync==='function')gmHomeSync();const role=user?.role??null,roleChanged=terrainRole!==role;terrainRole=role;if((roleChanged||!admin&&!tester)&&$('mod-terrain')&&!$('mod-terrain').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(notify)window.dispatchEvent(new Event('geomat-auth-change'));}
+ function showUser(user,notify=true){const admin=user?.role==='admin',icon=$('gmAuthAdmin'),tab=$('terrainTab');if(icon)icon.hidden=!admin;$('gmAuthAccountCrown').hidden=!admin;const tester=user?.role==='tester';$('gmAuthAccountUserIcon').hidden=!user||admin||tester;$('gmAuthAccountTesterIcon').hidden=!tester;$('gmAuthUser').hidden=!user||admin;const ub=$('gmAuthUser'),label=admin?gmPreviewText("administrátor"):tester?'tester':gmPreviewText("uživatel");ub.textContent=tester?'T':'U';ub.title=tester?'tester':gmPreviewText("uživatel");ub.setAttribute('aria-label',gmPreviewText("Účet: ")+(tester?'tester':gmPreviewText("uživatel")));if(!user)closeAccount(false);else $('gmAuthAccountRole').textContent=label;if(typeof logoSync==='function'&&!account.hidden)logoSync();if(tab){tab.hidden=!user;const off=!admin&&!tester;tab.classList.toggle('mod-off',off);if(off){tab.setAttribute('aria-disabled','true');tab.title=gmPreviewText('DMT – modul je ve vývoji, pro účet ⟦0⟧ zatím není dostupný.',[tester?'tester':gmPreviewText('uživatel')]);}else{tab.removeAttribute('aria-disabled');tab.title=gmPreviewText('Modul DMT: digitální model terénu ze zaměřených bodů a TIN sítí, porovnání povrchů a kubatury. Zkratka Shift+3.');}}const zsssk=$('zssSkTab');if(zsssk){zsssk.hidden=!user;zsssk.classList.toggle('mod-off',!admin);if(!admin){zsssk.setAttribute('aria-disabled','true');zsssk.title=gmPreviewText('ZSS SK – modul je ve vývoji, pro účet ⟦0⟧ zatím není dostupný.',[tester?'tester':gmPreviewText('uživatel')]);}else{zsssk.removeAttribute('aria-disabled');zsssk.title=gmPreviewText('Modul ZSS SK: zaměření skutečného stavu svislých konstrukcí. Dostupný jen pro administrátora. Zkratka Shift+4.');}}const pav=$('pavTab');if(pav)pav.hidden=!admin;if(!admin&&$('mod-pav')&&!$('mod-pav').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(!admin&&$('mod-zsssk')&&!$('mod-zsssk').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(typeof gmHomeSync==='function')gmHomeSync();const role=user?.role??null,roleChanged=terrainRole!==role;terrainRole=role;if((roleChanged||!admin&&!tester)&&$('mod-terrain')&&!$('mod-terrain').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(notify)window.dispatchEvent(new Event('geomat-auth-change'));}
  function lock(text=''){unlockEnd();password.removeAttribute('aria-invalid');showUser(null);locked=true;app.hidden=true;gate.hidden=false;password.value='';message(text);password.focus();}
  function startCore(){
   if(started)return;for(const source of document.querySelectorAll('script[data-gm-core]')){const script=document.createElement('script');script.textContent=source.textContent;document.body.appendChild(script);}started=true;
