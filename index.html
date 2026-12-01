@@ -50,7 +50,7 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.674", APP_DATE="1. 12. 2026";
+<script>const APP_VERSION="1.678", APP_DATE="1. 12. 2026";
 const ZPRT_VER_K="geomat.report.version.v1";
 function zprtDark(){
   // Starší varianty se v Nastavení zobrazovaly jako Světlá.
@@ -894,6 +894,8 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:
 .measure-panel{position:relative;flex:none;background:var(--card);border-top:1px solid var(--bd);padding:8px 48px 8px 14px;font-size:12px;max-height:32vh;overflow:auto}
 .measure-close{position:absolute;right:8px;top:6px;display:grid;place-items:center;width:28px;height:28px;min-width:28px;padding:0;border:1px solid transparent;border-radius:3px;background:transparent;color:var(--mut);font-size:23px;line-height:1;cursor:pointer}.measure-close:hover{color:var(--fg);border-color:var(--bd);background:var(--bg)}.measure-close:focus-visible{outline:2px solid #2563eb;outline-offset:2px}.measure-panel[hidden]{display:none}.measure-points{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.measure-points label{display:inline-flex;align-items:center;gap:5px;font-weight:600}#trModelParams .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;min-height:30px;color:var(--zc,var(--ac))}#trModelParams .tr-settings-head::-webkit-details-marker{display:none}.tr-settings-caption{display:inline-flex;align-items:center;gap:6px;min-width:0}.tr-settings-arrow{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}details:not([open])>.tr-settings-head .tr-settings-arrow{transform:rotate(-90deg)}#trModelParams .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin-left:auto}.tr-settings-reset .ic{width:18px;height:18px}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-head::-webkit-details-marker{display:none}:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-reset{box-sizing:border-box;width:30px;height:30px;min-height:30px;padding:4px;flex:0 0 30px;margin:-7px 0 -7px auto}@media(pointer:coarse){:is(#zsskparams,#pavparams,#zssparams,#rvparams) .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px;margin-block:-12px}}/* 1.632: PaV – v Nastavení přibyl Kódovník (přehled vrstev, barev, čar a kódů; kresba linií podle kódů zatím nepřibyla) */
 /* 1.631: ↺ Body a výstup v ZSS SK, PaV, ZSS pilot a Rovinnosti jako v DMT; záporný okraj drží výšku nadpisu jako u sousedních skupin */@media(pointer:coarse){#trModelParams .tr-settings-reset{width:40px;height:40px;min-height:40px;flex-basis:40px}}.tr-domain{margin-top:9px}.tr-domain>summary{cursor:pointer;font-weight:600}.tr-domain .pf{align-items:center;margin-top:7px}.tr-domain .pf>label{display:flex;align-items:center;gap:6px}.tr-domain .tr-check-row{gap:8px}.tr-domain .tr-check-row>span:last-child{flex:none}#tpDomainPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid var(--ac)}#tpDomainPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpDomainPanel[hidden],#tpBreakPanel[hidden],#trBreakOptions[hidden],#trBreakChordRow[hidden]{display:none}#tpBreakPanel{--ac:var(--mer);--acfg:var(--merfg);border-left:3px solid #7c3aed}#tpBreakPanel.pro{--ac:var(--pro);--acfg:var(--profg)}#tpBreakName,#tpBreakSearch{height:30px;box-sizing:border-box;width:150px;max-width:30vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}#tpBreakList{max-height:160px;overflow:auto}#trBreakChord{width:8em}#trBreakChordRow{margin:8px 0}#trBreakCoordWarn .coord-warning-title{color:var(--red);display:flex;gap:6px}#tpDomainY,#tpDomainX{box-sizing:border-box;width:9.5em;max-width:32vw;height:30px;padding:3px 6px}#tpDomainList{max-height:160px;overflow:auto}#tpDomainPanel .measure-points label:has(input[type="checkbox"]){font-size:12px;font-weight:400}#tpMeasureSearch{height:30px;width:155px;max-width:32vw;padding:3px 6px;border:1px solid var(--bd);border-radius:3px;background:var(--card);color:var(--fg)}.measure-points select{height:30px;width:155px;max-width:32vw;padding:3px 6px}.measure-points button{height:30px;padding:3px 9px}.measure-points [role="status"]{color:var(--mut);font-size:12px}.measure-values{display:flex;align-items:center;gap:9px 22px;flex-wrap:wrap;margin-top:5px}.measure-values:empty{display:none}.measure-values>span:not(.measure-details){display:flex;gap:7px;align-items:baseline}.measure-values small{color:var(--mut)}.measure-values b{font-variant-numeric:tabular-nums;color:var(--fg)}.measure-details{color:var(--mut);font-variant-numeric:tabular-nums}
+#pavKerbStatus{flex:1 1 100%;white-space:pre-line;color:var(--red)}
+#pavKerbStatus[hidden]{display:none}
 #pavKodSearchBar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 #pavKodSearch{box-sizing:border-box;flex:0 1 280px;min-width:0;padding:5px 8px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:3px;font:inherit}
 #pavKodCount{color:var(--mut);font-size:12.5px;white-space:nowrap}
@@ -2048,9 +2050,11 @@ body.mpav :is(#gm,#rgm,#tpm){display:none!important}
 <div class="tr-settings-side"><!-- 1.664: sloupec Liniová kresba nad Bodovými značkami; Kódovník vpravo sám -->
   <details class="pg grp" open id="pavLineGrp"><summary class="tr-settings-head"><span class="tr-settings-caption">Liniová kresba</span><button type="button" class="wi io tr-settings-reset" id="pavLineDefaults" aria-label="Obnovit nastavení – Liniová kresba" title="Obnovit výchozí nastavení – Liniová kresba: liniové prvky zapnuté, tolerance pravých úhlů budov 10°, nejkratší úsek obrubníku 0,40 m, sousední body 0,01 m a společné body a konce 0,04 m, vždy v poloze i výšce."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary><!-- 1.664: skupina Generování kresby dle kódů rozdělena na Liniová kresba, Bodové značky a Katastrální mapa -->
   <div class="pf">
-    <div class="fld"><label title="Zapnuto: body se stejným liniovým kódem se spojí do linií ve vrstvě podle kódovníku. Spojují se jen body s navazujícími čísly, mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní kódy, bod bez kódu nebo mezera v číslování linii ukončí. Linie, která by se sama překřížila, se ukončí a poslední 3 úseky se nekreslí. Nekreslí se ani úsek delší než 20 m, návrat čáry skoro po sobě (lom aspoň 160°) a linie tvaru náhodného hada. Body různých linií na stejném místě se sloučí do společného bodu a konce linií se přichytí k linii vyšší úrovně (budova, zeď, plot, obrubník, dlažba, beton a asfalt) podle nastavených mezí v poloze a výšce. Vypnuto: kreslí se jen body a bodové značky."><input type="checkbox" id="pavlines" checked> Liniové prvky</label><small class="hp">apriorně zapnuto; spojování bodů do linií</small></div>
+    <div class="fld"><label title="Zapnuto: body se stejným liniovým kódem se spojí do linií ve vrstvě podle kódovníku. Spojují se jen body s navazujícími čísly, mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní kódy, bod bez kódu nebo mezera v číslování linii ukončí. Linie, která by se sama překřížila, se ukončí a poslední 3 úseky se nekreslí. Nekreslí se ani úsek delší než 50 m, návrat čáry skoro po sobě (lom aspoň 160°) a linie tvaru náhodného hada. Body různých linií na stejném místě se sloučí do společného bodu a konce linií se přichytí k linii vyšší úrovně (budova, zeď, plot, obrubník, dlažba, beton a asfalt) podle nastavených mezí v poloze a výšce. Vypnuto: kreslí se jen body a bodové značky."><input type="checkbox" id="pavlines" checked> Liniové prvky</label><small class="hp">apriorně zapnuto; spojování bodů do linií</small></div>
     <div class="fld"><label title="Platí pro budovy (kódy D, D_BV a DNAD). Od třetího bodu linie musí úhel mezi úsekem a předchozím úsekem ležet nejvýš o tuto hodnotu od 0°, 90°, 180° nebo 270°; jinak se linie ukončí a bod začne novou linii. První dva body se spojí vždy. Povoleno 0,5 až 45°."><span>Tolerance pravých úhlů budov</span> <span class="inp"><input type="text" id="pavlinea" value="10" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5" aria-describedby="pavLineaHelp"><em>°</em></span></label><small class="hp" id="pavLineaHelp">apriorně 10°; kódy D, D_BV a DNAD</small></div>   <!-- 1.652: pravidlo pravých úhlů u budov -->
     <div class="fld"><label title="Platí pro obrubník (kódy O a SN). Bod, který je k poslednímu bodu linie blíž než tato vzdálenost, se do linie nespojí (bod na šířku obruby patří k jiné čáře); linie pokračuje dalším bodem. Povoleno 0 až 2 m, 0 = pravidlo vypnuté."><span>Nejkratší úsek obrubníku</span> <span class="inp"><input type="text" id="pavlineo" value="0,40" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5" aria-describedby="pavLineoHelp"><em>m</em></span></label><small class="hp" id="pavLineoHelp">apriorně 0,40 m; kódy O a SN</small></div>   <!-- 1.655: bod na šířku obruby -->
+    <div class="fld"><label title="Z bodů OO určí šířku a výšku zadní hrany obruby u linií O, O2 a dalších číselných variant."><input type="checkbox" id="pavKerbWidth"> Detekovat šířku obruby z bodů OO</label><small class="hp">Rozpětí šířek nejvýš 0,04 m. Dosah od přední hrany 0,375 m.</small></div>
+    <div id="pavKerbStatus" class="fld" role="status" hidden></div>
     <div class="fld"><label title="Vodorovná mez pro vynechání opakovaného bodu téže linie. Nula tuto kontrolu vypne."><span>Sousední body linie – poloha</span> <span class="inp"><input type="text" id="pavlinedup" value="0,01" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5"><em>m</em></span></label></div>
     <div class="fld"><label title="Největší rozdíl výšek opakovaných bodů téže linie."><span>Sousední body linie – výška</span> <span class="inp"><input type="text" id="pavlinedupz" value="0,01" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5"><em>m</em></span></label></div>
     <div class="fld"><label title="Vodorovná mez pro společné body a přichycení konců linií. Nula obě pravidla vypne."><span>Společné body a konce linií – poloha</span> <span class="inp"><input type="text" id="pavlinesp" value="0,04" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="5"><em>m</em></span></label></div>
@@ -2084,6 +2088,7 @@ body.mpav :is(#gm,#rgm,#tpm){display:none!important}
 <tr><td>GKNR_budova_nad</td><td>DNAD (převis, přístřešek)</td></tr>
 <tr><td>GKNR_cesta</td><td><span class="pav-generated-code">C</span> <span>(cesta)</span></td></tr>
 <tr><td>GKNR_dlazba</td><td>DL, <span class="pav-generated-code">DLS</span> <span>(slepecká dlažba)</span></td></tr>
+<tr><td>GKNR_drobne_prvky</td><td><span class="pav-generated-code">HRI</span> <span>(hřiště)</span></td></tr>
 <tr><td>GKNR_IS_elektro</td><td>E: elektrická skříň; EL: elektrický kabel</td></tr>
 <tr><td>GKNR_IS_kanalizace</td><td><span class="pav-generated-code">SK</span>: šachta kulatá (poklop); <span class="pav-generated-code">SH</span>: šachta hranatá (poklop); <span class="pav-generated-code">VP</span>: vpusť; POKL: poklop; <span class="pav-generated-code">SVO</span>: svod dešťové vody ze střechy; KAN: vrch kanalizačního potrubí</td></tr>
 <tr><td>GKNR_IS_kanalizace_D</td><td><span class="pav-generated-code">SKD</span>: šachta kulatá (dešťová kanalizace); <span class="pav-generated-code">SHD</span>: šachta hranatá (dešťová kanalizace)</td></tr>
@@ -2115,8 +2120,9 @@ body.mpav :is(#gm,#rgm,#tpm){display:none!important}
   <li>Šachty: SK a SH jdou do GKNR_IS_kanalizace, SKD a SHD do GKNR_IS_kanalizace_D (dešťová), SKS a SHS do GKNR_IS_kanalizace_S (splašková), SKV (vodoměrná šachta) do GKNR_IS_vodovod.</li>
   <li>KR je vždy křoví měřené jedním bodem (blok), KRO křoví měřené obvodem (body se spojí do čáry).</li>
   <li>DNAD je samostatný kód (ne varianta D), kreslí se do vrstvy GKNR_budova_nad.</li>
+  <li>OO (zadní hrana obruby) nepřeruší linii O ani její číselnou variantu. Je-li zapnutá detekce šířky, dva neduplicitní body OO po sobě označí změnu u průmětu druhého bodu. Ostatní body OO upřesňují šířku a výšku v daném úseku.</li>
   <li>DLS (slepecká dlažba) se kreslí do GKNR_dlazba. Linie DLS a DL se vzájemně nespojují ani nepřichytávají.</li>
-  <li>Liniové kódy (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH a EL): body se spojí do čáry ve vrstvě podle tabulky. Pravidla spojování jsou u přepínače Liniové prvky ve skupině Liniová kresba.</li>
+  <li>Liniové kódy (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, HRI, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH a EL): body se spojí do čáry ve vrstvě podle tabulky. Pravidla spojování jsou u přepínače Liniové prvky ve skupině Liniová kresba.</li>
   <li>Automatické bodové značky: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO a HYP. Značky se vkládají v pevné orientaci. Stejné značky do nastavených mezí v poloze i výšce (apriorně 0,04 m) se vloží jen jednou.</li>
   <li>KOS (koš), ZAS (zastávka) a BB (billboard): značka sloupku ve vrstvě GKNR_kovove_prvky a vpravo od ní textový popisek koš, zastávka nebo billboard.</li>
   <li>Bodová značka s 2 na konci kódu (ST2, VO2): alespoň dva blízké body se stejným kódem vytvoří jednu značku. Ze 2 bodů vznikne v průměru poloh, ze 3 a více bodů ve středu proložené kružnice. Výška je průměr výšek bodů. Vzdálenost bodů stejného prvku se nastavuje ve skupině Bodové značky.</li>
@@ -2711,7 +2717,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 </div></div>
 <div id="rm" hidden><div class="card" role="alertdialog" aria-modal="true" aria-labelledby="rmt" aria-describedby="rmd">
 <h2 id="rmTitle"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span id="rmt">Resetovat modul ZSS pilot?</span></h2>
-<p id="rmd">Smaže se načtené měření i projekt, ruční výběr a uložená nastavení modulu ZSS pilot. Parametry, volby plánu, filtr a řazení se vrátí na výchozí hodnoty. Moduly Rovinnost a DMT zůstanou beze změny. Tuto akci nelze vrátit zpět.</p>
+<p id="rmd">Smaže se načtené měření i projekt, ruční výběr, údaje protokolu a uložená nastavení modulu ZSS pilot. Parametry, volby plánu, filtr a řazení se vrátí na výchozí hodnoty. Moduly Rovinnost a DMT zůstanou beze změny. Tuto akci nelze vrátit zpět.</p>
 <div class="rmb"><button type="button" id="rmn" title="Zavře okno bez změny (stejně jako klávesa Esc).">Zrušit</button><button type="button" id="rmy" title="Smaže data a nastavení modulu ZSS pilot a vrátí výchozí hodnoty.">Resetovat</button></div>
 </div></div>
 <div id="zssInfo" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="zssInfoTitle">
@@ -2786,7 +2792,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <ul><li>1. Zaměřené body: načtení souborů STX, TXT a CSV s názvem bodu, Y, X, Z a volitelným kódem. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst měření.</li>
 <li>2. Podklad: nepovinné výkresy DXF, například katastrální mapa. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst podklad. Se zapnutou volbou Detekovat katastrální mapu (Nastavení, skupina Katastrální mapa, apriorně zapnuto) program pozná výkres pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, např. 600016.dxf) jako katastrální mapu: na štítku souboru ukáže „katastrální mapa“ a v exportu DXF uloží každou jeho vrstvu do vlastní vrstvy KN_ s původním názvem (např. KN_21900); legenda má jednu položku katastrální mapa. Načte se jen v okolí měření (obalový obdélník zaměřených bodů zvětšený na každou stranu o 95 m) ze všech vrstev, prvky přes hranici se o ni oříznou; po načtení dalšího měření se rozsah přepočítá. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná a vypíná vlastní volba KN mapa v sekci Výkres; Projekt DXF řídí ostatní podklady.</li>
 <li>3. Nastavení: skupina Body a výstup. Formát PDF 2D (A4 až A0), přesnost souřadnic Y, X a Z cm nebo mm (apriorně cm; v cm se hodnoty zaokrouhlí, v mm se doplní nuly), výška textu v DXF (apriorně 0,25 m), volba Všechny body, vlastní kódy a předpony názvů, rozsah názvů s apriorními hranicemi 1 až 3999, hranice včetně, a CSV s desetinnou čárkou. Kódy i rozsah rozhodují, které body se zobrazí v tabulce a v plánu. Hranice potvrdí Enter nebo opuštění pole, prázdné pole mez neomezuje a obě prázdná pole filtr vypnou. Nastavení i zabalení sekce (šipka vpravo) se pamatují v prohlížeči a ukládají se do zakázky. Výchozí hodnoty (tlačítko vpravo) vrátí A3, cm, 0,25 m, všechny body, rozsah 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10° a vzdálenost bodů stejného prvku 0,40 m a smažou vlastní kódy; jsou zašedlé, když není co vracet. Každou skupinu (Body a výstup, Liniová kresba, Bodové značky, Katastrální mapa) vrátí na výchozí hodnoty tlačítko ↺ v jejím záhlaví; ostatní nastavení nezmění a je zašedlé, když není co vracet.</li>
-<li>3. Nastavení: skupina Liniová kresba. Přepínač Liniové prvky (apriorně zapnutý) spojí body se stejným liniovým kódem do linií ve vrstvě podle kódovníku. Do jedné linie jdou jen body s navazujícími čísly (například 101, 102, 103); mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem (včetně OO pro měření šířky obrubníku) nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní liniové kódy, bod bez kódu, neznámý kód, mezera v číslování nebo vyřazený liniový bod linii ukončí. Linie, která by se sama překřížila, se v místě překřížení ukončí, poslední 3 úseky se nekreslí a další bod začne novou linii. U budov (D, D_BV a DNAD) musí být od třetího bodu úhel mezi úsekem a předchozím úsekem blízko 0°, 90°, 180° nebo 270° (tolerance pravých úhlů budov, apriorně 10°); jinak bod začne novou linii. U obrubníku (O, SN) se nespojí bod, který je k poslednímu bodu linie blíž než nejkratší úsek obrubníku (apriorně 0,40 m, bod na šířku obruby); linie pokračuje dalším bodem. Úsek delší než 20 m (mimo budovy) se nekreslí a další bod začne novou linii, stejně jako při lomu aspoň 160° (čára se vrací skoro po sobě). Linie z 5 a více bodů (mimo budovy), u níž je aspoň polovina lomů ostrá (víc než 35° a ne blízko pravého úhlu) a ostré lomy se střídají doleva a doprava, se nekreslí celá: jde zřejmě o skákání mezi dvěma čárami, například mezi okraji silnice. Sousední body téže linie se považují za opakované měření, pokud vyhoví mezi v poloze i ve výšce (obě apriorně 0,01 m). Body různých linií, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se v kresbě sloučí do jednoho společného bodu (stejné místo zaměřené dvakrát, například roh plotu u zdi): platí poloha bodu linie vyšší úrovně v pořadí budova (D, D_BV, DNAD), zeď (ZD, PRI), plot (PL, PL_RZ), obrubník (O, SN), dlažba, beton a asfalt (DL, B, A); na stejné úrovni a u ostatních kódů průměr poloh. Potom se první a poslední bod linie, pokud není společným bodem, přichytí k linii vyšší úrovně v nastavených mezích v poloze i výšce: k jejímu nejbližšímu vhodnému bodu, jinak kolmo na úsek. Výška průmětu se odvodí z konců úseku. Linie DL, B a A se přichytávají i navzájem; dva jejich konce se posunou do průměru poloh. Výšky bodů linií se nemění.</li>
+<li>3. Nastavení: skupina Liniová kresba. Přepínač Liniové prvky (apriorně zapnutý) spojí body se stejným liniovým kódem do linií ve vrstvě podle kódovníku. Do jedné linie jdou jen body s navazujícími čísly (například 101, 102, 103); mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem (včetně OO pro měření šířky obrubníku) nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní liniové kódy, bod bez kódu, neznámý kód, mezera v číslování nebo vyřazený liniový bod linii ukončí. Linie, která by se sama překřížila, se v místě překřížení ukončí, poslední 3 úseky se nekreslí a další bod začne novou linii. U budov (D, D_BV a DNAD) musí být od třetího bodu úhel mezi úsekem a předchozím úsekem blízko 0°, 90°, 180° nebo 270° (tolerance pravých úhlů budov, apriorně 10°); jinak bod začne novou linii. U obrubníku (O, SN) se nespojí bod, který je k poslednímu bodu linie blíž než nejkratší úsek obrubníku (apriorně 0,40 m, bod na šířku obruby); linie pokračuje dalším bodem. Úsek delší než 50 m (mimo budovy) se nekreslí a další bod začne novou linii, stejně jako při lomu aspoň 160° (čára se vrací skoro po sobě). Linie z 5 a více bodů (mimo budovy), u níž je aspoň polovina lomů ostrá (víc než 35° a ne blízko pravého úhlu) a ostré lomy se střídají doleva a doprava, se nekreslí celá: jde zřejmě o skákání mezi dvěma čárami, například mezi okraji silnice. Sousední body téže linie se považují za opakované měření, pokud vyhoví mezi v poloze i ve výšce (obě apriorně 0,01 m). Body různých linií, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se v kresbě sloučí do jednoho společného bodu (stejné místo zaměřené dvakrát, například roh plotu u zdi): platí poloha bodu linie vyšší úrovně v pořadí budova (D, D_BV, DNAD), zeď (ZD, PRI), plot (PL, PL_RZ), obrubník (O, SN), dlažba, beton a asfalt (DL, B, A); na stejné úrovni a u ostatních kódů průměr poloh. Potom se první a poslední bod linie, pokud není společným bodem, přichytí k linii vyšší úrovně v nastavených mezích v poloze i výšce: k jejímu nejbližšímu vhodnému bodu, jinak kolmo na úsek. Výška průmětu se odvodí z konců úseku. Linie DL, B a A se přichytávají i navzájem; dva jejich konce se posunou do průměru poloh. Výšky bodů linií se nemění.</li>
 <li>3. Nastavení: skupina Bodové značky. Kód bodové značky s 2 na konci (například ST2, VO2) označuje prvek zaměřený více body. Body se stejným kódem, které mají k nejbližšímu bodu téhož prvku nejvýš vzdálenost bodů stejného prvku (apriorně 0,40 m), dají jednu značku: ze 2 bodů v průměru jejich poloh, ze 3 a více bodů ve středu proložené kružnice; leží-li body téměř na přímce, použije se průměr poloh. Výška značky je průměr výšek bodů. Samostatný bod s takovým kódem značku nevytvoří. Stejné bodové značky, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se vloží jen jednou: v průměru jejich poloh, výška je průměr výšek. Zaměřené body zůstávají v tabulce, plánu i exportech beze změny.</li>
 <li>3. Nastavení: skupina Katastrální mapa. Volba Detekovat katastrální mapu (apriorně zapnutá) je popsaná u sekce 2. Podklad.</li>
 <li>4. Export: Protokol (Shift+R) obsahuje úvodní list a seznam souřadnic zaškrtnutých bodů podle filtru a přesnosti z Nastavení. Do protokolu PDF se přidá i půdorys A3 se stejnými body. Seznam souřadnic v protokolu i v samostatném DOCX má tři bloky na A4 na výšku, které se čtou shora dolů a zleva doprava. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Linie podle liniových kódů jsou v DXF jako úsečky (LINE) ve vrstvách podle kódovníku, ve 3D se skutečnou výškou bodů.</li>
@@ -7070,6 +7076,16 @@ function zprtOpen(mode){ zprtMode=Object.hasOwn(ZPRT_MODES,mode)?mode:"zss"; if(
   gmSetText($("zprtWord"),"title",zprtMode==="pav"?"Uloží editovatelný protokol se seznamem souřadnic do Wordu.":"Uloží editovatelnou úvodní část protokolu do Wordu.");
   $("zprt").hidden=false; zprtHlAll(); zprtHistReset(); zprtJobFocus(); }   // 1.430: fokus na první pole (Číslo zakázky)
 function zprtClose(){ zprtMenuClose(); if($("zprtDraft").open)zprtDraftClose(); $("zprt").hidden=true; if(zprtOpener&&zprtOpener.focus) zprtOpener.focus({preventScroll:true}); }
+function zprtResetModule(mode){
+  const current=zprtMode===mode;
+  // Closing may commit the active field on blur. Delete the report after that.
+  if(current&&!$("zprt").hidden)zprtClose();
+  if(!removeStorage(ZPRT_MODES[mode].key)||!current)return;
+  zprtLoad();
+  zprtResetSync();
+  zprtClrSync();
+  zprtHistReset();
+}
 /* 1.502: Ctrl+Z / Ctrl+Y (i Ctrl+Shift+Z) v okně protokolu – kroky přes všechna pole, seznamy, druh úlohy i Vymazat všechna pole.
    Psaní v jednom poli se slučuje do jednoho kroku (pauza 1 s nebo přechod do jiného pole jej uzavře). Historie platí do zavření okna. */
 const ZPRT_HIST={undo:[],redo:[],group:null,time:0,applying:false,next:null};
@@ -8435,7 +8451,8 @@ function doReset(){planMeasureClear("zss");gmLayerReset('zss');gLabelClose(false
   clearMeasurement(); $("zssrclr").onclick(); $("zsspdef").onclick(); $("gdef").onclick();
   [$("gt"),$("ga")].forEach(e=>{ e.value=50; e.dispatchEvent(new Event("input")); });
   foldMode=0; applyFold(); $("zssadv").open=false; $("zssflt").value="all"; sortCol=null; sortDir=1; GSEL=null; GV=null; clearView(); $("zsstw").scrollTop=0; $("zsstw").scrollLeft=0; $("zsslogd").open=false; setSp(50);
-  try{ [LSK,SPK,ZPRT_K,GLBL_K,FIX_K,ZSS_ADD_K].forEach(k=>removeStorage(k)); }catch(e){}
+  try{ [LSK,SPK,GLBL_K,FIX_K,ZSS_ADD_K].forEach(k=>removeStorage(k)); }catch(e){}
+  zprtResetModule("zss");
   renderTable(); syncSplit();return projectFilesResetResult('zss'); }
 // vlastní okno pro potvrzení resetu (místo systémového confirm): výchozí fokus na „Zrušit“, Esc nebo klik mimo okno zavře
 function gmResetButton(){return $(rmMode==="all"?"gmResetAll":rmMode==="rov"?"rvResetAll":rmMode==="terrain"?"trResetAll":rmMode==="zsssk"?"zsskResetAll":rmMode==="pav"?"pavResetAll":"zssResetAll");}
@@ -8743,7 +8760,7 @@ function pavRender(){
 /* 1.612: PaV – tabulka výsledků (5. Výsledky) podle ostatních modulů: #, číslo bodu, Y, X, Z, kód, poznámka */
 /* 1.614: PaV – Nastavení, skupina Body a výstup: formát PDF, výběr bodů, vlastní kódy, CSV s des. čárkou, apriorní rozsah názvů 1 až 3999 */
 const PAV_SET_KEY=GM_KEY("geomat.pav.set.v1");
-const PAV_SET={all:true,codes:[],comma:true,prec:"cm",th:.25,sd:.4,ln:true,lineOff:new Set(),symbols:true,ba:10,ob:.4,km:true};   /* 1.657: km = detekce katastrální mapy podle názvu podkladu */   /* 1.655: ob = nejkratší úsek obrubníku [m] */   /* 1.652: ba = tolerance pravých úhlů budov [°] */   /* 1.648: sd = vzdálenost bodů stejného prvku [m] */ let pavFoldMode=0;   /* 1.628: Zabalit vše jako ZSS SK */   /* 1.617: přesnost souřadnic cm/mm (1.621: Y, X i Z) a výška textu DXF [m] */
+const PAV_SET={all:true,codes:[],comma:true,prec:"cm",th:.25,sd:.4,ln:true,kerbWidth:false,lineOff:new Set(),symbols:true,ba:10,ob:.4,km:true};   /* 1.657: km = detekce katastrální mapy podle názvu podkladu */   /* 1.655: ob = nejkratší úsek obrubníku [m] */   /* 1.652: ba = tolerance pravých úhlů budov [°] */   /* 1.648: sd = vzdálenost bodů stejného prvku [m] */ let pavFoldMode=0;   /* 1.628: Zabalit vše jako ZSS SK */   /* 1.617: přesnost souřadnic cm/mm (1.621: Y, X i Z) a výška textu DXF [m] */
 const PAV_TOLS={
   pavlinedup:{key:"lp",def:0.01,max:0.5},
   pavlinedupz:{key:"lz",def:0.01,max:0.5},
@@ -8802,6 +8819,8 @@ function pavNameRender(){ const st=$("pavNameStatus"); if(!st) return;
   if($("pavallp")) $("pavallp").checked=PAV_SET.all;
   if($("pavcomma")) $("pavcomma").checked=PAV_SET.comma!==false;
   pavDrawingOptionsSync();
+  $("pavKerbWidth").checked=PAV_SET.kerbWidth;
+  pvKerbFeedback(PAV_SET.kerbWidth?pvLinePaths(pavPts()).kerbWarnings:[]);
   if($("pavlines")) $("pavlines").checked=PAV_SET.ln!==false;   /* 1.649 */
   if($("pavkm")) $("pavkm").checked=PAV_SET.km!==false;   /* 1.657 */
   document.querySelectorAll('input[name="pavprec"]').forEach(r=>{ r.checked=r.value===PAV_SET.prec; });
@@ -8826,7 +8845,7 @@ function pavNameRender(){ const st=$("pavNameStatus"); if(!st) return;
 /* 1.628: Výchozí hodnoty a Zabalit vše podle ZSS SK (zsskpdef, zsskfoldb) */
 function pavPtsIsDefault(){ const nr=gmNameRangeValue('pav'); return PAV_SET.all&&!PAV_SET.codes.length&&PAV_SET.comma!==false&&PAV_SET.prec==="cm"&&pavTextH()===.25&&planPdfPaper("pav")===PDF_PAPER_DEFAULT&&nr.from===PAV_NAME_RANGE_DEFAULT.from&&nr.to===PAV_NAME_RANGE_DEFAULT.to; }
 const pavSymIsDefault=()=>PAV_SET.symbols&&pavSymD()===PAV_SYM_D_DEF&&pavTolIsDefault(PAV_SYMBOL_TOLS);   /* 1.664: jen Bodové značky */   /* 1.648 */
-const pavLineIsDefault=()=>PAV_SET.ln!==false&&!PAV_SET.lineOff.size&&pavOrthoTol()===PAV_ORTHO_DEF&&pavKerbMin()===PAV_KERB_DEF&&pavTolIsDefault(PAV_LINE_TOLS);   /* 1.664: skupina Liniová kresba */
+const pavLineIsDefault=()=>PAV_SET.ln!==false&&!PAV_SET.kerbWidth&&!PAV_SET.lineOff.size&&pavOrthoTol()===PAV_ORTHO_DEF&&pavKerbMin()===PAV_KERB_DEF&&pavTolIsDefault(PAV_LINE_TOLS);   /* 1.664: skupina Liniová kresba */
 const pavKmIsDefault=()=>PAV_SET.km!==false;   /* 1.664: skupina Katastrální mapa */
 function pavIsDefault(){ return pavPtsIsDefault()&&pavLineIsDefault()&&pavSymIsDefault()&&pavKmIsDefault(); }
 function pavDefUi(){ const b=$("pavpdef"); if(!b) return; const d=pavIsDefault(); gmResetIdle($("pavPtsDefaults"),pavPtsIsDefault(),"Body a výstup už jsou na výchozích hodnotách, není co vracet."); gmResetIdle($("pavLineDefaults"),pavLineIsDefault(),"Liniová kresba už je na výchozích hodnotách, není co vracet."); gmResetIdle($("pavSymDefaults"),pavSymIsDefault(),"Bodové značky už jsou na výchozích hodnotách, není co vracet."); gmResetIdle($("pavKmDefaults"),pavKmIsDefault(),"Katastrální mapa už je na výchozích hodnotách, není co vracet.");   /* 1.664 */   /* 1.648: ↺ každé skupiny zvlášť */ b.disabled=d; b.title=gmPreviewText(d?"Nastavení už je na výchozích hodnotách (formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, rozsah názvů 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10°, vzdálenost bodů stejného prvku 0,40 m), není co vracet.":"Vrátí nastavení (formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, rozsah názvů 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10°, vzdálenost bodů stejného prvku 0,40 m) na výchozí hodnoty a přepočítá tabulku i plán. Smaže vlastní kódy. Načtené soubory, odškrtnuté body, filtr, řazení a volby plánu zůstanou."); }
@@ -8834,11 +8853,12 @@ function pavApplyFold(){ const b=$("pavfoldb"); if(!b) return; const folded=pavF
   $("pavparams").classList.toggle("rvfoldall",folded); $("pavszone").classList.toggle("rvfoldall",folded);
   $("pavparams").querySelectorAll("details.grp").forEach(d=>{ d.open=!folded; }); b.querySelector("svg").innerHTML=FOLD_I[folded?1:0]; b.dataset.m=String(pavFoldMode);
   b.title=gmPreviewText(FOLD_T[pavFoldMode]); b.setAttribute("aria-label",b.title); b.setAttribute("aria-expanded",String(!folded)); }
-function pavSetSave(){ try{ writeStorage(PAV_SET_KEY,JSON.stringify({a:PAV_SET.all,cc:PAV_SET.codes.slice(),c:PAV_SET.comma,p:PAV_SET.prec,th:pavTextH(),sd:pavSymD(),ln:PAV_SET.ln!==false,lineOff:[...PAV_SET.lineOff],symbols:PAV_SET.symbols,ba:pavOrthoTol(),ob:pavKerbMin(),...Object.fromEntries(Object.entries(PAV_TOLS).map(([id,{key}])=>[key,pavTol(id)])),km:PAV_SET.km!==false,paper:planPdfPaper("pav"),nr:gmNameRangeValue('pav'),nrv:1,off:[...PAV_OFF],f:pavFoldMode,ed:PAV_EDIT.data})); }catch(e){} }
+function pavSetSave(){ try{ writeStorage(PAV_SET_KEY,JSON.stringify({a:PAV_SET.all,cc:PAV_SET.codes.slice(),c:PAV_SET.comma,p:PAV_SET.prec,th:pavTextH(),sd:pavSymD(),ln:PAV_SET.ln!==false,kerbWidth:PAV_SET.kerbWidth,lineOff:[...PAV_SET.lineOff],symbols:PAV_SET.symbols,ba:pavOrthoTol(),ob:pavKerbMin(),...Object.fromEntries(Object.entries(PAV_TOLS).map(([id,{key}])=>[key,pavTol(id)])),km:PAV_SET.km!==false,paper:planPdfPaper("pav"),nr:gmNameRangeValue('pav'),nrv:1,off:[...PAV_OFF],f:pavFoldMode,ed:PAV_EDIT.data})); }catch(e){} }
 function pavSetLoad(){ try{ const o=JSON.parse(localStorage.getItem(PAV_SET_KEY)||"null"); if(!o) return;
     if(typeof o.a==='boolean') PAV_SET.all=o.a;
     PAV_SET.lineOff=new Set(Array.isArray(o.lineOff)?o.lineOff.map(layer=>layer==="GKNR_kolej"?"GKNR_koleje":layer).filter(layer=>typeof layer==="string"&&Object.hasOwn(PV_LINE_LAYERS,layer)):[]);
     PAV_SET.symbols=o.symbols!==false;
+    PAV_SET.kerbWidth=o.kerbWidth===true;
     if(Array.isArray(o.cc)) PAV_SET.codes=o.cc.filter(c=>typeof c==='string'&&CC_RE.test(c)).slice(0,CC_MAX);
     if(typeof o.c==='boolean') PAV_SET.comma=o.c;
     if(o.p==="cm"||o.p==="mm") PAV_SET.prec=o.p;
@@ -8851,7 +8871,7 @@ function pavSetLoad(){ try{ const o=JSON.parse(localStorage.getItem(PAV_SET_KEY)
     if(o.f===1) pavFoldMode=1;
     if(o.ed) PAV_EDIT.data=pavEditRead(o.ed);   /* 1.630: úpravy plánu (Upravit) */
   }catch(e){} }
-function pavSetReset(){ PAV_EDIT.data=pavEmptyEdits(); PAV_EDIT.undo=[]; PAV_EDIT.redo=[]; pavEditClose(); PAV_OFF.clear(); pavFoldMode=0; PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=.25; PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
+function pavSetReset(){ PAV_EDIT.data=pavEmptyEdits(); PAV_EDIT.undo=[]; PAV_EDIT.redo=[]; pavEditClose(); PAV_OFF.clear(); pavFoldMode=0; PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=.25; PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.kerbWidth=false; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
 function pavFilterChanged(){ pavNameRender(); pavSetSave(); pavTableRender(); try{ pvClearCamera(); pvPlanSync(); }catch(e){} }
 function pavCcAdd(){ if(PAV_SET.all) return; const v=$("pavccin").value.trim().toUpperCase();
   if(!v){ pavCcMsg(""); return; }
@@ -9022,6 +9042,7 @@ const PV_LINE_LAYERS={
   GKNR_budova_nad:{aci:5,color:"#0000ff",dash:true},
   GKNR_bouda:{aci:5,color:"#0000ff",lw:18},
   GKNR_cesta:{aci:155,color:"#526e86",lw:18},
+  GKNR_drobne_prvky:{aci:62,color:"#739900"},
   GKNR_koleje:{...PV_SYMBOL_LAYERS.GKNR_kovove_prvky,lw:50},
   GKNR_zed:{aci:1,color:"#e00000",lw:30},
   GKNR_plot:{aci:92,color:"#00a000",lw:30},
@@ -9074,7 +9095,7 @@ $("pavSymbols").addEventListener("change",e=>{
 const PV_DASH=[.5,.25];   // DASHED ze vzoru: čárka 0,5 m, mezera 0,25 m
 const pvLineSw=layer=>{const lw=PV_LINE_LAYERS[layer].lw;return lw>=50?3:lw>=30?2:1.2;};   // tloušťka v plánu podle lw vrstvy
 const PV_LINE_CODES={D:{layer:"GKNR_budova",ortho:true},DNAD:{layer:"GKNR_budova_nad",ortho:true},
-  BOU:{layer:"GKNR_bouda"},C:{layer:"GKNR_cesta"},KOL:{layer:"GKNR_koleje"},
+  BOU:{layer:"GKNR_bouda"},C:{layer:"GKNR_cesta"},KOL:{layer:"GKNR_koleje"},HRI:{layer:"GKNR_drobne_prvky"},
   ZD:{layer:"GKNR_zed"},PRI:{layer:"GKNR_zed"},PL:{layer:"GKNR_plot"},O:{layer:"GKNR_obrubnik"},SN:{layer:"GKNR_obrubnik"},
   A:{layer:"GKNR_asfalt"},DL:{layer:"GKNR_dlazba"},DLS:{layer:"GKNR_dlazba"},B:{layer:"GKNR_beton"},VJ:{layer:"GKNR_vjezd"},SCH:{layer:"GKNR_schody"},ZL:{layer:"GKNR_zlab"},
   DH:{layer:"GKNR_terenni_hrana"},HH:{layer:"GKNR_terenni_hrana"},DHH:{layer:"GKNR_terenni_hrana"},
@@ -9088,7 +9109,7 @@ const PAV_LINE_GAP=5, PAV_LINE_CROSS_DROP=3, PAV_ORTHO_DEF=10;
    a ostré lomy se střídají doleva a doprava, se nekreslí celá;
    návrat – lom o PAV_LINE_SPIKE° a víc (čára se vrací skoro po sobě) linii ukončí, další bod začne novou;
    dlouhý úsek – úsek delší než PAV_LINE_MAX m (ne budova) se nekreslí, bod začne novou linii (pravděpodobně skok na jiný prvek). */
-const PAV_KERB_DEF=.4, PAV_SNAKE_N=5, PAV_SNAKE_STRAIGHT=35, PAV_LINE_SPIKE=160, PAV_LINE_MAX=20;
+const PAV_KERB_DEF=.4, PAV_SNAKE_N=5, PAV_SNAKE_STRAIGHT=35, PAV_LINE_SPIKE=160, PAV_LINE_MAX=50;
 const pavOrthoTol=()=>{ const v=Number(String(PAV_SET.ba).replace(",",".")); return v>=.5&&v<=45?v:PAV_ORTHO_DEF; };
 /* 1.664: společné body a přichycení konců linií (hierarchie budova > zeď > plot > obrubník > dlažba/beton/asfalt):
    společné body – body různých linií do PAV_SET.sp (apriorně 0,04 m, 0 = vypnuto) se sloučí, platí poloha linie vyšší úrovně, na stejné úrovni průměr;
@@ -9206,8 +9227,146 @@ function pvOrthoOk(a,b,c,tol){
 function pvLineDuplicate(a,b,dist,xy,z){
   return xy>0&&dist<=xy+1e-9&&pvHeightNear(a.z,b.z,z);
 }
+const PV_KERB_WIDTHS=[.05,.08,.10,.125,.15,.20,.25,.30,.35];
+const PV_KERB_LIMIT=.375, PV_KERB_SPREAD=.04, PV_KERB_EPS=1e-8;
+const pvKerbCode=key=>/^O\d*$/.test(key);
+const pvKerbSample=p=>String(p.code??"").trim().toUpperCase()==="OO";
+const pvKerbHeight=(a,b,t)=>t===0?a.z:t===1?b.z:Number.isFinite(a.z)&&Number.isFinite(b.z)?a.z+t*(b.z-a.z):null;
+function pvKerbSegments(pts){
+  const segments=[];
+  let start=0;
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i],dy=b.y-a.y,dx=b.x-a.x,length=Math.hypot(dy,dx);
+    if(length<=PV_KERB_EPS)continue;
+    segments.push({a,b,dy,dx,length,start,end:start+length,ny:-dx/length,nx:dy/length});
+    start+=length;
+  }
+  return segments;
+}
+function pvKerbProject(sample,segments){
+  const p=sample.point;
+  let best=null;
+  for(const seg of segments){
+    if(Math.abs(p.y-(seg.a.y+seg.dy/2))>Math.abs(seg.dy)/2+PV_KERB_LIMIT||
+       Math.abs(p.x-(seg.a.x+seg.dx/2))>Math.abs(seg.dx)/2+PV_KERB_LIMIT)continue;
+    const dy=p.y-seg.a.y,dx=p.x-seg.a.x;
+    const t=(dy*seg.dy+dx*seg.dx)/(seg.length**2);
+    if(t<-PV_KERB_EPS||t>1+PV_KERB_EPS)continue;
+    const fraction=Math.max(0,Math.min(1,t));
+    const offset=dy*seg.ny+dx*seg.nx,width=Math.abs(offset);
+    if(width<=PV_KERB_EPS||width>PV_KERB_LIMIT+PV_KERB_EPS||best&&width>=best.width-PV_KERB_EPS)continue;
+    const z=pvKerbHeight(seg.a,seg.b,fraction);
+    best={...sample,s:seg.start+fraction*seg.length,width,side:Math.sign(offset),
+      delta:Number.isFinite(p.z)&&Number.isFinite(z)?p.z-z:null};
+  }
+  return best;
+}
+function pvKerbWidth(samples){
+  const sorted=samples.slice().sort((a,b)=>a.width-b.width);
+  if(sorted.some(p=>p.side!==sorted[0].side))return null;
+  let first=0,last=0,left=0;
+  for(let right=0;right<sorted.length;right++){
+    while(sorted[right].width-sorted[left].width>PV_KERB_SPREAD+PV_KERB_EPS)left++;
+    if(right-left>last-first){first=left;last=right;}
+  }
+  // Another independently measured width makes the section ambiguous.
+  const excluded=sorted.slice(0,first).concat(sorted.slice(last+1));
+  if(excluded.length&&(last===first||excluded.some((p,i)=>i>0&&p.width-excluded[i-1].width<=PV_KERB_SPREAD+PV_KERB_EPS)))return null;
+  const median=(sorted[Math.floor((first+last)/2)].width+sorted[Math.ceil((first+last)/2)].width)/2;
+  const width=PV_KERB_WIDTHS.reduce((a,b)=>Math.abs(b-median)<Math.abs(a-median)-PV_KERB_EPS?b:a);
+  return {offset:width*sorted[0].side,excluded};
+}
+function pvKerbOffset(segments,start,end,offset,samples,spatial){
+  // Include measured stations as vertices so ramps pass through their measured heights.
+  const heights=samples.filter(p=>Number.isFinite(p.delta))
+    .map(p=>({...p,s:Math.max(start,Math.min(end,p.s))})).sort((a,b)=>a.s-b.s||a.index-b.index);
+  if(spatial&&!heights.length)return [];
+  const stations=[{s:start},{s:end},...heights];
+  for(const seg of segments)if(seg.end>start+PV_KERB_EPS&&seg.end<end-PV_KERB_EPS)stations.push({s:seg.end});
+  stations.sort((a,b)=>a.s-b.s);
+  const pts=[];
+  let leg=0,heightIndex=0;
+  for(let i=0;i<stations.length;){
+    const s=stations[i].s,group=[];
+    do{if(Number.isFinite(stations[i].delta))group.push(stations[i].delta);i++;}
+    while(i<stations.length&&stations[i].s-s<=PV_KERB_EPS);
+    while(leg+1<segments.length&&segments[leg].end<s-PV_KERB_EPS)leg++;
+    const seg=segments[leg],t=Math.max(0,Math.min(1,(s-seg.start)/seg.length));
+    const y=seg.a.y+t*seg.dy,x=seg.a.x+t*seg.dx,z=pvKerbHeight(seg.a,seg.b,t);
+    while(heightIndex+1<heights.length&&heights[heightIndex+1].s<=s)heightIndex++;
+    if(!group.length&&heights.length){
+      const a=heights[heightIndex],b=heights[heightIndex+1];
+      const ratio=b&&b.s>a.s?Math.max(0,Math.min(1,(s-a.s)/(b.s-a.s))):0;
+      group.push(a.delta+(b?ratio*(b.delta-a.delta):0));
+    }
+    if(!group.length)group.push(null);
+    const next=Math.abs(s-seg.end)<=PV_KERB_EPS?segments[leg+1]:null;
+    let normals=[[seg.ny,seg.nx]];
+    if(next){
+      const dot=1+seg.ny*next.ny+seg.nx*next.nx;
+      normals=dot>=.125?[[(seg.ny+next.ny)/dot,(seg.nx+next.nx)/dot]]:
+        s<=start+PV_KERB_EPS?[[next.ny,next.nx]]:
+        s>=end-PV_KERB_EPS?normals:[...normals,[next.ny,next.nx]];
+    }
+    for(const delta of group)for(const [ny,nx] of normals){
+      const q={y:y+offset*ny,x:x+offset*nx,z:Number.isFinite(z)&&Number.isFinite(delta)?z+delta:null},prev=pts.at(-1);
+      if(!prev||Math.hypot(q.y-prev.y,q.x-prev.x)>PV_KERB_EPS||!pvHeightNear(q.z,prev.z,PV_KERB_EPS))pts.push(q);
+    }
+  }
+  return pts;
+}
+function pvKerbBackEdges(lines,spatial,duplicateXY,duplicateZ,warnings){
+  const fronts=lines.filter(line=>line.samples?.length).map(line=>({...line,segments:pvKerbSegments(line.pts),matched:[]}));
+  const matches=new Map();
+  for(const front of fronts)for(const sample of front.samples){
+    const p=pvKerbProject(sample,front.segments);
+    const prior=matches.get(sample.index);
+    if(p&&(!prior||p.width<prior.p.width-PV_KERB_EPS||
+      Math.abs(p.width-prior.p.width)<=PV_KERB_EPS&&p.preceding>prior.p.preceding))matches.set(sample.index,{front,p});
+  }
+  for(const {front,p} of matches.values())front.matched.push(p);
+  const edges=[];
+  for(const {segments,matched,key,layer} of fronts){
+    if(!matched.length)continue;
+    const end=segments.at(-1).end;
+    const sections=[];
+    let current={start:0,samples:[]},prev=null;
+    for(const p of matched.sort((a,b)=>a.index-b.index)){
+      if(prev&&prev.index+1===p.index&&pvNameNext(prev.point,p.point)){
+        const d=Math.hypot(p.point.y-prev.point.y,p.point.x-prev.point.x);
+        if(pvLineDuplicate(prev.point,p.point,d,duplicateXY,duplicateZ)){prev=p;continue;}
+        if(p.s>=current.start-PV_KERB_EPS){
+          const boundary=Math.max(current.start,p.s);
+          if(boundary>current.start+PV_KERB_EPS)sections.push({...current,end:boundary});
+          current={start:boundary,samples:[]};
+        }
+      }
+      current.samples.push(p);
+      prev=p;
+    }
+    sections.push({...current,end});
+    for(const {start,end:stop,samples} of sections){
+      if(stop-start<=PV_KERB_EPS)continue;
+      const result=pvKerbWidth(samples);
+      if(!result){warnings.push({ambiguous:true,key,ids:samples.map(p=>p.point.id)});continue;}
+      if(result.excluded.length)warnings.push({ambiguous:false,key,ids:result.excluded.map(p=>p.point.id)});
+      const pts=pvKerbOffset(segments,start,stop,result.offset,samples,spatial);
+      if(pts.length>1)edges.push({key,layer,pts,kerbBack:true});
+    }
+  }
+  return edges;
+}
+function pvKerbFeedback(warnings){
+  const box=$("pavKerbStatus");
+  if(!box)return;
+  const text=warnings.map(({ambiguous,key,ids})=>gmPreviewText(ambiguous?
+    "Obruba ⟦0⟧ má nejednoznačnou šířku. Zkontrolujte body OO ⟦1⟧.":
+    "Obruba ⟦0⟧ má odlehlé měření šířky. Zkontrolujte body OO ⟦1⟧.",[key,ids.join(", ")])).join("\n");
+  if(box.textContent!==text)box.textContent=text;
+  box.hidden=!text;
+}
 function pvLinePaths(surveyPoints,spatial=false){
-  const res={lines:[],cross:0,ortho:0,kerb:0,snake:0,spike:0,long:0,shared:0,snap:0};   /* 1.664: shared, snap */
+  const res={lines:[],kerbWarnings:[],cross:0,ortho:0,kerb:0,snake:0,spike:0,long:0,shared:0,snap:0};   /* 1.664: shared, snap */
   if(PAV_SET.ln===false||!$("pvlinework").checked)return res;
   const shown=new Set(surveyPoints),tol=pavOrthoTol(),kerb=pavKerbMin();
   const duplicateXY=pavTol("pavlinedup"),duplicateZ=pavTol("pavlinedupz");
@@ -9219,24 +9378,31 @@ function pvLinePaths(surveyPoints,spatial=false){
   const close=cur=>{
     if(cur.pts.length>1){
       if(!cur.ortho&&pvSnake(cur.pts,tol))res.snake++;
-      else res.lines.push({layer:cur.layer,key:cur.key,pts:cur.pts});
+      else res.lines.push({layer:cur.layer,key:cur.key,pts:cur.pts,...(cur.samples.length?{samples:cur.samples}:{})});
     }
     active.delete(cur.key);
   };
   const closeAll=()=>{ for(const cur of active.values())close(cur); family=null; };
   const skip=cur=>{ if(++cur.gap>PAV_LINE_GAP)close(cur); };
-  const start=(c,v)=>active.set(c.key,{key:c.key,layer:c.layer,ortho:c.ortho,pts:[v],gap:0});
-  for(const p of all){
+  const start=(c,v)=>active.set(c.key,{key:c.key,layer:c.layer,ortho:c.ortho,pts:[v],gap:0,samples:[]});
+  for(const [index,p] of all.entries()){
     if(prev&&!pvNameNext(prev,p))closeAll();
     prev=p;
     const c=pvCodeClass(p);
-    if(c.kind==="point"){ for(const cur of active.values())skip(cur); continue; }
+    if(c.kind==="point"){
+      const kerbPoint=pvKerbSample(p);
+      for(const cur of active.values()){
+        if(!kerbPoint||!pvKerbCode(cur.key)){skip(cur);continue;}
+        if(PAV_SET.kerbWidth&&shown.has(p))cur.samples.push({point:vertex(p),index,preceding:cur.pts.at(-1).index});
+      }
+      continue;
+    }
     if(c.kind!=="line"||PAV_SET.lineOff.has(c.layer)){ closeAll(); continue; }
     const ok=shown.has(p)&&(!spatial||Number.isFinite(Number(p.z))&&p.z!==null);
     if(!ok){ closeAll(); continue; }   /* vyřazený liniový bod nebo bod mimo výběr kresbu přeruší */
     if(family!==c.family){ closeAll(); family=c.family; }
     for(const cur of active.values())if(cur.key!==c.key)skip(cur);
-    const v=vertex(p),cur=active.get(c.key);
+    const v={...vertex(p),index},cur=active.get(c.key);
     if(!cur){ start(c,v); continue; }
     const pts=cur.pts,last=pts[pts.length-1],dist=Math.hypot(v.y-last.y,v.x-last.x);
     if(pvLineDuplicate(last,v,dist,duplicateXY,duplicateZ)){ cur.gap=0; continue; }
@@ -9252,6 +9418,7 @@ function pvLinePaths(surveyPoints,spatial=false){
   }
   closeAll();
   res.lines=pvLineJoin(res.lines,res,duplicateXY,duplicateZ);   /* 1.664: společné body a přichycení konců */
+  if(PAV_SET.kerbWidth)res.lines.push(...pvKerbBackEdges(res.lines,spatial,duplicateXY,duplicateZ,res.kerbWarnings));
   return res;
 }
 function pvHasExport(spatial){
@@ -9264,7 +9431,7 @@ function pvHasExport(spatial){
    Řádky jako ve vzoru: vzorek čáry 3 m, značka ve druhém sloupci, popisky po 1 m, abecedně. */
 const PV_LEGEND_LINES={GKNR_asfalt:"asfalt",GKNR_beton:"beton",GKNR_budova:"budova",GKNR_budova_nad:"převis, přístřešek",GKNR_dlazba:"dlažba",
   GKNR_krovi:"keř/křoví",GKNR_obrubnik:"obrubník",GKNR_plot:"plot",GKNR_schody:"schodiště",GKNR_terenni_hrana:"terénní hrana",GKNR_vjezd:"vjezd",
-  GKNR_bouda:"bouda",GKNR_cesta:"cesta",GKNR_koleje:"kolej",
+  GKNR_bouda:"bouda",GKNR_cesta:"cesta",GKNR_koleje:"kolej",GKNR_drobne_prvky:"hřiště",
   GKNR_zed:"zeď",GKNR_zlab:"žlab",GKNR_IS_elektro:"elektrický kabel"};
 const PV_LEGEND_SYMBOLS={ST:"strom",ZN:"značka",SL:"sloup, sloupek",KOS:"odpadkový koš",ZAS:"zastávka",BB:"billboard",VP:"vpusť",SP:"šoupě plyn",SV:"šoupě voda",
   SVO:"svod",SK:"šachta kulatá",SH:"šachta hranatá",SKD:"šachta kulatá (dešťová kanalizace)",SHD:"šachta hranatá (dešťová kanalizace)",
@@ -9331,9 +9498,11 @@ function pvLegend(lines,placements){   // → {lines:[{layer,label}], symbols:[{
 }
 function pvSheetOrigin(spatial){ const b=projectCADDXFBounds("pav",spatial); return [b.max[0]+ZPRT_TAB_GAP-PV_SHEET.tab[0],b.min[1]-PV_SHEET.tab[1]]; }
 function pvDxfOf(spatial){
-  const pts=pavPts().filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))&&(!spatial||Number.isFinite(p.z)));   /* 1.630: bod bez Z (z = null) do DXF 3D nejde */
+  const surveyPoints=pavPts();
+  const pts=surveyPoints.filter(p=>Number.isFinite(Number(p.y))&&Number.isFinite(Number(p.x))&&(!spatial||Number.isFinite(p.z)));   /* 1.630: bod bez Z (z = null) do DXF 3D nejde */
   const layers={...PV_DXF_ACI},blocks=new Set(),placements=pvSymbolPlacements(pts);   /* 1.648: značky včetně sloučených prvků (kód s 2) */
-  const lines=pvLinePaths(pts,spatial).lines;   /* 1.652: liniová kresba */
+  const {lines,kerbWarnings}=pvLinePaths(surveyPoints,spatial);
+  pvKerbFeedback(kerbWarnings);
   for(const {layer} of lines)layers[layer]=PV_LINE_LAYERS[layer].aci;
   for(const {symbol} of placements){
     layers[symbol.layer]=PV_SYMBOL_LAYERS[symbol.layer].aci;
@@ -9447,6 +9616,7 @@ function pavCsvRows(sep){
 if($("pavallp")) $("pavallp").onchange=()=>{ PAV_SET.all=$("pavallp").checked; pavFilterChanged(); };
 if($("pavkm")) $("pavkm").onchange=()=>{ PAV_SET.km=$("pavkm").checked; pavSetSave(); pavNameRender(); try{ projectRender("pav"); pavKmSync(); pvRequest(); }catch(e){} };   /* 1.657: detekce katastrální mapy */
 if($("pavlines")) $("pavlines").onchange=()=>{ PAV_SET.ln=$("pavlines").checked; pavSetSave(); pavNameRender(); try{ pvRequest(); }catch(e){} };   /* 1.649: liniové prvky (1.652: kresba linií) */
+$("pavKerbWidth").onchange=()=>{ PAV_SET.kerbWidth=$("pavKerbWidth").checked; pavDrawingChanged(); };
 if($("pavcomma")) $("pavcomma").onchange=()=>{ PAV_SET.comma=$("pavcomma").checked; pavSetSave(); pavNameRender(); };
 document.querySelectorAll('input[name="pavprec"]').forEach(r=>{ r.onchange=()=>{ if(!r.checked)return; PAV_SET.prec=r.value==="mm"?"mm":"cm"; pavSetSave(); pavNameRender(); pavTableRender(); pvRequest(); }; });
 if($("pavtexth")){ $("pavtexth").onchange=$("pavtexth").onblur=()=>{ const raw=String($("pavtexth").value).replace(",","."), v=Number(raw); const ok=raw!==""&&Number.isFinite(v)&&v>=.01&&v<=5; PAV_SET.th=ok?v:.25; $("pavtexth").value=String(pavTextH()).replace(".",","); pavSetSave(); pavDefUi(); }; }
@@ -9455,9 +9625,9 @@ if($("pavccin")) $("pavccin").addEventListener("keydown",ev=>{ if(ev.key==="Ente
 if($("pavcclist")) $("pavcclist").addEventListener("click",ev=>{ const b=ev.target.closest?.("button[data-cc]"); if(!b) return; const i=PAV_SET.codes.indexOf(b.dataset.cc); if(i<0) return; PAV_SET.codes.splice(i,1); pavCcMsg(""); pavFilterChanged(); });
 if($("pavPdfPaper")) $("pavPdfPaper").addEventListener("change",()=>{ pavSetSave(); pavDefUi(); });
 function pavPtsDefaultsApply(){ PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=.25; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
-if($("pavpdef")) $("pavpdef").onclick=()=>{ pavPtsDefaultsApply(); PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; pavFilterChanged(); try{ projectRender("pav"); pavKmSync(); }catch(e){} try{ pvRequest(); }catch(e){} };   // 1.628: jako zsskpdef – odškrtnuté body, filtr, řazení a volby plánu zůstanou
+if($("pavpdef")) $("pavpdef").onclick=()=>{ pavPtsDefaultsApply(); PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.kerbWidth=false; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; pavFilterChanged(); try{ projectRender("pav"); pavKmSync(); }catch(e){} try{ pvRequest(); }catch(e){} };   // 1.628: jako zsskpdef – odškrtnuté body, filtr, řazení a volby plánu zůstanou
 if($("pavPtsDefaults")) $("pavPtsDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); pavPtsDefaultsApply(); pavFilterChanged(); try{ pvRequest(); }catch(e){} };   /* 1.648: ↺ Body a výstup vrátí jen svou skupinu */
-if($("pavLineDefaults")) $("pavLineDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); PAV_SET.ln=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); pavNameRender(); pavSetSave(); try{ pvPlanSync(); pvRequest(); }catch(e){} };   /* 1.664: ↺ Liniová kresba */
+if($("pavLineDefaults")) $("pavLineDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); PAV_SET.ln=true; PAV_SET.kerbWidth=false; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); pavNameRender(); pavSetSave(); try{ pvPlanSync(); pvRequest(); }catch(e){} };   /* 1.664: ↺ Liniová kresba */
 if($("pavSymDefaults")) $("pavSymDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; pavNameRender(); pavSetSave(); try{ pvPlanSync(); pvRequest(); }catch(e){} };   /* 1.648, 1.664: ↺ Bodové značky */
 if($("pavKmDefaults")) $("pavKmDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); PAV_SET.km=true; pavNameRender(); pavSetSave(); try{ projectRender("pav"); pavKmSync(); }catch(e){} try{ pvPlanSync(); pvRequest(); }catch(e){} };   /* 1.664: ↺ Katastrální mapa */
 if($("pavsymd")){ $("pavsymd").onchange=$("pavsymd").onblur=()=>{ const raw=String($("pavsymd").value).replace(",","."), v=Number(raw), ok=raw!==""&&Number.isFinite(v)&&v>=.01&&v<=10, before=pavSymD(); PAV_SET.sd=ok?Math.round(v*1000)/1000:PAV_SYM_D_DEF; $("pavsymd").value=pavSymD().toFixed(Math.round(pavSymD()*1000)%10?3:2).replace(".",","); pavSetSave(); pavDefUi(); if(pavSymD()!==before) try{ pvPlanSync(); pvRequest(); }catch(e){} }; }   /* 1.648: jako pavtexth; mimo rozsah = 0,40 m */
@@ -10800,7 +10970,7 @@ $("zsskcp").onclick=async()=>{ const x=zskExpRows("\t"); if(!x.n) return; const 
   try{ await navigator.clipboard.writeText(t); }
   catch(e){ const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
   $("zsskstf").textContent=gmT("export.clipboard.flatness", [x.n, bodu(x.n)]); };
-function zskReset(){ removeStorage(ZPRT_ZSK_K); $("zssktsr").value=""; $("zsskstf").textContent=""; zskSetReset(); ZSK_SORT.k=""; ZSK_SORT.dir=1; $("zsskflt").value="all"; kgReset(); projectFilesBeginReset('zsssk'); zskClear(); projectClear('zsssk'); $("zssklogd").open=false; $("zsskInfoSearch").value=""; im4Search(false); return projectFilesResetResult('zsssk'); }
+function zskReset(){ $("zssktsr").value=""; $("zsskstf").textContent=""; zskSetReset(); ZSK_SORT.k=""; ZSK_SORT.dir=1; $("zsskflt").value="all"; kgReset(); projectFilesBeginReset('zsssk'); zskClear(); projectClear('zsssk'); zprtResetModule("zsssk"); $("zssklogd").open=false; $("zsskInfoSearch").value=""; im4Search(false); return projectFilesResetResult('zsssk'); }
 let im4Hits=[], im4Cur=-1;
 function im4Search(jump){
  const q=imFold($("zsskInfoSearch").value.trim());
@@ -10850,13 +11020,14 @@ document.addEventListener("keydown",e=>{
   if(e.code==="KeyR"){ e.preventDefault(); zprtOpen("pav"); return; }   // nedostupný protokol ohlásí důvod toastem
   const b=e.code==="KeyP"?$(pvState()?"pvpdf":"pavxpdf"):e.code==="KeyC"?$("pavxcsv"):e.code==="KeyT"?$("pavxstx"):null;
   if(b&&!b.disabled){ e.preventDefault(); b.click(); } });
-// reset modulu PaV: zatím nemá uložená data, vrátí jen hledání v popisu
+// Reset modulu PaV včetně uloženého protokolu.
 function pavReset(){
   $("pavInfoSearch").value="";
   im5Search(false);
   projectFilesBeginReset("pav");
   pavClear();
   projectClear('pav');
+  zprtResetModule("pav");
   pvReset();
   return projectFilesResetResult("pav");
 }
@@ -15186,15 +15357,16 @@ function rvReset(){planMeasureClear("rv");gmLayerReset('rv');
   ["h","v","o"].forEach(t=>RV.def[t].forEach(pt=>RV_FLD[t].forEach(c=>pt[c]=""))); RV.def.h[0].s="";
   RV.off.clear(); RV.sort.k=""; RV.sort.dir=1; $("rvflt").value="all"; $("rvtsr").value=""; $("rvstf").textContent=""; $("rvlogd").open=false;
   RV.set=Object.assign({u:"mm",t:RV_TD,p:"1",rob:true,rk:null,c:true,pn:true,m:"pl"},RV_LD); $("rvcomma").checked=true; $("rvpn").checked=true; rvLatUi(); RV.keep.clear(); rvKeepSave(); $("rvrob").checked=true; $("rvrobk").value=""; rvRobHint(); rvTolUpd(); rvUnitApply(); rvPrecApply();rvCodeRender();   // nastavení odchylek: výchozí jednotky mm, přesnost 1 mm, mezní odchylka 10 mm = 0,010 m
-  try{ [FK_RD,FK_RP,FK_RVOFF,FK_RVS,FK_RVKEEP,FK_RVTIN,RVFIX_K,RVADD_K,ZPRT_RV_K].forEach(k=>removeStorage(k)); }catch(e){}
+  try{ [FK_RD,FK_RP,FK_RVOFF,FK_RVS,FK_RVKEEP,FK_RVTIN,RVFIX_K,RVADD_K].forEach(k=>removeStorage(k)); }catch(e){}
+  zprtResetModule("rv");
   rvPlaneSet("h",false); rvDefRender(); rvResRender();
   return projectFilesResetResult('rv'); }
 // potvrzovací okno je společné s ZSS pilot, text a akce se nastaví podle modulu
 const RM_TXT={zss:{t:globalThis.GeoMATLanguage?.original($("rmt"))??$("rmt").textContent,d:globalThis.GeoMATLanguage?.original($("rmd"))??$("rmd").textContent,y:globalThis.GeoMATLanguage?.original($("rmy"),"title")??$("rmy").title},
-  rov:{t:"Resetovat modul Rovinnost?",d:"Smaže se načtené měření i projektované body, zadaná rovina, odškrtnuté body, opravené odchylky a uložená nastavení modulu Rovinnost. Filtr, řazení a hledání se vrátí na výchozí hodnoty. Modul ZSS pilot zůstane beze změny. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu Rovinnost a vrátí výchozí hodnoty."}};
+  rov:{t:"Resetovat modul Rovinnost?",d:"Smaže se načtené měření i projektované body, zadaná rovina, odškrtnuté body, opravené odchylky, údaje protokolu a uložená nastavení modulu Rovinnost. Filtr, řazení a hledání se vrátí na výchozí hodnoty. Modul ZSS pilot zůstane beze změny. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu Rovinnost a vrátí výchozí hodnoty."}};
 // 1.381: generální reset z úvodní stránky – stejné potvrzovací okno jako reset modulu
-RM_TXT.zsssk={t:"Resetovat modul ZSS SK?",d:"Smaže se načtené měření i projekt (body a výkresy DXF), nastavení a uložené volby plánu modulu ZSS SK; plán se zavře, mezní odchylka, okolí vrcholu, výběr bodů (kódy a rozsah názvů), CSV s des. čárkou, filtr, řazení a poměr rozdělené obrazovky se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu ZSS SK a vrátí výchozí hodnoty."};   // 1.517, 1.522: plán
-RM_TXT.pav={t:"Resetovat modul PaV?",d:"Smaže se vše uložené v modulu PaV včetně úprav v plánu (přidané body, opravené výšky, kódy a polohy) a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu PaV a vrátí výchozí hodnoty."};   // 1.606
+RM_TXT.zsssk={t:"Resetovat modul ZSS SK?",d:"Smaže se načtené měření i projekt (body a výkresy DXF), údaje protokolu, nastavení a uložené volby plánu modulu ZSS SK; plán se zavře, mezní odchylka, okolí vrcholu, výběr bodů (kódy a rozsah názvů), CSV s des. čárkou, filtr, řazení a poměr rozdělené obrazovky se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu ZSS SK a vrátí výchozí hodnoty."};   // 1.517, 1.522: plán
+RM_TXT.pav={t:"Resetovat modul PaV?",d:"Smaže se vše uložené v modulu PaV včetně údajů protokolu a úprav v plánu (přidané body, opravené výšky, kódy a polohy) a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu PaV a vrátí výchozí hodnoty."};   // 1.606
 RM_TXT.all={t:"Provést generální reset?",d:"Odhlásí vás, smaže všechna načtená data a uložená nastavení ve všech modulech (ZSS pilot, Rovinnost, DMT, ZSS SK, PaV) včetně jazyka, vzhledu a připnutí lišty a GeoMAT se znovu načte jako při prvním spuštění. Tuto akci nelze vrátit zpět.",y:"Smaže všechna data i nastavení, odhlásí a znovu načte GeoMAT."};
 // smaže vše, co GeoMAT ukládá (localStorage a sessionStorage včetně přihlášení, IndexedDB souborů a DMT), a stránku načte znovu jako při prvním spuštění
 async function gmFactoryReset(){
@@ -15712,6 +15884,8 @@ function projectCADDXFBounds(module,spatial){
     const z=spatial?p.z:0;
     put([-p.y,-p.x,z]);
   }
+  if(PAV_SET.kerbWidth)for(const ln of pvLinePaths(pavPts(),spatial).lines)if(ln.kerbBack)
+    for(const p of ln.pts)put([-p.y,-p.x,spatial?p.z:0]);
   for(const q of pvSymbolPlacements(pavPts())){   /* 1.648: značky včetně sloučených prvků (kód s 2) */
     if(spatial&&!Number.isFinite(q.z))continue;
     const z=spatial?q.z:0;
@@ -16332,7 +16506,7 @@ async function terrainReset(){if(!terrainAdmin()||TERRAIN.busy)return false;trVo
  tpPlanClose();tpDefaults();TPLAN.split=false;TPLAN.ratio=50;TP3.yaw=TP3.pitch=TP3.roll=0;TP3.view=null;tpSavePrefs();gmInfoClose(false);TERRAIN.epoch++;TERRAIN.busy=true;
  for(const key of ['m','p']){const g=TERRAIN[key];g.revision++;g.files=[];g.breakFiles=[];if(key==='p'){PROJECT_CAD.tr=[];trCadRender();}TR_BREAK_STATES[key]=null;TR_BREAK_STANDALONE[key]=null;TR_VOLUME_STATES[key]=null;TR_VOLUME_REFERENCES[key]=null;g.model=trPrefs();TRMODEL[key]=null;TRMODEL.view=null;g.error='';g.resetDurable=false;const token=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);try{localStorage.setItem(GM_KEY('geomat.tr.reset.'+key+'.v1'),token);g.resetDurable=terrainResetToken(key)===token;}catch{}g.resetToken=terrainResetToken(key);}
  TRMODEL.drag=null;trFoldMode=0;trApplyFold();trPtsReset(false);gmLayerReset('tr');
- removeStorage(ZPRT_TR_K);
+ zprtResetModule("tr");
  $('trInfoSearch').value='';im3Search(false);terrainRender('m');terrainRender('p');
  try{await Promise.all(['m','p'].map(terrainSave));const errors=['m','p'].filter(k=>TERRAIN[k].error);if(!errors.length)toastSuccess(gmPreviewText("Modul DMT je resetován."));else toast(errors.every(k=>TERRAIN[k].resetDurable)?gmPreviewText("Data byla odebrána a reset je zapamatovaný; dočištění úložiště lze zopakovat."):gmT("storage.reset.warning"));return !errors.length;}finally{TERRAIN.busy=false;terrainRender('m');terrainRender('p');if(terrainAdmin())$('trResetAll').focus({preventScroll:true});}
 }
@@ -19071,7 +19245,7 @@ function pvPlot(W,H,spatial,navOverride){
   const nav=navOverride!==undefined?navOverride:(spatial&&!planSeparateNav()?planNavWidth():0);   /* 1.616: PDF 3D tiskne bez rezervy na navigační kostku */
   return {x:left,y:top,w:Math.max(20,W-left-18-nav),h:Math.max(20,H-top-bottom)};
 }
-function pvBounds(spatial,surveyPoints){
+function pvBounds(spatial,surveyPoints,lines){
   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
   const add=(y,x,z)=>[y,x,z].forEach((v,i)=>{lo[i]=Math.min(lo[i],v);hi[i]=Math.max(hi[i],v);});
   for(const p of surveyPoints){
@@ -19079,6 +19253,7 @@ function pvBounds(spatial,surveyPoints){
     const z=p.z??0;
     add(p.y,p.x,z);
   }
+  for(const ln of lines)if(ln.kerbBack)for(const p of ln.pts)add(p.y,p.x,p.z??0);
   for(const q of pvSymbolPlacements(surveyPoints)){   /* 1.648 */
     if(spatial&&!Number.isFinite(q.z))continue;
     const z=q.z??0;
@@ -19105,7 +19280,9 @@ function pvProjection(bounds,pl,spatial,band){
 function pvScene(W,H,opt){
   const spatial=PV3.active,hs=planHs(W,H),fs=kgFb(W,H)*pvFont()/100,pl=pvPlot(W,H,spatial,opt&&opt.nav);
   const surveyPoints=opt?.surveyPoints??pavPts();
-  const items=[],frame=[],points=[],bounds=pvBounds(spatial,surveyPoints);
+  const {lines,kerbWarnings}=pvLinePaths(surveyPoints,spatial);
+  pvKerbFeedback(kerbWarnings);
+  const items=[],frame=[],points=[],bounds=pvBounds(spatial,surveyPoints,lines);
   const label=(x,y,s,size,c=GC.txt,a="start")=>frame.push({t:"text",x,y,s,size,c,a});
   label(pl.x,20*hs,gmPreviewText(spatial?"Polohopis a výškopis · 3D":"Polohopis a výškopis · 2D půdorys"),14*hs);
   const head2=zprtPlanAction("pav")||listName(PAV.files,65);
@@ -19140,7 +19317,7 @@ function pvScene(W,H,opt){
     }
   }
   gmAppend(items,projectCADScene("pav",spatial,project,pl,v.s));
-  for(const ln of pvLinePaths(surveyPoints,spatial).lines){   /* 1.652: liniová kresba podle kódů v barvě vrstvy */
+  for(const ln of lines){   /* 1.652: liniová kresba podle kódů v barvě vrstvy */
     const color=PV_LINE_LAYERS[ln.layer].color,sw=pvLineSw(ln.layer),dash=PV_LINE_LAYERS[ln.layer].dash?[6,3]:null,ps=ln.pts.map(q=>project([q.y,q.x,q.z??0]));   /* 1.654: tloušťka a čárkování podle vrstvy */
     for(let i=1;i<ps.length;i++){
       const a=ps[i-1],b=ps[i];
@@ -20423,6 +20600,8 @@ gmJobResume();
 "převis, přístřešek": "overhang, shelter",
 "budova": "building",
 "(slepecká dlažba)": "(tactile paving)",
+"hřiště": "playground",
+"(hřiště)": "(playground)",
 "Hledat v kódovníku": "Search the code list",
 "Hledat v kódovníku…": "Search the code list…",
 "bouda": "shed",
@@ -20433,12 +20612,12 @@ gmJobResume();
 "(kolej)": "(railway track)",
 "beton": "concrete",
 "asfalt": "asphalt",
-"Liniové kódy (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH a EL): body se spojí do čáry ve vrstvě podle tabulky. Pravidla spojování jsou u přepínače Liniové prvky ve skupině Liniová kresba.": "Line codes (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH and EL): the points are joined into a line on the layer given by the table. The joining rules are described at the Line features switch in the Line drawing group.",
+"Liniové kódy (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, HRI, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH a EL): body se spojí do čáry ve vrstvě podle tabulky. Pravidla spojování jsou u přepínače Liniové prvky ve skupině Liniová kresba.": "Line codes (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, HRI, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH and EL): the points are joined into a line on the layer given by the table. The joining rules are described at the Line features switch in the Line drawing group.",
 "apriorně 10°; kódy D, D_BV a DNAD": "10° by default; codes D, D_BV and DNAD",
 "Tolerance pravých úhlů budov": "Right-angle tolerance for buildings",
 "Platí pro budovy (kódy D, D_BV a DNAD). Od třetího bodu linie musí úhel mezi úsekem a předchozím úsekem ležet nejvýš o tuto hodnotu od 0°, 90°, 180° nebo 270°; jinak se linie ukončí a bod začne novou linii. První dva body se spojí vždy. Povoleno 0,5 až 45°.": "Applies to buildings (codes D, D_BV and DNAD). From the third point of a line on, the angle between a segment and the previous segment must differ by at most this value from 0°, 90°, 180° or 270°; otherwise the line ends and the point starts a new line. The first two points are always joined. Allowed 0.5 to 45°.",
 "3. Nastavení: skupina Body a výstup. Formát PDF 2D (A4 až A0), přesnost souřadnic Y, X a Z cm nebo mm (apriorně cm; v cm se hodnoty zaokrouhlí, v mm se doplní nuly), výška textu v DXF (apriorně 0,25 m), volba Všechny body, vlastní kódy a předpony názvů, rozsah názvů s apriorními hranicemi 1 až 3999, hranice včetně, a CSV s desetinnou čárkou. Kódy i rozsah rozhodují, které body se zobrazí v tabulce a v plánu. Hranice potvrdí Enter nebo opuštění pole, prázdné pole mez neomezuje a obě prázdná pole filtr vypnou. Nastavení i zabalení sekce (šipka vpravo) se pamatují v prohlížeči a ukládají se do zakázky. Výchozí hodnoty (tlačítko vpravo) vrátí A3, cm, 0,25 m, všechny body, rozsah 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10° a vzdálenost bodů stejného prvku 0,40 m a smažou vlastní kódy; jsou zašedlé, když není co vracet. Každou skupinu (Body a výstup, Liniová kresba, Bodové značky, Katastrální mapa) vrátí na výchozí hodnoty tlačítko ↺ v jejím záhlaví; ostatní nastavení nezmění a je zašedlé, když není co vracet.": "3. Settings: the Points and output group. PDF 2D format (A4 to A0), coordinate precision for Y, X and Z, cm or mm (cm by default; cm rounds the values, mm pads them with zeros), DXF text height (0.25 m by default), All points option, custom codes and name prefixes, name range with default limits 1 to 3999 inclusive, and CSV with a decimal comma. Codes and the range decide which points appear in the table and in the plan. Confirm a limit with Enter or by leaving the field; an empty field means no limit and two empty fields switch the filter off. The settings and the collapsed state of the section (arrow on the right) are remembered in the browser and saved with the job. Default values (button on the right) restore A3, cm, 0.25 m, all points, range 1 to 3999, CSV with decimal comma, line features on, right-angle tolerance for buildings 10° and the distance between points of the same feature 0.40 m, and delete custom codes; the button is greyed out when there is nothing to restore. Each group (Points and output, Line drawing, Point symbols, Cadastral map) is restored to its defaults with ↺ in its header; other settings are kept, and the button is greyed out when there is nothing to restore.",
-"3. Nastavení: skupina Liniová kresba. Přepínač Liniové prvky (apriorně zapnutý) spojí body se stejným liniovým kódem do linií ve vrstvě podle kódovníku. Do jedné linie jdou jen body s navazujícími čísly (například 101, 102, 103); mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem (včetně OO pro měření šířky obrubníku) nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní liniové kódy, bod bez kódu, neznámý kód, mezera v číslování nebo vyřazený liniový bod linii ukončí. Linie, která by se sama překřížila, se v místě překřížení ukončí, poslední 3 úseky se nekreslí a další bod začne novou linii. U budov (D, D_BV a DNAD) musí být od třetího bodu úhel mezi úsekem a předchozím úsekem blízko 0°, 90°, 180° nebo 270° (tolerance pravých úhlů budov, apriorně 10°); jinak bod začne novou linii. U obrubníku (O, SN) se nespojí bod, který je k poslednímu bodu linie blíž než nejkratší úsek obrubníku (apriorně 0,40 m, bod na šířku obruby); linie pokračuje dalším bodem. Úsek delší než 20 m (mimo budovy) se nekreslí a další bod začne novou linii, stejně jako při lomu aspoň 160° (čára se vrací skoro po sobě). Linie z 5 a více bodů (mimo budovy), u níž je aspoň polovina lomů ostrá (víc než 35° a ne blízko pravého úhlu) a ostré lomy se střídají doleva a doprava, se nekreslí celá: jde zřejmě o skákání mezi dvěma čárami, například mezi okraji silnice. Sousední body téže linie se považují za opakované měření, pokud vyhoví mezi v poloze i ve výšce (obě apriorně 0,01 m). Body různých linií, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se v kresbě sloučí do jednoho společného bodu (stejné místo zaměřené dvakrát, například roh plotu u zdi): platí poloha bodu linie vyšší úrovně v pořadí budova (D, D_BV, DNAD), zeď (ZD, PRI), plot (PL, PL_RZ), obrubník (O, SN), dlažba, beton a asfalt (DL, B, A); na stejné úrovni a u ostatních kódů průměr poloh. Potom se první a poslední bod linie, pokud není společným bodem, přichytí k linii vyšší úrovně v nastavených mezích v poloze i výšce: k jejímu nejbližšímu vhodnému bodu, jinak kolmo na úsek. Výška průmětu se odvodí z konců úseku. Linie DL, B a A se přichytávají i navzájem; dva jejich konce se posunou do průměru poloh. Výšky bodů linií se nemění.": "3. Settings: the Line drawing group. The Line features switch (on by default) joins points with the same line code into lines on the layer given by the code list. Only points with consecutive numbers (for example 101, 102, 103) go into one line; up to 5 intervening points in total may have a point code (including OO for measuring kerb width) or a different numeric variant of the same line code (for example O and O2). Any other line code, a point without a code, an unknown code, a gap in the numbering or an excluded line point ends the line. A line that would cross itself ends at the crossing, its last 3 segments are not drawn and the next point starts a new line. For buildings (D, D_BV and DNAD), from the third point on, the angle between a segment and the previous segment must be close to 0°, 90°, 180° or 270° (right-angle tolerance for buildings, 10° by default); otherwise the point starts a new line. For kerbs (O, SN), a point closer to the last point of the line than the shortest kerb segment (0.40 m by default, a point across the kerb width) is not joined; the line continues with the next point. A segment longer than 20 m (except buildings) is not drawn and the next point starts a new line, as it does at a turn of at least 160° (the line turns back almost onto itself). A line of 5 or more points (except buildings) in which at least half of the turns are sharp (more than 35° and not close to a right angle) and the sharp turns alternate left and right is not drawn at all: it is most likely jumping between two lines, for example between the edges of a road. Adjacent points on the same line are treated as repeated measurements when within both horizontal and elevation limits (0.01 m by default). Points of different lines within both horizontal and elevation limits (0.04 m by default) are merged into one shared point in the drawing (the same spot surveyed twice, for example a fence corner at a wall): the position of the point of the higher-level line applies, in the order building (D, D_BV, DNAD), wall (ZD, PRI), fence (PL, PL_RZ), kerb (O, SN), paving, concrete and asphalt (DL, B, A); at the same level and for other codes, the mean of the positions. Then the first and last point of a line, unless it is a shared point, snaps within the configured horizontal and elevation limits: to the nearest eligible point on a higher-level line, otherwise perpendicularly onto a segment. The elevation of the projected point is interpolated from the ends of the segment. DL, B and A lines also snap to each other; two of their ends move to the mean of their positions. The heights of line points do not change.",
+"3. Nastavení: skupina Liniová kresba. Přepínač Liniové prvky (apriorně zapnutý) spojí body se stejným liniovým kódem do linií ve vrstvě podle kódovníku. Do jedné linie jdou jen body s navazujícími čísly (například 101, 102, 103); mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem (včetně OO pro měření šířky obrubníku) nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní liniové kódy, bod bez kódu, neznámý kód, mezera v číslování nebo vyřazený liniový bod linii ukončí. Linie, která by se sama překřížila, se v místě překřížení ukončí, poslední 3 úseky se nekreslí a další bod začne novou linii. U budov (D, D_BV a DNAD) musí být od třetího bodu úhel mezi úsekem a předchozím úsekem blízko 0°, 90°, 180° nebo 270° (tolerance pravých úhlů budov, apriorně 10°); jinak bod začne novou linii. U obrubníku (O, SN) se nespojí bod, který je k poslednímu bodu linie blíž než nejkratší úsek obrubníku (apriorně 0,40 m, bod na šířku obruby); linie pokračuje dalším bodem. Úsek delší než 50 m (mimo budovy) se nekreslí a další bod začne novou linii, stejně jako při lomu aspoň 160° (čára se vrací skoro po sobě). Linie z 5 a více bodů (mimo budovy), u níž je aspoň polovina lomů ostrá (víc než 35° a ne blízko pravého úhlu) a ostré lomy se střídají doleva a doprava, se nekreslí celá: jde zřejmě o skákání mezi dvěma čárami, například mezi okraji silnice. Sousední body téže linie se považují za opakované měření, pokud vyhoví mezi v poloze i ve výšce (obě apriorně 0,01 m). Body různých linií, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se v kresbě sloučí do jednoho společného bodu (stejné místo zaměřené dvakrát, například roh plotu u zdi): platí poloha bodu linie vyšší úrovně v pořadí budova (D, D_BV, DNAD), zeď (ZD, PRI), plot (PL, PL_RZ), obrubník (O, SN), dlažba, beton a asfalt (DL, B, A); na stejné úrovni a u ostatních kódů průměr poloh. Potom se první a poslední bod linie, pokud není společným bodem, přichytí k linii vyšší úrovně v nastavených mezích v poloze i výšce: k jejímu nejbližšímu vhodnému bodu, jinak kolmo na úsek. Výška průmětu se odvodí z konců úseku. Linie DL, B a A se přichytávají i navzájem; dva jejich konce se posunou do průměru poloh. Výšky bodů linií se nemění.": "3. Settings: the Line drawing group. The Line features switch (on by default) joins points with the same line code into lines on the layer given by the code list. Only points with consecutive numbers (for example 101, 102, 103) go into one line; up to 5 intervening points in total may have a point code (including OO for measuring kerb width) or a different numeric variant of the same line code (for example O and O2). Any other line code, a point without a code, an unknown code, a gap in the numbering or an excluded line point ends the line. A line that would cross itself ends at the crossing, its last 3 segments are not drawn and the next point starts a new line. For buildings (D, D_BV and DNAD), from the third point on, the angle between a segment and the previous segment must be close to 0°, 90°, 180° or 270° (right-angle tolerance for buildings, 10° by default); otherwise the point starts a new line. For kerbs (O, SN), a point closer to the last point of the line than the shortest kerb segment (0.40 m by default, a point across the kerb width) is not joined; the line continues with the next point. A segment longer than 50 m (except buildings) is not drawn and the next point starts a new line, as it does at a turn of at least 160° (the line turns back almost onto itself). A line of 5 or more points (except buildings) in which at least half of the turns are sharp (more than 35° and not close to a right angle) and the sharp turns alternate left and right is not drawn at all: it is most likely jumping between two lines, for example between the edges of a road. Adjacent points on the same line are treated as repeated measurements when within both horizontal and elevation limits (0.01 m by default). Points of different lines within both horizontal and elevation limits (0.04 m by default) are merged into one shared point in the drawing (the same spot surveyed twice, for example a fence corner at a wall): the position of the point of the higher-level line applies, in the order building (D, D_BV, DNAD), wall (ZD, PRI), fence (PL, PL_RZ), kerb (O, SN), paving, concrete and asphalt (DL, B, A); at the same level and for other codes, the mean of the positions. Then the first and last point of a line, unless it is a shared point, snaps within the configured horizontal and elevation limits: to the nearest eligible point on a higher-level line, otherwise perpendicularly onto a segment. The elevation of the projected point is interpolated from the ends of the segment. DL, B and A lines also snap to each other; two of their ends move to the mean of their positions. The heights of line points do not change.",
 "Nastavení už je na výchozích hodnotách (formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, rozsah názvů 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10°, vzdálenost bodů stejného prvku 0,40 m), není co vracet.": "The settings are already at default values (2D PDF format A3, coordinate precision cm, DXF text height 0.25 m, all points, name range 1 to 3999, CSV with decimal comma, line features on, right-angle tolerance for buildings 10°, distance between points of the same feature 0.40 m); there is nothing to restore.",
 "Vrátí nastavení (formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, rozsah názvů 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10°, vzdálenost bodů stejného prvku 0,40 m) na výchozí hodnoty a přepočítá tabulku i plán. Smaže vlastní kódy. Načtené soubory, odškrtnuté body, filtr, řazení a volby plánu zůstanou.": "Restores the settings (2D PDF format A3, coordinate precision cm, DXF text height 0.25 m, all points, name range 1 to 3999, CSV with decimal comma, line features on, right-angle tolerance for buildings 10°, distance between points of the same feature 0.40 m) to default values and recalculates the table and the plan. Deletes custom codes. Loaded files, unchecked points, filter, sorting and plan options are kept.",
 "Obnovit nastavení – Liniová kresba": "Reset settings – Line drawing",
@@ -20456,6 +20635,12 @@ gmJobResume();
 "Kódy T, R (vrch roury bez rozlišení sítě), DNO (výškový bod na dně) a OO (měření šířky obrubníku): body s výškou, kreslí se jen do vrstev GKNR_00 až GKNR_03.": "Codes T, R (top of pipe, utility unspecified), DNO (bottom elevation point) and OO (kerb width measurement) are elevation points and are drawn only on layers GKNR_00 to GKNR_03.",
 "KR je vždy křoví měřené jedním bodem (blok), KRO křoví měřené obvodem (body se spojí do čáry).": "KR is always a shrub measured by a single point (block), KRO a shrub measured along its outline (the points are joined into a line).",
 "DNAD je samostatný kód (ne varianta D), kreslí se do vrstvy GKNR_budova_nad.": "DNAD is a separate code (not a variant of D) and is drawn in layer GKNR_budova_nad.",
+"Z bodů OO určí šířku a výšku zadní hrany obruby u linií O, O2 a dalších číselných variant.": "Derives the width and elevation of the back of the kerb from OO points on O, O2 and other numeric variants.",
+"Detekovat šířku obruby z bodů OO": "Detect kerb width from OO points",
+"Rozpětí šířek nejvýš 0,04 m. Dosah od přední hrany 0,375 m.": "Maximum width spread 0.04 m. Maximum distance from the front edge 0.375 m.",
+"Obruba ⟦0⟧ má nejednoznačnou šířku. Zkontrolujte body OO ⟦1⟧.": "Kerb ⟦0⟧ has an ambiguous width. Check OO points ⟦1⟧.",
+"Obruba ⟦0⟧ má odlehlé měření šířky. Zkontrolujte body OO ⟦1⟧.": "Kerb ⟦0⟧ has an outlying width measurement. Check OO points ⟦1⟧.",
+"OO (zadní hrana obruby) nepřeruší linii O ani její číselnou variantu. Je-li zapnutá detekce šířky, dva neduplicitní body OO po sobě označí změnu u průmětu druhého bodu. Ostatní body OO upřesňují šířku a výšku v daném úseku.": "OO (back of kerb) does not interrupt O or any of its numeric variants. When width detection is on, two consecutive non-duplicate OO points mark a change at the projection of the second point. Other OO points refine the width and elevation of the section.",
 "DLS (slepecká dlažba) se kreslí do GKNR_dlazba. Linie DLS a DL se vzájemně nespojují ani nepřichytávají.": "DLS (tactile paving) is drawn on GKNR_dlazba. DLS and DL lines neither join nor snap to each other.",
 "Mimo kódovník zůstávají vrstevnice, rozpiska, rámeček, katastrální mapa, ADJUST, 0 a Defpoints.": "Contours, title block, frame, cadastral map, ADJUST, 0 and Defpoints remain outside the code list.",
 "Body (kódy T, R, DNO a OO se kreslí jen sem)": "Points (codes T, R, DNO and OO are drawn only here)",
@@ -20498,7 +20683,7 @@ gmJobResume();
 "opravená výška": "fixed height",
 "opravený kód": "edited code",
 "Opravené kódy (Upravit → Upravit výšku a kód): ⟦0⟧": "Edited codes (Edit → Edit elevation and code): ⟦0⟧",
-"Smaže se vše uložené v modulu PaV včetně úprav v plánu (přidané body, opravené výšky, kódy a polohy) a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.": "Everything stored in Topo, including plan edits (added points, edited elevations, codes and positions), is deleted and its settings are restored to the defaults. Other modules and sign-in are not affected. This action cannot be undone.",
+"Smaže se vše uložené v modulu PaV včetně údajů protokolu a úprav v plánu (přidané body, opravené výšky, kódy a polohy) a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.": "Everything stored in Topo, including report details and plan edits (added points, edited elevations, codes and positions), is deleted and its settings are restored to the defaults. Other modules and sign-in are not affected. This action cannot be undone.",
 "6. Plán: popisky bodů mají barvy vrstev DXF – číslo bodu zeleně (GKNR_01_bod), výška Z červenohnědě (GKNR_02_vyska) a kód tyrkysově (GKNR_03_kod); v plánu a PDF jsou zelená a tyrkysová ztmavené, aby byly na bílém pozadí dobře čitelné, DXF má původní barvy vrstev. Volby Názvy, Výšky a Kódy ve skupině Body a popisky jsou výchozí zapnuté. Volba Křížky (výchozí zapnutá) vypne jen symbol bodu v plánu a PDF, popisky zůstanou na svém místě; DXF ji nemění. Nabídka Upravit ve skupině Nástroje plánu nabízí Přidat bod, Upravit výšku a kód a Opravit polohu; úpravy jsou možné jen ve 2D půdorysu. Přidat bod: klik do plánu přidá bod v místě kliknutí, nebo zadejte číslo, Y, X, volitelně Z a kód a stiskněte Enter. Číslo se předvyplní dalším volným číslem, musí být jedinečné; přidaný bod se zařadí na konec tabulky s poznámkou přidaný bod. Klik na přidaný bod ho vybere k úpravě, × v seznamu ho odebere. Upravit výšku a kód: vyberte bod v plánu nebo v tabulce, upravte výšku Z nebo kód a stiskněte Enter. Vymazáním pole Kód se kód odebere. Opravit polohu: po výběru bodu klikněte do plánu na novou polohu, nebo zadejte Y a X a stiskněte Enter. Opravené hodnoty se zaokrouhlí na milimetry, bod má v tabulce poznámku opravená výška, opravený kód nebo opravená poloha a tlačítko Původní hodnota vrátí hodnotu ze souboru měření. Popisky se neposouvají: jsou vztažené k bodu stejně jako v DXF, takže se s opraveným bodem posunou. Úpravy jdou do tabulky, plánu, protokolu i všech exportů, jsou v logu a ukládají se s nastavením modulu i do zakázky. Na obrazovce jsou při otevřeném nástroji přidané body označené oranžovým trojúhelníkem, opravené výšky a kódy oranžovým kroužkem a opravené polohy čárkovanou spojnicí od původní polohy. Zpět (Ctrl+Z) a Znovu (Ctrl+Y) platí po dobu otevřeného nástroje, Escape nástroj zavře.": "6. Plan: point labels use the DXF layer colours – point number in green (GKNR_01_bod), height Z in red-brown (GKNR_02_vyska) and code in cyan (GKNR_03_kod); in the plan and PDF the green and cyan are darkened to stay readable on a white background, DXF keeps the original layer colours. The Names, Elevations and Codes options in the Points and labels group are on by default. The Crosses option (on by default) turns off only the point symbol in the plan and the PDF, the labels stay in place; it does not affect the DXF. The Edit menu in the plan Tools group offers Add point, Edit elevation and code and Fix position; edits are possible only in the 2D top view. Add point: clicking in the plan adds a point at the clicked location, or enter the number, Y, X, optionally Z and a code and press Enter. The number is prefilled with the next free number and must be unique; the added point is appended to the end of the table with the note added point. Clicking an added point selects it for editing, × in the list removes it. Edit elevation and code: select a point in the plan or table, edit elevation Z or the code, and press Enter. Clear the Code field to remove the code. Fix position: after selecting the point, click the new position in the plan, or enter Y and X and press Enter. Fixed values are rounded to millimetres, the point has the note fixed height, edited code or fixed position in the table, and the Original value button restores the value from the survey file. Labels are not moved: they are anchored to the point just as in DXF, so they move with the fixed point. Edits go into the table, plan, report and all exports, are recorded in the log and are saved with the module settings and in the job. On screen, while the tool is open, added points are marked with an orange triangle, edited elevations and codes with an orange circle and fixed positions with a dashed line from the original position. Undo (Ctrl+Z) and Redo (Ctrl+Y) apply while the tool is open, Escape closes the tool.",
 "pokyn k přepsání": "prompt to replace",
 "Nejprve zadejte rovinu.": "Define the plane first.",
@@ -21332,7 +21517,7 @@ gmJobResume();
 "Liniová kresba": "Line drawing",
 "Zobrazí liniovou kresbu podle kódů v plánu, PDF a DXF.": "Shows linework generated from codes in the plan, PDF and DXF.",
 "Liniové prvky": "Line features",
-"Zapnuto: body se stejným liniovým kódem se spojí do linií ve vrstvě podle kódovníku. Spojují se jen body s navazujícími čísly, mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní kódy, bod bez kódu nebo mezera v číslování linii ukončí. Linie, která by se sama překřížila, se ukončí a poslední 3 úseky se nekreslí. Nekreslí se ani úsek delší než 20 m, návrat čáry skoro po sobě (lom aspoň 160°) a linie tvaru náhodného hada. Body různých linií na stejném místě se sloučí do společného bodu a konce linií se přichytí k linii vyšší úrovně (budova, zeď, plot, obrubník, dlažba, beton a asfalt) podle nastavených mezí v poloze a výšce. Vypnuto: kreslí se jen body a bodové značky.": "On: points with the same line code are joined into lines on the layer given by the code list. Only points with consecutive numbers are joined, and up to 5 intervening points in total may have a point code or a different numeric variant of the same line code (for example O and O2). Any other code, a point without a code or a gap in the numbering ends the line. A line that would cross itself ends and its last 3 segments are not drawn. Neither a segment longer than 20 m, a line turning back almost onto itself (a turn of at least 160°) nor a line shaped like a random snake is drawn. Points of different lines at the same spot are merged into a shared point and line ends snap to a higher-level line (building, wall, fence, kerb, paving, concrete and asphalt) within the configured horizontal and elevation limits. Off: only points and point symbols are drawn.",
+"Zapnuto: body se stejným liniovým kódem se spojí do linií ve vrstvě podle kódovníku. Spojují se jen body s navazujícími čísly, mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní kódy, bod bez kódu nebo mezera v číslování linii ukončí. Linie, která by se sama překřížila, se ukončí a poslední 3 úseky se nekreslí. Nekreslí se ani úsek delší než 50 m, návrat čáry skoro po sobě (lom aspoň 160°) a linie tvaru náhodného hada. Body různých linií na stejném místě se sloučí do společného bodu a konce linií se přichytí k linii vyšší úrovně (budova, zeď, plot, obrubník, dlažba, beton a asfalt) podle nastavených mezí v poloze a výšce. Vypnuto: kreslí se jen body a bodové značky.": "On: points with the same line code are joined into lines on the layer given by the code list. Only points with consecutive numbers are joined, and up to 5 intervening points in total may have a point code or a different numeric variant of the same line code (for example O and O2). Any other code, a point without a code or a gap in the numbering ends the line. A line that would cross itself ends and its last 3 segments are not drawn. Neither a segment longer than 50 m, a line turning back almost onto itself (a turn of at least 160°) nor a line shaped like a random snake is drawn. Points of different lines at the same spot are merged into a shared point and line ends snap to a higher-level line (building, wall, fence, kerb, paving, concrete and asphalt) within the configured horizontal and elevation limits. Off: only points and point symbols are drawn.",
 "apriorně zapnuto; spojování bodů do linií": "on by default; joining points into lines",
 "(koš),": "(bin),",
 "KOS (koš), ZAS (zastávka) a BB (billboard): značka sloupku ve vrstvě GKNR_kovove_prvky a vpravo od ní textový popisek koš, zastávka nebo billboard.": "KOS (bin), ZAS (bus stop) and BB (billboard): a pole symbol in layer GKNR_kovove_prvky with a text label naming the item to its right.",
@@ -23441,7 +23626,7 @@ gmJobResume();
 "Přičte hodnotu v metrech ke všem výškám DXF. Y, X, tvar ani natočení se nemění. U 2D podkladu určí výšku vodorovné roviny.": "Add the offset in metres to every DXF elevation. Y, X, shape and rotation stay the same. For a 2D underlay this sets the horizontal reference elevation.",
 "Obnovit výchozí posun Z — 0 m. Původní výšky 3D projektu zůstanou zachované.": "Restore the default Z offset of 0 m and retain the original elevations of a 3D design.",
 "DXF je samostatný projektový podklad; nevstupuje do výpočtů ani MNČ. Výkres bez nenulových výšek se načte jako 2D do vodorovné referenční roviny, výchozně Z = 0 m. Referenční posun platí pro 2D i 3D DXF; mění pouze Z, nikoli Y, X nebo natočení. Automaticky: 2D podklad do minima použitých měřených bodů, u 3D podkladu medián výšek geometrie do minima měření; vyřazené body se nepoužijí. Ikona obnovení vrátí posun na 0 m. Výškové rozdíly 3D projektu se zachovají. Volba Projekt DXF platí pro plán, PDF i DXF; prostorový výstup zachovává skutečné výšky.": "DXF is a separate design underlay outside the calculations and least-squares fit. A drawing without nonzero elevations is imported in 2D at the horizontal reference elevation, which defaults to Z = 0 m. The offset applies only to Z in both 2D and 3D. Automatic placement aligns a 2D underlay, or the median elevation of a 3D underlay, with the lowest included survey point. Reset restores the offset to 0 m. Elevation differences in a 3D design are preserved. The Design DXF option applies to plan, PDF and DXF. Spatial outputs use actual elevations.",
-"Smaže se načtené měření i projekt, ruční výběr a uložená nastavení modulu ZSS pilot. Parametry, volby plánu, filtr a řazení se vrátí na výchozí hodnoty. Moduly Rovinnost a DMT zůstanou beze změny. Tuto akci nelze vrátit zpět.": "This clears the loaded survey and design files, manual point selection and saved ABS piles settings. Calculation settings, plan options, filter and sort order are reset to their defaults. Flatness and DMT are unaffected. This action cannot be undone.",
+"Smaže se načtené měření i projekt, ruční výběr, údaje protokolu a uložená nastavení modulu ZSS pilot. Parametry, volby plánu, filtr a řazení se vrátí na výchozí hodnoty. Moduly Rovinnost a DMT zůstanou beze změny. Tuto akci nelze vrátit zpět.": "This clears the loaded survey and design files, manual point selection, report details and saved ABS piles settings. Calculation settings, plan options, filter and sort order are reset to their defaults. Flatness and DMT are unaffected. This action cannot be undone.",
 "Zavře okno bez změny (stejně jako klávesa Esc).": "Close without changes (Esc).",
 "<span class=\"vbr\"></span><span class=\"sl\">Kubatury obecné roviny: ": "<span class=\"vbr\"></span><span class=\"sl\">General-plane volumes: ",
 "nevznikla plocha v x′, y′. Potřeba alespoň 3 použité body, které v průmětu neleží v přímce; zkontrolujte také Max. hranu.": "no area formed in x′, y′. At least 3 used points that are not collinear in projection are needed; also check Max. edge.",
@@ -24107,7 +24292,7 @@ gmJobResume();
 "<div style=\"padding:20px;color:var(--mut)\">Žádný bod nevyhovuje zobrazení plánu. Změňte filtr nebo zapněte volbu „Odškrtnuté a odlehlé“.</div>": "<div style=\"padding:20px;color:var(--mut)\">No points match the current plan view. Change the filter or enable Deselected and Outlier Points.</div>",
 "Volby plánu i velikost písma už jsou na výchozích hodnotách, není co vracet.": "Plan options and font size are already at their defaults.",
 "Max. hrana musí být větší než nula; prázdné pole znamená automatickou volbu.": "Maximum edge length must be greater than zero. Leave the field blank for automatic selection.",
-"Smaže se načtené měření i projektované body, zadaná rovina, odškrtnuté body, opravené odchylky a uložená nastavení modulu Rovinnost. Filtr, řazení a hledání se vrátí na výchozí hodnoty. Modul ZSS pilot zůstane beze změny. Tuto akci nelze vrátit zpět.": "This clears the loaded survey and design points, the defined plane, point exclusions, corrected deviations and saved Flatness settings. The filter, sort order and search are reset to their defaults. ABS piles data is retained. This action cannot be undone.",
+"Smaže se načtené měření i projektované body, zadaná rovina, odškrtnuté body, opravené odchylky, údaje protokolu a uložená nastavení modulu Rovinnost. Filtr, řazení a hledání se vrátí na výchozí hodnoty. Modul ZSS pilot zůstane beze změny. Tuto akci nelze vrátit zpět.": "This clears the loaded survey and design points, the defined plane, point exclusions, corrected deviations, report details and saved Flatness settings. The filter, sort order and search are reset to their defaults. ABS piles data is retained. This action cannot be undone.",
 "Smaže data a nastavení modulu Rovinnost a vrátí výchozí hodnoty.": "Clears Flatness data and settings and restores the defaults.",
 "Resetovat modul Rovinnost?": "Reset Flatness?",
 "po ": "every ",
@@ -24695,7 +24880,7 @@ gmJobResume();
 "Další kód nebo předpona názvu bodu, podle které se body použijí (kromě ZSS). Jen písmena A–Z a číslice bez diakritiky, nejvýš 8 znaků. Seznam má nejvýš 20 kódů, další přepíše nejstarší vložený. Platí jen při vypnuté volbě „Všechny body“.": "Another code or point name prefix by which points are used (besides ZSS). Only letters A–Z and digits without diacritics, at most 8 characters. The list holds at most 20 codes; another one overwrites the oldest entry. Applies only when “All points” is off.",
 "Vrátí nastavení (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou) na výchozí hodnoty a přepočítá výsledky i plán. Smaže vlastní kódy i rozsah názvů. Načtené soubory, filtr, řazení a volby plánu zůstanou.": "Resets the settings (tolerance 20 mm, vertex range 3.5 × tolerance, only points with code ZSS, decimal comma in CSV) to their defaults and recalculates the results and the plan. Clears custom codes and the name range. Loaded files, filter, sorting and plan options are kept.",
 "Nastavení už je na výchozích hodnotách (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou), není co vracet.": "The settings are already at their defaults (tolerance 20 mm, vertex range 3.5 × tolerance, only points with code ZSS, decimal comma in CSV); there is nothing to reset.",
-"Smaže se načtené měření i projekt (body a výkresy DXF), nastavení a uložené volby plánu modulu ZSS SK; plán se zavře, mezní odchylka, okolí vrcholu, výběr bodů (kódy a rozsah názvů), CSV s des. čárkou, filtr, řazení a poměr rozdělené obrazovky se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.": "This clears the loaded survey and project (points and DXF drawings), the settings and the saved plan options in ABS vertical; the plan closes, and the tolerance, vertex range, point selection (codes and name range), decimal comma in CSV, filter, sorting and split-screen ratio return to their defaults. Other modules and sign-in are not affected. This action cannot be undone.",
+"Smaže se načtené měření i projekt (body a výkresy DXF), údaje protokolu, nastavení a uložené volby plánu modulu ZSS SK; plán se zavře, mezní odchylka, okolí vrcholu, výběr bodů (kódy a rozsah názvů), CSV s des. čárkou, filtr, řazení a poměr rozdělené obrazovky se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.": "This clears the loaded survey and project (points and DXF drawings), report details, settings and saved plan options in ABS vertical; the plan closes, and the tolerance, vertex range, point selection (codes and name range), decimal comma in CSV, filter, sorting and split-screen ratio return to their defaults. Other modules and sign-in are not affected. This action cannot be undone.",
 "(pole vedle filtru bodů): hledá bez ohledu na diakritiku a velikost písmen v zobrazených řádcích, nalezené zvýrazní zeleně a ukáže počet nálezů.": "(next to the point filter): searches the displayed rows without regard to case or diacritics, highlights matches in green and shows their count.",
 "hledání smaže (při otevřeném plánu ho první Esc nezavře). Řádky se neskrývají (k tomu slouží filtr bodů) a hledání se po každé změně tabulky použije znovu. Reset modulu hledání smaže.": "clears the search (with the plan open, this first Esc does not close the plan). Rows remain visible; the point filter hides rows. Search runs again after every table change. Resetting the module clears the search.",
 "(první tlačítko vpravo v záhlaví sekce): znovu zaškrtne body kromě odlehlých, filtr vrátí na všechny body, zruší řazení a hledání. Je aktivní, jen když je něco z toho jinak než výchozí.": "(first button on the right of the section header): checks all points except outliers, restores the all-points filter, clears sorting and the search. It is active only when any of these differs from the default.",
