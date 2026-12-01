@@ -50,7 +50,7 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.668", APP_DATE="30. 11. 2026";
+<script>const APP_VERSION="1.670", APP_DATE="1. 12. 2026";
 const ZPRT_VER_K="geomat.report.version.v1";
 function zprtDark(){
   // Starší varianty se v Nastavení zobrazovaly jako Světlá.
@@ -2075,7 +2075,7 @@ body.mpav :is(#gm,#rgm,#tpm){display:none!important}
   </div>
   <div class="fld"><button type="button" id="pavfoldb" class="wi io" aria-label="Zabalit všechna nastavení" aria-controls="pavparams" aria-expanded="true" title="Zabalit všechna nastavení"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" id="pavpdef" aria-label="Výchozí hodnoty" class="wi io" title="Nastavení už je na výchozích hodnotách (formát PDF 2D A3, přesnost souřadnic cm, výška textu v DXF 0,25 m, všechny body, rozsah názvů 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10°, vzdálenost bodů stejného prvku 0,40 m), není co vracet."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 </div></div></section>
-<section class="xzone zexp" id="pavxzone" aria-labelledby="pavExportTitle"><div class="zh"><span class="znum" title="4. Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg></span><h2 class="zt" id="pavExportTitle">Export</h2></div><div class="xacts"><button class="wi xpri" type="button" id="pavxprt" disabled title="Zkratka Shift+R. Protokol obsahuje úvodní stranu, tabulku výsledků a půdorys A3."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Protokol</button><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmpdf" title="PDF plán: PDF 2D s celým půdorysem, případně PDF 3D s aktuálním pohledem plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg><span>PDF plán</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmpdf" role="menu" hidden><button type="button" class="wi" id="pavxpdf" disabled title="Zkratka Shift+P. Uloží celý půdorys na jednu stránku PDF ve zvoleném formátu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" id="pavPdfPaperCaption">A3</small></button><button type="button" class="wi" id="pavxpdf3" disabled title="Uloží prostorový pohled na celý model na jednu stránku PDF A3 v orientaci podle plánu. Tlačítko je dostupné ve 3D."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D<small class="xsub">celý model</small></button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmdxf" title="DXF: výkres pro CAD v půdorysu (DXF 2D) nebo se skutečnými výškami (DXF 3D)."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"></path></svg><span>DXF</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmdxf" role="menu" hidden><button type="button" class="wi" id="pavxdxf" disabled title="Uloží půdorys v metrech. CAD X = −Y, CAD Y = −X, CAD Z = 0."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button><button type="button" class="wi" id="pavxdxf3" disabled title="Uloží prostorový výkres v metrech. CAD X = −Y, CAD Y = −X, CAD Z = výška bodu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmdata" title="Data: textové soubory STX, CSV a výsledky DOCX."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><span>Data</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmdata" role="menu" hidden><button class="wi" id="pavxstx" disabled title="Zkratka Shift+T. Uloží zaškrtnuté body podle filtru v zobrazeném pořadí do STX (název, Y, X, Z a kód)."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg>STX</button><button class="wi" id="pavxcsv" disabled title="Zkratka Shift+C. Uloží zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí jako CSV pro Excel (oddělovač středník, název podle načteného souboru s příponou _pav.csv). Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení, skupina Body a výstup."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"></path><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"></path></svg>CSV</button><button type="button" class="wi" id="pavxdocx" disabled title="Uloží zaškrtnuté body podle filtru v zobrazeném pořadí do editovatelného dokumentu DOCX."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"></path><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"></path></svg>DOCX</button></div></div></div></section>
+<section class="xzone zexp" id="pavxzone" aria-labelledby="pavExportTitle"><div class="zh"><span class="znum" title="4. Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg></span><h2 class="zt" id="pavExportTitle">Export</h2></div><div class="xacts"><button class="wi xpri" type="button" id="pavxprt" disabled title="Zkratka Shift+R. Protokol obsahuje úvodní list a seznam souřadnic. Verze PDF obsahuje i půdorys A3."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Protokol</button><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmpdf" title="PDF plán: PDF 2D s celým půdorysem, případně PDF 3D s aktuálním pohledem plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg><span>PDF plán</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmpdf" role="menu" hidden><button type="button" class="wi" id="pavxpdf" disabled title="Zkratka Shift+P. Uloží celý půdorys na jednu stránku PDF ve zvoleném formátu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" id="pavPdfPaperCaption">A3</small></button><button type="button" class="wi" id="pavxpdf3" disabled title="Uloží prostorový pohled na celý model na jednu stránku PDF A3 v orientaci podle plánu. Tlačítko je dostupné ve 3D."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D<small class="xsub">celý model</small></button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmdxf" title="DXF: výkres pro CAD v půdorysu (DXF 2D) nebo se skutečnými výškami (DXF 3D)."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"></path></svg><span>DXF</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmdxf" role="menu" hidden><button type="button" class="wi" id="pavxdxf" disabled title="Uloží půdorys v metrech. CAD X = −Y, CAD Y = −X, CAD Z = 0."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button><button type="button" class="wi" id="pavxdxf3" disabled title="Uloží prostorový výkres v metrech. CAD X = −Y, CAD Y = −X, CAD Z = výška bodu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="pavxmdata" title="Data: textové soubory STX, CSV a výsledky DOCX."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><span>Data</span><svg class="ic xchev" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><div class="xpop" id="pavxmdata" role="menu" hidden><button class="wi" id="pavxstx" disabled title="Zkratka Shift+T. Uloží zaškrtnuté body podle filtru v zobrazeném pořadí do STX (název, Y, X, Z a kód)."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg>STX</button><button class="wi" id="pavxcsv" disabled title="Zkratka Shift+C. Uloží zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí jako CSV pro Excel (oddělovač středník, název podle načteného souboru s příponou _pav.csv). Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení, skupina Body a výstup."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"></path><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"></path></svg>CSV</button><button type="button" class="wi" id="pavxdocx" disabled title="Uloží zaškrtnuté body podle filtru v zobrazeném pořadí do editovatelného dokumentu DOCX."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"></rect><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"></path><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"></path></svg>DOCX</button></div></div></div></section>
 <section class="xzone rz" id="pavrzone" aria-labelledby="pavResultsTitle"><div class="rzh"><span class="znum" title="5. Výsledky"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg></span><h2 class="zt" id="pavResultsTitle">Výsledky</h2><div class="xzm"><div id="pavfbar" class="fbar"><label title="Filtr bodů: určuje, které body se zobrazí v tabulce, zkopírují do schránky a uloží do CSV. Podle kódu: jen body s kódem nebo jen body bez kódu. Kontrola bodů: jen body s duplicitním názvem nebo se shodnou polohou do 1 mm. Plán, PDF a DXF filtr neovlivní.">Filtr bodů <select id="pavflt" disabled><option value="all">všechny body</option><optgroup label="Podle kódu"><option value="code">jen s kódem</option><option value="nocode">jen bez kódu</option></optgroup><optgroup label="Kontrola bodů"><option value="dup">jen duplicitní názvy</option><option value="pos">jen shodná poloha</option></optgroup></select></label><span id="pavfcnt" class="fcnt" aria-live="polite"></span><span id="pavtsw" class="tsw"><input type="search" id="pavtsr" class="tsr" placeholder="Hledat v tabulce…" autocomplete="off" aria-label="Hledat v tabulce" title="Hledá v zobrazené tabulce bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání. Hledání se uplatní na body, které prošly filtrem."><span id="pavtsc" class="tsc" aria-live="polite"></span></span></div><div class="xr" id="pavxr"><button class="wi io" id="pavroff" type="button" disabled aria-label="Obnovit výchozí výběr" title="Obnovit výchozí výběr: znovu zaškrtne všechny odškrtnuté body, nastaví filtr na „všechny body“, zruší řazení (původní pořadí) a hledání. Je aktivní, jen když je něco z toho jinak než výchozí."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="wi io" id="pavcp" type="button" disabled aria-label="Kopírovat do schránky" title="Kopírovat do schránky: zkopíruje zaškrtnuté body podle filtru v zobrazeném pořadí, aby šla vložit přímo do Excelu nebo jiného programu. Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení PaV (skupina Body a výstup)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><button class="wi io" id="pavPlanSplit" type="button" disabled aria-controls="pvm" aria-label="Plán v rozdělené obrazovce" title="Plán v rozdělené obrazovce"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3" width="17" height="18" rx="2" stroke-width="1.8"/><path d="M12 3v18" stroke-width="1.8"/><rect x="14.2" y="5.5" width="4" height="13" rx=".6" fill="currentColor" stroke="none" opacity=".55"/></svg></button><button class="wi io" id="pavPlanOpen" type="button" disabled aria-controls="pvm" aria-label="Zobrazit plán" title="Zobrazit plán"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></button></div></div></div><div class="rzb"><div class="tw" id="pavtw" hidden><table><thead><tr><th data-k="i" title="Pořadí bodu (číslo řádku)."><input type="checkbox" id="pavUseAll" checked disabled aria-label="Zaškrtnout / odškrtnout všechny body" title="Zaškrtnout / odškrtnout všechny body najednou včetně bodů skrytých filtrem. Odškrtnutý bod zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF."> #</th><th data-k="id" title="Číslo (název) zaměřeného bodu.">Číslo bodu</th><th data-k="y" class="r" title="Souřadnice Y zaměřeného bodu [m].">Y [m]</th><th data-k="x" class="r" title="Souřadnice X zaměřeného bodu [m].">X [m]</th><th data-k="z" class="r" title="Výška Z zaměřeného bodu [m].">Z [m]</th><th data-k="code" title="Kód bodu z 5. sloupce souboru. Body bez kódu nemají v kresbě značku ani linii.">Kód</th><th data-k="note" class="fill" title="Poznámka k bodu: zdrojový soubor při více načtených souborech, duplicitní název, shodná poloha nebo chybějící kód.">Poznámka</th></tr></thead><tbody id="pavtb"></tbody></table></div><p id="pavEmpty" class="hp">Tabulka se zobrazí po načtení zaměřených bodů v sekci 1.</p><div id="pavsum" aria-live="polite"></div><div id="pavstf" aria-live="polite"></div><p id="pavlegend" hidden>Souhrn počítá zaškrtnuté body podle výběru v Nastavení. V plánu křížek označuje zaměřený bod a popisek u něj číslo, výšku a kód podle voleb plánu; oranžový kroužek označuje bod vybraný v tabulce nebo v plánu. Podklad DXF se kreslí šedě.</p></div></section>
 <div id="pvm" hidden>
   <div id="pvsplit" title="Tažením myší změníte poměr tabulky a plánu. Dvojklik vrátí rozdělení na polovinu."></div>
@@ -2739,7 +2739,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <li>3. Nastavení: skupina Liniová kresba. Přepínač Liniové prvky (apriorně zapnutý) spojí body se stejným liniovým kódem do linií ve vrstvě podle kódovníku. Do jedné linie jdou jen body s navazujícími čísly (například 101, 102, 103); mezi dvěma body linie smí být nejvýš 5 bodů s bodovým kódem (například strom nebo šachta), jiný liniový kód, bod bez kódu, neznámý kód, mezera v číslování nebo vyřazený bod linii ukončí. Linie, která by se sama překřížila, se v místě překřížení ukončí, poslední 3 úseky se nekreslí a další bod začne novou linii. U budov (D, D_BV a DNAD) musí být od třetího bodu úhel mezi úsekem a předchozím úsekem blízko 0°, 90°, 180° nebo 270° (tolerance pravých úhlů budov, apriorně 10°); jinak bod začne novou linii. U obrubníku (O, SN) se nespojí bod, který je k poslednímu bodu linie blíž než nejkratší úsek obrubníku (apriorně 0,40 m, bod na šířku obruby); linie pokračuje dalším bodem. Úsek delší než 20 m (mimo budovy) se nekreslí a další bod začne novou linii, stejně jako při lomu aspoň 160° (čára se vrací skoro po sobě). Linie z 5 a více bodů (mimo budovy), u níž je aspoň polovina lomů ostrá (víc než 35° a ne blízko pravého úhlu) a ostré lomy se střídají doleva a doprava, se nekreslí celá: jde zřejmě o skákání mezi dvěma čárami, například mezi okraji silnice. Body různých linií, které jsou od sebe nejvýš o společné body linií (apriorně 0,04 m), se v kresbě sloučí do jednoho společného bodu (stejné místo zaměřené dvakrát, například roh plotu u zdi): platí poloha bodu linie vyšší úrovně v pořadí budova (D, D_BV, DNAD), zeď (ZD, PRI), plot (PL, PL_RZ), obrubník (O, SN), dlažba, beton a asfalt (DL, B, A); na stejné úrovni a u ostatních kódů průměr poloh. Potom se první a poslední bod linie, pokud není společným bodem, přichytí k linii vyšší úrovně vzdálené nejvýš o společné body linií: k jejímu nejbližšímu bodu, jinak kolmo na nejbližší úsek. Linie DL, B a A se přichytávají i navzájem; dva jejich konce se posunou do průměru poloh. Výšky bodů linií se nemění.</li>
 <li>3. Nastavení: skupina Bodové značky. Kód bodové značky s 2 na konci (například ST2, VO2) označuje prvek zaměřený více body. Body se stejným kódem, které mají k nejbližšímu bodu téhož prvku nejvýš vzdálenost bodů stejného prvku (apriorně 0,40 m), dají jednu značku: ze 2 bodů v průměru jejich poloh, ze 3 a více bodů ve středu proložené kružnice; leží-li body téměř na přímce, použije se průměr poloh. Výška značky je průměr výšek bodů. Samostatný bod s takovým kódem dostane značku ve své poloze. Stejné bodové značky, které jsou od sebe nejvýš o sloučení stejných značek (apriorně 0,10 m), se vloží jen jednou: v průměru jejich poloh, výška je průměr výšek. Zaměřené body zůstávají v tabulce, plánu i exportech beze změny.</li>
 <li>3. Nastavení: skupina Katastrální mapa. Volba Detekovat katastrální mapu (apriorně zapnutá) je popsaná u sekce 2. Podklad.</li>
-<li>4. Export: Protokol (Shift+R) obsahuje úvodní stranu s údaji z okna protokolu, seznam souřadnic zaškrtnutých bodů podle filtru s přesností souřadnic z Nastavení a půdorys A3 se stejnými body. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Linie podle liniových kódů jsou v DXF jako úsečky (LINE) ve vrstvách podle kódovníku, ve 3D se skutečnou výškou bodů.</li>
+<li>4. Export: Protokol (Shift+R) obsahuje úvodní list a seznam souřadnic zaškrtnutých bodů podle filtru a přesnosti z Nastavení. Do protokolu PDF se přidá i půdorys A3 se stejnými body. Seznam souřadnic v protokolu i v samostatném DOCX má tři bloky na A4 na výšku, které se čtou shora dolů a zleva doprava. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Linie podle liniových kódů jsou v DXF jako úsečky (LINE) ve vrstvách podle kódovníku, ve 3D se skutečnou výškou bodů.</li>
 <li>5. Výsledky: tabulka bodů, které vyhovují výběru kódů a rozsahu názvů z Nastavení, v pořadí ze souborů, se sloupci pořadí, číslo bodu, Y, X, Z, kód a poznámka. Kliknutím na záhlaví sloupec seřadíte vzestupně, dalším kliknutím sestupně a třetím se vrátíte k původnímu pořadí; body bez hodnoty jsou na konci. Poznámka upozorní na zdrojový soubor při více načtených souborech, duplicitní název, shodnou polohu do 1 mm a chybějící kód. Zaškrtávátkem v prvním sloupci bod vyřadíte: zůstane v tabulce zašedlý, ale nezobrazí se v plánu a nepřejde do kopírování, CSV, PDF ani DXF; zaškrtávátko v záhlaví zaškrtne nebo odškrtne všechny body. Filtr bodů v záhlaví zobrazí jen body s kódem, jen body bez kódu, jen duplicitní názvy nebo jen shodnou polohu; u každé volby je počet bodů a platí pro kopírování do schránky, export dat i pro tabulku a půdorys v protokolu. Samostatný plán a jeho exporty PDF a DXF mají vlastní výběr bodů. Hledání v záhlaví zvýrazní nalezené, Enter nebo Tab přejde na další nález, Shift+Enter nebo Shift+Tab na předchozí a Esc hledání smaže. Tlačítko Obnovit výchozí výběr znovu zaškrtne odškrtnuté body, vrátí filtr na všechny body a zruší řazení i hledání, tlačítko Kopírovat do schránky zkopíruje zaškrtnuté body zobrazené tabulky pro vložení do Excelu. Z hlavičky lze otevřít rozdělené zobrazení nebo plán ve 2D a 3D s volitelným podkladem DXF. Klik na bod v plánu označí jeho řádek v tabulce a naopak, šipky ↑ ↓ posouvají označení po řádcích a najetí myší na bod ukáže jeho číslo, kód a souřadnice. Pod tabulkou je souhrn počtu zaškrtnutých bodů a jejich počtů podle kódů (bez ohledu na filtr) a legenda značek plánu.</li>
 <li>6. Plán: popisky bodů mají barvy vrstev DXF – číslo bodu zeleně (GKNR_01_bod), výška Z červenohnědě (GKNR_02_vyska) a kód tyrkysově (GKNR_03_kod); v plánu a PDF jsou zelená a tyrkysová ztmavené, aby byly na bílém pozadí dobře čitelné, DXF má původní barvy vrstev. Volby Názvy, Výšky a Kódy ve skupině Body a popisky jsou výchozí zapnuté. Volba Křížky (výchozí zapnutá) vypne jen symbol bodu v plánu a PDF, popisky zůstanou na svém místě; DXF ji nemění. Nabídka Upravit ve skupině Nástroje plánu nabízí Přidat bod, Upravit výšku a kód a Opravit polohu; úpravy jsou možné jen ve 2D půdorysu. Přidat bod: klik do plánu přidá bod v místě kliknutí, nebo zadejte číslo, Y, X, volitelně Z a kód a stiskněte Enter. Číslo se předvyplní dalším volným číslem, musí být jedinečné; přidaný bod se zařadí na konec tabulky s poznámkou přidaný bod. Klik na přidaný bod ho vybere k úpravě, × v seznamu ho odebere. Upravit výšku a kód: vyberte bod v plánu nebo v tabulce, upravte výšku Z nebo kód a stiskněte Enter. Vymazáním pole Kód se kód odebere. Opravit polohu: po výběru bodu klikněte do plánu na novou polohu, nebo zadejte Y a X a stiskněte Enter. Opravené hodnoty se zaokrouhlí na milimetry, bod má v tabulce poznámku opravená výška, opravený kód nebo opravená poloha a tlačítko Původní hodnota vrátí hodnotu ze souboru měření. Popisky se neposouvají: jsou vztažené k bodu stejně jako v DXF, takže se s opraveným bodem posunou. Úpravy jdou do tabulky, plánu, protokolu i všech exportů, jsou v logu a ukládají se s nastavením modulu i do zakázky. Na obrazovce jsou při otevřeném nástroji přidané body označené oranžovým trojúhelníkem, opravené výšky a kódy oranžovým kroužkem a opravené polohy čárkovanou spojnicí od původní polohy. Zpět (Ctrl+Z) a Znovu (Ctrl+Y) platí po dobu otevřeného nástroje, Escape nástroj zavře.</li></ul>
 <h3>Ukládání a reset</h3>
@@ -7017,6 +7017,7 @@ function zprtOpen(mode){ zprtMode=Object.hasOwn(ZPRT_MODES,mode)?mode:"zss"; if(
   const module=zprtProjectModule();
   gmSetText($("zprtProjectSave"),"title",gmProjectButtonTitle(module,"psave"));
   gmSetText($("zprtProjectLoad"),"title",gmProjectButtonTitle(module,"pload"));
+  gmSetText($("zprtWord"),"title",zprtMode==="pav"?"Uloží editovatelný protokol se seznamem souřadnic do Wordu.":"Uloží editovatelnou úvodní část protokolu do Wordu.");
   $("zprt").hidden=false; zprtHlAll(); zprtHistReset(); zprtJobFocus(); }   // 1.430: fokus na první pole (Číslo zakázky)
 function zprtClose(){ zprtMenuClose(); if($("zprtDraft").open)zprtDraftClose(); $("zprt").hidden=true; if(zprtOpener&&zprtOpener.focus) zprtOpener.focus({preventScroll:true}); }
 /* 1.502: Ctrl+Z / Ctrl+Y (i Ctrl+Shift+Z) v okně protokolu – kroky přes všechna pole, seznamy, druh úlohy i Vymazat všechna pole.
@@ -7315,11 +7316,11 @@ function zprtWordPage(W,H){
     gkKeep(y,h){groups.push([zprtTwip(y),zprtTwip(y+h)]);}
   };
 }
-function zprtWordPara(text,{size=8.69,lh=size*1.18,b,a,c,before=0,keep=false}={}){
-  const halfPoints=Math.round(size*2), scale=Math.round(200*size/halfPoints);
+function zprtWordPara(text,{size=8.69,lh=size*1.18,b,a,c,before=0,keep=false,pageBreak=false}={}){
+  const halfPoints=Math.max(2,Math.round(size*2)), scale=Math.max(1,Math.round(200*size/halfPoints));
   const rPr=`<w:rPr>${b?"<w:b/>":""}<w:color w:val="${(c||"#000000").slice(1)}"/><w:w w:val="${scale}"/><w:sz w:val="${halfPoints}"/><w:szCs w:val="${halfPoints}"/></w:rPr>`;
   const line=zprtWordXml(text).split("\t").map(s=>`<w:t xml:space="preserve">${s}</w:t>`).join("<w:tab/>");
-  return `<w:p><w:pPr>${keep?"<w:keepNext/>":""}<w:spacing w:before="${zprtTwip(before)}" w:after="0" w:line="${zprtTwip(lh)}" w:lineRule="exact"/>${a==="c"||a==="r"?`<w:jc w:val="${a==="c"?"center":"right"}"/>`:""}</w:pPr><w:r>${rPr}${line}</w:r></w:p>`;
+  return `<w:p><w:pPr>${keep?"<w:keepNext/>":""}${pageBreak?"<w:pageBreakBefore/>":""}<w:spacing w:before="${zprtTwip(before)}" w:after="0" w:line="${zprtTwip(lh)}" w:lineRule="exact"/>${a==="c"||a==="r"?`<w:jc w:val="${a==="c"?"center":"right"}"/>`:""}</w:pPr><w:r>${rPr}${line}</w:r></w:p>`;
 }
 /* 1.501: DOCX protokolu v toku textu. Buňky mají vlastní rámečky a výplně (dřív obrázek pozadí), řádky mají výšku z PDF
    jako nejmenší a s delším textem se zvětší. Hlavička s logem je v záhlaví Wordu na každé straně. Sekce se drží pohromadě
@@ -7586,9 +7587,11 @@ function zprtResultsCanvas(W,H){
   });
 }
 function zprtResultsSave(name,build){
+  return zprtSaveResultsWord(name,()=>zprtWordPackage(build(zprtResultsCanvas)));
+}
+function zprtSaveResultsWord(name,makeWord){
   try{
-    const pages=build(zprtResultsCanvas);
-    downloadBlob(name+".docx",zprtWordPackage(pages));
+    downloadBlob(name+".docx",makeWord());
     return true;
   }catch(error){
     gmDiagnostic("export.results.docx",error);
@@ -7597,28 +7600,54 @@ function zprtResultsSave(name,build){
   }
 }
 
-function zprtWord(v){return zprtWordPackage(zprtCover(v,ZPRT_ATTACHMENTS[zprtMode],zprtWordPage));}
-function zprtWordPackage(pages){
-  const body=zprtWordBody(pages)+`<w:p><w:pPr>${ZPRT_WORD_SMALL_P}</w:pPr></w:p>`;
-  const logo=pages[0].cells.find(cell=>cell.logo).logo;
-  const logoPage={W:logo.w,H:logo.h,art:[],cells:[{logo:{...logo,x:0,y:0},runs:[]}]};
-  const images=[["media/logo.emf",zprtWordEmf(logoPage)],["media/logo.svg",zprtWordSvg(logoPage)]];
+function zprtWord(v){
+  const pages=zprtCover(v,ZPRT_ATTACHMENTS[zprtMode],zprtWordPage);
+  return zprtWordPackage(pages,zprtMode==="pav"?pavCoordinatesWordSection():null);
+}
+function zprtWordPackage(pages,appendix=null){
+  const first=pages?.[0];
+  const images=[];
+  if(first){
+    const logo=first.cells.find(cell=>cell.logo).logo;
+    const logoPage={W:logo.w,H:logo.h,art:[],cells:[{logo:{...logo,x:0,y:0},runs:[]}]};
+    images.push(["media/logo.emf",zprtWordEmf(logoPage)],["media/logo.svg",zprtWordSvg(logoPage)]);
+  }
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const word=`xmlns:w="${ZPRT_WORD_NS}" xmlns:r="${ZPRT_WORD_REL}"`;
   const drawing=`xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"`;
   const relationships=items=>xml+`<Relationships xmlns="${ZPRT_WORD_PACKAGE}">${items.map(([type,target],i)=>`<Relationship Id="rId${i+1}" Type="${ZPRT_WORD_REL}/${type}" Target="${target}"/>`).join("")}</Relationships>`;
-  const contentTypes=[["document","document.main"],["footer1","footer"],["header1","header"],["styles","styles"],["settings","settings"]].map(([part,type])=>`<Override PartName="/word/${part}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${type}+xml"/>`).join("");
+  const parts=[["document","document.main"],["footer1","footer"],["styles","styles"],["settings","settings"]];
+  const documentRels=[["footer","footer1.xml"],["styles","styles.xml"],["settings","settings.xml"]];
+  const headers={};
+  if(first){
+    parts.push(["header1","header"]);
+    documentRels.push(["header","header1.xml"]);
+    headers["word/header1.xml"]=xml+`<w:hdr ${word} ${drawing}>${zprtWordHeader(first)}</w:hdr>`;
+    headers["word/_rels/header1.xml.rels"]=relationships(images.map(([path])=>["image",path]));
+  }
+  // An explicit empty header stops Word from inheriting the cover's logo in the coordinate appendix.
+  const blankHeader=first&&appendix?'<w:headerReference w:type="default" r:id="rId5"/>':"";
+  if(blankHeader){
+    parts.push(["header2","header"]);
+    documentRels.push(["header","header2.xml"]);
+    headers["word/header2.xml"]=xml+`<w:hdr ${word}><w:p/></w:hdr>`;
+  }
+  const contentTypes=parts.map(([part,type])=>`<Override PartName="/word/${part}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${type}+xml"/>`).join("");
   const margin=zprtTwip(ZPGK.X0);
-  const settings=`<w:sectPr><w:headerReference w:type="default" r:id="rId4"/><w:footerReference w:type="default" r:id="rId1"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${zprtTwip(ZPGK.TOP+(3*21.75+8.1)*ZPGK.K)}" w:right="${margin}" w:bottom="100" w:left="${margin}" w:header="${zprtTwip(ZPGK.TOP)}" w:footer="153" w:gutter="0"/></w:sectPr>`;
+  const footerRef='<w:footerReference w:type="default" r:id="rId1"/>';
+  const coverSettings=`<w:sectPr><w:headerReference w:type="default" r:id="rId4"/>${footerRef}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${zprtTwip(ZPGK.TOP+(3*21.75+8.1)*ZPGK.K)}" w:right="${margin}" w:bottom="100" w:left="${margin}" w:header="${zprtTwip(ZPGK.TOP)}" w:footer="153" w:gutter="0"/></w:sectPr>`;
+  const settings=appendix?`<w:sectPr>${blankHeader}${footerRef}${appendix.layout}</w:sectPr>`:coverSettings;
+  const endParagraph=section=>`<w:p><w:pPr>${ZPRT_WORD_SMALL_P}${section}</w:pPr></w:p>`;
+  const body=(first?zprtWordBody(pages)+endParagraph(appendix?coverSettings:""):"")+
+    (appendix?appendix.body+endParagraph(""):"");
   const ftr=`<w:p><w:pPr><w:spacing w:after="0" w:line="205" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">${zprtL("Strana ","Page ")}</w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:rPr><w:sz w:val="17"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple><w:r><w:rPr><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve"> / </w:t></w:r><w:fldSimple w:instr="NUMPAGES"><w:r><w:rPr><w:sz w:val="17"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p>`;
   const styles=`<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="${zprtEn()?"en-GB":"cs-CZ"}"/></w:rPr></w:rPrDefault></w:docDefaults>`;
   return new Blob(zprtWordZip({
     "[Content_Types].xml":xml+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="emf" ContentType="image/x-emf"/><Default Extension="svg" ContentType="image/svg+xml"/>${contentTypes}</Types>`,
     "_rels/.rels":relationships([["officeDocument","word/document.xml"]]),
     "word/document.xml":xml+`<w:document ${word} ${drawing}><w:body>${body}${settings}</w:body></w:document>`,
-    "word/_rels/document.xml.rels":relationships([["footer","footer1.xml"],["styles","styles.xml"],["settings","settings.xml"],["header","header1.xml"]]),
-    "word/_rels/header1.xml.rels":relationships(images.map(([path])=>["image",path])),
-    "word/header1.xml":xml+`<w:hdr ${word} ${drawing}>${zprtWordHeader(pages[0])}</w:hdr>`,
+    "word/_rels/document.xml.rels":relationships(documentRels),
+    ...headers,
     "word/settings.xml":xml+`<w:settings ${word}><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`,
     "word/footer1.xml":xml+`<w:ftr ${word}>${ftr}</w:ftr>`,
     "word/styles.xml":xml+`<w:styles ${word}>${styles}</w:styles>`,
@@ -9360,24 +9389,114 @@ function pavDataStx(){
     return cols.join(" ");
   }).join("\r\n")+"\r\n";
 }
-function pavResultsPages(makePage,list=pavTableRows().filter(r=>r.used)){
-  const dec=pavHDec();
-  const num=(v,d)=>{ const [i,f]=Math.abs(v).toFixed(d).split("."); return (v<0?"−":"")+i+(gmLangEn()?".":",")+f; };
-  const column=(cs,en,w,a,v)=>({t:[cs,en],w,a,v});
-  const cols=[
-    column("Bod","Point",72,"l",r=>r.p.id),
-    ...["y","x"].map(k=>column(k.toUpperCase()+" [m]",k.toUpperCase()+" [m]",77,"r",r=>Number.isFinite(r.p[k])?num(r.p[k],dec):"–")),
-    column("Z [m]","Z [m]",70,"r",r=>Number.isFinite(r.p.z)?num(r.p.z,dec):"–"),
-    column("Kód","Code",60,"l",r=>r.p.code||""),
-    column("Poznámka","Note",120,"l",r=>r.note||"")
-  ];
-  const total=cols.reduce((sum,c)=>sum+c.w,0);
-  for(const c of cols)c.w*=ZPRT_TW/total;
-  const C={cols,size:8.5,ev:()=>[null,null,null],
-    title:zprtL("Výsledky PaV","Topographic survey results"),
-    head:""};   /* 1.632: bez popisu filtru a pořadí */
-  const TL=zprtTL(), per=Math.max(1,Math.floor((TL.bot-TL.hy-26)/TL.rh));
-  return zprtChunks(list,per,per).map(chunk=>rvPrtTable(chunk,false,C,[],makePage));
+const PAV_COORD_SHEET={w:595.28,h:841.89,top:34,bottom:34,titleHeight:16,headerHeight:13,
+  size:7.5,rowHeight:11,pad:1,gap:6,blocks:3};
+const PAV_COORD_COLS=[
+  {label:["Bod","Point"],w:29,a:"l"},
+  {label:["Y [m]","Y [m]"],w:43,a:"r"},
+  {label:["X [m]","X [m]"],w:47,a:"r"},
+  {label:["Z [m]","Z [m]"],w:32,a:"r"},
+  {label:["Kód","Code"],w:31,a:"l"}
+];
+const pavCoordBlockWidth=PAV_COORD_COLS.reduce((sum,col)=>sum+col.w,0);
+const pavCoordTableWidth=PAV_COORD_SHEET.blocks*pavCoordBlockWidth+(PAV_COORD_SHEET.blocks-1)*PAV_COORD_SHEET.gap;
+const pavCoordMargin=(PAV_COORD_SHEET.w-pavCoordTableWidth)/2;
+const pavCoordTitle=()=>zprtL("Seznam souřadnic","List of coordinates");
+function pavCoordinatePages(list){
+  const {h,top,bottom,titleHeight,headerHeight,size,rowHeight,pad,blocks}=PAV_COORD_SHEET;
+  const room=h-top-bottom-titleHeight-headerHeight-2;
+  const maxRows=Math.floor(room/rowHeight);
+  const dec=pavHDec(), separator=gmLangEn()?".":",";
+  const num=v=>{
+    if(!Number.isFinite(v))return "–";
+    return (v<0?"−":"")+Math.abs(v).toFixed(dec).replace(".",separator);
+  };
+  const context=document.createElement("canvas").getContext("2d");
+  if(context) context.font=size+"px Arial";
+  const width=text=>Math.max(zprtWidth(pdfTxt(text),size),context?.measureText(text).width||0);
+  const points=list.map(({p})=>[p.id,num(p.y),num(p.x),num(p.z),p.code||""].map((value,i)=>{
+    const available=PAV_COORD_COLS[i].w-2*pad-1;
+    const text=String(value??"").replace(/\s/g," ");
+    const measured=width(text);
+    if(measured<=available)return {text,size};
+    if(i!==PAV_COORD_COLS.length-1)return {text,size:size*available/measured};
+    let prefix="";
+    for(const char of text){
+      if(width(prefix+char+"...")>available)break;
+      prefix+=char;
+    }
+    return {text:prefix.trimEnd()+"...",size};
+  }));
+  // Fill each page in order from top to bottom within a block, then continue to the right.
+  const arrange=(start,count)=>{
+    const columns=Array.from({length:blocks},(_,block)=>{
+      const first=block*Math.floor(count/blocks)+Math.min(block,count%blocks);
+      const length=Math.floor(count/blocks)+Number(block<count%blocks);
+      return points.slice(start+first,start+first+length);
+    });
+    return columns[0].map((_,i)=>columns.map(column=>column[i]));
+  };
+  const pages=[];
+  const perPage=maxRows*blocks;
+  for(let start=0;start<points.length;start+=perPage)
+    pages.push(arrange(start,Math.min(perPage,points.length-start)));
+  return pages;
+}
+const pavCoordLabels=()=>PAV_COORD_COLS.map(col=>({text:zprtL(...col.label),size:PAV_COORD_SHEET.size}));
+function pavCoordinatesPdf(list){
+  const {w,h,top,titleHeight,headerHeight,rowHeight,pad,gap}=PAV_COORD_SHEET;
+  return pavCoordinatePages(list).map(rows=>{
+    const cv=zprtCanvas(w,h);
+    cv.text(pavCoordMargin,top+10,pavCoordTitle(),10,{b:true,c:ZPGK.INK});
+    rows[0].forEach((entry,block)=>{
+      if(!entry)return;
+      const left=pavCoordMargin+block*(pavCoordBlockWidth+gap);
+      let y=top+titleHeight;
+      const draw=(cells,height,fill,bold=false)=>{
+        if(fill)cv.fill(left,y,pavCoordBlockWidth,height,fill);
+        let x=left;
+        cells.forEach(({text,size},i)=>{
+          const {w,a}=PAV_COORD_COLS[i];
+          cv.text(a==="r"?x+w-pad:x+pad,y+height/2+size*.35,text,size,{a,b:bold});
+          x+=w;
+        });
+        y+=height;
+      };
+      cv.line(left,y,left+pavCoordBlockWidth,y,"#000000",ZPRT_LW);
+      draw(pavCoordLabels(),headerHeight,zprtHeadFill(),true);
+      cv.line(left,y,left+pavCoordBlockWidth,y,"#000000",ZPRT_LW);
+      rows.forEach((entries,i)=>{
+        if(entries[block])draw(entries[block],rowHeight,i%2?zprtZebFill():"");
+      });
+      cv.line(left,y,left+pavCoordBlockWidth,y,"#000000",ZPRT_LW);
+    });
+    return cv;
+  });
+}
+function pavCoordinatesWordSection(list=pavTableRows().filter(r=>r.used)){
+  const {w,h,top,bottom,titleHeight,headerHeight,rowHeight,pad,gap}=PAV_COORD_SHEET;
+  const layout=`<w:pgSz w:w="${zprtTwip(w)}" w:h="${zprtTwip(h)}" w:orient="portrait"/><w:pgMar w:top="${zprtTwip(top)}" w:right="${zprtTwip(pavCoordMargin)}" w:bottom="${zprtTwip(bottom)}" w:left="${zprtTwip(pavCoordMargin)}" w:header="0" w:footer="153" w:gutter="0"/>`;
+  const cell=(width,data,a="l",fill="",bold=false)=>{
+    const shading=fill?`<w:shd w:val="clear" w:fill="${zprtWordHex(fill)}"/>`:"";
+    const text=data?zprtWordPara(data.text,{size:data.size,lh:9,a,b:bold}):zprtWordSpacer(20);
+    return `<w:tc><w:tcPr><w:tcW w:w="${zprtTwip(width)}" w:type="dxa"/>${shading}<w:noWrap/><w:vAlign w:val="center"/></w:tcPr>${text}</w:tc>`;
+  };
+  const row=(entries,height,header=false,shade=false)=>{
+    const cells=entries.map((entry,i)=>{
+      const fill=entry&&(header?zprtHeadFill():shade?zprtZebFill():"");
+      return (i?cell(gap):"")+PAV_COORD_COLS.map((col,j)=>cell(col.w,entry?.[j],col.a,fill,header)).join("");
+    }).join("");
+    return `<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${zprtTwip(height)}" w:hRule="atLeast"/>${header?"<w:tblHeader/>":""}</w:trPr>${cells}</w:tr>`;
+  };
+  const grid=Array.from({length:PAV_COORD_SHEET.blocks},()=>PAV_COORD_COLS.map(col=>col.w)).flatMap((cols,i)=>i?[gap,...cols]:cols);
+  const tableStart=`<w:tbl><w:tblPr><w:tblW w:w="${zprtTwip(pavCoordTableWidth)}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="${zprtTwip(pad)}" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="${zprtTwip(pad)}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(width=>`<w:gridCol w:w="${zprtTwip(width)}"/>`).join("")}</w:tblGrid>`;
+  const header=pavCoordLabels();
+  const body=pavCoordinatePages(list).map((rows,i)=>
+    zprtWordPara(pavCoordTitle(),{size:10,lh:titleHeight,b:true,c:ZPGK.INK,keep:true,pageBreak:i>0})+
+    tableStart+row(rows[0].map(entry=>entry?header:null),headerHeight,true)+
+    rows.map((entries,j)=>row(entries,rowHeight,false,j%2===1)).join("")+"</w:tbl>"
+  ).join("");
+  return {body,layout};
 }
 function pavProtocolCan(){ return PAV.pts.length>0&&pavTableRows().some(r=>r.used); }
 function pavProtocolIssue(){   // 1.622: důvod, proč nejde uložit protokol PaV
@@ -9386,7 +9505,7 @@ function pavProtocolIssue(){   // 1.622: důvod, proč nejde uložit protokol Pa
 }
 function pavProtocolPdf(v){   // úvodní strana, tabulka bodů (přesnost souřadnic z Nastavení) a půdorys A3
   const rows=pavTableRows().filter(r=>r.used);
-  const pages=[...zprtCover(v,ZPRT_ATTACHMENTS.pav),...pavResultsPages(zprtCanvas,rows)];
+  const pages=[...zprtCover(v,ZPRT_ATTACHMENTS.pav),...pavCoordinatesPdf(rows)];
   return zprtDoc(v,pages,pvPdfScene(PDF_PAPER_DEFAULT,rows.map(r=>r.p)),ZPRT_MODES.pav.doc);
 }
 $("pavxprt").onclick=()=>zprtOpen("pav");
@@ -9397,7 +9516,7 @@ $("pavxdxf3").onclick=()=>pvSaveDxf(true);
 $("pavxstx").onclick=()=>{ if(!$("pavxstx").disabled) download(pvBaseName()+"_pav.stx",pavDataStx()); };
 $("pavxcsv").onclick=()=>{ const x=pavCsvRows(";"); if(!x.n) return; download(pvBaseName()+"_pav.csv",x.t,true,"text/csv;charset=utf-8"); };
 $("pavxdocx").onclick=()=>{
-  if(!$("pavxdocx").disabled&&zprtResultsSave(pvBaseName()+"_pav_vysledky",pavResultsPages))
+  if(!$("pavxdocx").disabled&&zprtSaveResultsWord(pvBaseName()+"_pav_vysledky",()=>zprtWordPackage(null,pavCoordinatesWordSection())))
     $("pavstf").textContent=zprtL("Uloženo DOCX.","DOCX saved.");
 };
 gmNameRangeBind('pav');
@@ -20301,6 +20420,7 @@ gmJobResume();
 "Zkratka Shift+C. Uloží zobrazené výsledky do CSV podle nastavení desetinného oddělovače.": "Shift+C. Export the displayed results to CSV using the configured decimal separator.",
 "Uloží zobrazené výsledky do editovatelného dokumentu DOCX.": "Export the displayed results to an editable DOCX document.",
 "Zkratka Shift+R. Protokol obsahuje úvodní stranu, tabulku výsledků a půdorys A3.": "Shift+R. The report contains a cover page, results table and an A3 plan view.",
+"Zkratka Shift+R. Protokol obsahuje úvodní list a seznam souřadnic. Verze PDF obsahuje i půdorys A3.": "Shift+R. The report contains a cover sheet and a list of coordinates. The PDF version also includes an A3 plan.",
 "Formát PDF 2D": "PDF 2D paper size",
 "Zkratka Shift+P. Uloží celý půdorys na jednu stránku PDF ve zvoleném formátu.": "Shift+P. Save the entire plan view on one PDF page in the selected paper size.",
 "Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D.": "Save the current spatial view on one A3 PDF page. Available in 3D view.",
@@ -20490,6 +20610,7 @@ gmJobResume();
 "Uložit protokol PDF": "Save PDF report",
 "Uložit protokol DOCX": "Save DOCX report",
 "Uloží editovatelnou úvodní část protokolu do Wordu.": "Saves the editable opening section of the report to Word.",
+"Uloží editovatelný protokol se seznamem souřadnic do Wordu.": "Saves the editable report with the list of coordinates to Word.",
 "Uložit popisové pole DXF": "Save DXF title block",
 "Uloží popisové pole výkresu do DXF.": "Saves the drawing title block to DXF.",
 "Uloženo: Popisové pole DXF (⟦0⟧).": "Saved: DXF title block (⟦0⟧).",
@@ -24450,7 +24571,7 @@ gmJobResume();
 "Uloží body jako DXF 2D pro CAD: půdorys v Z = 0, vrstvy GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska a GKNR_03_kod, popisy a kódy podle výběru v Nastavení, skupina Body a výstup. Název souboru podle načteného souboru s příponou _pav_2D_JTSK.dxf.": "Saves the points as DXF 2D for CAD: plan view at Z = 0, layers GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska and GKNR_03_kod, labels and codes per the selection in Settings, group Points and output. The file name follows the loaded file with the suffix _pav_2D_JTSK.dxf.",
 "Uloží body jako DXF 3D pro CAD: skutečné výšky Z u značky i u popisů, vrstvy GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska a GKNR_03_kod, popisy a kódy podle výběru v Nastavení, skupina Body a výstup. Název souboru podle načteného souboru s příponou _pav_3D_JTSK.dxf.": "Saves the points as DXF 3D for CAD: real Z heights for the marker and the labels, layers GKNR_00_bod, GKNR_01_bod, GKNR_02_vyska and GKNR_03_kod, labels and codes per the selection in Settings, group Points and output. The file name follows the loaded file with the suffix _pav_3D_JTSK.dxf.",
 "Uloží prostorový pohled na celý model na jednu stránku PDF A3 v orientaci podle plánu. Tlačítko je dostupné ve 3D.": "Saves a spatial view of the whole model on a single A3 PDF page in the plan orientation. The button is available in 3D.",
-"4. Export: Protokol (Shift+R) obsahuje úvodní stranu s údaji z okna protokolu, seznam souřadnic zaškrtnutých bodů podle filtru s přesností souřadnic z Nastavení a půdorys A3 se stejnými body. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Linie podle liniových kódů jsou v DXF jako úsečky (LINE) ve vrstvách podle kódovníku, ve 3D se skutečnou výškou bodů.": "4. Export: The protocol (Shift+R) contains a cover page with the details from the protocol window, a list of coordinates of the checked points per the filter with the coordinate precision from Settings, and an A3 plan showing the same points. PDF plan saves PDF 2D of the whole plan in the chosen format (Shift+P) and PDF 3D of the spatial view on an A3 page (with the plan open in 3D). DXF saves DXF 2D and 3D; the points and their labels are on layers GKNR_00_bod (marker), GKNR_01_bod (point number), GKNR_02_vyska (height) and GKNR_03_kod (code), and in 3D both the marker and the labels carry the real Z height. Data saves STX (Shift+T), CSV for Excel (Shift+C) and DOCX results; they contain the checked points per the code selection, name range and filter in the displayed order. Lines from line codes are saved in DXF as line segments (LINE) on the layers given by the code list, in 3D with the real point heights.",
+"4. Export: Protokol (Shift+R) obsahuje úvodní list a seznam souřadnic zaškrtnutých bodů podle filtru a přesnosti z Nastavení. Do protokolu PDF se přidá i půdorys A3 se stejnými body. Seznam souřadnic v protokolu i v samostatném DOCX má tři bloky na A4 na výšku, které se čtou shora dolů a zleva doprava. PDF plán ukládá PDF 2D celého půdorysu ve zvoleném formátu (Shift+P) a PDF 3D prostorového pohledu na stránku A3 (při otevřeném plánu ve 3D). DXF ukládá DXF 2D i 3D; body a jejich popisy jsou ve vrstvách GKNR_00_bod (značka), GKNR_01_bod (číslo bodu), GKNR_02_vyska (výška) a GKNR_03_kod (kód), ve 3D mají značka i popisy skutečnou výšku Z. Data ukládají STX (Shift+T), CSV pro Excel (Shift+C) a výsledky DOCX; obsahují zaškrtnuté body podle výběru kódů, rozsahu názvů a filtru v zobrazeném pořadí. Linie podle liniových kódů jsou v DXF jako úsečky (LINE) ve vrstvách podle kódovníku, ve 3D se skutečnou výškou bodů.": "4. Export: The report (Shift+R) contains a cover sheet and a list of the coordinates of the checked points, using the active filter and the precision from Settings. The PDF report also includes an A3 plan of the same points. In both the report and the standalone DOCX, the coordinate list has three blocks per portrait A4 page, read from top to bottom and left to right. PDF plan saves PDF 2D of the whole plan in the chosen format (Shift+P) and PDF 3D of the spatial view on an A3 page (with the plan open in 3D). DXF saves DXF 2D and 3D; the points and their labels are on layers GKNR_00_bod (marker), GKNR_01_bod (point number), GKNR_02_vyska (height) and GKNR_03_kod (code), and in 3D both the marker and the labels carry the real Z height. Data saves STX (Shift+T), CSV for Excel (Shift+C) and DOCX results; they contain the checked points per the code selection, name range and filter in the displayed order. Lines from line codes are saved in DXF as line segments (LINE) on the layers given by the code list, in 3D with the real point heights.",
 "V aktuálním výběru není žádný zaškrtnutý bod. Změňte filtr nebo zaškrtněte body.": "There is no checked point in the current selection. Change the filter or check some points.",
 "Počet desetinných míst souřadnic Y, X a Z: v tabulce, ve schránce, v CSV, STX a DOCX; u výšek také v popisech plánu, PDF 2D i 3D a DXF.": "Number of decimal places for the Y, X and Z coordinates: in the table, the clipboard, CSV, STX and DOCX; for heights also in the labels of the plan, PDF 2D and 3D and DXF.",
 "Centimetry: souřadnice na dvě desetinná místa, např. 300,00. Výchozí volba.": "Centimetres: coordinates to two decimal places, e.g. 300.00. Default option.",
