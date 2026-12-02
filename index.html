@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.696", APP_DATE="2. 12. 2026";
+<script>const APP_VERSION="1.697", APP_DATE="2. 12. 2026";
+// 1.697: Bodové pole nabízí GNSS, GNSS (poloha) + nivelační značka [doplňte] (výška) a základní vytyčovací síť (ZVS) stavby; protokol (Shift+R) – roletová menu i u polí Akce, Stavební objekt, Katastrální území, Bodové pole, Podklady a Požadavky; nabízejí naposledy použité hodnoty (historie se ukládá při zavření okna, max. 12 na pole, společná pro všechny moduly)
 // 1.689: tlačítko PDF 2D v liště plánu ZSS pilot, Rovinnosti, DMT a PaV ukazuje zvolený formát (A4–A0) jako v ZSS SK a v sekci Export
 // 1.688: prázdné Výsledky bez načtených dat hlásí ve všech modulech „Nejprve načtěte měření.“ (dřív Čekám na soubor. / Tabulka se zobrazí po… / Načtěte zaměřené body v sekci 1. MĚŘENÍ… / Vyberte alespoň jeden zdroj měření.); v Rovinnosti neutrálně, ne oranžově
 // 1.687: Rovinnost ukazuje Nastavení, Export a Výsledky i bez dat a ZSS SK Výsledky i bez dat (s důvodem v sekci Výsledky), stejně jako ZSS pilot, DMT a PaV
@@ -7199,12 +7200,12 @@ function zprtResetSync(){ gmResetIdle($("zprtReset"),zprtTask==="custom"&&ZPRT_F
 function zprtSave(){ const o=zprtMode==="general"?{task:zprtTask,datumEdited:zprtDateEdited,customSubject:zprtTask==="custom"}:{}; ZPRT_F.forEach(([k])=>{ o[k]=zprtFieldValue(k); }); writeStorage(zprtM().key,JSON.stringify(o)); zprtResetSync(); zprtHistCommit(); }
 let zprtOpener=null;
 function zprtOpen(mode){ zprtMode=Object.hasOwn(ZPRT_MODES,mode)?mode:"zss"; if(!zprtM().can()){ const why=zprtM().issue?.(); if(why) toast(why); return; }   // 1.601: nedostupný protokol hlásí důvod toastem ve všech modulech
-  zprtOpener=document.activeElement; zprtTaskLocalize(); zprtLoad(); zprtResetSync(); zprtClrSync();
+  zprtOpener=document.activeElement; zprtTaskLocalize(); zprtLoad(); zprtResetSync(); zprtHistFill(); zprtClrSync();
   const module=zprtProjectModule();
   gmSetText($("zprtProjectSave"),"title",gmProjectButtonTitle(module,"psave"));
   gmSetText($("zprtProjectLoad"),"title",gmProjectButtonTitle(module,"pload"));
   $("zprt").hidden=false; zprtHlAll(); zprtHistReset(); zprtJobFocus(); }   // 1.430: fokus na první pole (Číslo zakázky)
-function zprtClose(){ zprtMenuClose(); if($("zprtDraft").open)zprtDraftClose(); $("zprt").hidden=true; if(zprtOpener&&zprtOpener.focus) zprtOpener.focus({preventScroll:true}); }
+function zprtClose(){ zprtMenuClose(); zprtHistRemember(); if($("zprtDraft").open)zprtDraftClose(); $("zprt").hidden=true; if(zprtOpener&&zprtOpener.focus) zprtOpener.focus({preventScroll:true}); }
 function zprtResetModule(mode){
   const current=zprtMode===mode;
   // Closing may commit the active field on blur. Delete the report after that.
@@ -8138,6 +8139,28 @@ function zprtMenuSelect(index){
     source.dispatchEvent(new Event("change",{bubbles:true}));
   }
 }
+/* 1.697: historie hodnot pro textová pole protokolu – roletové menu stejné jako u Soustavy a Přesnosti */
+const ZPRT_HIST_PRESET={bpole:["GNSS","GNSS (poloha) + nivelační značka [doplňte] (výška)","základní vytyčovací síť (ZVS) stavby"]};   // pevná nabídka před historií
+const ZPRT_HIST_K="geomat.report.history.v1", ZPRT_HIST_F=["akce","usek","ku","bpole","podk","pozad"], ZPRT_HIST_MAX=12;
+function zprtHistRead(){ try{ const o=JSON.parse(localStorage.getItem(ZPRT_HIST_K)||"{}"); return o&&typeof o==="object"?o:{}; }catch(e){ return {}; } }
+function zprtHistFill(){
+  const h=zprtHistRead();
+  for(const k of ZPRT_HIST_F){ const dl=$("zp_"+k+"_options"); if(!dl)continue;
+    const fixed=ZPRT_HIST_PRESET[k]||[];
+    dl.replaceChildren(...fixed.concat((Array.isArray(h[k])?h[k]:[]).filter(v=>!fixed.includes(v))).map(v=>{ const o=document.createElement("option"); o.value=String(v); return o; })); }
+  zprtMenuSync();
+}
+function zprtHistRemember(){
+  try{
+    const h=zprtHistRead(); let changed=false;
+    for(const k of ZPRT_HIST_F){ const f=$("zp_"+k); if(!f)continue; const v=f.value.trim();
+      if(!v||v==="-"||zprtHasPrompt(v))continue;
+      const list=(Array.isArray(h[k])?h[k]:[]).filter(x=>x!==v); list.unshift(v); h[k]=list.slice(0,ZPRT_HIST_MAX); changed=true; }
+    if(changed)localStorage.setItem(ZPRT_HIST_K,JSON.stringify(h));
+  }catch(e){}
+}
+for(const k of ZPRT_HIST_F){ const f=$("zp_"+k); if(!f||f.hasAttribute("list"))continue;
+  const dl=document.createElement("datalist"); dl.id="zp_"+k+"_options"; f.after(dl); f.setAttribute("list",dl.id); }
 for(const field of zprtModal.querySelectorAll("input[list],.zprt-list>input,#zprtTaskInput")){
   const task=field.id==="zprtTaskInput", editable=task||field.hasAttribute("list"), wrap=field.parentElement;
   const source=task?$("zprtTaskKind"):editable?field.list:wrap.querySelector("select");
