@@ -50,7 +50,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.698", APP_DATE="2. 12. 2026";
+<script>const APP_VERSION="1.700", APP_DATE="2. 12. 2026";
+// 1.700: modul ZSS zápor načítá měření ze souborů STX, TXT a CSV jako ZSS SK (přetažení nebo výběr, štítky souborů, max. 50, soubory se pamatují v prohlížeči, log); ukládání zakázky se doplní později
+// 1.699: modul ZSS zápor má horní lištu jako ZSS SK a PaV: Info (I), Reset, Uložit zakázku (Shift+S) a Načíst zakázku (Shift+O); modul zatím nemá data, takže ukládání hlásí, že není co uložit
 // 1.698: nový modul ZSS zápor (zatím prázdný základ): tlačítko v horní liště (Shift+6) a karta na úvodní stránce; vidí je jen administrátor, tester ani uživatel o modulu nevědí
 // 1.697: Bodové pole nabízí GNSS, GNSS (poloha) + nivelační značka [doplňte] (výška) a základní vytyčovací síť (ZVS) stavby; protokol (Shift+R) – roletová menu i u polí Akce, Stavební objekt, Katastrální území, Bodové pole, Podklady a Požadavky; nabízejí naposledy použité hodnoty (historie se ukládá při zavření okna, max. 12 na pole, společná pro všechny moduly)
 // 1.689: tlačítko PDF 2D v liště plánu ZSS pilot, Rovinnosti, DMT a PaV ukazuje zvolený formát (A4–A0) jako v ZSS SK a v sekci Export
@@ -195,23 +197,23 @@ button:hover{background:color-mix(in srgb,var(--ac) 12%,var(--card))}
 #mods .gm-seg button.mod.mod-off{opacity:.45}
 #mods .gm-barsp{flex:1}
 #mods .gm-bartools{display:inline-flex;align-items:center}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools){display:inline-flex;gap:8px;width:auto!important;border:0;border-radius:0;overflow:visible;background:none}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools)[hidden]{display:none!important}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) button{flex:none;width:36px!important;height:36px;min-height:36px;padding:0;border:1px solid var(--bd);border-radius:4px;background:var(--card);color:var(--mut);display:inline-flex;align-items:center;justify-content:center;font:italic 700 17px Georgia,serif}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) button:hover{color:var(--ac);border-color:var(--ac);background:var(--card)}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) :is(#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll){color:var(--mut)}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) :is(#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll):hover{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools){display:inline-flex;gap:8px;width:auto!important;border:0;border-radius:0;overflow:visible;background:none}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools)[hidden]{display:none!important}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button{flex:none;width:36px!important;height:36px;min-height:36px;padding:0;border:1px solid var(--bd);border-radius:4px;background:var(--card);color:var(--mut);display:inline-flex;align-items:center;justify-content:center;font:italic 700 17px Georgia,serif}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button:hover{color:var(--ac);border-color:var(--ac);background:var(--card)}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) :is(#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll,#zapResetAll){color:var(--mut)}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) :is(#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll,#zapResetAll):hover{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
 #mods #gmAuthSession{margin-left:-15px;padding-left:0;border-left:0;gap:8px}
 #mods :is(#gmAuthAdmin,#gmAuthUser){flex:none;width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--bd);border-radius:4px;background:var(--card);color:var(--ac);box-shadow:none;font:700 16px system-ui,Segoe UI,sans-serif}
 /* 1.363: písmeno role (A/U/T) je zelené (barva akcentu), i mimo najetí myší */
 #mods :is(#gmAuthAdmin,#gmAuthUser):hover{filter:none;color:var(--ac);border-color:var(--ac);background:var(--card)}
 #mods .gm-seg{box-sizing:border-box;height:36px;padding:3px;margin-block:-1px}
 #mods .gm-seg{align-items:stretch}#mods .gm-seg button.mod{height:100%;min-height:0;padding:0 14px;line-height:1;display:inline-flex;align-items:center}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) button,#mods :is(#gmAuthAdmin,#gmAuthUser){margin-block:-1px}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools){gap:0}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) button,#mods :is(#gmAuthAdmin,#gmAuthUser){position:relative;border-radius:0}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button,#mods :is(#gmAuthAdmin,#gmAuthUser){margin-block:-1px}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools){gap:0}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button,#mods :is(#gmAuthAdmin,#gmAuthUser){position:relative;border-radius:0}
 #mods :is(#gmAuthAdmin,#gmAuthUser){border-radius:0 4px 4px 0;margin-left:0;margin-right:-1px}
-#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) button:hover,#mods :is(#gmAuthAdmin,#gmAuthUser):hover,#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) button:focus-visible,#mods :is(#gmAuthAdmin,#gmAuthUser):focus-visible{z-index:1}
+#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button:hover,#mods :is(#gmAuthAdmin,#gmAuthUser):hover,#mods :is(#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button:focus-visible,#mods :is(#gmAuthAdmin,#gmAuthUser):focus-visible{z-index:1}
 #mods .gm-seg button.mod:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 /* 1.405: okno Načíst zakázku přebírá vzhled okna Protokol PDF (#zprt) */
 #gmJob{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -251,12 +253,12 @@ button:hover{background:color-mix(in srgb,var(--ac) 12%,var(--card))}
 #mods #gmHomeHeadTools{display:inline-flex;gap:0}
 #mods #gmHomeHeadTools[hidden]{display:none!important}
 #mods #gmHomeHeadTools button{position:relative;flex:none;width:36px;height:36px;min-height:36px;margin-block:-1px;padding:0;border:1px solid var(--bd);border-radius:0;background:var(--card);color:var(--mut);display:inline-flex;align-items:center;justify-content:center;font:italic 700 17px Georgia,serif;box-shadow:none}
-#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) :is(.gm-psave,.gm-pload){border-radius:4px}
-#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) .gm-psave:not([hidden]):has(+.gm-pload:not([hidden])){border-radius:4px 0 0 4px}
-#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) .gm-psave:not([hidden])+.gm-pload{border-radius:0 4px 4px 0;margin-left:-1px}
-#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) :is(#gmResetAll,#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll){border-radius:4px 0 0 4px}
-#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools):has(:is(.gm-psave,.gm-pload):not([hidden])) :is(#gmResetAll,#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll){margin-inline-start:5px}
-#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools) .ib:last-child{margin-inline-start:-1px;border-right-width:1px}
+#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) :is(.gm-psave,.gm-pload){border-radius:4px}
+#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) .gm-psave:not([hidden]):has(+.gm-pload:not([hidden])){border-radius:4px 0 0 4px}
+#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) .gm-psave:not([hidden])+.gm-pload{border-radius:0 4px 4px 0;margin-left:-1px}
+#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) :is(#gmResetAll,#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll,#zapResetAll){border-radius:4px 0 0 4px}
+#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools):has(:is(.gm-psave,.gm-pload):not([hidden])) :is(#gmResetAll,#zssResetAll,#rvResetAll,#trResetAll,#zsskResetAll,#pavResetAll,#zapResetAll){margin-inline-start:5px}
+#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) .ib:last-child{margin-inline-start:-1px;border-right-width:1px}
 #mods #gmHomeHeadTools button:hover,#mods #gmHomeHeadTools button:focus-visible{z-index:1;color:var(--ac);border-color:var(--ac);background:var(--card)}
 /* 1.381: generální reset (koš) mezi Nastavením a účtem – stejný vzhled a najetí jako koš resetu v modulech */
 #mods #gmHomeHeadTools #gmResetAll:hover,#mods #gmHomeHeadTools #gmResetAll:focus-visible{color:var(--red);border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
@@ -635,6 +637,14 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:
 #pavInfoCount{color:var(--mut);font-size:12.5px;white-space:nowrap}
 #pavInfo h2{margin:0 0 4px;font-size:18px}#pavInfo h3{margin:16px 0 4px;font-size:14px;color:var(--ac)}
 #pavInfo p,#pavInfo li{margin:3px 0;font-size:13.5px}#pavInfo ul{margin:4px 0;padding-left:20px}
+#zapInfo{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#zapInfo[hidden]{display:none}
+#zapInfo .card{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;max-width:820px;width:100%;max-height:90vh;overflow:auto;padding:18px 24px}
+#zapInfoHead{position:sticky;top:-18px;z-index:1;margin:-18px -24px 6px;padding:18px 24px 8px;background:var(--card);border-bottom:1px solid var(--bd)}
+#zapInfoSearch{flex:1;min-width:160px;padding:5px 8px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:3px;font:inherit}
+#zapInfoCount{color:var(--mut);font-size:12.5px;white-space:nowrap}
+#zapInfo h2{margin:0 0 4px;font-size:18px}#zapInfo h3{margin:16px 0 4px;font-size:14px;color:var(--ac)}
+#zapInfo p,#zapInfo li{margin:3px 0;font-size:13.5px}#zapInfo ul{margin:4px 0;padding-left:20px}
 /* 1.399: informace o programu na úvodní stránce – stejné okno jako popis modulu (#rvInfo); tabulka zkratek má záhlaví jako tabulka výsledků */
 #homeInfo{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 #homeInfo[hidden]{display:none}
@@ -645,13 +655,13 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:
 #homeInfo h2{margin:0 0 4px;font-size:18px}#homeInfo h3{margin:16px 0 4px;font-size:14px;color:var(--ac)}
 #homeInfo p,#homeInfo li{margin:3px 0;font-size:13.5px}#homeInfo ul{margin:4px 0;padding-left:20px}
 #homeInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#homeInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:13.5px;border:1px solid var(--bd);border-radius:6px}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys td{position:static;padding:5px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;white-space:normal}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys thead th{background:var(--bg);color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.02em}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys .gk-grp th{background:var(--card);color:var(--ac);font-size:12.5px;font-weight:600;padding-top:10px}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys td:first-child{width:1%;white-space:nowrap}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo) .gm-keys tbody tr:last-child td{border-bottom:0}
-#zssInfo .info-title,#rvInfo .info-title,#zsskInfo .info-title,#pavInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#zssInfo .app-favicon,#rvInfo .app-favicon,#zsskInfo .app-favicon,#pavInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:13.5px;border:1px solid var(--bd);border-radius:6px}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td{position:static;padding:5px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;white-space:normal}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys thead th{background:var(--bg);color:var(--mut);font-size:12px;font-weight:600;letter-spacing:.02em}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys .gk-grp th{background:var(--card);color:var(--ac);font-size:12.5px;font-weight:600;padding-top:10px}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td:first-child{width:1%;white-space:nowrap}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys tbody tr:last-child td{border-bottom:0}
+#zssInfo .info-title,#rvInfo .info-title,#zsskInfo .info-title,#pavInfo .info-title,#zapInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#zssInfo .app-favicon,#rvInfo .app-favicon,#zsskInfo .app-favicon,#pavInfo .app-favicon,#zapInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
 
 
 #rgcubeui,:is(#gcubeui,#tpcubeui),:is(#kgcubeui,#pvcubeui),:is(#gcubeui,#tpcubeui){right:22px;width:144px;gap:7px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
@@ -1864,7 +1874,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="gmPlanIcon" d="M3 6.8 9 3.5l6 3.3 6-3.3v13.7l-6 3.3-6-3.3-6 3.3zM9 3.5v13.7m6-10.4v13.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></defs></svg>
 <div id="gmApp" hidden>
-<nav id="mods" aria-label="Moduly"><button type="button" id="gmHomeBtn" class="gm-brand" data-home="1" title="Úvodní stránka: co GeoMAT umí a jak vypadají jednotlivé moduly. Přepne se stejně jako modul. Zkratka Shift+0."><span><b>Geo</b>MAT</span></button><span class="gm-seg"><button type="button" class="mod act" data-mod="zss" aria-current="page" title="Modul ZSS pilot: výpočet středů pilot ze zaměřených bodů a porovnání s projektem. Zkratka Shift+1.">ZSS pilot</button><button type="button" class="mod" data-mod="rov" title="Modul Rovinnost: odchylky zaměřených bodů od zadané roviny, tabulka a plán. Zkratka Shift+2.">Rovinnost</button><button type="button" id="terrainTab" class="mod" data-mod="terrain" title="Modul DMT: digitální model terénu ze zaměřených bodů a TIN sítí, porovnání povrchů a kubatury. Zkratka Shift+3." hidden>DMT</button><button type="button" id="zssSkTab" class="mod" data-mod="zsssk" title="Modul ZSS SK: zaměření skutečného stavu svislých konstrukcí. Dostupný pro administrátora a testera. Zkratka Shift+4." hidden>ZSS SK</button><button type="button" id="pavTab" class="mod" data-mod="pav" title="Modul PaV: polohopis a výškopis, kresba podle kódů zaměřených bodů. Dostupný jen pro administrátora. Zkratka Shift+5." hidden>PaV</button><button type="button" id="zssZapTab" class="mod" data-mod="zap" title="Modul ZSS zápor: zaměření skutečného stavu záporového pažení. Dostupný jen pro administrátora. Zkratka Shift+6." hidden>ZSS zápor</button></span><span class="gm-barsp"></span><span class="gm-bartools"><span id="gmHomeHeadTools" hidden><button type="button" id="homeProjectSave" class="gm-psave" data-gm-psave="home" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s údaji okna Protokol (Geodetický protokol). Načte se zpět tlačítkem Načíst zakázku." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="homeProjectLoad" class="gm-pload" data-gm-pload="home" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat kteréhokoli modulu nebo Geodetického protokolu (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Po načtení se GeoMAT přepne do modulu zakázky a nahradí jeho data; zakázka Geodetického protokolu nahradí údaje okna Protokol." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button type="button" id="gmResetAll" aria-label="Generální reset" title="Generální reset: odhlásí, smaže všechna načtená data a uložená nastavení ve všech modulech a vrátí GeoMAT do stavu prvního spuštění. Před smazáním se zeptá."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button type="button" id="homeInfoButton" class="ib" title="Otevře krátké informace o programu a přehled klávesových zkratek. Zkratka I." aria-label="Informace o programu">i</button></span><span id="zssHeadTools"><button type="button" id="zssProjectSave" class="gm-psave" data-gm-psave="zss" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="zssProjectLoad" class="gm-pload" data-gm-pload="zss" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="zssResetAll" type="button" aria-label="Reset modulu ZSS pilot"  title="Reset: po potvrzení odebere měření i projekt, ruční výběr a nastavení pouze v modulu ZSS pilot."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="zssInfoButton" class="ib" title="Otevře popis modulu ZSS pilot: jak se hledají středy pilot, co znamenají jednotlivé volby a výstupy. Zkratka I." aria-label="Popis modulu ZSS pilot">i</button></span><span id="rvHeadTools" hidden><button type="button" id="rvProjectSave" class="gm-psave" data-gm-psave="rov" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="rvProjectLoad" class="gm-pload" data-gm-pload="rov" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="rvResetAll" type="button" aria-label="Reset modulu Rovinnost" title="Reset: po potvrzení odebere měření i PD, zadanou rovinu, odškrtnuté body a nastavení pouze v modulu Rovinnost."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="rvInfoButton" class="ib" title="Otevře popis modulu Rovinnost: načtení bodů, zadání roviny, tabulka odchylek a její ovládání. Zkratka I." aria-label="Popis modulu Rovinnost">i</button></span><span id="trHeadTools" hidden><button type="button" id="trProjectSave" class="gm-psave" data-gm-psave="terrain" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="trProjectLoad" class="gm-pload" data-gm-pload="terrain" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="trResetAll" type="button" aria-label="Reset modulu DMT" title="Reset: po potvrzení odebere měření, referenci a nastavení importu pouze v modulu DMT."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4.5h6V7"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v6M14 11v6"></path></svg></button><button id="trInfoButton" class="ib" title="Informace o modulu DMT. Zkratka I." aria-label="Popis modulu DMT">i</button></span><span id="zsskHeadTools" hidden><button type="button" id="zsskProjectSave" class="gm-psave" data-gm-psave="zsssk" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="zsskProjectLoad" class="gm-pload" data-gm-pload="zsssk" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="zsskResetAll" type="button" aria-label="Reset modulu ZSS SK" title="Reset: po potvrzení odebere načtené měření i projekt pouze v modulu ZSS SK."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="zsskInfoButton" class="ib" title="Informace o modulu ZSS SK. Zkratka I." aria-label="Popis modulu ZSS SK">i</button></span><span id="pavHeadTools" hidden><button type="button" id="pavProjectSave" class="gm-psave" data-gm-psave="pav" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="pavProjectLoad" class="gm-pload" data-gm-pload="pav" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="pavResetAll" type="button" aria-label="Reset modulu PaV" title="Reset: po potvrzení odebere data a nastavení pouze v modulu PaV."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="pavInfoButton" class="ib" title="Informace o modulu PaV. Zkratka I." aria-label="Popis modulu PaV">i</button></span></span><span id="gmAuthSession"><button type="button" id="gmAuthAdmin" aria-label="Účet: administrátor" title="administrátor" aria-haspopup="dialog" aria-controls="gmAuthAccount" hidden>A</button><button type="button" id="gmAuthUser" aria-label="Účet: uživatel" title="uživatel" aria-haspopup="dialog" aria-controls="gmAuthAccount" hidden>U</button></span></nav>
+<nav id="mods" aria-label="Moduly"><button type="button" id="gmHomeBtn" class="gm-brand" data-home="1" title="Úvodní stránka: co GeoMAT umí a jak vypadají jednotlivé moduly. Přepne se stejně jako modul. Zkratka Shift+0."><span><b>Geo</b>MAT</span></button><span class="gm-seg"><button type="button" class="mod act" data-mod="zss" aria-current="page" title="Modul ZSS pilot: výpočet středů pilot ze zaměřených bodů a porovnání s projektem. Zkratka Shift+1.">ZSS pilot</button><button type="button" class="mod" data-mod="rov" title="Modul Rovinnost: odchylky zaměřených bodů od zadané roviny, tabulka a plán. Zkratka Shift+2.">Rovinnost</button><button type="button" id="terrainTab" class="mod" data-mod="terrain" title="Modul DMT: digitální model terénu ze zaměřených bodů a TIN sítí, porovnání povrchů a kubatury. Zkratka Shift+3." hidden>DMT</button><button type="button" id="zssSkTab" class="mod" data-mod="zsssk" title="Modul ZSS SK: zaměření skutečného stavu svislých konstrukcí. Dostupný pro administrátora a testera. Zkratka Shift+4." hidden>ZSS SK</button><button type="button" id="pavTab" class="mod" data-mod="pav" title="Modul PaV: polohopis a výškopis, kresba podle kódů zaměřených bodů. Dostupný jen pro administrátora. Zkratka Shift+5." hidden>PaV</button><button type="button" id="zssZapTab" class="mod" data-mod="zap" title="Modul ZSS zápor: zaměření skutečného stavu záporového pažení. Dostupný jen pro administrátora. Zkratka Shift+6." hidden>ZSS zápor</button></span><span class="gm-barsp"></span><span class="gm-bartools"><span id="gmHomeHeadTools" hidden><button type="button" id="homeProjectSave" class="gm-psave" data-gm-psave="home" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s údaji okna Protokol (Geodetický protokol). Načte se zpět tlačítkem Načíst zakázku." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="homeProjectLoad" class="gm-pload" data-gm-pload="home" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat kteréhokoli modulu nebo Geodetického protokolu (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Po načtení se GeoMAT přepne do modulu zakázky a nahradí jeho data; zakázka Geodetického protokolu nahradí údaje okna Protokol." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button type="button" id="gmResetAll" aria-label="Generální reset" title="Generální reset: odhlásí, smaže všechna načtená data a uložená nastavení ve všech modulech a vrátí GeoMAT do stavu prvního spuštění. Před smazáním se zeptá."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button type="button" id="homeInfoButton" class="ib" title="Otevře krátké informace o programu a přehled klávesových zkratek. Zkratka I." aria-label="Informace o programu">i</button></span><span id="zssHeadTools"><button type="button" id="zssProjectSave" class="gm-psave" data-gm-psave="zss" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="zssProjectLoad" class="gm-pload" data-gm-pload="zss" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="zssResetAll" type="button" aria-label="Reset modulu ZSS pilot"  title="Reset: po potvrzení odebere měření i projekt, ruční výběr a nastavení pouze v modulu ZSS pilot."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="zssInfoButton" class="ib" title="Otevře popis modulu ZSS pilot: jak se hledají středy pilot, co znamenají jednotlivé volby a výstupy. Zkratka I." aria-label="Popis modulu ZSS pilot">i</button></span><span id="rvHeadTools" hidden><button type="button" id="rvProjectSave" class="gm-psave" data-gm-psave="rov" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="rvProjectLoad" class="gm-pload" data-gm-pload="rov" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="rvResetAll" type="button" aria-label="Reset modulu Rovinnost" title="Reset: po potvrzení odebere měření i PD, zadanou rovinu, odškrtnuté body a nastavení pouze v modulu Rovinnost."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="rvInfoButton" class="ib" title="Otevře popis modulu Rovinnost: načtení bodů, zadání roviny, tabulka odchylek a její ovládání. Zkratka I." aria-label="Popis modulu Rovinnost">i</button></span><span id="trHeadTools" hidden><button type="button" id="trProjectSave" class="gm-psave" data-gm-psave="terrain" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="trProjectLoad" class="gm-pload" data-gm-pload="terrain" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="trResetAll" type="button" aria-label="Reset modulu DMT" title="Reset: po potvrzení odebere měření, referenci a nastavení importu pouze v modulu DMT."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M9 7V4.5h6V7"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v6M14 11v6"></path></svg></button><button id="trInfoButton" class="ib" title="Informace o modulu DMT. Zkratka I." aria-label="Popis modulu DMT">i</button></span><span id="zsskHeadTools" hidden><button type="button" id="zsskProjectSave" class="gm-psave" data-gm-psave="zsssk" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="zsskProjectLoad" class="gm-pload" data-gm-pload="zsssk" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="zsskResetAll" type="button" aria-label="Reset modulu ZSS SK" title="Reset: po potvrzení odebere načtené měření i projekt pouze v modulu ZSS SK."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="zsskInfoButton" class="ib" title="Informace o modulu ZSS SK. Zkratka I." aria-label="Popis modulu ZSS SK">i</button></span><span id="pavHeadTools" hidden><button type="button" id="pavProjectSave" class="gm-psave" data-gm-psave="pav" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="pavProjectLoad" class="gm-pload" data-gm-pload="pav" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="pavResetAll" type="button" aria-label="Reset modulu PaV" title="Reset: po potvrzení odebere data a nastavení pouze v modulu PaV."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="pavInfoButton" class="ib" title="Informace o modulu PaV. Zkratka I." aria-label="Popis modulu PaV">i</button></span><span id="zapHeadTools" hidden><button type="button" id="zapProjectSave" class="gm-psave" data-gm-psave="zap" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Zkratka Shift+S. Uložit zakázku: uloží soubor .geomat s odkazy na načtené soubory, nastavením modulu, ručními úpravami a podobou plánu. Zdrojové soubory se do něj nekopírují – uložte ho do složky, kde jsou." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="zapProjectLoad" class="gm-pload" data-gm-pload="zap" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Zkratka Shift+O. Načíst zakázku: vyberte soubor .geomat (můžete vybrat i se zdrojovými soubory). Okno ukáže všechny soubory zakázky; chybějící se načtou ze zapamatované složky zakázky, jinak vyberte nebo přetáhněte složku či jednotlivé soubory. Načtení nahradí data modulu." hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button id="zapResetAll" type="button" aria-label="Reset modulu ZSS zápor" title="Reset: po potvrzení odebere data a nastavení pouze v modulu ZSS zápor."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button><button id="zapInfoButton" class="ib" title="Informace o modulu ZSS zápor. Zkratka I." aria-label="Popis modulu ZSS zápor">i</button></span></span><span id="gmAuthSession"><button type="button" id="gmAuthAdmin" aria-label="Účet: administrátor" title="administrátor" aria-haspopup="dialog" aria-controls="gmAuthAccount" hidden>A</button><button type="button" id="gmAuthUser" aria-label="Účet: uživatel" title="uživatel" aria-haspopup="dialog" aria-controls="gmAuthAccount" hidden>U</button></span></nav>
 <div class="file-save-controls"><div id="gmFileStatus" class="file-save-status" role="status" aria-live="polite" hidden></div><button type="button" id="gmFileRetry" class="wi" hidden title="Znovu otevře úložiště a obnoví dosud nenačtené soubory nebo uloží aktuální změny. Při resetu dokončí smazání staré kopie.">Zkusit znovu</button></div>
 <details id="gmLegacyMigration" class="card legacy-migration" hidden><summary>Vybrat soubory ze starší kopie k převodu</summary><p>Původní uložená kopie překračuje současný počet souborů. Nic se automaticky neodřízne ani neodstraní.</p><div id="gmLegacyGroups"></div></details>
 <div id="mod-home" class="modpane" hidden>
@@ -2027,6 +2037,14 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 </div>
 <div id="mod-zap" class="modpane" hidden>
 <h1><span id="zapTitle">ZSS zápor</span><span id="zapTagline"><span style="font-weight:400;color:var(--mut);font-size:13px">Zaměření skutečného stavu záporového pažení.</span></span></h1>
+<section class="zcard mer cta" id="zapdrop" aria-labelledby="zapMeasureTitle" title="Sem přetáhněte soubor (STX, TXT nebo CSV) se zaměřenými body (sloupce: název bodu, Y, X, Z, [kód]), nebo klikněte do přerušovaného pole a soubor vyberte. Soubory lze načítat jednotlivě i víc najednou (celkem nejvýš 50), každý další se přidá a každý má štítek s křížkem pro odebrání.">
+  <div class="zh"><span class="znum" title="1. Měření"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></span><h2 class="zt" id="zapMeasureTitle">Zaměřený skutečný stav</h2><span class="ztag">povinné</span><div class="zs" id="zapmst"></div><button type="button" class="zx" id="zapclr" aria-label="Zrušit měření" hidden title="Odebere všechny načtené soubory měření (jednotlivý soubor odeberete křížkem na jeho štítku)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></div>
+  <button type="button" class="zdrop" id="zapbl" aria-label="Načíst měření" title="Vyberete soubor STX, TXT nebo CSV (jednotlivě, nebo víc najednou; celkem nejvýš 50, každý další se přidá) se zaměřenými body (sloupce: 1. název bodu, 2. Y, 3. X, 4. Z – povinné, 5. kód – volitelný). Alternativa k přetažení souboru do zeleného okna."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span><b>Přetáhněte soubory sem</b> <span>nebo klikněte pro výběr · STX, TXT, CSV · max. 50 souborů</span></span></button>
+  <div class="fchips" id="zapchips" hidden></div>
+  <input type="file" id="zapfi" accept=".stx,.txt,.csv" multiple hidden>
+</section>
+<div class="lrow"><p class="author">Autor: Jan Bartůněk · GeoMAT verze <span class="ver"></span></p>
+<details id="zaplogd" class="logd" hidden><summary id="zaplogs">Log</summary><pre id="zaplog"></pre></details></div>
 </div>
 <div id="mod-pav" class="modpane" hidden>
 <h1><span id="pavTitle">PaV</span><span id="pavTagline"><span style="font-weight:400;color:var(--mut);font-size:13px">Polohopis a výškopis.</span></span></h1>
@@ -2899,6 +2917,19 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div class="gm-keys-slot"></div>
 </div>
 </div></div>
+<div id="zapInfo" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="zapInfoTitle">
+<div id="zapInfoHead"><div class="row" style="margin:0"><h2 id="zapInfoTitle" class="info-title"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span>ZSS zápor – co modul dělá</span></h2><button id="zapInfoClose" style="margin-left:auto" title="Zavře popis modulu (stejně jako klávesa Esc).">Zavřít</button></div>
+<div class="row" style="margin:8px 0 0"><input type="search" id="zapInfoSearch" placeholder="Hledat v popisu…" autocomplete="off" aria-label="Hledat v popisu" title="Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání."><span id="zapInfoCount" aria-live="polite"></span></div></div>
+<div id="zapInfoBody">
+<h3>K čemu slouží</h3>
+<p>Modul ZSS zápor bude vyhodnocovat odchylky od zápor podobně jako modul ZSS SK. Je ve vývoji a je dostupný jen pro administrátora; zatím obsahuje horní lištu a načtení měření ze souborů.</p>
+<h3>Ukládání a reset</h3>
+<p>Reset (koš vpravo nahoře) po potvrzení smaže vše uložené v modulu ZSS zápor. Ostatní moduly ani přihlášení se nezmění. Generální reset na úvodní stránce smaže data všech modulů.</p>
+<p>Načtená měření se pamatují v prohlížeči. Uložit zakázku (Shift+S) a Načíst zakázku (Shift+O) budou fungovat po doplnění dalších částí modulu.</p>
+<h3>Klávesové zkratky</h3>
+<div class="gm-keys-slot"></div>
+</div>
+</div></div>
 <div id="zsskInfo" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="zsskInfoTitle">
 <div id="zsskInfoHead"><div class="row" style="margin:0"><h2 id="zsskInfoTitle" class="info-title"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span>ZSS SK – co modul dělá</span></h2><button id="zsskInfoClose" style="margin-left:auto" title="Zavře popis modulu (stejně jako klávesa Esc).">Zavřít</button></div>
 <div class="row" style="margin:8px 0 0"><input type="search" id="zsskInfoSearch" placeholder="Hledat v popisu…" autocomplete="off" aria-label="Hledat v popisu" title="Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání."><span id="zsskInfoCount" aria-live="polite"></span></div></div>
@@ -3544,7 +3575,8 @@ const PROJECT_FILE_SPEC={
  am:{module:'pav',project:false,key:'geomat.pav.measurement.v1',max:50},
  ap:{module:'pav',project:true,key:'geomat.pav.underlay.v1',max:20},
  km:{module:'zsssk',project:false,key:'geomat.zsssk.measurement.legacy.v1',max:50},   // 1.516: ZSS SK – měření (jen IndexedDB, starší kopie v localStorage neexistuje)
- kp:{module:'zsssk',project:true,key:'geomat.zsssk.project.legacy.v1',cadKey:'geomat.zsssk.project.cad.legacy.v1',max:20}   // 1.519: ZSS SK – projekt (body + DXF, jen IndexedDB)
+ kp:{module:'zsssk',project:true,key:'geomat.zsssk.project.legacy.v1',cadKey:'geomat.zsssk.project.cad.legacy.v1',max:20},   // 1.519: ZSS SK – projekt (body + DXF, jen IndexedDB)
+ wm:{module:'zap',project:false,key:'geomat.zap.measurement.legacy.v1',max:50}   // 1.700: ZSS zápor – měření (jen IndexedDB)
 };
 const MAX_FILES=PROJECT_FILE_SPEC.zp.max;   // nejvýš tolik souborů projektu najednou
 const MAX_FILES_M=PROJECT_FILE_SPEC.zm.max;   // nejvýš tolik souborů měření najednou (modul ZSS pilot i Rovinnost)
@@ -4653,7 +4685,7 @@ function syncExp(){
 }
 ["zssgb","rvgb"].forEach(id=>$(id).addEventListener("animationend",e=>e.currentTarget.classList.remove("shine")));
 function nudge(btn){ btn.classList.remove("shine"); void btn.offsetWidth; btn.classList.add("shine"); }   // jednorázový návodný lesk
-["zssdrop","rvdrop","zssrefrow","rvplane","trmDrop","trpDrop","zsskdrop","zsskprow","pavdrop"].forEach(id=>{ for(const ev of ["animationend","animationcancel"]) $(id).addEventListener(ev,e=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove("shine"); }); });   // lesk proběhne jen jednou, ani po přepnutí modulu se neopakuje
+["zssdrop","rvdrop","zssrefrow","rvplane","trmDrop","trpDrop","zsskdrop","zsskprow","pavdrop","zapdrop"].forEach(id=>{ for(const ev of ["animationend","animationcancel"]) $(id).addEventListener(ev,e=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove("shine"); }); });   // lesk proběhne jen jednou, ani po přepnutí modulu se neopakuje
 // krátká hláška o provedené akci (uložení, kopírování) – nepřepisuje souhrn ani varování ve stavovém řádku, zmizí při dalším přepočtu
 const flash=t=>{ $("zssstf").textContent=t; };
 // log pod tabulkou je sbalený; nadpis ukazuje počet řádků, prázdný log se skryje
@@ -5280,20 +5312,20 @@ function projectFilesBeginReset(module){
   if(!state.resetDurable)try{localStorage.setItem(projectFileResetKey(id),token);state.resetToken=token;state.resetDurable=true;}catch(error){}
  }
 }
-function projectFileCurrent(id){return id==='zm'?measFiles:id==='zp'?refFiles.concat(PROJECT_CAD.zss):id==='rm'?RV.files:id==='am'?PAV.files:id==='ap'?PROJECT_CAD.pav:id==='km'?ZK.files:id==='kp'?ZKP.files.concat(PROJECT_CAD.zsssk):RVP.files.concat(PROJECT_CAD.rv);}
+function projectFileCurrent(id){return id==='zm'?measFiles:id==='zp'?refFiles.concat(PROJECT_CAD.zss):id==='rm'?RV.files:id==='am'?PAV.files:id==='ap'?PROJECT_CAD.pav:id==='wm'?ZAP.files:id==='km'?ZK.files:id==='kp'?ZKP.files.concat(PROJECT_CAD.zsssk):RVP.files.concat(PROJECT_CAD.rv);}
 function projectFileSaveFailure(id,snapshot,error){const state=PROJECT_FILE_STATE[id],detail=error.message||'chyba úložiště';
  if(state.resetRequested||state.resetToken){return state.resetDurable?'Soubory se nepodařilo uložit: '+detail+'. Reset je zapamatovaný; data před resetem se neobnoví. '+(snapshot.manifest.files.length?'Nové soubory zatím zůstávají pouze v otevřené aplikaci.':'Dočištění úložiště lze zopakovat tlačítkem Zkusit znovu.'):'Data byla odebrána z otevřené aplikace, ale reset se nepodařilo trvale uložit: '+detail+'. Po obnovení stránky se mohou stará data vrátit. Zkuste uložení znovu.';}
  return 'Soubory se nepodařilo uložit: '+detail+'. Aktuální obsah zůstává v otevřené aplikaci; předchozí uložená kopie je zachovaná.';
 }
-function projectFileModuleIds(module){return module==='zss'?['zm','zp']:module==='zsssk'?['km','kp']:module==='pav'?['am','ap']:['rm','rp'];}
+function projectFileModuleIds(module){return module==='zss'?['zm','zp']:module==='zsssk'?['km','kp']:module==='pav'?['am','ap']:module==='zap'?['wm']:['rm','rp'];}
 async function projectFilesResetResult(module){const ids=projectFileModuleIds(module),revisions=ids.map(id=>PROJECT_FILE_STATE[id].revision),ok=await Promise.all(ids.map(id=>PROJECT_FILE_STATE[id].tail));if(ids.some((id,i)=>PROJECT_FILE_STATE[id].revision!==revisions[i]))return;
- const name=gmPreviewText(module==='zss'?'ZSS pilot':module==='zsssk'?'ZSS SK':module==='pav'?'PaV':'Rovinnost');if(ok.every(Boolean)){toastSuccess(gmPreviewText("Modul ")+name+gmPreviewText(" je resetován."));return;}
+ const name=gmPreviewText(module==='zss'?'ZSS pilot':module==='zsssk'?'ZSS SK':module==='pav'?'PaV':module==='zap'?'ZSS zápor':'Rovinnost');if(ok.every(Boolean)){toastSuccess(gmPreviewText("Modul ")+name+gmPreviewText(" je resetován."));return;}
  if(ids.every((id,i)=>ok[i]||PROJECT_FILE_STATE[id].resetDurable))toast(gmPreviewText("Data modulu ")+name+gmPreviewText(" byla odebrána a reset je zapamatovaný. Úložiště se nepodařilo zcela dočistit; stará data se neobnoví."));
  else toast(gmPreviewText("Data modulu ")+name+gmPreviewText(" byla odebrána jen z otevřené aplikace. Trvalý reset se nezdařil; po obnovení stránky se mohou vrátit. Zkuste to znovu."),15000);
 }
 async function projectFilesRetry(){
  if(PROJECT_FILE_RETRYING||PROJECT_FILE_RESTORING||PROJECT_FILE_PENDING)return;PROJECT_FILE_RETRYING=true;PROJECT_FILE_FAILURE=null;PROJECT_FILE_FAILURE_UNTIL=0;projectFileStatus();
- try{for(const id of ['zp','rp','kp','ap','zm','rm','km','am']){const state=PROJECT_FILE_STATE[id];if(!PROJECT_FILE_NOTICES.has(id)&&!storageErrors.has(PROJECT_FILE_SPEC[id].key))continue;
+ try{for(const id of ['zp','rp','kp','ap','zm','rm','km','am','wm']){const state=PROJECT_FILE_STATE[id];if(!PROJECT_FILE_NOTICES.has(id)&&!storageErrors.has(PROJECT_FILE_SPEC[id].key))continue;
    if(state.revision){await projectSaveFiles(id,projectFileCurrent(id));}
    else{PROJECT_FILE_RESTORING++;state.ready=projectFileRestore(id);await state.ready;}
   }
@@ -5311,7 +5343,7 @@ function projectSaveFiles(id,files){
  const save=state.tail.catch(()=>{}).then(async()=>{await state.ready;if(revision!==state.revision)return false;try{const ok=await projectFileWrite(id,snapshot,revision);if(ok&&revision===state.revision){state.resetRequested=false;projectFileRecovered(id);projectFileCleanLegacy(id);}return ok;}catch(error){if(revision===state.revision){gmDiagnostic('files.save.'+id,error);projectFileError(id,projectFileSaveFailure(id,snapshot,error));}return false;}}).finally(()=>{PROJECT_FILE_PENDING--;projectFileStatus();});
  state.tail=save;return save;
 }
-function projectSaveText(module,project,files){const id=module==='zsssk'?(project?'kp':'km'):module==='zss'?(project?'zp':'zm'):(project?'rp':'rm');return projectSaveFiles(id,project?files.concat(PROJECT_CAD[module]):files);}
+function projectSaveText(module,project,files){const id=module==='zap'?'wm':module==='zsssk'?(project?'kp':'km'):module==='zss'?(project?'zp':'zm'):(project?'rp':'rm');return projectSaveFiles(id,project?files.concat(PROJECT_CAD[module]):files);}
 function projectFilesProjectReady(module){return PROJECT_FILE_STATE[projectFileProjectId(module)].ready;}
 // 1.378: měření nad GM_BIG_POINTS bodů (ZSS, Rovinnost) se načte až po potvrzení; výpočet může na minuty zablokovat prohlížeč
 const GM_BIG_POINTS=20000;
@@ -5319,8 +5351,8 @@ function gmBigPointsOk(files,restore){let n=0;for(const f of files)if(typeof f.t
  return confirm(restore?gmPreviewText("Uložené měření má ⟦0⟧ bodů. Obnovení a výpočet mohou trvat i několik minut a prohlížeč mezitím nebude reagovat.\n\nOK = obnovit, Zrušit = uložené měření zahodit.",[n]):gmPreviewText("Měření má ⟦0⟧ bodů. Výpočet může trvat i několik minut a prohlížeč mezitím nebude reagovat.\n\nPokračovat?",[n]));}
 function projectFileApply(id,files){const spec=PROJECT_FILE_SPEC[id],state=PROJECT_FILE_STATE[id];state.applying=true;const wasRestoring=RESTORING;RESTORING=true;try{
  const text=files.filter(f=>typeof f.t==='string');if(spec.project){PROJECT_CAD[spec.module]=files.filter(f=>f.bytes);if(spec.module==='zss'){if(text.length)applyRef(text);else if(refFiles.length)clearRefPoints();}else if(spec.module==='zsssk')zkpApply(text,true);else if(spec.module==='rv')rvpApply(text,true);projectRender(spec.module);projectCADReprocess(spec.module);}
- else if(text.length&&!gmBigPointsOk(text,true)){const clear=spec.module==='zss'?()=>clearMeasurement():spec.module==='zsssk'?zskClear:spec.module==='pav'?pavClear:rvClear;setTimeout(()=>Promise.resolve(state.ready).then(clear,clear),0);}   // 1.378: velké uložené měření se po odmítnutí neobnoví a zahodí, aby F5 znovu nezablokovalo stránku
- else if(spec.module==='zss')applyMeas(text,true,measFiles.length?{}:undefined);else if(spec.module==='zsssk')zskApply(text,true);else if(spec.module==='pav')pavApply(text,true);else rvApply(text,true);
+ else if(text.length&&!gmBigPointsOk(text,true)){const clear=spec.module==='zss'?()=>clearMeasurement():spec.module==='zsssk'?zskClear:spec.module==='pav'?pavClear:spec.module==='zap'?zapClear:rvClear;setTimeout(()=>Promise.resolve(state.ready).then(clear,clear),0);}   // 1.378: velké uložené měření se po odmítnutí neobnoví a zahodí, aby F5 znovu nezablokovalo stránku
+ else if(spec.module==='zss')applyMeas(text,true,measFiles.length?{}:undefined);else if(spec.module==='zsssk')zskApply(text,true);else if(spec.module==='pav')pavApply(text,true);else if(spec.module==='zap')zapApply(text,true);else rvApply(text,true);
  }finally{RESTORING=wasRestoring;state.applying=false;}}
 async function projectFileRestore(id){
  const state=PROJECT_FILE_STATE[id],revision=0;let token;
@@ -5343,7 +5375,7 @@ async function projectFileRestore(id){
 }
 function projectFilesBootstrap(){
  let initialView=null;try{initialView=localStorage.getItem(VWK);}catch(error){}PROJECT_FILE_RESTORING=Object.keys(PROJECT_FILE_SPEC).length;projectFileStatus();
- for(const id of ['zp','rp','kp','ap','am'])PROJECT_FILE_STATE[id].ready=projectFileRestore(id);
+ for(const id of ['zp','rp','kp','ap','am','wm'])PROJECT_FILE_STATE[id].ready=projectFileRestore(id);
  PROJECT_FILE_STATE.zm.ready=PROJECT_FILE_STATE.zp.ready.then(()=>projectFileRestore('zm'));PROJECT_FILE_STATE.rm.ready=PROJECT_FILE_STATE.rp.ready.then(()=>projectFileRestore('rm'));PROJECT_FILE_STATE.km.ready=PROJECT_FILE_STATE.kp.ready.then(()=>projectFileRestore('km'));
  PROJECT_FILES_READY=Promise.all(Object.values(PROJECT_FILE_STATE).map(s=>s.ready)).finally(()=>{PROJECT_FILES_BOOTING=false;projectFileStatus();
   if(!PROJECT_FILE_VIEW_TOUCHED){try{const view=parseInt(initialView,10);if((view===1||view===2)&&piles.length)setView(view);}catch(error){}}
@@ -8609,7 +8641,7 @@ function doReset(){planMeasureClear("zss");gmLayerReset('zss');gLabelClose(false
   zprtResetModule("zss");
   renderTable(); syncSplit();return projectFilesResetResult('zss'); }
 // vlastní okno pro potvrzení resetu (místo systémového confirm): výchozí fokus na „Zrušit“, Esc nebo klik mimo okno zavře
-function gmResetButton(){return $(rmMode==="all"?"gmResetAll":rmMode==="rov"?"rvResetAll":rmMode==="terrain"?"trResetAll":rmMode==="zsssk"?"zsskResetAll":rmMode==="pav"?"pavResetAll":"zssResetAll");}
+function gmResetButton(){return $(rmMode==="all"?"gmResetAll":rmMode==="rov"?"rvResetAll":rmMode==="terrain"?"trResetAll":rmMode==="zsssk"?"zsskResetAll":rmMode==="pav"?"pavResetAll":rmMode==="zap"?"zapResetAll":"zssResetAll");}
 const rmClose=()=>{ $("rm").hidden=true; gmResetButton().focus({preventScroll:true}); };
 $("zssResetAll").onclick=()=>{ $("rm").hidden=false; $("rmn").focus(); };
 $("rmn").onclick=rmClose;
@@ -8662,8 +8694,8 @@ $("zssInfoSearch").addEventListener("keydown",e=>{
   else if(e.key==="Escape"&&$("zssInfoSearch").value){ e.preventDefault(); e.stopPropagation(); $("zssInfoSearch").value=""; imSearch(); } });   // první Esc smaže hledání, další zavře okno
 // Information dialogs share focus, background isolation and keyboard behaviour.
 let GM_INFO=null;
-function gmInfoSearch(id){return $(id==='zssInfo'?'zssInfoSearch':id==='rvInfo'?'rvInfoSearch':id==='homeInfo'?'homeInfoSearch':id==='zsskInfo'?'zsskInfoSearch':id==='pavInfo'?'pavInfoSearch':'trInfoSearch');}
-function gmInfoOpener(id){return $(id==='zssInfo'?'zssInfoButton':id==='rvInfo'?'rvInfoButton':id==='homeInfo'?'homeInfoButton':id==='zsskInfo'?'zsskInfoButton':id==='pavInfo'?'pavInfoButton':'trInfoButton');}
+function gmInfoSearch(id){return $(id==='zssInfo'?'zssInfoSearch':id==='rvInfo'?'rvInfoSearch':id==='homeInfo'?'homeInfoSearch':id==='zsskInfo'?'zsskInfoSearch':id==='pavInfo'?'pavInfoSearch':id==='zapInfo'?'zapInfoSearch':'trInfoSearch');}
+function gmInfoOpener(id){return $(id==='zssInfo'?'zssInfoButton':id==='rvInfo'?'rvInfoButton':id==='homeInfo'?'homeInfoButton':id==='zsskInfo'?'zsskInfoButton':id==='pavInfo'?'pavInfoButton':id==='zapInfo'?'zapInfoButton':'trInfoButton');}
 function gmInfoFields(modal){return [...modal.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(e=>!e.disabled&&!e.hidden&&!(e.tabIndex<0)&&(!e.getClientRects||e.getClientRects().length));}
 function gmInfoClose(restore=true){
  const state=GM_INFO;if(!state)return;GM_INFO=null;state.modal.hidden=true;
@@ -8696,7 +8728,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='KeyI'&&!typing&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();gmInfoClose();return;}
  if(e.shiftKey&&/^(Digit|Numpad)[0-6]$/.test(e.code||'')&&!typing&&!e.ctrlKey&&!e.altKey&&!e.metaKey){gmInfoClose(false);return;}
  if(e.key==='Tab'){
-  const hits=state.id==='zssInfo'?imHits:state.id==='rvInfo'?im2Hits:state.id==='homeInfo'?im0Hits:state.id==='zsskInfo'?im4Hits:state.id==='pavInfo'?im5Hits:im3Hits;
+  const hits=state.id==='zssInfo'?imHits:state.id==='rvInfo'?im2Hits:state.id==='homeInfo'?im0Hits:state.id==='zsskInfo'?im4Hits:state.id==='pavInfo'?im5Hits:state.id==='zapInfo'?im6Hits:im3Hits;
   if(e.target===search&&hits.length)return; // Preserve Tab / Shift+Tab navigation between matches.
   const fields=gmInfoFields(state.modal),at=fields.indexOf(document.activeElement);
   if(!fields.length){e.preventDefault();return;}
@@ -8709,7 +8741,7 @@ function syncBw(){
   const bs=[].map($).filter(Boolean); let w=0;
   const hid=bs.map(b=>b.hidden); bs.forEach(b=>{ b.hidden=false; b.style.width="max-content"; });   // nejdřív všechny zápisy, pak všechna měření: jen jeden přepočet rozvržení (s velkou tabulkou jinak sekundy)
   bs.forEach(b=>{ w=Math.max(w,b.getBoundingClientRect().width); }); bs.forEach((b,i)=>{ b.hidden=hid[i]; });
-  if(w>0) bs.concat(["zssHeadTools","rvHeadTools","trHeadTools","zsskHeadTools","pavHeadTools"].map($).filter(Boolean)).forEach(b=>{ b.style.width=Math.ceil(w)+"px"; });   // ve skrytém modulu mají tlačítka nulovou šířku: pak se nic nemění (dorovná se po přepnutí modulu)
+  if(w>0) bs.concat(["zssHeadTools","rvHeadTools","trHeadTools","zsskHeadTools","pavHeadTools","zapHeadTools"].map($).filter(Boolean)).forEach(b=>{ b.style.width=Math.ceil(w)+"px"; });   // ve skrytém modulu mají tlačítka nulovou šířku: pak se nic nemění (dorovná se po přepnutí modulu)
 }
 syncBw(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(syncBw);
 // výška tabulky: zóny 4. EXPORT + 5. VÝSLEDKY dohromady mají nejvýš 100 % výšky okna; tabulka dostane to, co zbude po exportu, filtru, souhrnu, stavových řádcích a legendě (nejméně 120 px). Platí i v rozdělené obrazovce (plán je vpravo, tabulka má plnou výšku).
@@ -8898,6 +8930,21 @@ $("zsskclr").onclick=zskClear;
 $("zsskchips").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(!b) return; const i=+b.dataset.i;
   if(ZK.files.length<=1) zskClear(); else zskApply(ZK.files.filter((_,k)=>k!==i),false); });
 wireDrop($("zsskdrop"),zskLoad);
+
+// 1.700: ZSS zápor – načítání měření jako v ZSS SK (štítky souborů, přetažení, uložení souborů v prohlížeči)
+const ZAP={files:[],pts:[],bad:0,dup:null,log:[]};
+function zapLogRender(){ const lg=ZAP.log||[]; $("zaplog").textContent=lg.join("\n"); $("zaplogd").hidden=!lg.length; $("zaplogs").textContent=gmLogTitle(lg.length,ZAP.bad||0); }
+function zapRender(){ gmMeasurementCard(ZAP,"zap"); zapLogRender(); }
+function zapApply(files,restore){ Object.assign(ZAP,gmMeasurementData(files,restore)); projectSaveText('zap',false,files); zapRender(); }
+function zapClear(){ ZAP.files=[]; ZAP.pts=[]; ZAP.bad=0; ZAP.dup=null; ZAP.log=[]; projectSaveText('zap',false,[]); zapRender(); }
+async function zapLoad(list){const selectedFiles=Array.from(list||[]);const state=PROJECT_FILE_STATE.wm,epoch=++state.loadEpoch;await state.ready;if(epoch!==state.loadEpoch)return;return readFiles(selectedFiles,fs=>{if(epoch!==state.loadEpoch)return; const cur=mergeFiles(ZAP.files,fs,t=>parse(t).pts.length>0,PROJECT_FILE_SPEC.wm.max); if(cur&&gmBigPointsOk(cur,false)) zapApply(cur,false); },PROJECT_FILE_SPEC.wm.max,()=>epoch===state.loadEpoch); }
+$("zapbl").onclick=()=>$("zapfi").click();
+$("zapfi").onchange=e=>{ const files=Array.from(e.target.files||[]); e.target.value=""; if(files.length)return zapLoad(files); };
+$("zapclr").onclick=zapClear;
+$("zapchips").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(!b) return; const i=+b.dataset.i;
+  if(ZAP.files.length<=1) zapClear(); else zapApply(ZAP.files.filter((_,k)=>k!==i),false); });
+wireDrop($("zapdrop"),zapLoad);
+globalThis.GeoMATLanguage?.onChange(()=>{ try{ zapRender(); }catch(e){} });
 
 const PAV={files:[],raw:[],pts:[],bad:0,dup:null,log:[]};   /* 1.630: raw = body ze souborů, pts = body po úpravách v plánu (Upravit) */
 function pavRender(){
@@ -11166,7 +11213,38 @@ $("pavInfoSearch").addEventListener("keydown",e=>{
   else if(e.key==="Tab"&&im5Hits.length){ e.preventDefault(); im5Go(im5Cur+(e.shiftKey?-1:1)); }
   else if(e.key==="Escape"&&$("pavInfoSearch").value){ e.preventDefault(); e.stopPropagation(); $("pavInfoSearch").value=""; im5Search(); } });   // první Esc smaže hledání, další zavře okno
 $('pavInfoButton').onclick=()=>gmInfoOpen('pavInfo');$('pavInfoClose').onclick=()=>gmInfoClose();
-$('pavInfo').addEventListener('click',e=>{if(e.target===$('pavInfo'))gmInfoClose();});
+$('pavInfo').addEventListener('click',e=>{if(e.target===$('pavInfo'))gmInfoClose();});let im6Hits=[], im6Cur=-1;
+function im6Search(jump){
+ const q=imFold($("zapInfoSearch").value.trim());
+ im6Hits=gmHelpHighlight($("zapInfoBody"),q); im6Cur=-1;
+ $("zapInfoCount").textContent=!q?"":im6Hits.length?gmHelpCount(im6Hits.length):gmPreviewText("nic nenalezeno");
+ if(im6Hits.length&&jump!==false)im6Go(0);
+}
+function im6Go(i){ if(!im6Hits.length) return; if(im6Cur>=0) im6Hits[im6Cur].classList.remove("cur"); im6Cur=(i+im6Hits.length)%im6Hits.length; const m=im6Hits[im6Cur]; m.classList.add("cur");
+  const card=$("zapInfo").querySelector(".card"), hh=$("zapInfoHead").offsetHeight, r=m.getBoundingClientRect(), c=card.getBoundingClientRect();
+  card.scrollTop+=r.top-c.top-hh-Math.max(20,(c.height-hh)/3);
+  $("zapInfoCount").textContent=(im6Cur+1)+" / "+im6Hits.length; }
+$("zapInfoSearch").addEventListener("input",()=>im6Search());
+$("zapInfoSearch").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){ e.preventDefault(); if(!im6Hits.length) im6Search(); else im6Go(im6Cur+(e.shiftKey?-1:1)); }
+  else if(e.key==="Tab"&&im6Hits.length){ e.preventDefault(); im6Go(im6Cur+(e.shiftKey?-1:1)); }
+  else if(e.key==="Escape"&&$("zapInfoSearch").value){ e.preventDefault(); e.stopPropagation(); $("zapInfoSearch").value=""; im6Search(); } });   // první Esc smaže hledání, další zavře okno
+$('zapInfoButton').onclick=()=>gmInfoOpen('zapInfo');$('zapInfoClose').onclick=()=>gmInfoClose();
+$('zapInfo').addEventListener('click',e=>{if(e.target===$('zapInfo'))gmInfoClose();});
+// zkratka I jen v modulu ZSS zápor
+document.addEventListener("keydown",e=>{
+  if(!document.body.classList.contains("mzap")) return;
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.shiftKey||!$("rm").hidden||!$("zprt").hidden) return;
+  const t=e.target, tag=t&&t.tagName; if((tag==="INPUT"&&!/^(checkbox|radio|range|button|file)$/.test(t.type))||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
+  if(e.code==="KeyI"){ e.preventDefault(); gmInfoToggle("zapInfo"); } });
+// Reset modulu ZSS zápor (zatím bez dat).
+function zapReset(){
+  $("zapInfoSearch").value="";
+  im6Search(false);
+  projectFilesBeginReset("zap");
+  zapClear();
+  return projectFilesResetResult("zap");
+}
 // zkratky I, V, Shift+R, Shift+P, Shift+C a Shift+T jen v modulu PaV
 document.addEventListener("keydown",e=>{
   if(!document.body.classList.contains("mpav")) return;
@@ -15527,6 +15605,7 @@ const RM_TXT={zss:{t:globalThis.GeoMATLanguage?.original($("rmt"))??$("rmt").tex
 // 1.381: generální reset z úvodní stránky – stejné potvrzovací okno jako reset modulu
 RM_TXT.zsssk={t:"Resetovat modul ZSS SK?",d:"Smaže se načtené měření i projekt (body a výkresy DXF), údaje protokolu, nastavení a uložené volby plánu modulu ZSS SK; plán se zavře, mezní odchylka, okolí vrcholu, výběr bodů (kódy a rozsah názvů), CSV s des. čárkou, filtr, řazení a poměr rozdělené obrazovky se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu ZSS SK a vrátí výchozí hodnoty."};   // 1.517, 1.522: plán
 RM_TXT.pav={t:"Resetovat modul PaV?",d:"Smaže se vše uložené v modulu PaV včetně údajů protokolu a úprav v plánu (přidané body, opravené výšky, kódy a polohy) a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu PaV a vrátí výchozí hodnoty."};   // 1.606
+RM_TXT.zap={t:"Resetovat modul ZSS zápor?",d:"Smaže se vše uložené v modulu ZSS zápor a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu ZSS zápor a vrátí výchozí hodnoty."};   // 1.699
 RM_TXT.all={t:"Provést generální reset?",d:"Odhlásí vás, smaže všechna načtená data a uložená nastavení ve všech modulech (ZSS pilot, Rovinnost, DMT, ZSS SK, PaV) včetně jazyka, vzhledu a připnutí lišty a GeoMAT se znovu načte jako při prvním spuštění. Tuto akci nelze vrátit zpět.",y:"Smaže všechna data i nastavení, odhlásí a znovu načte GeoMAT."};
 // smaže vše, co GeoMAT ukládá (localStorage a sessionStorage včetně přihlášení, IndexedDB souborů a DMT), a stránku načte znovu jako při prvním spuštění
 async function gmFactoryReset(){
@@ -15544,8 +15623,9 @@ $("zssResetAll").onclick=()=>{ rmSet("zss"); $("rm").hidden=false; $("rmn").focu
 $("rvResetAll").onclick=()=>{ rmSet("rov"); $("rm").hidden=false; $("rmn").focus(); };
 $("zsskResetAll").onclick=()=>{ if(!gmZsskAccess()) return; gmInfoClose(false); rmSet("zsssk"); $("rm").hidden=false; $("rmn").focus(); };   // 1.517: reset modulu ZSS SK (stejné potvrzovací okno)
 $("pavResetAll").onclick=()=>{ if(window.GeoMATIsAdmin?.()!==true) return; gmInfoClose(false); rmSet("pav"); $("rm").hidden=false; $("rmn").focus(); };   // 1.606: reset modulu PaV (stejné potvrzovací okno)
+$("zapResetAll").onclick=()=>{ if(!gmZapAccess()) return; gmInfoClose(false); rmSet("zap"); $("rm").hidden=false; $("rmn").focus(); };   // 1.699: reset modulu ZSS zápor
 $("gmResetAll").onclick=()=>{ rmSet("all"); $("rm").hidden=false; $("rmn").focus(); };
-$("rmy").onclick=()=>{ $("rm").hidden=true; if(rmMode==="all"){ gmFactoryReset(); return; } if(rmMode==="rov") rvReset(); else if(rmMode==="terrain") terrainReset(); else if(rmMode==="zsssk") zskReset(); else if(rmMode==="pav") pavReset(); else doReset(); };
+$("rmy").onclick=()=>{ $("rm").hidden=true; if(rmMode==="all"){ gmFactoryReset(); return; } if(rmMode==="rov") rvReset(); else if(rmMode==="terrain") terrainReset(); else if(rmMode==="zsssk") zskReset(); else if(rmMode==="pav") pavReset(); else if(rmMode==="zap") zapReset(); else doReset(); };
 $("rmn").onclick=()=>{ $("rm").hidden=true; gmResetButton().focus({preventScroll:true}); };
 $("rm").addEventListener("click",e=>{ if(e.target===$("rm")) $("rmn").onclick(); },true);
 
@@ -15592,7 +15672,7 @@ function ggLive(sc,on){ if(!sc||sc.classList.contains("gg-live")===on) return; s
     if(m==="home") gmHomeSync();   // 1.374: tlačítka Otevřít modul podle dostupnosti modulů v horní liště
     ["home","zss","rov","terrain","zsssk","pav","zap"].forEach(k=>{ const el=document.getElementById("mod-"+k); if(el) el.hidden=(k!==m); });
     if(m==="home") gmHomeAnimArm();   // 1.479: animace karet jednou, smyčka jen u aktivní karty
-    [["home","gmHomeHeadTools"],["zss","zssHeadTools"],["rov","rvHeadTools"],["terrain","trHeadTools"],["zsssk","zsskHeadTools"],["pav","pavHeadTools"]].forEach(([k,id])=>{ const el=document.getElementById(id); if(el) el.hidden=(k!==m); });   // Info a Reset aktivního modulu jsou v horní liště
+    [["home","gmHomeHeadTools"],["zss","zssHeadTools"],["rov","rvHeadTools"],["terrain","trHeadTools"],["zsssk","zsskHeadTools"],["pav","pavHeadTools"],["zap","zapHeadTools"]].forEach(([k,id])=>{ const el=document.getElementById(id); if(el) el.hidden=(k!==m); });   // Info a Reset aktivního modulu jsou v horní liště
     document.body.classList.toggle("mrov",m==="rov");
     document.body.classList.toggle("mterrain",m==="terrain");
     document.body.classList.toggle("mhome",m==="home");
@@ -15609,9 +15689,9 @@ function ggLive(sc,on){ if(!sc||sc.classList.contains("gg-live")===on) return; s
     if(save){ try{ writeStorage(MK,m); }catch(e){} }
     // Same empty-measurement cue on startup and every module entry. Recheck after the delay.
     clearTimeout(hintTimer);const epoch=++hintEpoch;
-    ["zssdrop","rvdrop","trmDrop","zsskdrop","pavdrop"].forEach(id=>$(id).classList.remove("shine"));
-    hintTimer=setTimeout(()=>{if(epoch!==hintEpoch||m==="home"||m==="zap")return;hintTimer=null;
-      const hint=()=>{if(epoch===hintEpoch&&!$("mod-"+m).hidden&&!(m==="zss"?points.length:m==="terrain"?TERRAIN.m.files.length:m==="zsssk"?ZK.pts.length:m==="pav"?PAV.pts.length:RV.pts.length))nudge($(m==="zss"?"zssdrop":m==="terrain"?"trmDrop":m==="zsssk"?"zsskdrop":m==="pav"?"pavdrop":"rvdrop"));};if(PROJECT_FILES_BOOTING)PROJECT_FILES_READY.then(hint);else hint();
+    ["zssdrop","rvdrop","trmDrop","zsskdrop","pavdrop","zapdrop"].forEach(id=>$(id).classList.remove("shine"));
+    hintTimer=setTimeout(()=>{if(epoch!==hintEpoch||m==="home")return;hintTimer=null;
+      const hint=()=>{if(epoch===hintEpoch&&!$("mod-"+m).hidden&&!(m==="zss"?points.length:m==="terrain"?TERRAIN.m.files.length:m==="zsssk"?ZK.pts.length:m==="pav"?PAV.pts.length:m==="zap"?ZAP.pts.length:RV.pts.length))nudge($(m==="zss"?"zssdrop":m==="terrain"?"trmDrop":m==="zsssk"?"zsskdrop":m==="pav"?"pavdrop":m==="zap"?"zapdrop":"rvdrop"));};if(PROJECT_FILES_BOOTING)PROJECT_FILES_READY.then(hint);else hint();
     },save?200:600);
     if(m!=="home"&&m!=="zap")gmRefreshModuleLanguage(m);if(m==="zss") window.dispatchEvent(new Event("resize"));
     if(m==="rov"&&typeof rgRefresh==="function") rgRefresh();
@@ -19734,7 +19814,7 @@ $("pvtp").onclick=()=>{$("pvtn").value=100;pvOptions(true);pvRequest();};
 }
 document.addEventListener("keydown",e=>{
   if($("mod-pav").hidden||e.defaultPrevented||e.altKey||e.repeat||planIsTyping(e.target))return;
-  if(["rm","cadImport","pavInfo","zprt","gmAuthGate","gmAuthAccount","gmSettings"].some(id=>!$(id).hidden))return;
+  if(["rm","cadImport","pavInfo","zapInfo","zprt","gmAuthGate","gmAuthAccount","gmSettings"].some(id=>!$(id).hidden))return;
   if(!pvState())return;
   if((e.ctrlKey||e.metaKey)&&["KeyZ","KeyY"].includes(e.code)){
     e.preventDefault();const redo=e.code==="KeyY"||e.shiftKey;if(PAV_EDIT.mode)pavEditUndo(redo);else pvHistory(redo);return;   /* 1.630: v otevřeném nástroji Upravit vrací úpravy (jako ZSS SK) */
@@ -19761,7 +19841,7 @@ document.addEventListener("keydown",e=>{
 /* 1.630: Escape v nástroji Upravit i z polí panelu (podle ZSS SK): zavře nabídku, zruší výběr přidaného bodu, potom zavře panel */
 document.addEventListener("keydown",e=>{
   if(e.defaultPrevented||e.key!=="Escape"||$("mod-pav").hidden||!pvState())return;
-  if(["rm","cadImport","pavInfo","zprt","gmJob","gmAuthGate","gmAuthAccount","gmSettings"].some(id=>$(id)&&!$(id).hidden))return;
+  if(["rm","cadImport","pavInfo","zapInfo","zprt","gmJob","gmAuthGate","gmAuthAccount","gmSettings"].some(id=>$(id)&&!$(id).hidden))return;
   if(e.target?.type==="search"&&e.target.value)return;
   if($("pvEditPop").hidden&&!PAV_EDIT.mode)return;
   e.preventDefault(); e.stopImmediatePropagation();
@@ -20134,7 +20214,8 @@ globalThis.GeoMATLanguage?.onChange(()=>{
  if($('homeInfoSearch').value)im0Search(false);
  if($('trInfoSearch').value)im3Search(false);
  if($('zsskInfoSearch').value)im4Search(false);
- if($('pavInfoSearch').value)im5Search(false);   // 1.625
+ if($('pavInfoSearch').value)im5Search(false);
+ if($('zapInfoSearch').value)im6Search(false);   // 1.625
  projectRender('zss');
  projectRender('rv');
  projectFileStatus();
@@ -20188,10 +20269,10 @@ const GM_PROJECT_OMIT={'geomat.zss.settings.v1':['sy','sx','lg','adv'],'geomat.t
 const GM_PROJECT_FILE_LABEL={zss:'ZSS_pilot',rov:'Rovinnost',terrain:'DMT',zsssk:'ZSS_SK',pav:'PaV',home:'Protokol'};
 let GM_PROJECT_SAVING=false;
 // m = modul tlačítka; 'home' = Načíst zakázku na úvodní stránce (modul určí až soubor, DMT ověří gmJobPick)
-function gmProjectAllowed(m){return window.GeoMATHasUser?.()===true&&(m!=='terrain'||terrainAdmin())&&(m!=='zsssk'||gmZsskAccess())&&(m!=='pav'||window.GeoMATIsAdmin?.()===true);}   // 1.623: PaV jen administrátor; přihlášený účet; DMT jen s přístupem k modulu; 1.679: ZSS SK administrátor a tester
-function gmProjectDenied(m){const user=window.GeoMATHasUser?.()===true;toast(m==='terrain'&&user?gmPreviewText("Zakázku modulu DMT váš účet zatím nemůže načíst ani uložit."):m==='zsssk'&&user?gmPreviewText("Zakázku modulu ZSS SK váš účet zatím nemůže načíst ani uložit."):m==='pav'&&user?gmPreviewText("Zakázku modulu PaV váš účet zatím nemůže načíst ani uložit."):gmPreviewText("Pro práci se zakázkou se přihlaste."));gmProjectSync();}
+function gmProjectAllowed(m){return window.GeoMATHasUser?.()===true&&(m!=='terrain'||terrainAdmin())&&(m!=='zsssk'||gmZsskAccess())&&(m!=='pav'||window.GeoMATIsAdmin?.()===true)&&(m!=='zap'||gmZapAccess());}   // 1.623: PaV jen administrátor; přihlášený účet; DMT jen s přístupem k modulu; 1.679: ZSS SK administrátor a tester
+function gmProjectDenied(m){const user=window.GeoMATHasUser?.()===true;toast(m==='terrain'&&user?gmPreviewText("Zakázku modulu DMT váš účet zatím nemůže načíst ani uložit."):m==='zsssk'&&user?gmPreviewText("Zakázku modulu ZSS SK váš účet zatím nemůže načíst ani uložit."):m==='pav'&&user?gmPreviewText("Zakázku modulu PaV váš účet zatím nemůže načíst ani uložit."):m==='zap'&&user?gmPreviewText("Zakázku modulu ZSS zápor váš účet zatím nemůže načíst ani uložit."):gmPreviewText("Pro práci se zakázkou se přihlaste."));gmProjectSync();}
 function gmProjectSync(){for(const b of document.querySelectorAll('[data-gm-psave],[data-gm-pload]'))b.hidden=!gmProjectAllowed(b.dataset.gmPsave||b.dataset.gmPload);if(typeof gmJobClose==='function'&&!$('gmJob').hidden&&!gmProjectAllowed(GM_JOB?.project?.module))gmJobClose();}
-function gmProjectModule(){for(const m of ['home','zss','rov','terrain','zsssk','pav']){const el=$('mod-'+m);if(el&&!el.hidden)return m;}return null;}
+function gmProjectModule(){for(const m of ['home','zss','rov','terrain','zsssk','pav','zap']){const el=$('mod-'+m);if(el&&!el.hidden)return m;}return null;}
 function zprtProjectModule(){return {general:'home',rv:'rov',tr:'terrain'}[zprtMode]??zprtMode;}
 function gmProjectButtonTitle(module,action){
  const button=document.querySelector('[data-gm-'+action+'="'+module+'"]');
@@ -20201,7 +20282,7 @@ function gmProjectShortcut(event){
  if(event.defaultPrevented||event.repeat||event.isComposing||!event.shiftKey||event.ctrlKey||event.altKey||event.metaKey)return false;
  if(event.code!=='KeyS'&&event.code!=='KeyO')return false;
  if(!window.GeoMATHasUser?.()||planIsTyping(event.target))return false;
- if(['rm','cadImport','trImport','gmJob','homeInfo','zssInfo','rvInfo','trInfo','zsskInfo','pavInfo','gmAuthGate','gmAuthAccount','gmSettings','gmLogoView'].some(id=>!$(id).hidden))return false;
+ if(['rm','cadImport','trImport','gmJob','homeInfo','zssInfo','rvInfo','trInfo','zsskInfo','pavInfo','zapInfo','gmAuthGate','gmAuthAccount','gmSettings','gmLogoView'].some(id=>!$(id).hidden))return false;
  const save=event.code==='KeyS',reportOpen=!$('zprt').hidden;
  if(reportOpen&&$('zprtDraft').open)return false;
  const m=reportOpen?zprtProjectModule():gmProjectModule();
@@ -20213,7 +20294,7 @@ function gmProjectShortcut(event){
  return true;
 }
 function gmProjectBusy(m){
- if(m==='home')return false;   // 1.460: zakázka úvodní stránky nemá soubory
+ if(m==='home'||m==='zap')return false;   // 1.460: zakázka úvodní stránky nemá soubory
  if(PROJECT_FILES_BOOTING||PROJECT_FILE_RESTORING>0||PROJECT_FILE_PENDING>0||CAD_DIALOG)return true;
  if(m==='terrain')return !TERRAIN.restored||TERRAIN.busy||TERRAIN.saving>0||!!TERRAIN.pending||!!PROJECT_CAD_PROGRESS.tr;
  return !!PROJECT_CAD_PROGRESS[m==='zss'?'zss':m==='zsssk'?'zsssk':m==='pav'?'pav':'rv'];
@@ -20273,6 +20354,7 @@ function gmProjectHomeEmpty(o){
   return v.trim()===d;});
 }
 async function gmProjectBuild(m){
+ if(m==='zap')return null;   // 1.700: zakázka modulu ZSS zápor se doplní později
  if(m==='home'){const state=gmProjectState(m);if(gmProjectHomeEmpty(state[ZPRT_GENERAL_K]))return null;
   return {format:'geomat-project',schema:GM_PROJECT_SCHEMA,app:APP_VERSION,saved:new Date().toISOString(),module:m,files:{},state,view:null};}
  const files={};let count=0;
@@ -20316,6 +20398,7 @@ function gmProjectDone(m,text){
 }
 async function gmProjectSave(m){
  if(m&&!gmProjectAllowed(m)){gmProjectDenied(m);return;}
+ if(m==='zap'){toast(gmPreviewText("Ukládání zakázky modulu ZSS zápor zatím není dostupné."));return;}   // 1.700
  if(GM_PROJECT_SAVING)return;
  if(!m||gmProjectBusy(m)){toast(gmPreviewText("Počkejte na dokončení načítání a ukládání souborů, pak zakázku uložte znovu."));return;}
  GM_PROJECT_SAVING=true;
@@ -20335,7 +20418,7 @@ window.addEventListener('geomat-auth-change',gmProjectSync);gmProjectSync();
    Pak se zapíší stav, soubory a model modulu přes stávající úložiště a stránka se obnoví; po obnově se použije uložená podoba plánu. */
 const GM_JOB_VIEW_K='geomat.project.view.v1';   // sessionStorage: podoba plánu a název zakázky do obnovení stránky
 const GM_JOB_MAX=2097152;
-const GM_JOB_NAMES={zss:'ZSS pilot',rov:'Rovinnost',terrain:'DMT',zsssk:'ZSS SK',pav:'PaV',home:'Geodetický protokol'};
+const GM_JOB_NAMES={zss:'ZSS pilot',rov:'Rovinnost',terrain:'DMT',zsssk:'ZSS SK',pav:'PaV',zap:'ZSS zápor',home:'Geodetický protokol'};
 let GM_JOB=null,GM_JOB_OPENER=null,GM_JOB_APPLYING=false,GM_JOB_BUTTON=null;
 function gmJobFail(){throw Error(gmPreviewText("Soubor není platný projekt GeoMAT."));}
 function gmJobBase(n){return String(n||'').split(/[\\/]/).pop();}
@@ -21912,6 +21995,19 @@ gmJobResume();
 "použité": "used",
 "všechny": "all",
 "Zadejte heslo": "Enter password",
+"Ukládání zakázky modulu ZSS zápor zatím není dostupné.": "Saving a job of the ABS soldier piles module is not available yet.",
+"ZSS zápor – co modul dělá": "ABS soldier piles – what the module does",
+"Modul ZSS zápor bude vyhodnocovat odchylky od zápor podobně jako modul ZSS SK. Je ve vývoji a je dostupný jen pro administrátora; zatím obsahuje horní lištu a načtení měření ze souborů.": "The ABS soldier piles module will evaluate deviations from soldier piles, similarly to the ABS vertical module. It is under development and available to the administrator only; for now it contains the top bar and loading of measurements from files.",
+"Reset (koš vpravo nahoře) po potvrzení smaže vše uložené v modulu ZSS zápor. Ostatní moduly ani přihlášení se nezmění. Generální reset na úvodní stránce smaže data všech modulů.": "Reset (the bin at the top right) deletes, after confirmation, everything stored in the ABS soldier piles module. Other modules and the sign-in are not changed. The general reset on the home page deletes the data of all modules.",
+"Načtená měření se pamatují v prohlížeči. Uložit zakázku (Shift+S) a Načíst zakázku (Shift+O) budou fungovat po doplnění dalších částí modulu.": "Loaded measurements are remembered in the browser. Save job (Shift+S) and Load job (Shift+O) will work once further parts of the module are added.",
+"Reset: po potvrzení odebere data a nastavení pouze v modulu ZSS zápor.": "Reset: after confirmation, removes data and settings in the ABS soldier piles module only.",
+"Informace o modulu ZSS zápor. Zkratka I.": "Information about the ABS soldier piles module. Shortcut I.",
+"Reset modulu ZSS zápor": "Reset the ABS soldier piles module",
+"Popis modulu ZSS zápor": "Description of the ABS soldier piles module",
+"Resetovat modul ZSS zápor?": "Reset the ABS soldier piles module?",
+"Smaže se vše uložené v modulu ZSS zápor a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.": "Everything stored in the ABS soldier piles module will be deleted and its settings will return to default values. Other modules and the sign-in are not changed. This action cannot be undone.",
+"Smaže data a nastavení modulu ZSS zápor a vrátí výchozí hodnoty.": "Deletes the data and settings of the ABS soldier piles module and restores default values.",
+"Zakázku modulu ZSS zápor váš účet zatím nemůže načíst ani uložit.": "Your account cannot load or save jobs of the ABS soldier piles module yet.",
 "Modul ZSS zápor: zaměření skutečného stavu záporového pažení. Dostupný jen pro administrátora. Zkratka Shift+6.": "ABS soldier piles module: as-built survey of soldier-pile (berlin) retaining walls. Available to administrators only. Shortcut Shift+6.",
 "ZSS zápor": "ABS soldier piles",
 "Zaměření skutečného stavu záporového pažení.": "As-built survey of soldier-pile retaining walls.",
