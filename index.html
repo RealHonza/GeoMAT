@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.744", APP_DATE="3. 12. 2026";
+<script>const APP_VERSION="1.746", APP_DATE="3. 12. 2026";
+// 1.745: Plány všech modulů – popisky grafického měřítka mají nejvýš 4 desetinná místa (0,1 mm); jemnější dělení se nekreslí.
 // 1.744: ZSS zápor – legenda plánu (i PDF 2D) uvádí ruční líc jen jako „Líc“ (EN „Face“).
 // 1.743: ZSS zápor – pod tabulkou protokolu PDF a DOCX už není věta o seskupení duplicitních odchylek; označení L1, L2… bodu na líci bez zápory je společné pro Výsledky (sloupec Zápora, řazení, kopie CSV/STX), plán (popis Zápora, popis odchylky, bublina, DXF) i protokol.
 // 1.742: ZSS zápor – v rámečku odchylek zápory v plánu je sekce zarovnaná k levému a odchylka k pravému okraji.
@@ -2121,7 +2122,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
       <div class="fld"><label title="Mezní odchylka v milimetrech (výchozí 50 mm): bod s předozadností do této hodnoty včetně bude v tabulce i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky bude buňka i červeně podbarvená (stejně jako v ZSS SK). Celé milimetry, povoleno 1 až 999 mm."><span>Mezní odchylka</span> <span class="inp"><input type="number" id="zaptol" value="50" step="1" min="1" max="999"><em>mm</em></span></label><small class="hp">do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % i podbarvení</small></div>
       <div class="fld"><label><span>Maximální vzdálenost přiřazení</span> <span class="inp"><input type="number" id="zapReach" value="400" step="1" min="1" max="100000"><em>mm</em></span></label><small class="hp">Největší kolmá vzdálenost měřeného bodu od líce a zároveň největší vzdálenost paty kolmice od bodu PD, do které bod převezme označení zápory.</small></div>
       <div class="fld"><label><span>Tolerance projektu vůči DXF</span> <span class="inp"><input type="number" id="zapAnchor" value="5" step="1" min="1" max="100000"><em>mm</em></span></label><small class="hp">Největší vzdálenost projektového bodu od hladiny DXF při výběru líce.</small></div>
-      <div class="fld" id="zapFaceChoice" hidden><label title="Podle čeho se počítá kolmá odchylka. Automaticky: rozsvícená hladina DXF, která odpovídá bodům PD (bez DXF spojnice bodů PD). Při více vyhovujících hladinách vyberte jednu z nich. Ruční líc z plánu: linie naklikané v plánu nástrojem Upravit → Ruční líc; nahradí DXF i body PD.">Líc zápor <select id="zapFaceLayer"></select></label></div>
+      <div class="fld" id="zapFaceChoice" hidden><label title="Podle čeho se počítá kolmá odchylka. Automaticky: rozsvícená hladina DXF, která odpovídá bodům PD (bez DXF spojnice bodů PD). Pokud vyhovuje více hladin, vyberte jednu z nich. Pokud nevyhovuje žádná, vyberte líc mezi rozsvícenými hladinami. Ruční líc z plánu: linie zadané nástrojem Upravit → Ruční líc.">Líc zápor <select id="zapFaceLayer"></select></label></div>
     </div>
   </details>
   <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption">Výškové sekce</span><button type="button" class="wi io tr-settings-reset" id="zapSecDefaults" aria-label="Obnovit nastavení – Výškové sekce" title="Obnoví rozdělení Vše najednou (bez výškových sekcí), 2 úrovně, rozsah výšek pro každou záporu zvlášť, interval 1000 mm a barvy podle mezní odchylky; vypne seskupení odchylek." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary><!-- 1.723: výškové sekce ZSS zápor -->
@@ -3152,12 +3153,12 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
  <li>Při importu DXF se potvrdí jednotky (m, mm, ft) a souřadnicový systém (S-JTSK: CAD X = −Y, CAD Y = −X; Matematický: CAD X = X, CAD Y = Y), stejně jako v ZSS pilot. Výkres bez výšek je 2D, s výškami 3D. Referenční posun Z lze zadat ručně nebo tlačítkem Automaticky podle minima načtených měřených bodů. Nastavení a zprávu o importu znovu otevřete názvem DXF ve štítku.</li>
  <li>Pravděpodobně nesourodá data: červené upozornění porovná soubory měření s bodovým i DXF projektem a varuje, je-li půdorysná mezera mezi nimi příliš velká. Načtení neblokuje; zkontrolujte jednotky, osu a znaménka.</li></ul>
 <p>Máte-li DXF i projektové body, vybere se rozsvícená hladina, která odpovídá projektovým bodům v toleranci projektu vůči DXF (výchozí 5 mm). Při více kandidátech vyberte hladinu v Nastavení volbou Líc zápor. Kolmá odchylka se počítá vůči DXF. Označení zápory se převezme od nejbližšího projektového bodu podél téhož líce, nejvýš do maximální vzdálenosti přiřazení (výchozí 400 mm); dál od bodu PD zůstane sloupec Zápora prázdný.</p>
-<p>Tabulka Výsledků ukazuje u každého měřeného bodu ve sloupci Bod jeho název a ve sloupci Zápora název projektované zápory, ke které je přiřazený. Neleží-li body PD na hladině DXF ani na ručním líci (například jsou to středy zápor za lícem), líc určí všechny rozsvícené hladiny DXF nebo ruční líc a označení zápory se převezme z nejbližšího bodu PD v přímé vzdálenosti od paty kolmice, opět nejvýš do maximální vzdálenosti přiřazení. Jsou-li dva body PD stejně daleko, zůstane sloupec prázdný a ve Vyhodnocení je poznámka Nejednoznačné označení zápory.</p>
+<p>Tabulka Výsledků ukazuje název měřeného bodu a označení přiřazené zápory. Pokud žádná rozsvícená hladina DXF neodpovídá všem bodům PD v nastavené toleranci, v Nastavení → Líc zápor vyberte hladinu nebo použijte ruční líc z plánu. U ručně vybrané hladiny mimo toleranci se označení zápory převezme od nejbližšího bodu PD v přímé vzdálenosti od paty kolmice, nejvýš do maximální vzdálenosti přiřazení. Stejné pravidlo platí pro úsek ručního líce bez přiřazených bodů PD. Pokud je přiřazení nejednoznačné, zobrazí se příslušná poznámka.</p>
 <h3>3. Nastavení</h3>
  <ul><li>Mezní odchylka (výchozí 50 mm, skupina Vyhodnocení): bod s předozadností do této hodnoty včetně bude v tabulce, souhrnu i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky bude buňka i červeně podbarvená. Zadává se v celých milimetrech, 1 až 999 mm.</li>
  <li>Maximální vzdálenost přiřazení (výchozí 400 mm): největší kolmá vzdálenost měřeného bodu od líce. Bod, který je od všech úseček líce dál, se k žádné nepřiřadí a v tabulce má stav Bez protějšku; chrání tak výsledky před body jiných konstrukcí. Stejná hodnota platí i pro označení zápory: do této vzdálenosti od paty kolmice převezme měřený bod označení zápory z nejbližšího bodu PD.</li>
  <li>Tolerance projektu vůči DXF (výchozí 5 mm): největší vzdálenost bodu PD od hladiny DXF, aby hladina platila za líc zápor.</li>
- <li>Líc zápor: Automaticky (hladina DXF podle bodů PD, bez DXF spojnice bodů PD), jedna z vyhovujících hladin DXF, nebo Ruční líc z plánu. Ruční líc nahradí DXF i body PD; volba se nabídne, jakmile je v plánu zadaná aspoň jedna linie. Je-li ruční líc zadaný, je výchozí volbou: vybere se po zadání linie i po obnovení výchozích hodnot.</li>
+ <li>Líc zápor: Automaticky (hladina DXF podle bodů PD, bez DXF spojnice bodů PD), vybraná hladina DXF nebo Ruční líc z plánu. Pokud body PD neurčí žádnou hladinu, je potřeba vybrat jednu z rozsvícených hladin nebo zadat ruční líc. Ruční líc se nabídne po zadání první linie a v tomto případě je výchozí volbou.</li>
  <li>Výškové sekce: rozdělení Vše najednou (výchozí) odchylky podle výšky nerozlišuje. Počet úrovní (2 až 10) rozdělí rozsah výšek Z od nejnižšího po nejvyšší bod na stejně vysoká pásma; při rozsahu výšek Každá zápora pro každou záporu zvlášť (zápora s body v rozsahu do 0,1 m a body bez zápory použijí rozsah celku), při rozsahu Celek společně pro všechny body. Dvě úrovně se jmenují Nahoře a Dole, tři úrovně Nahoře, Uprostřed a Dole, více úrovní H1 až Hn shora. Pevný interval (výchozí 1000 mm) dělí výšky na pásma v násobcích intervalu, například 245,000–246,000 m, pojmenovaná shora H1, H2 … s rozsahem výšek. Dolní hranice patří do pásma, horní ne; nejvyšší bod patří do horního pásma. Sekci dostanou jen body s odchylkou a výškou Z.</li>
  <li>Výchozí: vyhodnotí se jen body s kódem nebo s předponou názvu <b>ZSS</b> nebo <b>ZAP</b> (apriorní kódy, ve skupině „Body a výstup“ zobrazené jako pilulky bez křížku); zaškrtnutím volby „Všechny body“ se použijí všechny body v souboru bez omezení kódů. Ve skupině „Body a výstup“ lze přidat až 20 vlastních kódů (písmena A–Z a číslice bez diakritiky, 1 až 8 znaků; <kbd>Enter</kbd> nebo tlačítko „Přidat“): body s takovým kódem nebo předponou názvu se použijí také. Dvacátý první kód přepíše nejstarší vložený, kód odeberete křížkem. Při zapnuté volbě „Všechny body“ se kódy nepoužívají. Body mimo výběr se nevyhodnocují, v tabulce ani plánu nejsou; počet vybraných bodů je uvedený pod volbou „Všechny body“ a pod rozsahem názvů.</li>
  <li>Rozsah názvů (Od, Do) zúží výběr podle názvu bodu, podrobně viz „Rozsah názvů měřených bodů“ níže. Volba „CSV s des. čárkou“ (výchozí zapnuto) určí desetinný oddělovač budoucích exportů CSV a kopírování do schránky.</li>
@@ -3176,7 +3177,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Výškové sekce ve Výsledcích a v plánu: tabulka má sloupec Sekce (řazení, rozsah pásma v bublině buňky) a Filtr bodů nabízí položky jen sekce …, které platí i pro plán. Při Počtu úrovní se sekce v tabulce, plánu i exportech jmenují u dvou úrovní Nahoře a Dole, u tří úrovní Nahoře, Uprostřed a Dole a od čtyř úrovní H1, H2 … shora; Pevný interval značí sekce vždy H1, H2 … shora. V plánu stojí název nebo značka sekce před popiskem odchylky a volba Sekce ve skupině Body a popisky ji připíše i k bodu; legenda u značek H1, H2 … uvede pořadí úrovně nebo rozsah výšek. V DXF jsou body a odchylky ve vrstvách s příponou _Nahore, _Uprostred, _Dole nebo _H1, _H2 … a text odchylky začíná názvem nebo značkou sekce; kopírování do schránky přidá sloupec Sekce.</p>
 <p>Volba Barvy odchylek určuje barvy šipek a jejich popisků v plánu, PDF i DXF. Výchozí volba Podle mezní odchylky barví odchylky do meze zeleně a nad mezí červeně. Podle výškových sekcí používá duhu od červené nahoře po modrou dole a legenda vysvětlí barvy jednotlivých sekcí. Hodnocení v tabulce se dál řídí mezní odchylkou.</p>
 <p>Při zapnutých popiscích odchylek plán a PDF zobrazí hodnotu každé zobrazené odchylky. U jedné zápory jsou hodnoty pod sebou v pořadí od nejvyšší úrovně po nejnižší. Popisky se automaticky odsunou, aby se co nejméně překrývaly, a při větším posunu je k odchylce připojí šedá čárkovaná čára.</p>
-<p>Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Volba Seskupit duplicitní odchylky ponechá v plánu a PDF pro stejnou záporu a stejnou výškovou sekci jen nejmenší odchylku.</p>
+<p>Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Volba Seskupit duplicitní odchylky ponechá v plánu, PDF a DXF pro stejnou záporu a stejnou výškovou sekci jen nejmenší odchylku.</p>
 <p>V nabídce Upravit můžete ve 2D plánu přesunout celý štítek zápory nebo jednotlivý popisek. Dvojklik vrátí automatickou polohu. Upravit odchylky otevře po dvojkliku na hodnotu nebo šipku zadání v milimetrech a přepočítá polohu bodu. Přidat bod doplní měření klikem do plánu nebo zadáním Y, X a volitelně Z.</p>
 <p>Ruční líc: v plánu otevřete Upravit → Ruční líc (L) a klikejte postupně na body PD nebo vrcholy DXF podél líce zápor; nabízené body jsou označené oranžovými kroužky. Vrchol se přichytí jen k bodu načteného projektu, klik mimo něj nic nepřidá. Bod PD lze přidat i podle názvu. Linii dokončíte tlačítkem Dokončit linii, Enterem nebo dvojklikem, klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii, Ctrl+Z / Ctrl+Y vrátí nebo obnoví krok. Linií může být více, v seznamu je lze odebrat. Po uložení první linie se v Nastavení přepne Líc zápor na Ruční líc z plánu a kolmé odchylky se počítají jen k naklikaným úsečkám. Linie se zobrazí fialovou čerchovanou čarou (volba Ruční líc ve skupině Výkres), jdou do PDF 2D a DXF 2D (vrstva LIC_rucni) a pamatují se v prohlížeči. Pokud vrchol linie v projektu už není (soubor odebrán, hladina zhasnutá), linie je neplatná a do výpočtu se nepoužije. Zadává se jen ve 2D půdorysu.</p>
 <p>Volby Výkres (mřížka, legenda, měřítko, hlavička, logo), písmo a šipky platí i pro export. PDF 2D (Shift+P) uloží celý půdorys ve formátu z Nastavení, PDF 3D aktuální prostorový pohled na A3. DXF 2D a DXF 3D uloží výkres v metrech s vrstvami BODY a ODCHYLKY a s rozsvíceným podkladem DXF. Slouží-li jako líc spojnice bodů PD, exportují se v šedé vrstvě LIC_PD. V DXF 3D se ukládají jen úseky se známou výškou obou konců.</p>
@@ -6006,8 +6007,8 @@ function planScale(pl,scale,font,prefix){
  if(!$(prefix+"scale").checked)return [];
  const fs=Math.min(1.2,Math.max(.6,font));if(!(scale>0)||!Number.isFinite(scale)||pl.w<70||pl.h<40*fs)return [];
  const avail=(pl.w-32)/scale,L=10*Math.pow(2,Math.floor(Math.log2(avail/10)));if(!(L>0)||!Number.isFinite(L))return [];
- const vals=[];for(let v=L;v*scale>=45*fs&&vals.length<12;v/=2)vals.push(v);if(!vals.length)vals.push(L);
- const ds=[0,...vals.reverse()],right=pl.x+pl.w-16,by=pl.y+pl.h-14*fs,X=d=>right-d*scale,fr=[],push=i=>fr.push({...i,k:'meritko'}),fmt=v=>gmDec(Number(v.toPrecision(8)));
+ const r4=v=>Math.round(v*1e4)/1e4,vals=[];for(let v=L;v*scale>=45*fs&&vals.length<12&&r4(v)>0;v/=2)vals.push(v);if(!vals.length)vals.push(L);   // 1.745: dělení pod 0,1 mm se nekreslí
+ const ds=[0,...vals.reverse()],right=pl.x+pl.w-16,by=pl.y+pl.h-14*fs,X=d=>right-d*scale,fr=[],push=i=>fr.push({...i,k:'meritko'}),fmt=v=>gmDec(r4(v));   // 1.745: nejvýš 4 desetinná místa (0,1 mm), dřív až 8 platných číslic
  push({t:'poly',rs:[[pl.x+2,by-24*fs,pl.x+pl.w-2,by-24*fs,pl.x+pl.w-2,by+10*fs,pl.x+2,by+10*fs]],fill:'#fff'});
  for(let k=0;k+1<ds.length;k++){const xl=X(ds[k+1]),xr=X(ds[k]);push({t:'rect',x:xl,y:by-2.5*fs,w:xr-xl,h:5*fs,c:GC.txt,sw:fs});if(k%2===0)push({t:'line',x1:xl,y1:by,x2:xr,y2:by,c:GC.txt,sw:5*fs});}
  ds.forEach((d,k)=>{const x=X(d);push({t:'line',x1:x,y1:by-6*fs,x2:x,y2:by+6*fs,c:GC.txt,sw:1.1*fs});push({t:'text',x,y:by-9*fs,s:d===0?'0':fmt(d)+' m',size:10*fs,c:GC.txt,a:k===0?'end':k===ds.length-1?'start':'middle'});});return fr;
@@ -11601,6 +11602,9 @@ function zapProjectState(cad,points){
       if(new Set(snaps.map(s=>s.point)).size===points.length)choices.set(key,{group,snaps});
     }
   }
+  const needsManualLayer=cad.length>0&&points.length>0&&!choices.size;
+  const offered=needsManualLayer?layers:new Map(Array.from(choices,([key,{group}])=>[key,group]));
+  const mustSelect=offered.size>1||needsManualLayer&&offered.size>0;
   if(manual){
     ({segs,getNames}=zfEvalSegments(points,anchorReach));
     if(!segs.length)message="Ruční líc nemá žádnou platnou linii: vrcholy musí ležet na bodech PD nebo vrcholech DXF načteného projektu.";
@@ -11608,7 +11612,11 @@ function zapProjectState(cad,points){
     const choice=choices.size===1?[...choices.values()][0]:choices.get(ZAP_EVAL.layer);
     if(choice)({segs,getNames}=zapStationNames(choice.group,choice.snaps));
     else if(choices.size)message="Vyberte hladinu DXF pro líc zápor.";
-    else{ segs=[...layers.values()].flat(); message=segs.length?"Body PD neleží na žádné rozsvícené hladině DXF v toleranci projektu vůči DXF. Líc určují všechny rozsvícené hladiny a označení zápory se převezme z nejbližšího bodu PD.":"Rozsviťte alespoň jednu použitelnou hladinu DXF."; }   // 1.722: dříve bez výsledků
+    else{
+      const selectedLayer=offered.get(ZAP_EVAL.layer);
+      if(selectedLayer)segs=selectedLayer;
+      else message=offered.size?"Žádná rozsvícená hladina DXF neodpovídá bodům PD v nastavené toleranci. V Nastavení → Líc zápor vyberte hladinu pro výpočet.":"Rozsviťte alespoň jednu použitelnou hladinu DXF.";
+    }
   }else if(cad.length){
     segs=[...layers.values()].flat();
     if(!segs.length)message="Rozsviťte alespoň jednu použitelnou hladinu DXF.";
@@ -11617,12 +11625,12 @@ function zapProjectState(cad,points){
     getNames=({seg,t})=>[{name:seg.names[0],dist:t*seg.length},{name:seg.names[1],dist:(1-t)*seg.length}];
     if(!segs.length)message="Načtěte projektový DXF nebo nejméně dva různé projektové body v jednom souboru.";
   }
-  $("zapFaceChoice").hidden=choices.size<2&&!manualLines.length;
-  const prompt='<option value="">'+esc(gmPreviewText(choices.size>=2?"Vyberte hladinu":"Automaticky"))+'</option>';
-  select.innerHTML=prompt+[...choices].map(([key,{group:[first]}])=>
+  $("zapFaceChoice").hidden=!mustSelect&&!manualLines.length;
+  const prompt='<option value="">'+esc(gmPreviewText(mustSelect?"Vyberte hladinu":"Automaticky"))+'</option>';
+  select.innerHTML=prompt+[...offered].map(([key,[first]])=>
     '<option value="'+esc(key)+'">'+esc(first.detail+" · "+first.caption)+'</option>').join("")+
     (manualLines.length?'<option value="'+esc(ZF_MANUAL)+'">'+esc(gmPreviewText("Ruční líc z plánu"))+'</option>':"");
-  select.value=choices.has(ZAP_EVAL.layer)||manual?ZAP_EVAL.layer:"";
+  select.value=offered.has(ZAP_EVAL.layer)||manual?ZAP_EVAL.layer:"";
   return {segs,getNames,message};
 }
 function zapResultsRender(){
@@ -11775,13 +11783,21 @@ $("zapcp").onclick=async()=>{ const x=zapCopyRows("\t"); if(!x.n) return; const 
   $("zapstf").textContent=gmT("export.clipboard.flatness",[x.n,bodu(x.n)]); };
 // 1.737: Export ZSS zápor podle ZSS SK – Protokol, Data: STX, CSV, DOCX
 function zapHasDev(){ return ZAP_VW.some(r=>r.mm!=null&&Number.isFinite(r.fy)); }
-let ZAP_LM={rows:null,off:"",map:new Map()};
+let ZAP_LM={rows:null,pd:null,off:"",map:new Map()};
 function zapLMap(){   // 1.743: bod na líci bez přiřazené zápory = L1, L2… (pořadí měření, jen použité body s odchylkou); stejné v tabulce, plánu i protokolu
   const off=[...ZAP_RES.off].join("\n");
-  if(ZAP_LM.rows===ZAP_RES.rows&&ZAP_LM.off===off)return ZAP_LM.map;
+  const rows=ZAP_RES.rows, pd=ZAPP.pts;
+  if(ZAP_LM.rows===rows&&ZAP_LM.pd===pd&&ZAP_LM.off===off)return ZAP_LM.map;
+  const reserved=new Set(pd.map(p=>String(p.id).trim().toUpperCase()));
+  for(const r of rows)if(r.pile)reserved.add(String(r.pile).trim().toUpperCase());
   const map=new Map();
-  for(const r of [...ZAP_RES.rows].sort((a,b)=>a.i-b.i))if(!r.pile&&r.mm!=null&&Number.isFinite(r.fy)&&!ZAP_RES.off.has(r.key))map.set(r,"L"+(map.size+1));
-  ZAP_LM={rows:ZAP_RES.rows,off,map}; return map;
+  let next=1;
+  for(const r of [...rows].sort((a,b)=>a.i-b.i)){
+    if(r.pile||r.mm==null||!Number.isFinite(r.fy)||ZAP_RES.off.has(r.key))continue;
+    while(reserved.has("L"+next))next++;
+    map.set(r,"L"+next++);
+  }
+  ZAP_LM={rows,pd,off,map}; return map;
 }
 function zapPileName(r){ return r?r.pile||zapLMap().get(r)||"":""; }
 function zapDocRows(){   // body s odchylkou zobrazenou v plánu (filtr, zaškrtnutí, Seskupit duplicitní odchylky) v pořadí tabulky
@@ -17135,7 +17151,7 @@ function projectCADDXFBounds(module,spatial){
   }
   for(const g of projectCADPlanModels('pav',spatial)){const b=g.visibleBounds;if(!b)continue;put([-b.max[0],-b.max[1],spatial?b.min[2]:0]);put([-b.min[0],-b.min[1],spatial?b.max[2]:0]);}}
  else if(module==='zap'){   /* 1.716: body a paty šipek ZSS zápor a podklad DXF */
-  for(const {r} of zgRows()){const q=r.point;if(spatial&&!Number.isFinite(q.z))continue;const z=spatial?q.z:0;put([-q.y,-q.x,z]);if(Number.isFinite(r.fy))put([-r.fy,-r.fx,z]);}
+  for(const {r,point,dev} of zgPlanRows()){const q=r.point;if(spatial&&!Number.isFinite(q.z))continue;const z=spatial?q.z:0;if(point||dev)put([-q.y,-q.x,z]);if(dev)put([-r.fy,-r.fx,z]);}
   for(const [a,b] of zgProjectLines())for(const p of [a,b])if(!spatial||Number.isFinite(p.z))put([-p.y,-p.x,spatial?p.z:0]);
   for(const g of projectCADPlanModels('zap',spatial)){const b=g.visibleBounds;if(!b)continue;put([-b.max[0],-b.max[1],spatial?b.min[2]:0]);put([-b.min[0],-b.min[1],spatial?b.max[2]:0]);}}
  else if(!spatial){const b=module==='zss'?gBounds(0,gOpts(1)):rgBounds(rgRows(),true,false);put([-b[1],-b[3],0]);put([-b[0],-b[2],0]);}
@@ -20905,14 +20921,15 @@ function zfSave(){ try{ if(ZF.lines.length)writeStorage(ZF_KEY,JSON.stringify({l
 // cíle přichycení: body PD a koncové vrcholy úseček DXF na rozsvícených hladinách (tětivy oblouků uvnitř se nenabízejí)
 function zfTargets(){
   const cad=typeof projectCADGeometries==="function"?projectCADGeometries("zap"):[];
-  const key=JSON.stringify([cad.map(c=>[c.file?.n,c.geometry?.entities?.length]),ZAPP.files.map(f=>f.n),ZAPP.pts.length,typeof zapLayerState==="function"?zapLayerState():null]);
-  if(ZF.cache?.key===key)return ZF.cache.list;
+  const points=ZAPP.pts, layers=JSON.stringify(zapLayerState()), cache=ZF.cache;
+  if(cache?.points===points&&cache.layers===layers&&cache.cad.length===cad.length&&
+    cad.every((entry,i)=>entry.file===cache.cad[i].file&&entry.geometry===cache.cad[i].geometry))return cache.list;
   const list=[],grid=new Map(),cell=p=>Math.floor(p[0]/ZF_TOL)+","+Math.floor(p[1]/ZF_TOL);
   const near=(y,x)=>{ const i=Math.floor(y/ZF_TOL),j=Math.floor(x/ZF_TOL); for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const t of grid.get((i+a)+","+(j+b))||[])if(Math.hypot(t.y-y,t.x-x)<=ZF_TOL)return t; return null; };
   const add=t=>{ if(near(t.y,t.x))return; list.push(t); const k=cell([t.y,t.x]); (grid.get(k)||grid.set(k,[]).get(k)).push(t); };
-  for(const p of ZAPP.pts)if(Number.isFinite(p.y)&&Number.isFinite(p.x))add({y:p.y,x:p.x,ref:String(p.id),kind:"pd"});
+  for(const p of points)if(Number.isFinite(p.y)&&Number.isFinite(p.x))add({y:p.y,x:p.x,ref:String(p.id),kind:"pd"});
   if(cad.length)for(const group of zapDxfSegments(cad).values())for(const seg of group){ if(!seg.s)add({y:seg.a[0],x:seg.a[1],ref:null,kind:"dxf",layer:seg.m?.layer}); if(!seg.e)add({y:seg.b[0],x:seg.b[1],ref:null,kind:"dxf",layer:seg.m?.layer}); }
-  ZF.cache={key,list,near};
+  ZF.cache={points,cad,layers,list,near};
   return list;
 }
 function zfOnProject(q){ zfTargets(); return !!ZF.cache.near(q.y,q.x); }
@@ -21544,8 +21561,9 @@ function zgDxfOf(spatial){
   const pdLines=manualFace?[]:zgProjectLines().filter(([a,b])=>!spatial||Number.isFinite(a.z)&&Number.isFinite(b.z));
   const layers={LIC_rucni:200,BODY_PD:8,BODY_mereno:200,BODY_nepouzito:30,BODY_vyrazeno:9,BODY_popis:8,ODCHYLKY_ok:3,ODCHYLKY_nad:1,ODCHYLKY_bez_hodnoceni:7};
   if(pdLines.length)layers.LIC_PD=9;
+  const rows=zgPlanRows();
   const secTag=r=>zapSecLayer(r.sec);   // 1.723: vrstvy podle výškové sekce (BODY_mereno_H1, ODCHYLKY_ok_H2 …); 1.727: u 2 a 3 úrovní _Nahore, _Uprostred, _Dole
-  for(const {r,point,dev} of zgRows()){ if(!r.sec)continue; if(point&&zgUsed(r)&&r.mm!=null)layers["BODY_mereno"+secTag(r)]=layers.BODY_mereno;
+  for(const {r,point,dev} of rows){ if(!r.sec)continue; if(point&&zgUsed(r)&&r.mm!=null)layers["BODY_mereno"+secTag(r)]=layers.BODY_mereno;
     if(dev){ const base=zssPdLayer(zssPdColor(r.mm,ZAP_EVAL.lim)); layers[base+secTag(r)]=zgSectionColor(r.sec)?.[0]??layers[base]??7; } }
   const out=[],put=(c,v)=>out.push(c+"\n"+v),number=v=>Number(v.toFixed(6));
   const position=(code,p)=>{put(code,number(-p[0]));put(code+10,number(-p[1]));put(code+20,spatial?number(p[2]):0);};
@@ -21571,7 +21589,7 @@ function zgDxfOf(spatial){
     position(11,[b.y,b.x,spatial?b.z:0]);
   }
   for(const q of zgProjectPoints(spatial)){ const p=[q.y,q.x,spatial?q.z:0];entity("POINT","BODY_PD");position(10,p);text([q.y-height*.7,q.x-height*.7,p[2]],String(q.id),"BODY_PD"); }
-  for(const {r,point,dev} of zgRows()){
+  for(const {r,point,dev} of rows){
     const q=r.point;if(spatial&&!Number.isFinite(q.z))continue;
     const z=spatial?q.z:0;
     if(point){
@@ -23101,7 +23119,7 @@ gmJobResume();
 "Ruční líc nemá žádnou platnou linii: vrcholy musí ležet na bodech PD nebo vrcholech DXF načteného projektu.": "The manual face has no valid line: vertices must lie on design points or DXF vertices of the loaded project.",
 "Ruční líc z plánu": "Manual face from the plan",
 "Líc zápor": "Soldier pile face",
-"Podle čeho se počítá kolmá odchylka. Automaticky: rozsvícená hladina DXF, která odpovídá bodům PD (bez DXF spojnice bodů PD). Při více vyhovujících hladinách vyberte jednu z nich. Ruční líc z plánu: linie naklikané v plánu nástrojem Upravit → Ruční líc; nahradí DXF i body PD.": "What the perpendicular deviation is measured against. Automatic: the lit DXF layer that matches the design points (without DXF the polyline through design points). If several layers qualify, choose one of them. Manual face from the plan: lines drawn in the plan with Edit → Manual face; it replaces both DXF and design points.",
+"Podle čeho se počítá kolmá odchylka. Automaticky: rozsvícená hladina DXF, která odpovídá bodům PD (bez DXF spojnice bodů PD). Pokud vyhovuje více hladin, vyberte jednu z nich. Pokud nevyhovuje žádná, vyberte líc mezi rozsvícenými hladinami. Ruční líc z plánu: linie zadané nástrojem Upravit → Ruční líc.": "What the perpendicular deviation is measured against. Automatic uses an enabled DXF layer that matches the design points or, without DXF, the polyline through the design points. If several layers match, choose one of them. If none matches, choose the face from the enabled layers. Manual face from the plan uses lines drawn with Edit → Manual face.",
 "Zobrazí linie ručního líce zápor (fialová čerchovaná čára) v plánu, PDF 2D a DXF 2D (vrstva LIC_rucni). Bez zadaného ručního líce je volba šedá.": "Shows the manual soldier pile face lines (purple dash-dot line) in the plan, PDF 2D and DXF 2D (layer LIC_rucni). Greyed out without a manual face.",
 "Odebrat ruční líc": "Remove manual face",
 "Odebere všechny linie ručního líce": "Removes all manual face lines",
@@ -23114,7 +23132,7 @@ gmJobResume();
 "Ruční líc (L): naklikání úseček líce zápor v 2D půdorysu. Vrcholy se přichytí jen k bodům PD a vrcholům DXF načteného projektu.": "Manual face (L): click the soldier pile face segments in the 2D plan. Vertices snap only to design points and DXF vertices of the loaded project.",
 "Upravit: nabídka úprav 2D plánu – Přesunout popisky, Upravit odchylky, Přidat bod a Ruční líc.": "Edit: 2D plan edit menu – Move labels, Edit deviations, Add point and Manual face.",
 "Ruční líc: v plánu otevřete Upravit → Ruční líc (L) a klikejte postupně na body PD nebo vrcholy DXF podél líce zápor; nabízené body jsou označené oranžovými kroužky. Vrchol se přichytí jen k bodu načteného projektu, klik mimo něj nic nepřidá. Bod PD lze přidat i podle názvu. Linii dokončíte tlačítkem Dokončit linii, Enterem nebo dvojklikem, klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii, Ctrl+Z / Ctrl+Y vrátí nebo obnoví krok. Linií může být více, v seznamu je lze odebrat. Po uložení první linie se v Nastavení přepne Líc zápor na Ruční líc z plánu a kolmé odchylky se počítají jen k naklikaným úsečkám. Linie se zobrazí fialovou čerchovanou čarou (volba Ruční líc ve skupině Výkres), jdou do PDF 2D a DXF 2D (vrstva LIC_rucni) a pamatují se v prohlížeči. Pokud vrchol linie v projektu už není (soubor odebrán, hladina zhasnutá), linie je neplatná a do výpočtu se nepoužije. Zadává se jen ve 2D půdorysu.": "Manual face: in the plan open Edit → Manual face (L) and click design points or DXF vertices one after another along the soldier pile face; available points are marked with orange circles. A vertex snaps only to a point of the loaded project; a click elsewhere adds nothing. A design point can also be added by name. Finish the line with Finish line, Enter or a double-click; clicking the first vertex closes the line. Escape cancels the line in progress, Ctrl+Z / Ctrl+Y undo or redo a step. Several lines are allowed and can be removed in the list. After the first line is saved, Soldier pile face in Settings switches to Manual face from the plan and perpendicular deviations are measured only to the drawn segments. Lines are shown as a purple dash-dot line (Manual face option in the Drawing group), go to PDF 2D and DXF 2D (layer LIC_rucni) and are remembered in the browser. If a line vertex is no longer in the project (file removed, layer switched off), the line is invalid and is not used. Drawing works in the 2D plan only.",
-"Líc zápor: Automaticky (hladina DXF podle bodů PD, bez DXF spojnice bodů PD), jedna z vyhovujících hladin DXF, nebo Ruční líc z plánu. Ruční líc nahradí DXF i body PD; volba se nabídne, jakmile je v plánu zadaná aspoň jedna linie. Je-li ruční líc zadaný, je výchozí volbou: vybere se po zadání linie i po obnovení výchozích hodnot.": "Soldier pile face: Automatic (DXF layer matched by design points, without DXF the polyline through design points), one of the matching DXF layers, or Manual face from the plan. The manual face replaces both DXF and design points; the option appears once at least one line is drawn in the plan. If a manual face exists, it is the default choice: it is selected after a line is added and after restoring the defaults.",
+"Líc zápor: Automaticky (hladina DXF podle bodů PD, bez DXF spojnice bodů PD), vybraná hladina DXF nebo Ruční líc z plánu. Pokud body PD neurčí žádnou hladinu, je potřeba vybrat jednu z rozsvícených hladin nebo zadat ruční líc. Ruční líc se nabídne po zadání první linie a v tomto případě je výchozí volbou.": "Soldier pile face: Automatic (DXF layer matched by design points, or the polyline through design points if there is no DXF), a selected DXF layer, or Manual face from the plan. If the design points match no layer, choose an enabled layer or draw a manual face. The manual face becomes available and is selected as the default after the first line is drawn.",
 "Tolerance projektu vůči DXF (výchozí 5 mm): největší vzdálenost bodu PD od hladiny DXF, aby hladina platila za líc zápor.": "Design point to DXF tolerance (default 5 mm): the largest distance between a design point and a DXF layer for the layer to count as the soldier pile face.",
 "Maximální vzdálenost přiřazení (výchozí 400 mm): největší kolmá vzdálenost měřeného bodu od líce. Bod, který je od všech úseček líce dál, se k žádné nepřiřadí a v tabulce má stav Bez protějšku; chrání tak výsledky před body jiných konstrukcí. Stejná hodnota platí i pro označení zápory: do této vzdálenosti od paty kolmice převezme měřený bod označení zápory z nejbližšího bodu PD.": "Maximum matching distance (default 400 mm): the largest perpendicular distance between a measured point and the face. A point farther from all face segments is not matched and shows Without counterpart in the table; this keeps points of other structures out of the results. The same value also applies to the soldier pile label: within this distance from the perpendicular foot, a measured point takes the soldier pile label from the nearest design point.",
 "Máte-li DXF i projektové body, vybere se rozsvícená hladina, která odpovídá projektovým bodům v toleranci projektu vůči DXF (výchozí 5 mm). Při více kandidátech vyberte hladinu v Nastavení volbou Líc zápor. Kolmá odchylka se počítá vůči DXF. Označení zápory se převezme od nejbližšího projektového bodu podél téhož líce, nejvýš do maximální vzdálenosti přiřazení (výchozí 400 mm); dál od bodu PD zůstane sloupec Zápora prázdný.": "With both DXF and design points, the lit layer that matches the design points within the design point to DXF tolerance (default 5 mm) is selected. If several layers qualify, choose one in Settings with Soldier pile face. The perpendicular deviation is measured against the DXF. The soldier pile label is taken from the nearest design point along the same face, up to the maximum matching distance (default 400 mm); farther away the Soldier pile column stays empty.",
@@ -23312,7 +23330,7 @@ gmJobResume();
 "Dvojklikem vyberte jinou odchylku.": "Double-click to select another deviation.",
 "Seskupit duplicitní odchylky": "Group duplicate deviations",
 "V plánu a PDF zobrazí pro stejnou záporu ve stejné výškové sekci jen odchylku s nejmenší velikostí. Dostupné při rozdělení na výškové sekce.": "Shows only the smallest deviation for the same soldier pile and height section in the plan and PDF. Available when dividing into height sections.",
-"Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Volba Seskupit duplicitní odchylky ponechá v plánu a PDF pro stejnou záporu a stejnou výškovou sekci jen nejmenší odchylku.": "Each identified soldier pile has one deviation box with its name in front. Group duplicate deviations keeps only the smallest deviation for the same soldier pile and height section in the plan and PDF.",
+"Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Volba Seskupit duplicitní odchylky ponechá v plánu, PDF a DXF pro stejnou záporu a stejnou výškovou sekci jen nejmenší odchylku.": "Each identified soldier pile has one deviation box with its name in front. Group duplicate deviations keeps only the smallest deviation for the same soldier pile and height section in the plan, PDF and DXF.",
 "Při zapnutých popiscích odchylek plán a PDF zobrazí hodnotu každé zobrazené odchylky. U jedné zápory jsou hodnoty pod sebou v pořadí od nejvyšší úrovně po nejnižší. Popisky se automaticky odsunou, aby se co nejméně překrývaly, a při větším posunu je k odchylce připojí šedá čárkovaná čára.": "When deviation labels are enabled, the plan and PDF show a value for every displayed deviation. Values for a soldier pile are stacked from the highest level to the lowest. Labels move automatically to minimise overlap and a dashed grey leader connects those moved farther to their deviation.",
 "Podle výškových sekcí": "By height section",
 "Barví šipky a hodnoty odchylek v plánu, PDF a DXF. Při rozdělení Vše najednou se používají barvy podle mezní odchylky.": "Colours deviation arrows and values in the plan, PDF and DXF. All at once uses colours by tolerance.",
@@ -27633,8 +27651,8 @@ gmJobResume();
 "Úsek PD / hladina DXF": "Design segment / DXF layer",
 "Vyberte hladinu": "Select a layer",
 "Vyberte hladinu DXF pro líc zápor.": "Select the DXF layer for the soldier pile face.",
-"Body PD neleží na žádné rozsvícené hladině DXF v toleranci projektu vůči DXF. Líc určují všechny rozsvícené hladiny a označení zápory se převezme z nejbližšího bodu PD.": "The design points do not lie on any enabled DXF layer within the design point to DXF tolerance. The face is defined by all enabled layers and the soldier pile label is taken from the nearest design point.",
-"Tabulka Výsledků ukazuje u každého měřeného bodu ve sloupci Bod jeho název a ve sloupci Zápora název projektované zápory, ke které je přiřazený. Neleží-li body PD na hladině DXF ani na ručním líci (například jsou to středy zápor za lícem), líc určí všechny rozsvícené hladiny DXF nebo ruční líc a označení zápory se převezme z nejbližšího bodu PD v přímé vzdálenosti od paty kolmice, opět nejvýš do maximální vzdálenosti přiřazení. Jsou-li dva body PD stejně daleko, zůstane sloupec prázdný a ve Vyhodnocení je poznámka Nejednoznačné označení zápory.": "In the Results table, the Point column shows the name of each measured point and the Soldier pile column the name of the designed soldier pile it is assigned to. If the design points lie neither on a DXF layer nor on the manual face (for example, they are soldier pile centres behind the face), the face is defined by all enabled DXF layers or by the manual face, and the soldier pile label is taken from the nearest design point by direct distance from the foot of the perpendicular, again up to the maximum matching distance. If two design points are equally far away, the column stays empty and the Evaluation shows the note Ambiguous soldier pile label.",
+"Žádná rozsvícená hladina DXF neodpovídá bodům PD v nastavené toleranci. V Nastavení → Líc zápor vyberte hladinu pro výpočet.": "No enabled DXF layer matches the design points within the specified tolerance. In Settings → Soldier pile face, choose a layer for the calculation.",
+"Tabulka Výsledků ukazuje název měřeného bodu a označení přiřazené zápory. Pokud žádná rozsvícená hladina DXF neodpovídá všem bodům PD v nastavené toleranci, v Nastavení → Líc zápor vyberte hladinu nebo použijte ruční líc z plánu. U ručně vybrané hladiny mimo toleranci se označení zápory převezme od nejbližšího bodu PD v přímé vzdálenosti od paty kolmice, nejvýš do maximální vzdálenosti přiřazení. Stejné pravidlo platí pro úsek ručního líce bez přiřazených bodů PD. Pokud je přiřazení nejednoznačné, zobrazí se příslušná poznámka.": "The Results table shows the measured point name and the assigned soldier pile label. If no enabled DXF layer matches all design points within tolerance, choose a layer in Settings → Soldier pile face or use the manual face from the plan. For a manually chosen layer that does not match the design points, the label is taken from the closest design point by direct distance from the perpendicular foot, up to the maximum assignment distance. The same rule applies to a segment of the manual face with no assigned design points. Ambiguous assignments are marked in the results.",
 "Výškové sekce": "Height sections",
 "Obnovit nastavení – Výškové sekce": "Reset settings – Height sections",
 "Obnoví rozdělení Vše najednou (bez výškových sekcí), 2 úrovně, rozsah výšek pro každou záporu zvlášť, interval 1000 mm a barvy podle mezní odchylky; vypne seskupení odchylek.": "Restores the All at once division (no height sections), 2 levels, the height range for each soldier pile separately, an interval of 1000 mm and colours by tolerance, and turns off deviation grouping.",
