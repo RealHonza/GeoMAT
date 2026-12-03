@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.746", APP_DATE="3. 12. 2026";
+<script>const APP_VERSION="1.747", APP_DATE="3. 12. 2026";
+// 1.747: Limit velikosti souboru .geomat je 5 MiB při ukládání i načítání.
 // 1.745: Plány všech modulů – popisky grafického měřítka mají nejvýš 4 desetinná místa (0,1 mm); jemnější dělení se nekreslí.
 // 1.744: ZSS zápor – legenda plánu (i PDF 2D) uvádí ruční líc jen jako „Líc“ (EN „Face“).
 // 1.743: ZSS zápor – pod tabulkou protokolu PDF a DOCX už není věta o seskupení duplicitních odchylek; označení L1, L2… bodu na líci bez zápory je společné pro Výsledky (sloupec Zápora, řazení, kopie CSV/STX), plán (popis Zápora, popis odchylky, bublina, DXF) i protokol.
@@ -22448,6 +22449,11 @@ splitIconsRefresh(); if(SPLIT_MQ){ if(SPLIT_MQ.addEventListener) SPLIT_MQ.addEve
    dál nastavení a ruční úpravy modulu (vybrané klíče localStorage), u DMT model terénu a podoba plánu (2D výřez, 3D kamera).
    Generální nastavení aplikace (jazyk, vzhled, lišta, verze protokolu), účet a rozložení okna se neukládají. */
 const GM_PROJECT_SCHEMA=1;
+const GM_JOB_MAX_MIB=5;
+const GM_JOB_MAX=GM_JOB_MAX_MIB*1024*1024;
+function gmJobCheckSize(size){
+ if(size>GM_JOB_MAX)throw Error(gmPreviewText("Soubor .geomat překračuje limit ⟦0⟧ MiB.",[GM_JOB_MAX_MIB]));
+}
 const GM_PROJECT_KEYS={
  zss:['geomat.zss.settings.v1','geomat.zss.fix.v1','geomat.zss.labels.v1','geomat.zss.addpts.v1','geomat.zss.plan.v1','geomat.zss.projectDxf.v1','geomat.zss.layers.v1','geomat.zss.protocol.v1'],   // 1.626: i hladiny DXF
  rov:['geomat.rv.settings.v1','geomat.rv.codes.v1','geomat.rv.plane.v1','geomat.rv.planeInput.v1','geomat.rv.excluded.v1','geomat.rv.kept.v1','geomat.rv.tin.v1','geomat.rv.fix.v1','geomat.rv.addpts.v1','geomat.rv.plan.v1','geomat.rv.projectDxf.v1','geomat.rv.layers.v1','geomat.rv.protocol.v1'],   // 1.626: i hladiny DXF
@@ -22577,13 +22583,15 @@ function gmProjectName(m,project){
  return GM_PROJECT_FILE_LABEL[m]+'_'+stem+'.geomat';
 }
 async function gmProjectWrite(name,text){
+ const blob=new Blob([text],{type:'application/json'});
+ gmJobCheckSize(blob.size);
  if(typeof window.showSaveFilePicker==='function'){
   let handle=null;
   try{handle=await window.showSaveFilePicker({id:'geomat-project',suggestedName:name,types:[{description:gmPreviewText("Zakázka GeoMAT"),accept:{'application/json':['.geomat']}}]});}
   catch(e){if(e?.name==='AbortError')return null;gmDiagnostic('project.picker',e);handle=null;}   // jiná chyba (zabezpečení, prohlížeč) → stažení
-  if(handle){const w=await handle.createWritable();await w.write(new Blob([text],{type:'application/json'}));await w.close();return {name:handle.name||name,picked:true};}
+  if(handle){const w=await handle.createWritable();await w.write(blob);await w.close();return {name:handle.name||name,picked:true};}
  }
- download(name,text,false,'application/json');return {name,picked:false};
+ downloadBlob(name,blob);return {name,picked:false};
 }
 function gmProjectDone(m,text){
  if(!$('zprt').hidden)toastSuccess(text);
@@ -22611,7 +22619,6 @@ window.addEventListener('geomat-auth-change',gmProjectSync);gmProjectSync();
    chybějící se doplní přetažením nebo výběrem. Nic se nemění, dokud nejsou všechny soubory přečtené a zkontrolované.
    Pak se zapíší stav, soubory a model modulu přes stávající úložiště a stránka se obnoví; po obnově se použije uložená podoba plánu. */
 const GM_JOB_VIEW_K='geomat.project.view.v1';   // sessionStorage: podoba plánu a název zakázky do obnovení stránky
-const GM_JOB_MAX=2097152;
 const GM_JOB_NAMES={zss:'ZSS pilot',rov:'Rovinnost',terrain:'DMT',zsssk:'ZSS SK',pav:'PaV',zap:'ZSS zápor',home:'Geodetický protokol'};
 let GM_JOB=null,GM_JOB_OPENER=null,GM_JOB_APPLYING=false,GM_JOB_BUTTON=null;
 function gmJobFail(){throw Error(gmPreviewText("Soubor není platný projekt GeoMAT."));}
@@ -22774,7 +22781,7 @@ async function gmJobPick(list,handle){
  if(!window.GeoMATHasUser?.()){gmProjectDenied(null);return;}
  if(jobs.length!==1){toast(gmPreviewText(jobs.length?"Vyberte jen jeden soubor .geomat.":"Vyberte soubor zakázky .geomat."));return;}
  const file=jobs[0];
- try{if(file.size>GM_JOB_MAX)gmJobFail();const text=new TextDecoder('utf-8').decode(await readFileBuffer(file));const job=gmJobParse(text);if(!gmProjectAllowed(job.project.module)){gmProjectDenied(job.project.module);return;}job.name=file.name;job.extra=[];job.handle=handle&&handle.name===file.name?handle:null;
+ try{gmJobCheckSize(file.size);const text=new TextDecoder('utf-8').decode(await readFileBuffer(file));const job=gmJobParse(text);if(!gmProjectAllowed(job.project.module)){gmProjectDenied(job.project.module);return;}job.name=file.name;job.extra=[];job.handle=handle&&handle.name===file.name?handle:null;
   gmJobOpen(job);gmJobAdd(files);if(job.entries.some(e=>e.status==='missing'))gmJobAuto(job);}
  catch(e){gmDiagnostic('project.load',e);toast(e?.message||gmPreviewText("Soubor není platný projekt GeoMAT."));}
 }
@@ -27403,6 +27410,7 @@ gmJobResume();
 "Přetáhněte chybějící soubory nebo složku sem": "Drag the missing files or the folder here",
 "nebo klikněte pro výběr · přiřadí se podle názvu": "or click to select · matched by name",
 "Soubor není platný projekt GeoMAT.": "The file is not a valid GeoMAT job.",
+"Soubor .geomat překračuje limit ⟦0⟧ MiB.": "The .geomat file exceeds the ⟦0⟧ MiB limit.",
 "Zakázka je z novější verze GeoMATu (⟦0⟧). Aktualizujte aplikaci.": "The job is from a newer version of GeoMAT (⟦0⟧). Update the application.",
 "Projekt (PD)": "Design",
 "Zaměřený terén – DXF hran": "Surveyed terrain – breakline DXF",
