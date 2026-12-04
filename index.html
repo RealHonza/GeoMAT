@@ -50,7 +50,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.750", APP_DATE="4. 12. 2026";
+<script>const APP_VERSION="1.752", APP_DATE="4. 12. 2026";
+// 1.752: Návodná informace ve výsledcích bez dat stručně vysvětluje i filtr a hledání v tabulce (kromě DMT, kde filtr bez dat není).
+// 1.751: Výsledky bez načtených měření ukazují jen samostatnou návodnou informaci (bez tlačítka, tabulky a legendy); ZSS pilot už bez dat nezobrazuje hlavičku tabulky.
 // 1.750: Potvrzení zahození úprav TIN a přehled odmítnutých souborů mají vlastní dialog GeoMATu.
 // 1.749: Výsledky ukazují, co chybí, a vedou přímo k načtení dat nebo k příslušnému nastavení.
 // 1.748: Viditelné požadavky na projekt nebo referenci v každém modulu a společný vzhled a navigace importních oken.
@@ -528,6 +530,14 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-off
 @media (prefers-reduced-motion:reduce){.zcard.cta.shine{animation:none}}
 .result-next:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;color:var(--fg);font-size:13px}
 .result-next .wi{color:var(--ac);font-weight:600}
+.result-next>.znum,.result-next>.result-empty-hint,.result-next>.result-empty-tools{display:none}
+.result-next.result-empty:not([hidden]){flex-direction:column;justify-content:center;gap:6px;margin:0 0 8px;padding:28px 16px;border:1px dashed var(--bd);border-radius:8px;text-align:center}
+.result-next.result-empty>.znum{display:grid;margin-bottom:2px}
+.result-next.result-empty>[role=status]{font-weight:600;font-size:14px}
+.result-next.result-empty>.result-empty-hint{display:block;max-width:760px;color:var(--mut);line-height:1.4}
+.result-next.result-empty>.result-empty-tools:not(:empty){display:block;max-width:820px;margin-top:4px;padding-top:8px;border-top:1px solid var(--bd);color:var(--mut);font-size:12px;line-height:1.4}
+.result-next.result-empty>button{display:none}
+.rzb.rz-empty>:not(.result-next){display:none!important}
 .project-import-help{margin:0 0 8px;color:var(--mut);font-size:12.5px;line-height:1.45}
 .zh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:12px;min-height:30px}
 .znum{width:26px;height:26px;border-radius:3px;background:var(--zc);color:var(--zfg);display:grid;place-items:center;flex:none}
@@ -4991,7 +5001,8 @@ EXP.forEach(id=>{ $(id).dataset.t=globalThis.GeoMATLanguage?.original($(id),'tit
 function syncExp(){
   const ok=piles.length>0, noSurvey=!points.length&&!ZSS_ADD.list.length;
   $("zssst").hidden=noSurvey&&!measFiles.length;
-  if(noSurvey)gmResultNext("zssNext","Nejprve načtěte měření.","Načíst měření","#zssbl");
+  $("zsstw").hidden=noSurvey;   // 1.751: bez dat bez hlavičky tabulky, jako v ostatních modulech
+  if(noSurvey)gmResultEmpty("zssNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřený skutečný stav.","#zssbl","Po načtení dat můžete výsledky zúžit Filtrem pilot (např. jen piloty nad mezní odchylkou) a v poli Hledat v tabulce najít pilotu podle názvu.");
   else if(allRows.some(p=>!p.invalid)&&!refs.length)gmResultNext("zssNext","Pro výpočet odchylek načtěte projektové body.","Načíst projekt","#zssbr");
   else gmResultNext("zssNext");
   const why=!points.length?gmPreviewText("Nejprve načtěte měření."):($("zssflt").value!=="all"&&allRows.some(p=>!p.invalid&&!skip.has(p.first))
@@ -9151,11 +9162,39 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();gmActionClose();}
  e.stopImmediatePropagation();
 },true);
+function gmResultEmptyMode(box,on){
+ box.classList.toggle('result-empty',on);box.classList.toggle('mer',on);
+ box.parentElement?.classList.toggle('rz-empty',on);
+}
+// 1.751: Bez načtených měření jen samostatná návodná informace (ikona sekce měření, nadpis, nápověda), bez tlačítka.
+function gmResultEmpty(id,hint,selector='',toolsHint=''){
+ const box=$(id);
+ gmResultEmptyMode(box,true);box.hidden=false;
+ const text=box.querySelector(':scope>[role=status]');
+ const message="Zatím nejsou načtená žádná měření.";
+ if(text.dataset.message!==message){text.dataset.message=message;gmSetText(text,'text',message);}
+ let icon=box.querySelector(':scope>.znum');
+ if(!icon){
+  icon=document.createElement('span');icon.className='znum';icon.setAttribute('aria-hidden','true');
+  const svg=document.querySelector(selector)?.closest('section')?.querySelector('.zh>.znum>svg');
+  icon.innerHTML=svg?svg.outerHTML:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>';
+  box.prepend(icon);
+ }
+ let tip=box.querySelector(':scope>.result-empty-hint');
+ if(!tip){tip=document.createElement('span');tip.className='result-empty-hint';box.append(tip);}
+ if(tip.dataset.message!==hint){tip.dataset.message=hint;gmSetText(tip,'text',hint);}
+ // 1.752: krátká nápověda k filtru a hledání v hlavičce výsledků
+ let help=box.querySelector(':scope>.result-empty-tools');
+ if(!help){help=document.createElement('span');help.className='result-empty-tools';box.append(help);}
+ if(help.dataset.message!==toolsHint){help.dataset.message=toolsHint;if(toolsHint)gmSetText(help,'text',toolsHint);else help.textContent='';}
+ return true;
+}
 function gmResultNext(id,message='',label='',selector='',focus=false){
  const box=$(id);
+ gmResultEmptyMode(box,false);
  box.hidden=!message;
  if(!message)return false;
- const text=box.firstElementChild, button=box.lastElementChild;
+ const text=box.querySelector(':scope>[role=status]'), button=box.querySelector(':scope>button');
  if(text.dataset.message!==message){text.dataset.message=message;gmSetText(text,'text',message);}
  if(button.dataset.label!==label){button.dataset.label=label;gmSetText(button,'text',label);}
  button.onclick=()=>{
@@ -10740,7 +10779,7 @@ function pavTableRender(){
   if($("pavcp")) $("pavcp").disabled=!rows.some(r=>r.used);
   pavExportSync();
   const noSurvey=!PAV.pts.length&&!PAV_EDIT.data.add.length;
-  if(noSurvey)gmResultNext("pavNext","Nejprve načtěte měření.","Načíst měření","#pavbl");
+  if(noSurvey)gmResultEmpty("pavNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřené body.","#pavbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body bez kódu) a v poli Hledat v tabulce najít bod podle názvu.");
   else gmResultNext("pavNext");
   tw.hidden=!rows.length; if(empty){ empty.hidden=rows.length>0||noSurvey; gmSetText(empty,"text",!rows.length&&base.length?"Zvolenému filtru nevyhovuje žádný bod. Filtr změníte v záhlaví Výsledků.":!rows.length&&!noSurvey?(PAV_SET.all?"Rozsahu názvů nevyhovuje žádný bod. Hranice upravte v Nastavení, skupina Body a výstup.":"Vybraným kódům ani rozsahu názvů nevyhovuje žádný bod. Upravte vlastní kódy nebo zapněte Všechny body v Nastavení, skupina Body a výstup."):"Nejprve načtěte měření."); }
   const focused=document.activeElement?.dataset?.pavUse, checkTitle=esc(gmPreviewText("Použít bod v plánu a výstupech. Odškrtnutý bod zůstane v tabulce zašedlý."));
@@ -11813,7 +11852,7 @@ function zapResultsRender(){
   const noSurvey=!ZAP.pts.length&&!ZG_EDIT.data.add.length;
   const status=noSurvey?"Nejprve načtěte měření.":!points.length?"Výběru měřených bodů nic nevyhovuje.":message;
   let guided=false;
-  if(noSurvey)guided=gmResultNext("zapNext",status,"Načíst měření","#zapbl");
+  if(noSurvey)guided=gmResultEmpty("zapNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřený skutečný stav.","#zapbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.");
   else if(points.length&&message){
     if(cad.length){
       const target=$("zapFaceChoice").hidden?"#zapLayerSearch":"#zapFaceLayer";
@@ -12125,7 +12164,7 @@ function zskResultsRender(){
     if(awaitingDxf){
       gmResultNext("zsskNext");
       gmSetText(emptyNote,'text',"Zkontrolujte stav projektového DXF v sekci Projekt.");
-    }else if(noSurvey)gmResultNext("zsskNext","Nejprve načtěte měření.","Načíst měření","#zsskbl");
+    }else if(noSurvey)gmResultEmpty("zsskNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřený skutečný stav.","#zsskbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.");
     else gmResultNext("zsskNext","Pro vyhodnocení načtěte alespoň jeden projektový výkres DXF.","Načíst projekt","#zsskpb");
     $("zssksum").innerHTML=""; ZSK_RES={stamp:null,rows:[]}; ZSK_VW=[]; ZSK_VWN=0; zskSyncChecks([],0); zskDataExportSync(); zskSearch(false); try{ kgPlanSync(); }catch(e){} return; }
   const sel=zskPts(), stamp=[sel,...cad.map(q=>q.geometry)];
@@ -14480,10 +14519,10 @@ function rvResRender(){
   const show=!!frame, noSurvey=!RV.pts.length&&!RVADD.list.length;
   box.hidden=$("rvszone").hidden=$("rvxzone").hidden=false;   // 1.687: Nastavení, Export a Výsledky jsou vidět i bez dat (tlačítka neaktivní s důvodem), stejně jako v ZSS pilot, DMT a PaV
   if(!show){ RV.rows=[]; RV.view=[]; rvHistogramClear(); for(const id of ["rvstx","rvcp","rvcsv","rvdocx"])$(id).disabled=true; $("rvtb").innerHTML=""; $("rvtw").hidden=true; $("rvsum").innerHTML=""; $("rvfcnt").textContent=""; $("rvstf").textContent="";
-    if(noSurvey)gmResultNext("rvNext","Nejprve načtěte měření.","Načíst měření","#rvbl");
+    if(noSurvey)gmResultEmpty("rvNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřené body.","#rvbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.");
     else gmResultNext("rvNext","Nejprve zadejte rovinu.","Zadat rovinu",'#rvpin input[data-c]:not([readonly])',true);
     $("rvst").textContent=""; $("rvst").hidden=true; rvRoffUpd(); rvSearch(false); return; }
-  if(noSurvey)gmResultNext("rvNext","Nejprve načtěte měření.","Načíst měření","#rvbl");
+  if(noSurvey)gmResultEmpty("rvNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřené body.","#rvbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.");
   else gmResultNext("rvNext");
   $("rvst").hidden=noSurvey;
   const pts=rvFixApply(rvMeasPoints()), n=pts.length, tb=$("rvtb"), sum=$("rvsum"), st=$("rvst");
@@ -18151,7 +18190,7 @@ function trBatchModelBuild(){const group=TERRAIN.m,p=group.model=trPrefs(group.m
 function trBatchUI(){const p=TERRAIN.m.model,on=trBatchOn(),stats=['min','max','avg','med'].includes(p.volumeRef.kind);$('trmCombined').checked=!on;$('trmSeparate').checked=on;for(const id of ['trmCombined','trmSeparate','trmPlaneCommon','trmPlaneEach'])$(id).disabled=TERRAIN.busy;$('trmPlaneEach').disabled=TERRAIN.busy||!stats;$('trmPlaneCommon').checked=!trBatchOwn(p);$('trmPlaneEach').checked=trBatchOwn(p);$('trmPlaneScope').hidden=!on;$('trmPlaneScopeHint').textContent=stats?(trBatchOwn(p)?gmPreviewText("Stejná statistika se určí pro každý zdroj zvlášť. Z₀ výše odpovídá zdroji v podrobnostech. Změníte jej kliknutím na název zdroje ve Výsledcích."):gmPreviewText("Statistika se určí ze všech vybraných zdrojů společně. Všechny řádky používají stejné Z₀.")):gmPreviewText("Ruční výška nebo výška jednoho vybraného bodu je společná pro všechny zdroje.");$('trmSourceCaption').textContent=on?'Podrobnosti zdroje':'Zdroj modelu';const state=TR_MEAS_BATCH.state;if(on&&state?.status==='pending')for(const id of ['trmBreakDraw','trmDomainOuter','trmDomainHole'])$(id).disabled=true;trPlaneResults();trBalanceUI();trCsvUI();}
 function trResultsNext(compare){
  if(!terrainAdmin()||TERRAIN.busy||!TERRAIN.restored)return gmResultNext('trNext');
- if(!TERRAIN.m.files.length&&!TERRAIN.m.breakFiles.length)return gmResultNext('trNext',"Nejprve načtěte měření.","Načíst měření","#trmLoad");
+ if(!TERRAIN.m.files.length&&!TERRAIN.m.breakFiles.length)return gmResultEmpty('trNext',"Výsledky se zobrazí po načtení zaměřeného terénu (STX, TXT, CSV, LandXML nebo DXF) v sekci Zaměřený terén.","#trmLoad");
  if(compare&&!TERRAIN.p.files.length&&!TERRAIN.p.breakFiles.length)return gmResultNext('trNext',"Pro porovnání načtěte referenci.","Načíst referenci","#trpLoad");
  return gmResultNext('trNext');
 }
@@ -24750,6 +24789,13 @@ gmJobResume();
 "Žádné heslo není povoleno. Kontaktujte správce.": "No password is enabled. Contact the administrator.",
 "Nastavení přístupu není platné. Kontaktujte správce.": "Access settings are invalid. Contact the administrator.",
 "Nejprve načtěte měření.": "Load the survey first.",
+"Zatím nejsou načtená žádná měření.": "No survey data has been loaded yet.",
+"Po načtení dat můžete výsledky zúžit Filtrem pilot (např. jen piloty nad mezní odchylkou) a v poli Hledat v tabulce najít pilotu podle názvu.": "Once data is loaded, you can narrow the results with the Pile filter (e.g. only piles above the design deviation limit) and use the Search table field to find a pile by name.",
+"Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.": "Once data is loaded, you can narrow the results with the Point filter (e.g. only points over tolerance) and use the Search table field to find a point by name.",
+"Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body bez kódu) a v poli Hledat v tabulce najít bod podle názvu.": "Once data is loaded, you can narrow the results with the Point filter (e.g. only points without a code) and use the Search table field to find a point by name.",
+"Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřený skutečný stav.": "Results will appear once surveyed points (STX, TXT or CSV) are loaded in the Surveyed as-built state section.",
+"Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřené body.": "Results will appear once surveyed points (STX, TXT or CSV) are loaded in the Surveyed points section.",
+"Výsledky se zobrazí po načtení zaměřeného terénu (STX, TXT, CSV, LandXML nebo DXF) v sekci Zaměřený terén.": "Results will appear once the surveyed terrain (STX, TXT, CSV, LandXML or DXF) is loaded in the Surveyed terrain section.",
 "Pro výpočet odchylek načtěte projektové body.": "Load design points to calculate deviations.",
 "Zkontrolujte stav projektového DXF v sekci Projekt.": "Check the status of the design DXF in the Design section.",
 "Nastavit hladiny DXF": "Configure DXF layers",
