@@ -50,7 +50,10 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.770", APP_DATE="5. 12. 2026";
+<script>const APP_VERSION="1.773", APP_DATE="5. 12. 2026";
+// 1.773: PaV načítá i VFK v ISO 8859-2 a Windows-1250 podle hlavičky. Ukazatel celkového využití zobrazuje odhad prohlížeče, rozpis IndexedDB zvlášť.
+// 1.772: ZSS SK přepočítá volné konce z použitých bodů. VFK mimo rozsah zůstává v PaV a obnoví se při změně měření.
+// 1.771: PaV ukládá zakázky s VFK a při obnově znovu přečte původní podklad. Kruhové prvky VFK zachovávají geometrii při ořezu i exportu DXF.
 // 1.770: Okno Nastavení je stejně široké jako okno přihlášení (390 px), řádky se rozestoupí a popisky zůstanou na levé straně.
 // 1.769: Modul PaV umí načíst podklad VFK (výměnný formát katastru, 128 MB): soubor se pozná jako katastrální mapa i bez názvu kódu k. ú., načte se bez dialogu nastavení (metry, S-JTSK, 2D), ořízne se na okolí měření + 95 m, kreslí se ve vrstvách KN_ a exportuje do DXF; v zakázce se ukládá jen kompaktní geometrie a velký soubor se při načtení přepočítá s průběhem v procentech.
 // 1.768: Platnost přihlášení zkrácena z 30 na 29 dní a 12 h (29,5×24 h). Lístky vydané starší verzí přestanou platit, po aktualizaci je nutné zadat heslo.
@@ -3017,7 +3020,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p id="gmJobStatus" role="status" aria-live="polite"></p>
 <div class="rmb"><button type="button" id="gmJobCancel">Zrušit</button><button type="button" id="gmJobGo">Načíst zakázku</button></div>
 </div></div>
-<input type="file" id="gmJobPick" accept=".geomat,.stx,.txt,.csv,.dxf,.xml,.landxml" multiple hidden>
+<input type="file" id="gmJobPick" accept=".geomat,.stx,.txt,.csv,.dxf,.vfk,.xml,.landxml" multiple hidden>
 <div id="zprt" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="zprtTitle">
 <form id="zprtForm" novalidate>
 <div class="cad-modal-head"><h2 id="zprtTitle" class="info-title"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span>Protokol</span></h2><button type="button" id="zprtProjectSave" class="gm-psave" aria-label="Uložit zakázku" aria-keyshortcuts="Shift+S" title="Uložit zakázku"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h6.5V4"/><path d="M8.5 20v-6.5h7.5V20"/></svg></button><button type="button" id="zprtProjectLoad" class="gm-pload" aria-label="Načíst zakázku" aria-keyshortcuts="Shift+O" title="Načíst zakázku"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19V6a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H18a1.5 1.5 0 0 1 1.5 1.5V10"/><path d="M3.5 19l3-8h15l-3 8z"/></svg></button><button type="button" id="zprtX" class="cad-modal-close" aria-label="Zavřít okno protokolu" title="Zavřít (Esc)">×</button></div>
@@ -3507,7 +3510,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <li><b>PaV</b> – polohopis a výškopis, kresba linií a mapových značek podle kódů zaměřených bodů.</li></ul>
 <p>ZSS pilot, ZSS SK a Rovinnost mohou používat všichni přihlášení. ZSS zápor vidí všichni na úvodní stránce i v liště. ZSS zápor a DMT mohou používat administrátor a tester. PaV může otevřít administrátor, tester vidí zašedlé tlačítko a kartu.</p>
 <p>Podrobný popis má každý modul pod tlačítkem i vpravo nahoře. Ozubené kolečko v záhlaví sekce Co program umí otevře Nastavení, koš vpravo nahoře provede generální reset.</p>
-<p>Nastavení na konci ukazuje využití úložiště prohlížeče. IndexedDB obsahuje soubory zakázek a data DMT, localStorage nastavení modulů a údaje oken, sessionStorage dočasný stav relace. Každý druh má vlastní pruh a vlastní limit (IndexedDB proti kvótě prohlížeče, obě úložiště klíčů proti 5 MB); při naplnění se pruh zbarví oranžově a GeoMAT upozorní, že se nová data nemusí uložit. Hodnoty se zjišťují při otevření okna, tlačítko ↺ je přepočítá.</p>
+<p>Celkové využití a kvóta v Nastavení vycházejí z odhadu prohlížeče pro tento web. Pod tím je samostatný rozpis dat GeoMATu v IndexedDB (soubory zakázek, data DMT a složky). localStorage a sessionStorage zobrazují využití klíčů GeoMATu vůči orientačnímu limitu 5 MB. Při blížícím se naplnění GeoMAT zobrazí varování. Hodnoty se zjišťují při otevření okna, tlačítko ↺ je přepočítá.</p>
 <p>Protokol na úvodní stránce otevřete také klávesami Shift+R. Volba Typ úlohy nabízí předlohy včetně ZSS zápor. Samostatný Geodetický protokol lze uložit do PDF, DOCX nebo jako zakázku .geomat s údaji formuláře.</p>
 <p>V modulech s hotovými výstupy se stránka plánu v PDF protokolu řídí volbou Formát PDF 2D (A4 až A0). Úvodní a výsledkové stránky jsou na A4. DOCX protokol obsahuje úvodní část. Výsledky do DOCX jsou v nabídce Export → Data.</p>
 <p>Zakázka .geomat odkazuje na zdrojové soubory. Pokud ji otevřete z jiného modulu, okno načtení ukáže, kam se GeoMAT po potvrzení přepne. Načtení nahradí údaje nebo data v cílovém modulu.</p>
@@ -5396,7 +5399,7 @@ cadDXFEngine(globalThis);
    Soubor VFK (výměnný formát ISKN v textové podobě) se čte po blocích, body, spojnice, popisy a symboly se
    složí do stejného modelu, jaký vyrábí DXF parser, a uloží se jako kompaktní geometrie s hlavičkou GMVFK1.
    Díky tomu PaV kreslí VFK i DXF stejnou cestou a do úložiště jde přibližně 2 MB místo desítek MB originálu. */
-const VFK_MAGIC="GMVFK1", VFK_EXT=/\.vfk$/i;
+const VFK_MAGIC="GMVFK1", VFK_EXT=/\.vfk$/i, VFK_MAX_BYTES=128*1024*1024;
 function vkFile(value){   /* soubor VFK podle přípony (řetězec názvu i objekt souboru) */
  const name=typeof value==="string"?value:(value&&value.n)||"";
  return VFK_EXT.test(name);
@@ -5405,11 +5408,12 @@ const GeoMATVFK=(()=>{
  "use strict";
  const BLOCKS=new Set(["SOBR","SPOL","SBP","HP","OB","DPM","OP","OBBP"]), CHUNK=1<<22, pad8=v=>(v+7)&~7;
  const fail=message=>(()=>{throw Error(gmPreviewText(message));})();
+ const TAU=2*Math.PI, angle=t=>(t%TAU+TAU)%TAU;
  const unq=s=>{ if(!s)return ""; const t=s.length>1&&s.charCodeAt(0)===34?s.slice(1,-1):s; return t.indexOf('""')<0?t:t.replace(/""/g,'"'); };
  const finite=s=>{ const v=Number(s); return Number.isFinite(v)?v:NaN; };
  function isCompact(bytes){
-  if(bytes instanceof Uint8Array)bytes=abuf(bytes);
-  if(!bytes||bytes.byteLength<14)return false; const a=new Uint8Array(bytes,0,6); let s="";
+  if(!bytes||bytes.byteLength<14)return false;
+  const a=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes,0,6);let s="";
   for(let i=0;i<6;i++)s+=String.fromCharCode(a[i]);
   return s===VFK_MAGIC;
  }
@@ -5418,7 +5422,10 @@ const GeoMATVFK=(()=>{
   if(!/&HVERZE;/.test(text)||!/&HCODEPAGE;/.test(text))fail("Soubor VFK nemá platnou hlavičku, nelze jej načíst.");
   const ver=(/&HVERZE;"([^"]*)"/.exec(text)||[])[1]||"";
   const code=((/&HCODEPAGE;"([^"]*)"/.exec(text)||[])[1]||"").trim().toUpperCase();
-  const encoding=["UTF-8","UTF8"].includes(code)?"utf-8":["ANSI_1250","CP1250","WINDOWS-1250","1250"].includes(code)?"windows-1250":null;
+  let encoding=null;
+  if(["UTF-8","UTF8"].includes(code))encoding="utf-8";
+  else if(["ANSI_1250","CP1250","WINDOWS-1250","1250","EE8MSWIN1250"].includes(code))encoding="windows-1250";
+  else if(["ISO8859-2","ISO-8859-2","WE8ISO8859P2","EE8ISO8859P2"].includes(code))encoding="iso-8859-2";
   if(!encoding)fail("Kódování souboru VFK není podporované.");
   return {ver,encoding};
  }
@@ -5441,10 +5448,16 @@ const GeoMATVFK=(()=>{
   return buffer;
  }
  function abuf(bytes){ return bytes instanceof ArrayBuffer?bytes:bytes&&bytes.buffer?bytes.buffer.slice(bytes.byteOffset||0,(bytes.byteOffset||0)+(bytes.byteLength||0)):bytes; }
+ function readHeader(bytes){
+  const u8=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  const length=new DataView(u8.buffer,u8.byteOffset,u8.byteLength).getUint32(6,true);
+  const end=10+length;
+  return {header:JSON.parse(new TextDecoder("utf-8").decode(u8.subarray(10,end))),end};
+ }
  function unpack(bytes){
-  bytes=abuf(bytes); const view=new DataView(bytes), u8=new Uint8Array(bytes), hl=view.getUint32(6,true);
-  const header=JSON.parse(new TextDecoder("utf-8").decode(u8.subarray(10,10+hl)));
-  let o=pad8(10+hl); const off={};
+  const {header,end}=readHeader(bytes);
+  bytes=abuf(bytes);const u8=new Uint8Array(bytes);
+  let o=pad8(end);const off={};
   const n=header.npts,s=header.nseg,t=header.ntext;
   for(const [key,size] of [["ptsY",n*8],["ptsX",n*8],["segA",s*4],["segB",s*4],["segL",s*2],["tY",t*8],["tX",t*8],["tH",t*4],["tA",t*4],["tL",t*2],["tLen",t*4]]){ off[key]=o; o=pad8(o+size); }
   const view8=(key,Type,count)=>new Type(bytes.slice(off[key],off[key]+count*Type.BYTES_PER_ELEMENT));
@@ -5453,8 +5466,24 @@ const GeoMATVFK=(()=>{
   return {header,py:view8("ptsY",Float64Array,n),px:view8("ptsX",Float64Array,n),segA:view8("segA",Uint32Array,s),segB:view8("segB",Uint32Array,s),segL:view8("segL",Uint16Array,s),tY:view8("tY",Float64Array,t),tX:view8("tX",Float64Array,t),tH:view8("tH",Float32Array,t),tA:view8("tA",Float32Array,t),tL:view8("tL",Uint16Array,t),strings};
  }
  const CACHE=new WeakMap();
- function info(bytes){ return unpackCached(bytes).header; }
+ function info(bytes){ return CACHE.get(bytes)?.header??readHeader(bytes).header; }
  function unpackCached(bytes){ let data=CACHE.get(bytes); if(!data){ data=unpack(bytes); CACHE.set(bytes,data); } return data; }
+ function circular(points,param){
+  const closed=param.startsWith("15");
+  const radius=/^15\s+(\d+(?:\.\d+)?)$/.exec(param);
+  if(radius){
+   if(points.length!==1||!points[0]||!(Number(radius[1])>0))return null;
+   const {y,x}=points[0];
+   return [y,x,Number(radius[1]),0,1,TAU];
+  }
+  if(points.length!==3||points.some(p=>!p))return null;
+  const circle=circle3(...points);
+  if(!circle||!(circle.r>0)||![circle.y,circle.x,circle.r].every(Number.isFinite))return null;
+  const [start,middle,end]=points.map(p=>Math.atan2(p.x-circle.x,p.y-circle.y));
+  const sweep=angle(end-start);
+  const direction=closed||angle(middle-start)<sweep?1:-1;
+  return [circle.y,circle.x,circle.r,start,direction,closed?TAU:direction===1?sweep:TAU-sweep];
+ }
  function model(bytes,rect,scale){
   const data=unpackCached(bytes), h=data.header, K=Number.isFinite(scale)&&scale>0?scale:1, entities=[], layers=h.layers;
   const inside=(y,x)=>!rect||(y>=rect.y0&&y<=rect.y1&&x>=rect.x0&&x<=rect.x1);
@@ -5466,6 +5495,11 @@ const GeoMATVFK=(()=>{
    if(!box(y0,x0,y1,x1))continue;
    entities.push({...base(layers[data.segL[i]]),kind:"line",points:[[y0,x0,0],[y1,x1,0]]});
   }
+  for(const [index,y,x,r,start,direction,sweep] of h.curves||[]){
+   if(!box(y-r,x-r,y+r,x+r))continue;
+   entities.push({...base(layers[index]),kind:"curve",c:[y,x,0],u:[r,0,0],v:[0,direction*r,0],
+    start:direction*start,sweep,closed:sweep===TAU});
+  }
   for(let i=0;i<data.tY.length;i++){
    const y=data.tY[i], x=data.tX[i]; if(!inside(y,x))continue;
    const text=data.strings[i]; if(!text)continue;
@@ -5473,10 +5507,12 @@ const GeoMATVFK=(()=>{
    entities.push({...base(layers[data.tL[i]]),kind:"text",p:[y,x,0],u:[height*c,height*s,0],v:[-height*s,height*c,0],text,raw:text,style:"STANDARD",alignH:0,alignV:0,fitApplied:true,boxWidth:0});
   }
   for(const p of h.symbols||[]){ if(!inside(p[0],p[1]))continue; entities.push({...base(layers[p[2]]),kind:"point",p:[p[0],p[1],0]}); }
-  if(!entities.length)throw Error("Katastrální mapa nemá v okolí měření (obdélník bodů zvětšený o 95 m) žádné prvky.");
+  if(!rect&&!entities.length)fail("Soubor VFK neobsahuje katastrální mapu (žádné parcely ani budovy).");
   const bounds=GeoMATDXF.bounds(entities), report={unsupported:{},invalid:{},warnings:{},paper:0};
   if(h.counts&&h.counts.skipped)report.invalid["Spojnice bez použitelného bodu"]=h.counts.skipped;
-  return {schema:1,type:"2d",vfk:true,unitCode:6,codePage:"UTF-8",entities,layers:layers.map(name=>({name,color:7,linetype:"CONTINUOUS",visible:true})),linetypes:[],styles:[],report,bounds,visibleBounds:GeoMATDXF.bounds(entities,true),explicitZ:false,nonzeroZ:false,suggestedType:"2d",vfkInfo:{ku:h.ku||"",kuName:h.kuName||"",ver:h.ver||"",counts:h.counts||{}}};
+  if(h.counts?.unsupportedCurves)report.unsupported["Nepodporovaný typ křivky VFK"]=h.counts.unsupportedCurves;
+  if(h.counts?.invalidCurves)report.invalid["Neplatný oblouk nebo kružnice VFK"]=h.counts.invalidCurves;
+  return {schema:1,type:"2d",vfk:true,unitCode:6,codePage:"UTF-8",entities,layers:layers.map(name=>({name,color:7,linetype:"CONTINUOUS",visible:true})),linetypes:[],styles:[],report,bounds,visibleBounds:GeoMATDXF.bounds(entities,true),explicitZ:false,nonzeroZ:false,suggestedType:"2d",vfkInfo:{ku:h.ku||"",kuName:h.kuName||"",ver:h.ver||"",legacy:h.v<2,counts:h.counts||{}}};
  }
  async function parse(bytes,opt={}){
   if(bytes instanceof ArrayBuffer)bytes=new Uint8Array(bytes);
@@ -5484,7 +5520,7 @@ const GeoMATVFK=(()=>{
   let decoder; try{ decoder=new TextDecoder(encoding,{fatal:false}); }catch(error){ fail("Kódování souboru VFK není podporované."); }
   const ptsId=new Map(), py=[], px=[], objects=new Map(), types=[new Map(),new Map(),new Map()];
   const texts=[], symbols=[], layers=[], layerIndex=new Map();
-  let ku="", kuName="", carry="", skipped=0, noType=0, orphan=0, arcs=0, bom=true;
+  let ku="", kuName="", carry="", skipped=0, noType=0, orphan=0, bom=true;
   const layer=code=>{ let i=layerIndex.get(code); if(i===undefined){ i=layers.length; layers.push(code); layerIndex.set(code,i); } return i; };
   function line(text){
    const n=text.length; if(n<4||text.charCodeAt(0)!==38||text.charCodeAt(1)!==68)return;
@@ -5506,8 +5542,10 @@ const GeoMATVFK=(()=>{
     const point=unq(f[7]), order=finite(f[8]);
     if(!key){orphan++;return;}   /* spojnice věcných břemen a jiné vazby se nekreslí */
     if(!point||!Number.isFinite(order)){skipped++;return;}
-    if(unq(f[12])==="16")arcs++;
-    let object=objects.get(key); if(!object){ object={kind,list:[]}; objects.set(key,object); }
+    let object=objects.get(key);
+    if(!object){ object={kind,list:[],param:"",paramOrder:Infinity}; objects.set(key,object); }
+    const param=unq(f[12]).trim();
+    if(param&&order<object.paramOrder){ object.param=param;object.paramOrder=order; }
     object.list.push(order,point);
     return;
    }
@@ -5545,23 +5583,39 @@ const GeoMATVFK=(()=>{
   if(carry)line(carry.replace(/\r$/,""));
   return finish();
   function finish(){
-   const segA2=[], segB2=[], segL2=[];
+   const segA2=[], segB2=[], segL2=[], curves=[];
+   let invalidCurves=0,unsupportedCurves=0;
    for(const [key,object] of objects){
     const list=object.list, count=list.length>>1, code=types[object.kind].get(key.slice(1));
     if(!code){noType++;continue;}
     const index=layer(code), sorted=[];
     for(let i=0;i<count;i++)sorted.push(i);
-    if(count>2)sorted.sort((a,b)=>list[2*a]-list[2*b]);
+    sorted.sort((a,b)=>list[2*a]-list[2*b]);
+    const param=object.param, type=param.split(/\s+/,1)[0];
+    if(type==="15"||type==="16"){
+     const points=sorted.map(i=>{
+      const j=ptsId.get(list[2*i+1]);
+      return j===undefined?null:{y:py[j],x:px[j]};
+     });
+     const curve=circular(points,param);
+     if(curve)curves.push([index,...curve]);else invalidCurves++;
+     continue;
+    }
+    if(type&&type!=="3"&&type!=="4"){unsupportedCurves++;continue;}
     for(let i=0;i+1<count;i++){
      const a=ptsId.get(list[2*sorted[i]+1]), b=ptsId.get(list[2*sorted[i+1]+1]);
      if(a===undefined||b===undefined){skipped++;continue;}
      segA2.push(a); segB2.push(b); segL2.push(index);
     }
    }
-   if(!segA2.length)fail("Soubor VFK neobsahuje katastrální mapu (žádné parcely ani budovy).");
+   if(!segA2.length&&!curves.length){
+    if(invalidCurves||unsupportedCurves)fail("Soubor VFK obsahuje pouze neplatné nebo nepodporované křivky.");
+    fail("Soubor VFK neobsahuje katastrální mapu (žádné parcely ani budovy).");
+   }
    let minY=Infinity,minX=Infinity,maxY=-Infinity,maxX=-Infinity;
    for(let i=0;i<py.length;i++){ if(py[i]<minY)minY=py[i]; if(py[i]>maxY)maxY=py[i]; if(px[i]<minX)minX=px[i]; if(px[i]>maxX)maxX=px[i]; }
-   const header={v:1,ver,ku,kuName,layers,npts:py.length,nseg:segA2.length,ntext:texts.length,bounds:[minY,minX,maxY,maxX],symbols,counts:{segments:segA2.length,texts:texts.length,symbols:symbols.length,objects:objects.size,arcs,skipped,noType,orphan}};
+   const header={v:2,ver,ku,kuName,layers,npts:py.length,nseg:segA2.length,ntext:texts.length,bounds:[minY,minX,maxY,maxX],symbols,curves,
+    counts:{segments:segA2.length,texts:texts.length,symbols:symbols.length,objects:objects.size,curves:curves.length,invalidCurves,unsupportedCurves,skipped,noType,orphan}};
    const buffer=pack(header,py,px,segA2,segB2,segL2,texts,texts.map(t=>t[5]));
    return {compact:buffer,header,bytes:total};
   }
@@ -5604,7 +5658,11 @@ function projectCADModel(file){
  const bytes=projectCADBytes(file);
  if(vkFile(file.n)){   /* 1.769: VFK – kompaktní geometrie se skládá bez parsování, originál zůstává v počítači */
   const rect=km?km.rect:null, scale=km&&Number.isFinite(km.scale)?km.scale:1, epoch=PROJECT_LOAD_EPOCH[CAD_FILE_MODULE.get(file)]||0, module=CAD_FILE_MODULE.get(file);
-  if(GeoMATVFK.isCompact(bytes)){state.compact=bytes;state.model=GeoMATVFK.model(bytes,rect,scale);state.status='pending';return Promise.resolve(state);}
+  if(GeoMATVFK.isCompact(bytes)){
+   try{state.model=GeoMATVFK.model(bytes,rect,scale);state.status='pending';}
+   catch(error){state.status='error';state.error=error.message||gmT("import.dxf.failed");}
+   return Promise.resolve(state);
+  }
   state.promise=vkParseModel(file,bytes,state,rect,scale,module,epoch).finally(()=>{state.promise=null;});return state.promise;
  }
  state.promise=projectCADRunParser(bytes,false,km?{layers:km.layers,rects:km.rects,scale:km.scale}:null).then(model=>{state.model=model;state.status='pending';return state;}).catch(error=>{state.status='error';state.error=error.message||gmT("import.dxf.failed");return state;}).finally(()=>{state.promise=null;});return state.promise;
@@ -5621,7 +5679,18 @@ async function vkParseModel(file,bytes,state,rect,scale,module,epoch){
   return state;
  }catch(error){state.status='error';state.error=error.message||gmT("import.dxf.failed");return state;}
 }
-function projectCADRefresh(file){const state=PROJECT_CAD_DATA.get(file);if(!state||!state.model)return;const cfg=projectCADConfig(file.cfg);if(cfg){cfg.type=state.model.nonzeroZ?'3d':'2d';file.cfg=cfg;}if(!cfg){state.geometry=null;state.status='pending';return;}try{let g=projectReferenceGeometry(state.model.vfk?state.model:GeoMATDXF.convert(state.model,cfg),cfg);if(state.km)g=pavKmClip(g,state.kmRect);state.geometry=g;state.status='ready';state.error='';}catch(error){state.geometry=null;state.status='pending';state.error=error.message;}}
+function projectCADRefresh(file){
+ const state=PROJECT_CAD_DATA.get(file);if(!state||!state.model)return;
+ const cfg=projectCADConfig(file.cfg);
+ if(!cfg){state.geometry=null;state.status='pending';return;}
+ cfg.type=state.model.nonzeroZ?'3d':'2d';file.cfg=cfg;
+ try{
+  const {model}=state;
+  let geometry=model.vfk&&!model.entities.length?null:projectReferenceGeometry(model.vfk?model:GeoMATDXF.convert(model,cfg),cfg);
+  if(geometry&&state.km)geometry=pavKmClip(geometry,state.kmRect);
+  state.geometry=geometry;state.status=geometry?'ready':'outside';state.error='';
+ }catch(error){state.geometry=null;state.status='pending';state.error=error.message;}
+}
 function projectCADGeometries(module){return PROJECT_CAD[module].map(file=>({file,geometry:(PROJECT_CAD_DATA.get(file)||{}).geometry})).filter(v=>v.geometry);}
 function projectCADDefaultConfig(model,file){const old=projectCADConfig(file.cfg);return {confirmed:true,unit:old&&['m','mm','ft'].includes(old.unit)?old.unit:'m',mapping:old&&['neg_yx','pos_xy'].includes(old.mapping)?old.mapping:'neg_yx',type:model.nonzeroZ?'3d':'2d',...(old?.zOffset?{zOffset:old.zOffset}:{})};}
 function projectCADReport(model){const out=[];for(const [kind,title] of [['unsupported',gmPreviewText("Nepodporováno")],['invalid',gmPreviewText("Neplatný prvek")],['warnings',gmPreviewText("Upozornění")]])for(const [name,count] of Object.entries(model.report[kind]))out.push({kind:title,name:gmDXFMessage(name),count});if(model.report.paper)out.push({kind:gmPreviewText("Vynecháno"),name:gmPreviewText("Výkresové rozvržení (paper space); načítá se pouze model"),count:model.report.paper});return out;}
@@ -5736,7 +5805,7 @@ async function projectCADPrepare(module,file,isCurrent){
  CAD_FILE_MODULE.set(file,module);
  const progress={file};PROJECT_CAD_PROGRESS[module]=progress;projectRender(module);
  try{const state=await projectCADModel(file);if(isCurrent&&!isCurrent())return null;if(state.status==='error')throw Error(state.error);
-  if(vkFile(file.n)){file.cfg={confirmed:true,unit:'m',mapping:'neg_yx',type:'2d'};projectCADRefresh(file);if(state.status!=='ready')throw Error(state.error||gmPreviewText("Soubor VFK nelze načíst."));return file;}   /* 1.769: VFK má pevné metry, S-JTSK a 2D */
+  if(vkFile(file.n)){file.cfg={confirmed:true,unit:'m',mapping:'neg_yx',type:'2d'};projectCADRefresh(file);if(state.status!=='ready'&&state.status!=='outside')throw Error(state.error||gmPreviewText("Soubor VFK nelze načíst."));return file;}   /* 1.769: VFK má pevné metry, S-JTSK a 2D */
   const cfg=await projectCADRequestDialog(module,file,state.model,isCurrent);if(!cfg||isCurrent&&!isCurrent())return null;file.cfg=cfg;projectCADRefresh(file);if(state.status!=='ready')throw Error(state.error||gmPreviewText("Nastavení DXF není platné."));return file;}
  finally{if(PROJECT_CAD_PROGRESS[module]===progress)PROJECT_CAD_PROGRESS[module]=null;projectRender(module);}
 }
@@ -5770,16 +5839,30 @@ function projectMax(module){return PROJECT_FILE_SPEC[projectFileProjectId(module
 function projectPointFiles(module){return module==='zss'?refFiles:module==='zsssk'?ZKP.files:module==='zap'?ZAPP.files:module==='pav'?[]:RVP.files;}
 function projectCadHint(module){
  const files=PROJECT_CAD[module],progress=PROJECT_CAD_PROGRESS[module];if(progress)return progress.file&&vkFile(progress.file.n)?gmPreviewText("VFK: ⟦0⟧ · zpracovávám ⟦1⟧ %",[1,progress.pct||0]):gmT("import.dxf.loading")+progress.file.n+'…';if(!files.length)return '';
- let ready=0,pending=0,errors=0,two=0,three=0,name='DXF';for(const f of files){const state=PROJECT_CAD_DATA.get(f);if(vkFile(f.n))name='VFK';if(state&&state.status==='ready'){ready++;if(state.geometry.type==='2d')two++;else three++;}else if(state&&state.status==='error')errors++;else pending++;}
+ let ready=0,pending=0,errors=0,outside=0,two=0,three=0,name='DXF';
+ for(const f of files){
+  if(vkFile(f.n))name='VFK';
+  const state=PROJECT_CAD_DATA.get(f);
+  if(state?.status==='ready'){ready++;if(state.geometry.type==='2d')two++;else three++;}
+  else if(state?.status==='outside')outside++;
+  else if(state?.status==='error')errors++;
+  else pending++;
+ }
  const both=files.some(f=>vkFile(f.n))&&files.some(f=>!vkFile(f.n)),label=both?gmPreviewText("Podklady DXF a VFK"):name;
- return label+': '+files.length+' '+souboru(files.length)+(ready?gmPreviewText(" · připraveno ")+ready+' ('+two+'× 2D, '+three+'× 3D)':'')+(pending?' · '+pending+gmPreviewText(" čeká na zpracování nebo potvrzení importu"):'')+(errors?' · '+errors+gmPreviewText(" nelze zpracovat"):'')+gmPreviewText(module==="pav"?" · podklad pro připravovaný plán.":" · podklad pro plán i exporty.");
+ const readyVfk=files.filter(f=>vkFile(f)).map(f=>PROJECT_CAD_DATA.get(f)?.model?.vfkInfo).filter(Boolean);
+ const shapeWarnings=readyVfk.reduce((sum,v)=>sum+(v.counts.invalidCurves||0)+(v.counts.unsupportedCurves||0),0);
+ const warnings=(readyVfk.some(v=>v.legacy)?' · '+gmPreviewText("Kvůli přesným obloukům načtěte původní VFK znovu."):'')+
+  (shapeWarnings?' · '+gmPreviewText("Vynechané neplatné nebo nepodporované křivky VFK: ⟦0⟧.",[shapeWarnings]):'');
+ return label+': '+files.length+' '+souboru(files.length)+(ready?gmPreviewText(" · připraveno ")+ready+' ('+two+'× 2D, '+three+'× 3D)':'')+(pending?' · '+pending+gmPreviewText(" čeká na zpracování nebo potvrzení importu"):'')+(errors?' · '+errors+gmPreviewText(" nelze zpracovat"):'')+
+  (outside?' · '+gmPreviewText("Mimo rozsah měření: ⟦0⟧",[outside]):'')+
+  (outside===files.length?'':gmPreviewText(module==="pav"?" · podklad pro připravovaný plán.":" · podklad pro plán i exporty."))+warnings;
 }
 function projectEmptyHint(module){return gmPreviewText("Načtěte STX, TXT, CSV nebo DXF; lze kombinovat, celkem nejvýš ")+projectMax(module)+gmPreviewText(" souborů projektu. Body: název, Y, X, [Z], [kód].");}
 function projectRender(module){
  if(!PROJECT_CAD)return;if(module==='tr'){if(typeof trCadRender==='function')trCadRender();return;}const cad=PROJECT_CAD[module],zss=module==='zss',sk=module==='zsssk',zp=module==='zap',pointFiles=projectPointFiles(module),has=pointFiles.length>0||cad.length>0;
  const P=module==='pav'?{chips:'pavpcadchips',note:'pavpcadstatus',btn:'pavpb',clr:'pavpclr'}:zp?{chips:'zappcadchips',note:'zappcadstatus',btn:'zappb',clr:'zappclr',st:'zappst'}:sk?{chips:'zsskpcadchips',note:'zsskpcadstatus',btn:'zsskpb',clr:'zsskpclr',st:'zsskpst'}:zss?{chips:'zssrcadchips',note:'zssrcadstatus',btn:'zssbr',clr:'zssrclr',st:'zssrefst'}:{chips:'rvpcadchips',note:'rvpcadstatus',btn:'rvpb',clr:'rvpclr',st:'rvpdst'};   // 1.519: prvky sekce Projekt podle modulu
  const chips=$(P.chips),note=$(P.note);if(!chips||!note)return;
- chips.innerHTML=cad.map((f,i)=>{const state=PROJECT_CAD_DATA.get(f),vk=vkFile(f.n),km=module==='pav'&&pavKnFile(f),vkInfo=vk&&state&&state.model?state.model.vfkInfo:null,status=state&&state.status==='ready'?(vk?'VFK'+(state.km?' · '+gmPreviewText("katastrální mapa"):''):state.geometry.type.toUpperCase()+(km?' · '+gmPreviewText("katastrální mapa"):'')):state&&state.status==='error'?gmPreviewText("chyba"):state&&state.status==='parsing'?gmPreviewText("zpracovávám"):gmPreviewText("potvrdit import"),ku=vkInfo&&vkInfo.ku?gmPreviewText(" · k. ú. ⟦0⟧",[vkInfo.ku+(vkInfo.kuName?' '+vkInfo.kuName:'')]):'';return '<span class="fp" title="'+esc(f.n)+' – '+esc(state?.error?gmDXFMessage(state.error):status+ku)+'"><button type="button" class="cad-file" data-cad-edit="'+i+gmPreviewText("\" aria-label=\"Nastavení DXF ")+esc(f.n)+gmPreviewText("\" title=\"Podrobnosti a nastavení importu\">")+esc(f.n)+'</button><small>'+esc(status)+'</small><button type="button" data-cad-i="'+i+gmPreviewText("\" aria-label=\"Odebrat DXF ")+esc(f.n)+gmPreviewText("\" title=\"Odebrat tento výkres DXF\">×</button></span>");}).join('');chips.hidden=!cad.length;
+ chips.innerHTML=cad.map((f,i)=>{const state=PROJECT_CAD_DATA.get(f),vk=vkFile(f.n),km=module==='pav'&&pavKnFile(f),vkInfo=vk&&state&&state.model?state.model.vfkInfo:null,status=state&&state.status==='ready'?(vk?'VFK'+(state.km?' · '+gmPreviewText("katastrální mapa"):''):state.geometry.type.toUpperCase()+(km?' · '+gmPreviewText("katastrální mapa"):'')):state?.status==='outside'?gmPreviewText("Mimo rozsah měření"):state?.status==='error'?gmPreviewText("chyba"):state&&state.status==='parsing'?gmPreviewText("zpracovávám"):gmPreviewText("potvrdit import"),ku=vkInfo&&vkInfo.ku?gmPreviewText(" · k. ú. ⟦0⟧",[vkInfo.ku+(vkInfo.kuName?' '+vkInfo.kuName:'')]):'';return '<span class="fp" title="'+esc(f.n)+' – '+esc(state?.error?gmDXFMessage(state.error):status+ku)+'"><button type="button" class="cad-file" data-cad-edit="'+i+gmPreviewText("\" aria-label=\"Nastavení DXF ")+esc(f.n)+gmPreviewText("\" title=\"Podrobnosti a nastavení importu\">")+esc(f.n)+'</button><small>'+esc(status)+'</small><button type="button" data-cad-i="'+i+gmPreviewText("\" aria-label=\"Odebrat DXF ")+esc(f.n)+gmPreviewText("\" title=\"Odebrat tento výkres DXF\">×</button></span>");}).join('');chips.hidden=!cad.length;
  note.textContent=projectCadHint(module);note.hidden=!cad.length&&!PROJECT_CAD_PROGRESS[module];note.style.color='';
  projectCADPlanSync(module);
  coordCheckRefresh(module);if(sk)zskResultsRender();if(zp)zapDxfNote();   // 1.520: přepočet výsledků ZSS SK po změně DXF
@@ -5995,7 +6078,7 @@ window.addEventListener('beforeunload',event=>{if(PROJECT_FILE_PENDING&&!globalT
 
 function projectSaveCAD(module){if(module==='tr')return terrainSave('p');if(module==='pav')return projectSaveFiles('ap',PROJECT_CAD.pav);return projectSaveText(module,true,projectPointFiles(module));}
 function projectCADRecord(value){
- const vk=vkFile(value.n), limit=vk?134217728:67108864;   /* 1.769: VFK – 128 MB, ukládá se jen kompaktní geometrie */
+ const vk=vkFile(value), limit=vk?VFK_MAX_BYTES:67108864;   /* 1.769: VFK – 128 MB, ukládá se jen kompaktní geometrie */
  if(!value||typeof value.n!=='string'||!(/\.dxf$/i.test(value.n)||vk)||!Number.isSafeInteger(value.size)||value.size<=0||value.size>limit)return null;
  let bytes=projectFileBuffer(value.bytes);
  if(!bytes&&typeof value.b64==='string'){
@@ -6031,7 +6114,7 @@ async function projectLoad(module,list){
   else accepted.push(file);
  }
  for(const f of accepted){if(epoch!==PROJECT_LOAD_EPOCH[module])break;try{
-  if(vkFile(f.name)&&f.size>134217728)throw Error(gmPreviewText("Soubor VFK je větší než 128 MB, zmenšete výřez území."));
+  if(vkFile(f.name)&&f.size>VFK_MAX_BYTES)throw Error(gmPreviewText("Soubor VFK je větší než 128 MB, zmenšete výřez území."));
   if(/\.dxf$/i.test(f.name)&&f.size>67108864)throw Error(gmT("import.dxf.limit"));
   const buffer=await readFileBuffer(f);if(epoch!==PROJECT_LOAD_EPOCH[module])break;
   if(/\.dxf$/i.test(f.name)||vkFile(f.name)){if(!buffer.byteLength){report.issues.push({name:f.name,reason:gmPreviewText("Prázdný soubor.")});continue;}const ready=await projectCADPrepare(module,{n:f.name,bytes:buffer,size:buffer.byteLength},()=>epoch===PROJECT_LOAD_EPOCH[module]);if(ready)records.push(ready);}
@@ -10667,7 +10750,40 @@ function pavKmClip(g,r){   // geometrie podkladu [Y, X, Z] → všechny vrstvy o
     const at=t=>a.map((v,i)=>v+(b[i]-v)*t); return [t0>0?at(t0):a,t1<1?at(t1):b]; };
   const base=e=>{ const q={kind:"line",layer:e.layer,visible:e.visible,source:e.source,handle:e.handle,linetype:e.linetype,color:e.color,lineScale:e.lineScale,trueColor:e.trueColor}; if(e.thickness) q.thickness=e.thickness; return q; };
   const lines=(e,P)=>{ for(let i=0;i+1<P.length;i++){ const sg=seg(P[i],P[i+1]); if(sg) out.push({...base(e),points:sg}); } };
+  const clipVfkCurve=e=>{
+    if(!r){out.push(e);return;}
+    const tau=2*Math.PI,cuts=[0,e.sweep],eps=1e-10;
+    for(const [axis,limits] of [[0,[r.y0,r.y1]],[1,[r.x0,r.x1]]]){
+      const radius=Math.hypot(e.u[axis],e.v[axis]), phase=Math.atan2(e.v[axis],e.u[axis]);
+      for(const limit of limits){
+        const relative=(limit-e.c[axis])/radius;
+        if(Math.abs(relative)>1)continue;
+        const alpha=Math.acos(relative);
+        for(const t of [phase-alpha,phase+alpha]){
+          const offset=((t-e.start)%tau+tau)%tau;
+          if(offset>eps&&offset<e.sweep-eps)cuts.push(offset);
+        }
+      }
+    }
+    cuts.sort((a,b)=>a-b);
+    const intervals=[];
+    for(let i=0;i+1<cuts.length;i++){
+      const a=cuts[i],b=cuts[i+1];
+      if(b-a<=eps||!inside(GeoMATDXF.curveAt(e,e.start+(a+b)/2)))continue;
+      const prev=intervals.at(-1);
+      if(prev&&a-prev[1]<=eps)prev[1]=b;else intervals.push([a,b]);
+    }
+    if(e.closed&&intervals.length>1&&intervals[0][0]===0&&intervals.at(-1)[1]===e.sweep){
+      const first=intervals.shift();
+      intervals.at(-1)[1]+=first[1];
+    }
+    for(const [a,b] of intervals){
+      const sweep=b-a;
+      out.push(a===0&&b===e.sweep?e:{...e,start:e.start+a,sweep,closed:false});
+    }
+  };
   for(const e of g.entities){
+    if(g.vfk&&e.kind==="curve"){clipVfkCurve(e);continue;}
     if(e.kind==="line"){ if(e.points.every(inside)) out.push(e); else lines(e,e.points); continue; }
     if(e.kind==="point"||e.kind==="text"){ if(inside(e.p)) out.push(e); continue; }
     if(e.kind==="curve"||e.kind==="spline"){
@@ -10678,8 +10794,11 @@ function pavKmClip(g,r){   // geometrie podkladu [Y, X, Z] → všechny vrstvy o
     if(e.kind==="face"){ if(e.points.every(inside)) out.push(e); else lines(e,[...e.points,e.points[0]]); continue; }
     out.push(e);
   }
-  const bounds=out.length?GeoMATDXF.bounds(out):null;
-  if(!bounds) throw Error("Katastrální mapa nemá v okolí měření (obdélník bodů zvětšený o 95 m) žádné prvky.");
+  if(!out.length){
+    if(g.vfk)return null;
+    throw Error("Katastrální mapa nemá v okolí měření (obdélník bodů zvětšený o 95 m) žádné prvky.");
+  }
+  const bounds=GeoMATDXF.bounds(out);
   return {...g,entities:out,bounds,visibleBounds:GeoMATDXF.bounds(out,true)};
 }
 let PAV_KM_TIMER=0;
@@ -12475,8 +12594,8 @@ function zskEvaluate(pts,cad){
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const v of vg.get(K(i+a,j+b))||[]){ const d=Math.hypot(y-v.p[0],x-v.p[1]); if(d<=reach&&d<bd){ bd=d; best=v; } }
     if(best){ (groups.get(best)||groups.set(best,[]).get(best)).push(r); r.cand=best; r.vd=bd; } });
   for(const [v,list] of groups){
+    const eligible=list.filter(r=>!ZSK_OFF.has(r.key));
     if(v.type==="corner"){
-      const eligible=list.filter(r=>!ZSK_OFF.has(r.key));
       const closest=(eligible.length?eligible:list).reduce((a,r)=>r.vd<a.vd?r:a);
       for(const r of ZSK_EVAL.group?list:[closest]){
         r.type=v.type; r.v=v; r.dist=r.vd;
@@ -12489,7 +12608,7 @@ function zskEvaluate(pts,cad){
     }
     for(let i=0;i<2;i++){
       const e=v.e[i]; let pick=null,pv=Infinity;
-      for(const r of list){const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];if(Math.abs(c)<pv){pv=Math.abs(c);pick={r,c};}}
+      for(const r of eligible){const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];if(Math.abs(c)<pv){pv=Math.abs(c);pick={r,c};}}
       if(pick){const {r,c}=pick;r.type=v.type;r.v=v;r.dist=r.vd;r.c[i]={mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};}
     }
   }
@@ -23187,8 +23306,15 @@ function gmProjectClone(value){return value==null?value:JSON.parse(JSON.stringif
 function gmProjectFail(name){throw Error(gmPreviewText("Soubor ⟦0⟧ nelze uložit do zakázky.",[name||'?']));}
 // ZSS pilot a Rovinnost: text (STX/TXT/CSV) je v aplikaci už dekódovaný, otisk se počítá z textu v UTF-8; DXF z původních bajtů
 async function gmProjectRef(file){
- if(file&&/\.dxf$/i.test(file.n||'')){const r=projectCADRecord(file),cfg=r&&projectCADConfig(file.cfg);if(!r||!cfg)gmProjectFail(file.n);
-  const ref={n:r.n,size:r.size},h=await gmProjectHash(r.bytes);if(h)ref.sha256=h;ref.cfg=cfg;return ref;}
+ if(file&&(/\.dxf$/i.test(file.n||'')||vkFile(file))){
+  const r=projectCADRecord(file),cfg=r&&projectCADConfig(file.cfg);if(!r||!cfg)gmProjectFail(file.n);
+  const ref={n:r.n,cfg};
+  // A legacy compact map cannot be compared to the new encoding of the original.
+  if(vkFile(file)&&GeoMATVFK.isCompact(r.bytes)&&GeoMATVFK.info(r.bytes).v<2)return ref;
+  ref.size=r.size;
+  const h=await gmProjectHash(r.bytes);if(h)ref.sha256=h;
+  return ref;
+ }
  if(!file||typeof file.n!=='string'||typeof file.t!=='string')gmProjectFail(file?.n);
  const ref={n:file.n},h=await gmProjectHash(file.t);if(h)ref.sha256=h;if(Number.isFinite(file.lastModified))ref.lastModified=file.lastModified;return ref;
 }
@@ -23306,17 +23432,17 @@ function gmJobBase(n){return String(n||'').split(/[\\/]/).pop();}
 // Seznam souborů zakázky ve stejném pořadí, v jakém je modul drží
 function gmJobEntries(project){
  const m=project.module,f=project.files,out=[],add=(slot,label,list,kind)=>{if(list===undefined)return;if(!Array.isArray(list))gmJobFail();
-  for(const ref of list){if(!ref||typeof ref.n!=='string'||!gmJobBase(ref.n))gmJobFail();out.push({slot,label,ref,kind:kind||(/\.dxf$/i.test(ref.n)?'dxf':'text'),n:gmJobBase(ref.n),file:null,status:'missing',data:null});}};
+  for(const ref of list){if(!ref||typeof ref.n!=='string'||!gmJobBase(ref.n))gmJobFail();out.push({slot,label,ref,kind:kind||(m==='pav'&&slot==='ap'&&vkFile(ref.n)?'vfk':/\.dxf$/i.test(ref.n)?'dxf':'text'),n:gmJobBase(ref.n),file:null,status:'missing',data:null});}};
  if(!f||typeof f!=='object')gmJobFail();
  if(m==='home'){}   // 1.460: zakázka Geodetického protokolu nemá soubory
  else if(m==='zss'){add('zm',"Zaměřený skutečný stav",f.zm);add('zp',"Projekt",f.zp);}
  else if(m==='rov'){add('rm',"Zaměřené body",f.rm);add('rp',"Projekt (PD)",f.rp);}
  else if(m==='zsssk'){add('km',"Zaměřený skutečný stav",f.km);add('kp',"Projekt",f.kp);}   // 1.540
- else if(m==='pav'){add('am',"Zaměřené body",f.am);add('ap',"Podklad DXF",f.ap);}   // 1.623
+ else if(m==='pav'){add('am',"Zaměřené body",f.am);add('ap',"Podklad DXF / VFK",f.ap);}   // 1.623
  else if(m==='zap'){add('wm',"Zaměřený skutečný stav",f.wm);add('wp',"Projekt",f.wp);}
  else{const tm=f.m||{},tp=f.p||{};add('m.files',"Zaměřený terén",tm.files,'bytes');add('m.break',"Zaměřený terén – DXF hran",tm.break,'bytes');
   add('p.files',"Projektovaný terén / původní zaměření",tp.files,'bytes');add('p.break',"Projektovaný terén – DXF hran",tp.break,'bytes');add('p.cad',"Podklad DXF",tp.cad,'dxf');}
- for(const e of out)if(e.kind==='dxf'&&!projectCADConfig(e.ref.cfg))gmJobFail();
+ for(const e of out)if((e.kind==='dxf'||e.kind==='vfk')&&!projectCADConfig(e.ref.cfg))gmJobFail();
  return out;
 }
 function gmJobParse(text){
@@ -23357,15 +23483,23 @@ async function gmJobValidateZssSource(e,data,module){
 // Přečte soubor stejně jako modul a porovná ho s odkazem v zakázce.
 function gmJobCheck(e,file,job){
  if(GM_JOB!==job||GM_JOB_APPLYING)return;
- const module=job.project.module,validate=module==='zsssk'||module==='zap';
+ const module=job.project.module,vfk=e.kind==='vfk',validate=module==='zsssk'||module==='zap';
  const token=Symbol(),current=()=>GM_JOB===job&&e.check===token;
  e.check=token;e.file=file;e.status='checking';e.data=null;e.reason=null;gmJobRender();
  const read=async()=>{
   if(!current())return;
-  try{const buf=await readFileBuffer(file);if(!current())return;
+  try{
+   if(vfk&&file.size>VFK_MAX_BYTES)throw Error(gmPreviewText("Soubor VFK je větší než 128 MB, zmenšete výřez území."));
+   const buf=await readFileBuffer(file);if(!current())return;
    let data,hash,size=buf.byteLength;
    if(e.kind==='text'){const t=decode(buf);data={n:e.n,t};if(Number.isFinite(file.lastModified))data.lastModified=file.lastModified;hash=await gmProjectHash(t);}
-   else{data={bytes:buf,size};hash=await gmProjectHash(buf);}
+   else if(vfk){
+    // Hash the compact geometry in both save and restore. The supplied VFK remains the original.
+    const {compact}=await GeoMATVFK.parse(new Uint8Array(buf),{cancelled:()=>!current()});
+    if(!current())return;
+    size=compact.byteLength;data={bytes:compact,size,cfg:{confirmed:true,unit:'m',mapping:'neg_yx',type:'2d'}};
+    hash=await gmProjectHash(compact);
+   }else{data={bytes:buf,size};hash=await gmProjectHash(buf);}
    if(!current())return;
    if(validate){
     const reason=await gmJobValidateZssSource(e,data,module);
@@ -23374,11 +23508,16 @@ function gmJobCheck(e,file,job){
    }
    const changed=e.ref.sha256&&hash?hash!==e.ref.sha256:Number.isSafeInteger(e.ref.size)&&e.kind!=='text'&&size!==e.ref.size;
    e.data=data;e.status=changed?'changed':'ok';
-  }catch(err){if(!current())return;gmDiagnostic('project.load.read',err);e.status='error';}
+  }catch(err){
+   if(!current())return;
+   gmDiagnostic('project.load.read',err);
+   if(vfk){e.status='invalid';e.reason=()=>gmDXFMessage(err.message);}
+   else e.status='error';
+  }
   gmJobRender();
  };
- if(!validate)return read();
- // Velké DXF ověřujeme postupně, aby se nekopírovaly do několika workerů najednou.
+ if(!validate&&!vfk)return read();
+ // Velké DXF/VFK ověřujeme postupně, aby se současně nedrželo více rozpracovaných podkladů.
  return job.sourceCheck=(job.sourceCheck||Promise.resolve()).then(read,read);
 }
 // Přiřadí soubory k položkám zakázky: nejdřív přesná shoda názvu, pak bez ohledu na velikost písmen, pokud je jednoznačná
@@ -23471,7 +23610,7 @@ function gmJobPrepare(job){
  if(m==='home')return {files:{}};
  if(m!=='terrain'){const out={};
   for(const id of projectFileModuleIds(m)){const list=by(id);if(list.length>PROJECT_FILE_SPEC[id].max)throw Error(gmPreviewText("Zakázka obsahuje příliš mnoho souborů."));
-   out[id]=list.map(e=>e.kind==='dxf'?{n:e.n,size:e.data.size,bytes:e.data.bytes,cfg:e.data.cfg??projectCADConfig(e.ref.cfg)}:e.data);}
+   out[id]=list.map(e=>e.kind==='dxf'||e.kind==='vfk'?{n:e.n,size:e.data.size,bytes:e.data.bytes,cfg:e.data.cfg??projectCADConfig(e.ref.cfg)}:e.data);}
   return {files:out};}
  const out={};let total=0;
  for(const key of ['m','p']){const files=by(key+'.files'),breaks=by(key+'.break'),cad=key==='p'?by('p.cad'):[];
@@ -23700,7 +23839,7 @@ function gmJobDrop(dt){
 async function gmJobChoose(){
  if(typeof window.showOpenFilePicker==='function'){
   let hs=null;
-  try{hs=await window.showOpenFilePicker({id:'geomat-project',multiple:true,types:[{description:gmPreviewText("Zakázka GeoMAT"),accept:{'application/json':['.geomat']}},{description:gmPreviewText("Zakázka a zdrojové soubory"),accept:{'application/octet-stream':['.geomat','.stx','.txt','.csv','.dxf','.xml','.landxml']}}]});}
+  try{hs=await window.showOpenFilePicker({id:'geomat-project',multiple:true,types:[{description:gmPreviewText("Zakázka GeoMAT"),accept:{'application/json':['.geomat']}},{description:gmPreviewText("Zakázka a zdrojové soubory"),accept:{'application/octet-stream':['.geomat','.stx','.txt','.csv','.dxf','.vfk','.xml','.landxml']}}]});}
   catch(e){if(e?.name==='AbortError')return;gmDiagnostic('project.picker.open',e);hs=null;}
   if(hs){try{const files=[];for(const h of hs)files.push(await h.getFile());gmJobPick(files,hs.find(h=>/\.geomat$/i.test(h.name))||null);}
    catch(e){gmDiagnostic('project.load',e);toast(gmPreviewText("Soubor není platný projekt GeoMAT."));}return;}
@@ -23750,7 +23889,8 @@ gmJobResume();
 <div id="gmAuthAccount" role="dialog" aria-modal="true" aria-labelledby="gmAuthAccountTitle" aria-describedby="gmAuthAccountRole" hidden><div class="gm-auth-card"><button type="button" id="gmAuthAccountClose" aria-label="Zavřít okno účtu" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><img class="gm-auth-logo" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="" title="GeoMat" width="96" height="96"><h2 id="gmAuthAccountTitle" class="gm-auth-title"><span style="color:#2f855a">Geo</span><span style="color:#000">MAT</span></h2><div class="gm-auth-role"><span id="gmAuthAccountCrown" class="gm-auth-crown" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M4 16 2.5 7.5 8 11 12 4 16 11 21.5 7.5 20 16Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2.5" cy="7.5" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="21.5" cy="7.5" r="1.6"/><rect x="4" y="18" width="16" height="3" rx=".8"/></svg></span><span id="gmAuthAccountUserIcon" class="gm-auth-crown gm-auth-user-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="7.5" y="2" width="9" height="12" rx="1.5"/><circle cx="12" cy="7" r="2.2"/><path d="M10.5 11h3M9 14v2h6v-2M8 16h8M12 16 3 26M12 16v10M12 16l9 10M7 21h10"/></svg></span><span id="gmAuthAccountTesterIcon" class="gm-auth-crown gm-auth-user-icon gm-auth-tester-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8.5" width="19" height="7" rx="1"/><path d="M5.5 8.5v2M8.5 8.5v3.5M11.5 8.5v2M14.5 8.5v3.5M17.5 8.5v2"/></g></svg></span><p id="gmAuthAccountRole"></p></div><button type="button" id="gmAuthLogout" title="Načtená data a nastavení zůstanou zachována.">Odhlásit</button><div class="gm-auth-footer"><button type="button" id="gmSettingsOpen" class="gm-settings-btn" aria-label="Nastavení" title="Nastavení" aria-haspopup="dialog" aria-controls="gmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="gm-auth-meta"><span>v<span id="gmAuthAccountVersion"></span></span><span>Jan Bartůněk</span></span></div></div><div id="gmSettings" role="dialog" aria-modal="true" aria-labelledby="gmSettingsTitle" hidden><div class="gm-auth-card gm-settings-card"><button type="button" id="gmSettingsClose" aria-label="Zavřít okno nastavení" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2 id="gmSettingsTitle" class="gm-settings-title">Nastavení</h2><div class="gm-settings-row"><span id="gmSettingsLangLabel">Jazyk rozhraní</span><div class="gm-language" role="group" aria-labelledby="gmSettingsLangLabel" title="Změnit jazyk (J)"><button type="button" id="gmLangCS" lang="cs" data-gm-language="cs" aria-label="Čeština" aria-pressed="true">CS</button><button type="button" id="gmLangEN" lang="en" data-gm-language="en" aria-label="English" aria-pressed="false">EN</button></div></div><div class="gm-settings-row"><span id="gmSettingsPinLabel">Hlavní lišta</span><div class="gm-language" role="group" aria-labelledby="gmSettingsPinLabel" title="Ukotvená hlavní lišta zůstává při posouvání stránky nahoře."><button type="button" id="gmPinOff" data-gm-pin="0" aria-pressed="false">Posouvat</button><button type="button" id="gmPinOn" data-gm-pin="1" aria-pressed="true">Ukotvit</button></div></div><div class="gm-settings-row"><span id="gmSettingsThemeLabel">Režim zobrazení</span><div class="gm-language" role="group" aria-labelledby="gmSettingsThemeLabel" title="Noční režim ztmaví barvy aplikace. Volba se zapamatuje v prohlížeči."><button type="button" id="gmThemeLight" data-gm-theme="light" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Denní</span></button><button type="button" id="gmThemeDark" data-gm-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Noční</span></button></div></div><div class="gm-settings-row"><span id="gmSettingsReportLabel">Verze protokolu</span><div class="gm-language" role="group" aria-labelledby="gmSettingsReportLabel" title="Vzhled Protokolu PDF podle šablony Geodetický protokol GK (Excel): Světlá má nadpis PROTOKOL a podnadpis na bílém podkladu, Tmavá má nadpis PROTOKOL v barvě loga s bílým textem a podnadpis modrý jako názvy bloků. Volba se zapamatuje v prohlížeči."><button type="button" id="gmReportLight" data-gm-report="svetla" aria-pressed="false">Světlá</button><button type="button" id="gmReportDark" data-gm-report="tmava" aria-pressed="true">Tmavá</button></div></div>
 <div class="gm-storage" id="gmStorage">
 <div class="gm-storage-head"><span>Úložiště v prohlížeči</span><button type="button" id="gmStorageRefresh" class="gm-storage-refresh" aria-label="Přepočítat" title="Přepočítá využití úložiště. Hodnoty se zjišťují při otevření okna."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
-<div class="gm-storage-item" id="gmStoreIdb"><div class="gm-storage-line"><span>IndexedDB</span><b id="gmStoreIdbVal">—</b></div><div class="gm-storage-bar" id="gmStoreIdbBarBox" role="img"><span id="gmStoreIdbBar"></span></div><div class="gm-storage-sub" id="gmStoreIdbSub" hidden></div></div>
+<div class="gm-storage-item" id="gmStoreTotal"><div class="gm-storage-line"><span title="Odhad využití a kvóty pro tento web, který poskytuje prohlížeč.">Celkové využití</span><b id="gmStoreTotalVal">—</b></div><div class="gm-storage-bar" id="gmStoreTotalBarBox" role="img" hidden><span id="gmStoreTotalBar"></span></div></div>
+<div class="gm-storage-sub" id="gmStoreIdbSub" hidden></div>
 <div class="gm-storage-item" id="gmStoreLs"><div class="gm-storage-line"><span>localStorage</span><b id="gmStoreLsVal">—</b></div><div class="gm-storage-bar" id="gmStoreLsBarBox" role="img"><span id="gmStoreLsBar"></span></div></div>
 <div class="gm-storage-item" id="gmStoreSs"><div class="gm-storage-line"><span>sessionStorage</span><b id="gmStoreSsVal">—</b></div><div class="gm-storage-bar" id="gmStoreSsBarBox" role="img"><span id="gmStoreSsBar"></span></div></div>
 <div class="gm-storage-note" id="gmStorageNote" role="status" hidden></div>
@@ -27901,6 +28041,14 @@ gmJobResume();
 "Hlavní lišta": "Main bar",
 "Verze protokolu": "Report version",
 "Vzhled Protokolu PDF podle šablony Geodetický protokol GK (Excel): Světlá má nadpis PROTOKOL a podnadpis na bílém podkladu, Tmavá má nadpis PROTOKOL v barvě loga s bílým textem a podnadpis modrý jako názvy bloků. Volba se zapamatuje v prohlížeči.": "PDF report layout following the GK survey report template (Excel): Light has the REPORT heading and the subheading on a white background, Dark has the REPORT heading in the logo colour with white text and the subheading in blue like the block titles. The choice is remembered in the browser.",
+"Podklad DXF / VFK": "DXF / VFK underlay",
+"Mimo rozsah měření": "Outside the survey extent",
+"Mimo rozsah měření: ⟦0⟧": "Outside the survey extent: ⟦0⟧",
+"Nepodporovaný typ křivky VFK": "Unsupported VFK curve type",
+"Neplatný oblouk nebo kružnice VFK": "Invalid VFK arc or circle",
+"Soubor VFK obsahuje pouze neplatné nebo nepodporované křivky.": "The VFK file contains only invalid or unsupported curves.",
+"Kvůli přesným obloukům načtěte původní VFK znovu.": "Reload the original VFK file to recover exact arcs.",
+"Vynechané neplatné nebo nepodporované křivky VFK: ⟦0⟧.": "Invalid or unsupported VFK curves omitted: ⟦0⟧.",
 "Světlá": "Light",
 "Přepnout na světlý styl protokolu?": "Switch to the light report style?",
 "Světlý styl není oficiálním stylem protokolu.": "The light style is not the official report style.",
@@ -27916,9 +28064,13 @@ gmJobResume();
 "Přepočítá využití úložiště. Hodnoty se zjišťují při otevření okna.": "Recalculates storage usage. Values are measured when the window opens.",
 "⟦0⟧ z ⟦1⟧ (⟦2⟧ %)": "⟦0⟧ of ⟦1⟧ (⟦2⟧ %)",
 "⟦0⟧: ⟦1⟧ z ⟦2⟧ (⟦3⟧ %)": "⟦0⟧: ⟦1⟧ of ⟦2⟧ (⟦3⟧ %)",
-"soubory zakázek ⟦0⟧ · DMT ⟦1⟧ · složky ⟦2⟧": "job files ⟦0⟧ · DTM ⟦1⟧ · folders ⟦2⟧",
+"Data GeoMATu v IndexedDB: soubory zakázek ⟦0⟧ · DMT ⟦1⟧ · složky ⟦2⟧": "GeoMAT data in IndexedDB: job files ⟦0⟧ · DTM ⟦1⟧ · folders ⟦2⟧",
+"Celkové využití": "Total usage",
+"Odhad využití a kvóty pro tento web, který poskytuje prohlížeč.": "The browser’s usage and quota estimate for this site.",
+"Odhad není dostupný": "Estimate unavailable",
+"Úložiště tohoto webu je z ⟦0⟧ % plné. Nová data se už nemusí uložit.": "Storage for this site is ⟦0⟧ % full. New data may not be saved.",
 "Úložiště ⟦0⟧ je z ⟦1⟧ % plné. Nová data se už nemusí uložit.": "⟦0⟧ is ⟦1⟧ % full. New data may not be saved.",
-"Nastavení na konci ukazuje využití úložiště prohlížeče. IndexedDB obsahuje soubory zakázek a data DMT, localStorage nastavení modulů a údaje oken, sessionStorage dočasný stav relace. Každý druh má vlastní pruh a vlastní limit (IndexedDB proti kvótě prohlížeče, obě úložiště klíčů proti 5 MB); při naplnění se pruh zbarví oranžově a GeoMAT upozorní, že se nová data nemusí uložit. Hodnoty se zjišťují při otevření okna, tlačítko ↺ je přepočítá.": "At the end, Settings shows browser storage usage. IndexedDB holds job files and DTM data, localStorage module settings and window data, sessionStorage the temporary session state. Each kind has its own bar and its own limit (IndexedDB against the browser quota, both key stores against 5 MB); as it fills, the bar turns orange and GeoMAT warns that new data may not be saved. Values are measured when the window opens; the ↺ button recalculates them.",
+"Celkové využití a kvóta v Nastavení vycházejí z odhadu prohlížeče pro tento web. Pod tím je samostatný rozpis dat GeoMATu v IndexedDB (soubory zakázek, data DMT a složky). localStorage a sessionStorage zobrazují využití klíčů GeoMATu vůči orientačnímu limitu 5 MB. Při blížícím se naplnění GeoMAT zobrazí varování. Hodnoty se zjišťují při otevření okna, tlačítko ↺ je přepočítá.": "Total usage and quota in Settings come from the browser’s estimate for this site. A separate breakdown shows the GeoMAT data in IndexedDB (job files, DTM data and folders). localStorage and sessionStorage show the space taken by GeoMAT keys against an indicative 5 MB limit. GeoMAT displays a warning when storage is nearly full. Values are measured when the window opens. Use the ↺ button to recalculate.",
 "Denní": "Day",
 "Noční": "Night",
 "Noční režim ztmaví barvy aplikace. Volba se zapamatuje v prohlížeči.": "Night mode darkens the app colours. The choice is remembered in the browser.",
@@ -28784,7 +28936,7 @@ function gmPreviewText(message,params=[]){
  function pinSet(on){pinApply(on);try{localStorage.setItem(PIN_KEY,on?'1':'0');}catch{}}
  try{pinApply(localStorage.getItem(PIN_KEY)!=='0');}catch{pinApply(true);}
  function openSettings(){if(account.hidden||!settings.hidden)return;settings.hidden=false;$('gmSettingsClose').focus({preventScroll:true});gmStorageRefresh();}
- // 1.767: Nastavení – využití úložiště prohlížeče. IndexedDB se měří součtem uložených souborů a dat, localStorage a sessionStorage součtem klíčů GeoMATu (UTF-16).
+ // Odhad prohlížeče určuje celkovou kvótu. Databáze GeoMATu a jeho klíče Web Storage se měří samostatně.
  const GM_STORE_LS_LIMIT=5*1024*1024;
  let gmStoreRun=0;
  function gmStoreOwn(key){return /^(geomat[.-]|zsspilot[.-])/.test(key)||GM_STORAGE_KEYS.some(([a,b])=>key===a||key===b);}
@@ -28807,11 +28959,15 @@ function gmPreviewText(message,params=[]){
  });}
  function gmStoreNum(text){return gmLangEn()?String(text):gmDec(String(text));}   // 1.767: v angličtině desetinná tečka, v češtině čárka
  function gmStoreBytes(bytes){const units=['B','kB','MB','GB'];let value=bytes,unit=0;while(value>=1024&&unit<units.length-1){value/=1024;unit++;}const digits=unit===0?0:(value<10?1:0);return gmStoreNum(value.toFixed(digits))+' '+units[unit];}
- function gmStorePercent(used,limit){if(!(limit>0))return null;const percent=used/limit*100;return percent>=10?Math.round(percent):Math.round(percent*10)/10;}
+ function gmStorePercent(used,limit){if(used===null||!(limit>0))return null;const percent=used/limit*100;return percent>=10?Math.round(percent):Math.round(percent*10)/10;}
  function gmStoreRow(id,name,used,limit){
   const item=$(id),value=$(id+'Val'),bar=$(id+'Bar'),box=$(id+'BarBox'),percent=gmStorePercent(used,limit);
-  if(percent===null){gmSetText(value,'text',"⟦0⟧",[gmStoreBytes(used)]);box.hidden=true;item.dataset.level='';return;}
-  const text=percent<0.1?(gmLangEn()?'< 0.1':'< 0,1'):gmStoreNum(percent);
+  if(percent===null){
+   if(used===null)gmSetText(value,'text',"Odhad není dostupný");
+   else gmSetText(value,'text',"⟦0⟧",[gmStoreBytes(used)]);
+   box.hidden=true;item.dataset.level='';return;
+  }
+  const text=used>0&&percent<0.1?(gmLangEn()?'< 0.1':'< 0,1'):gmStoreNum(percent);
   gmSetText(value,'text',"⟦0⟧ z ⟦1⟧ (⟦2⟧ %)",[gmStoreBytes(used),gmStoreBytes(limit),text]);
   gmSetText(box,'aria-label',"⟦0⟧: ⟦1⟧ z ⟦2⟧ (⟦3⟧ %)",[name,gmStoreBytes(used),gmStoreBytes(limit),text]);
   box.hidden=false;bar.style.width=Math.min(100,used>0?Math.max(percent,1):0)+'%';
@@ -28820,19 +28976,33 @@ function gmPreviewText(message,params=[]){
  async function gmStorageRefresh(){
   const run=++gmStoreRun,button=$('gmStorageRefresh');button.setAttribute('aria-busy','true');
   try{
-   const [files,terrain,folders]=await Promise.all([gmStoreDb('geomat-files',['manifests','contents']),gmStoreDb('geomat-terrain',['groups']),gmStoreDb('geomat-folders',['dirs'])]);
+   const breakdown=Promise.all([
+    gmStoreDb('geomat-files',['manifests','contents']),
+    gmStoreDb('geomat-terrain',['groups']),
+    gmStoreDb('geomat-folders',['dirs'])
+   ]);
+   let estimate;
+   try{estimate=await globalThis.navigator?.storage?.estimate?.();}catch(error){}
    if(run!==gmStoreRun)return;
-   let quota=0;try{const estimate=await globalThis.navigator?.storage?.estimate?.();if(estimate&&Number.isFinite(estimate.quota)&&estimate.quota>0)quota=estimate.quota;}catch(error){}
-   if(run!==gmStoreRun)return;
-   const idb=files+terrain+folders,local=gmStoreWeb('localStorage'),session=gmStoreWeb('sessionStorage');
-   gmStoreRow('gmStoreIdb','IndexedDB',idb,quota);
+   const usage=Number.isFinite(estimate?.usage)&&estimate.usage>=0?estimate.usage:null;
+   const quota=Number.isFinite(estimate?.quota)&&estimate.quota>0?estimate.quota:0;
+   const local=gmStoreWeb('localStorage'),session=gmStoreWeb('sessionStorage');
+   gmStoreRow('gmStoreTotal',gmPreviewText("Celkové využití"),usage,quota);
    gmStoreRow('gmStoreLs','localStorage',local,GM_STORE_LS_LIMIT);
    gmStoreRow('gmStoreSs','sessionStorage',session,GM_STORE_LS_LIMIT);
-   const sub=$('gmStoreIdbSub');sub.hidden=!(idb>0);
-   if(idb>0)gmSetText(sub,'text',"soubory zakázek ⟦0⟧ · DMT ⟦1⟧ · složky ⟦2⟧",[gmStoreBytes(files),gmStoreBytes(terrain),gmStoreBytes(folders)]);
-   const rows=[['IndexedDB',idb,quota],['localStorage',local,GM_STORE_LS_LIMIT],['sessionStorage',session,GM_STORE_LS_LIMIT]].map(([name,used,limit])=>[name,gmStorePercent(used,limit)]).filter(([,percent])=>percent!==null&&percent>80).sort((a,b)=>b[1]-a[1]);
-   const note=$('gmStorageNote');note.hidden=!rows.length;
-   if(rows.length)gmSetText(note,'text',"Úložiště ⟦0⟧ je z ⟦1⟧ % plné. Nová data se už nemusí uložit.",[rows[0][0],gmStoreNum(rows[0][1])]);
+   const thresholds=[[null,usage,quota],['localStorage',local,GM_STORE_LS_LIMIT],['sessionStorage',session,GM_STORE_LS_LIMIT]];
+   const highest=thresholds.map(([name,used,limit])=>[name,gmStorePercent(used,limit)])
+    .filter(([,percent])=>percent!==null&&percent>80).sort((a,b)=>b[1]-a[1])[0];
+   const note=$('gmStorageNote');note.hidden=!highest;
+   if(highest){
+    const [name,percent]=highest;
+    if(name===null)gmSetText(note,'text',"Úložiště tohoto webu je z ⟦0⟧ % plné. Nová data se už nemusí uložit.",[gmStoreNum(percent)]);
+    else gmSetText(note,'text',"Úložiště ⟦0⟧ je z ⟦1⟧ % plné. Nová data se už nemusí uložit.",[name,gmStoreNum(percent)]);
+   }
+   const [files,terrain,folders]=await breakdown;
+   if(run!==gmStoreRun)return;
+   const sub=$('gmStoreIdbSub');sub.hidden=!(files+terrain+folders>0);
+   if(!sub.hidden)gmSetText(sub,'text',"Data GeoMATu v IndexedDB: soubory zakázek ⟦0⟧ · DMT ⟦1⟧ · složky ⟦2⟧",[gmStoreBytes(files),gmStoreBytes(terrain),gmStoreBytes(folders)]);
   } finally { if(run===gmStoreRun)button.removeAttribute('aria-busy'); }
  }
  $('gmStorageRefresh').onclick=()=>{if(!$('gmStorageRefresh').hasAttribute('aria-busy'))gmStorageRefresh();};
