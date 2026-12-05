@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.769", APP_DATE="5. 12. 2026";
+<script>const APP_VERSION="1.770", APP_DATE="5. 12. 2026";
+// 1.770: Okno Nastavení je stejně široké jako okno přihlášení (390 px), řádky se rozestoupí a popisky zůstanou na levé straně.
 // 1.769: Modul PaV umí načíst podklad VFK (výměnný formát katastru, 128 MB): soubor se pozná jako katastrální mapa i bez názvu kódu k. ú., načte se bez dialogu nastavení (metry, S-JTSK, 2D), ořízne se na okolí měření + 95 m, kreslí se ve vrstvách KN_ a exportuje do DXF; v zakázce se ukládá jen kompaktní geometrie a velký soubor se při načtení přepočítá s průběhem v procentech.
 // 1.768: Platnost přihlášení zkrácena z 30 na 29 dní a 12 h (29,5×24 h). Lístky vydané starší verzí přestanou platit, po aktualizaci je nutné zadat heslo.
 // 1.767: Nastavení – přehled využití úložiště prohlížeče: samostatný pruh pro IndexedDB (proti kvótě prohlížeče, s rozpisem souborů zakázek, DMT a složek), localStorage a sessionStorage (proti 5 MB), přepočet tlačítkem ↺, oranžové a červené zbarvení při naplnění a upozornění na blížící se limit; nápověda a slovník doplněny.
@@ -1292,7 +1293,8 @@ body.mterrain #zsstw{max-height:none}
 .gm-settings-btn:is(:hover,:focus-visible) svg{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){.gm-settings-btn svg{transition:none}.gm-settings-btn:is(:hover,:focus-visible) svg{transform:none}}
 #gmSettings{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;overflow:auto;padding:24px;background:#18372940;box-sizing:border-box}#gmSettings[hidden]{display:none!important}
-#gmAuthAccount .gm-settings-card{width:min(100%,340px);text-align:left;padding:22px 24px 20px}
+#gmAuthAccount .gm-settings-card{width:min(390px,calc(100vw - 48px));text-align:left;padding:22px 24px 20px}/* 1.770: okno Nastavení je stejně široké jako okno přihlášení (390 px, na mobilu šířka okna bez okrajů) */
+@media(max-width:400px){#gmSettings{padding:16px}#gmAuthAccount .gm-settings-card{width:min(390px,calc(100vw - 32px))}}
 #gmSettingsClose{position:absolute;right:10px;top:10px;width:30px;height:30px;min-height:30px;padding:5px;display:flex;align-items:center;justify-content:center;color:#87958d;background:transparent;border:1px solid transparent;border-radius:7px;cursor:pointer}
 #gmSettingsClose:hover{color:#52665a;background:#edf2ef;border-color:#d9e4dc}#gmSettingsClose svg{width:18px;height:18px}
 .gm-settings-title{margin:0 0 14px;padding:0;border:0;background:none;font-size:17px;font-weight:650;color:#243a30}
