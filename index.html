@@ -50,7 +50,11 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.764", APP_DATE="4. 12. 2026";
+<script>const APP_VERSION="1.768", APP_DATE="5. 12. 2026";
+// 1.768: Platnost přihlášení zkrácena z 30 na 29 dní a 12 h (29,5×24 h). Lístky vydané starší verzí přestanou platit, po aktualizaci je nutné zadat heslo.
+// 1.767: Nastavení – přehled využití úložiště prohlížeče: samostatný pruh pro IndexedDB (proti kvótě prohlížeče, s rozpisem souborů zakázek, DMT a složek), localStorage a sessionStorage (proti 5 MB), přepočet tlačítkem ↺, oranžové a červené zbarvení při naplnění a upozornění na blížící se limit; nápověda a slovník doplněny.
+// 1.766: Přepnutí na světlý styl protokolu vyžaduje potvrzení v Nastavení účtu. ZSS pilot sbaluje a rozbaluje všechny skupiny nastavení společně.
+// 1.765: ZSS SK seskupuje blízké odchylky a zachovává obě složky rohů. ZSS zápor promítá duplicity i do tabulky a datových exportů.
 // 1.764: Přepsání ručních úprav při změně typu úlohy potvrzuje dialog GeoMATu.
 // 1.763: Modul ZSS zápor je dostupný administrátorovi a testerovi.
 // 1.762: Obecný protokol nepřebírá soubory DXF ani typ roviny z otevřených modulů.
@@ -1295,6 +1299,30 @@ body.mterrain #zsstw{max-height:none}
 .gm-settings-row .gm-language{margin:0}.gm-settings-row .gm-language button{min-width:44px;min-height:26px;padding:1px 8px;font-size:12px}
 /* 1.362: ozubené kolečko bez rámečku; přepínač denního/nočního režimu v Nastavení (ikona slunce/měsíce) */
 .gm-settings-row .gm-language button[data-gm-theme]{display:inline-flex;align-items:center;justify-content:center;gap:5px}.gm-settings-row .gm-language button[data-gm-theme] svg{width:13px;height:13px;flex:none}
+/* 1.767: Nastavení – využití úložiště prohlížeče. Každý druh úložiště má vlastní pruh a vlastní limit. */
+#gmSettings .gm-storage{border-top:1px solid #e6ece8;padding:12px 0 0;margin:0}
+#gmSettings .gm-storage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#243a30}
+#gmSettings .gm-storage-refresh{width:20px;height:20px;min-height:0;padding:2px;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:transparent;color:#87958d;cursor:pointer}
+#gmSettings .gm-storage-refresh:hover{color:#52665a;background:#edf2ef}
+#gmSettings .gm-storage-refresh:focus-visible{outline:2px solid #2f855a;outline-offset:1px}
+#gmSettings .gm-storage-refresh svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gmSettings .gm-storage-refresh[aria-busy="true"] svg{animation:gmStoreSpin 1s linear infinite}
+@keyframes gmStoreSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#gmSettings .gm-storage-refresh[aria-busy="true"] svg{animation:none}}
+#gmSettings .gm-storage-item{padding:7px 0 0}
+#gmSettings .gm-storage-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12.5px;color:#243a30}
+#gmSettings .gm-storage-line b{font-weight:400;font-size:11.5px;color:#5f7268;white-space:nowrap;font-variant-numeric:tabular-nums}
+#gmSettings .gm-storage-bar{height:6px;margin:4px 0 0;border-radius:3px;background:#e6ece8;overflow:hidden}
+#gmSettings .gm-storage-bar[hidden]{display:none}
+#gmSettings .gm-storage-bar>span{display:block;height:100%;width:0;border-radius:3px;background:#2f855a;transition:width .25s ease}
+#gmSettings .gm-storage-item[data-level="warn"] .gm-storage-bar>span{background:#c07a24}
+#gmSettings .gm-storage-item[data-level="crit"] .gm-storage-bar>span{background:#b4453c}
+#gmSettings .gm-storage-sub{margin:4px 0 0;font-size:11px;line-height:1.35;color:#5f7268;font-variant-numeric:tabular-nums}
+#gmSettings .gm-storage-sub[hidden]{display:none}
+#gmSettings .gm-storage-note{margin:8px 0 0;font-size:11.5px;line-height:1.35;color:#a8641b}
+#gmSettings .gm-storage-note[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#gmSettings .gm-storage-bar>span{transition:none}}
+
 /* 1.361: ukotvená hlavní lišta (#mods) zůstává při posouvání nahoře; pod plány (z-index 10) a modaly */
 /* 1.362: ukotvení je výchozí; top odpovídá hornímu odsazení stránky (body padding 16px), takže lišta při posouvání neposkočí */
 body.gm-pinbar #mods{position:sticky;top:16px;z-index:9}
@@ -1588,8 +1616,6 @@ summary .gm-info[hidden]{display:none}
 @media(pointer:coarse){#gmApp .zset{--set-h:40px}#gmApp .zset .name-range-row{--name-range-height:40px}}
 body:not(.foldall) #gmApp #zssparams,body:not(.foldall) #zssparams{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.3fr) minmax(0,1.3fr);align-items:stretch;gap:14px}
 body:not(.foldall) #zssparams>.pg{max-width:none;min-width:0}
-body:not(.foldall) #zssparams>.pg.adv{align-self:start}
-body:not(.foldall) #zssparams>.pg.adv[open]{align-self:stretch}
 @media (max-width:1180px){body:not(.foldall) #gmApp #zssparams,body:not(.foldall) #zssparams{grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr)}body:not(.foldall) #zssparams>.pg.adv{grid-column:1/-1}}
 #gmApp .zset .pg .rvltr{margin-left:auto;display:flex;gap:6px;align-items:center}
 #gmApp .zset .pg .rvltr>select{height:var(--set-h)!important;box-sizing:border-box;min-height:0}
@@ -2028,10 +2054,12 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
           <label><input type="radio" name="zsskDevMode" value="double" checked>Dvousložkové</label>
           <label><input type="radio" name="zsskDevMode" value="single">Jednosložkové</label>
         </span>
-        <small class="hp" id="zsskDevModeHint">Jednosložkové zobrazí jednu šipku na bod. U bodu se dvěma složkami vede od projektového vrcholu k měřenému bodu.</small>
+        <small class="hp" id="zsskDevModeHint">Jednosložkové sloučí složky u volných konců. Na rohu se vždy zobrazí oba směry.</small>
       </div>
       <div class="fld"><label title="Mezní odchylka v milimetrech (výchozí 20 mm): každý vyhodnocený směr bodu s odchylkou do této hodnoty včetně je v tabulce i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky je buňka i červeně podbarvená (stejně jako odchylky od PD v ZSS pilot). Celé milimetry, povoleno 1 až 999 mm."><span>Mezní odchylka</span> <span class="inp"><input type="number" id="zssktol" value="20" step="1" min="1" max="999"><em>mm</em></span></label><small class="hp">do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % i podbarvení</small></div>
       <div class="fld"><label title="Okolí vrcholu jako násobek mezní odchylky (výchozí 3,5×, tj. 70 mm při 20 mm). Bod do této vzdálenosti od vrcholu výkresu se vyhodnotí jako roh nebo volný konec; stejná hodnota je i horní hranicí kolmé vzdálenosti v kroku 2. Povoleno 1 až 10, na desetiny."><span>Okolí vrcholu</span> <span class="inp"><input type="number" id="zsskk" value="3.5" step="0.5" min="1" max="10"><em>×</em></span></label><small class="hp" id="zsskkh" aria-live="polite"></small></div>
+      <div class="fld"><label><input type="checkbox" id="zsskGroup"> Seskupit blízké odchylky</label></div>
+      <div class="fld"><label>Rozpětí skupiny <span class="inp"><input type="number" id="zsskGroupSpan" min="0.001" step="0.001" value="0.2" aria-describedby="zsskGroupHelp"><em>m</em></span></label><small class="hp" id="zsskGroupHelp">Vzdálenost podél stejné projektové hrany nebo oblouku. Použije se nejmenší odchylka.</small></div>
     </div>
   </details>
   <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption">Body a výstup</span><button type="button" class="wi io tr-settings-reset" id="zsskPtsDefaults" aria-label="Obnovit nastavení – Body a výstup" title="Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, jen body s kódem ZSS, bez vlastních kódů, bez rozsahu názvů, CSV s desetinnou čárkou."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary><!-- 1.631: vlastní ↺ jako DMT (trPtsDefaults) -->
@@ -2194,7 +2222,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
       <div class="fld" id="zapSecScopeFld" hidden><label id="zapSecScopeLabel" title="Každá zápora: rozsah výšek se určí z bodů každé zápory zvlášť (zápora s body v jedné výšce, do 0,1 m, a body bez zápory použijí rozsah celku). Celek: jeden společný rozsah ze všech bodů.">Rozsah výšek</label><span id="zapSecScope" class="rvseg" role="radiogroup" aria-labelledby="zapSecScopeLabel"><label><input type="radio" name="zapSecScope" value="pile" checked>Každá zápora</label><label><input type="radio" name="zapSecScope" value="wall">Celek</label></span></div>
       <div class="fld" id="zapSecStepFld" hidden><label><span>Interval</span> <span class="inp"><input type="number" id="zapSecStep" value="1000" step="1" min="10" max="100000"><em>mm</em></span></label><small class="hp">Pásma v násobcích intervalu, dolní hranice včetně.</small></div>
       <div class="fld"><label id="zapSecColorLabel" title="Barví šipky a hodnoty odchylek v plánu, PDF a DXF. Při rozdělení Vše najednou se používají barvy podle mezní odchylky.">Barvy odchylek</label><span id="zapSecColor" class="rvseg" role="radiogroup" aria-labelledby="zapSecColorLabel"><label><input type="radio" name="zapSecColor" value="limit" checked>Podle mezní odchylky</label><label><input type="radio" name="zapSecColor" value="section" disabled>Podle výškových sekcí</label></span></div>
-      <div class="fld"><label title="V plánu a PDF zobrazí pro stejnou záporu ve stejné výškové sekci jen odchylku s nejmenší velikostí. Dostupné při rozdělení na výškové sekce."><input type="checkbox" id="zapSecMerge" disabled> Seskupit duplicitní odchylky</label></div>
+      <div class="fld"><label title="Seskupit duplicitní odchylky u stejné zápory ve stejné výškové sekci. Ve výsledcích i exportech se použije nejmenší odchylka."><input type="checkbox" id="zapSecMerge" disabled> Seskupit duplicitní odchylky</label></div>
     </div>
   </details>
   <details class="pg grp zlay-grp" open><summary>Hladiny DXF</summary><!-- 1.707: převzato ze ZSS SK -->
@@ -2732,7 +2760,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
       <div class="fld fsep"><label title="CSV s desetinnou čárkou. Zapnuto: čísla v uloženém CSV mají desetinnou čárku (vhodné pro český Excel). Vypnuto: desetinná tečka."><input type="checkbox" id="zsscomma" checked> CSV s des. čárkou</label><small class="hp">CSV i kopírování do schránky; vypnuto = desetinná tečka</small></div>
     </div>
   </details>
-  <details class="pg adv" id="zssadv"><summary class="tr-settings-head"><span class="tr-settings-caption">Pokročilé nastavení<span id="zssadvn" hidden></span></span><button type="button" class="wi io tr-settings-reset" id="zssAdvDefaults" aria-label="Obnovit pokročilé nastavení" title="Obnoví výchozí hodnoty všech voleb v Pokročilém nastavení." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
+  <details class="pg grp adv" id="zssadv" open><summary class="tr-settings-head"><span class="tr-settings-caption">Pokročilé nastavení<span id="zssadvn" hidden></span></span><button type="button" class="wi io tr-settings-reset" id="zssAdvDefaults" aria-label="Obnovit pokročilé nastavení" title="Obnoví výchozí hodnoty všech voleb v Pokročilém nastavení." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
     <div class="pf">
       <div class="fld"><label title="Největší povolená vzdálenost použitého bodu od vypočtené kružnice. Pilotu, jejíž nejhorší bod leží dál, se v tabulce označí červeně jako podezřelá (bod je třeba zkontrolovat nebo vyřadit). Piloty určené třemi body nelze takto ověřit. 0 = kontrola vypnuta. Povoleno 0 až 9999 mm.">Bod od kružnice – červeně nad <span class="inp"><input type="number" id="zssrlim" value="50" step="5" min="0" max="9999"><em>mm</em></span></label><small class="hp">0 = kontrola vypnuta</small></div>
       <div class="fld"><label title="O kolik procent se smí průměr piloty lišit od typického průměru (zadaného nebo odhadnutého z dat). Trojice bodů s průměrem mimo toto rozmezí se nepovažuje za pilotu. 0 = kontrola vypnuta, platí jen rozsah průměru min–max. Povoleno 0 až 100 %.">Odchylka průměru od typického <span class="inp"><input type="number" id="zssdv" value="40" step="5" min="0" max="100"><em>%</em></span></label><small class="hp">0 = kontrola vypnuta, platí jen min–max</small></div>
@@ -2745,7 +2773,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
       <div class="fld"><label title="Zapnuto: body, které zůstaly nepoužité, se nakonec zkusí poskládat do kružnic bez ohledu na jejich pořadí v souboru (např. 2 body a později další bod téže piloty). Přijme se jen kružnice s průměrem v povolené odchylce od typického (stejné nastavení jako u hlavního hledání), s body rozloženými po celé kružnici a (u „jen dle PD“) se středem u bodu projektu. Při stejném počtu bodů vyhrává kružnice se středem blíž bodu PD a s průměrem blíž typickému. Taková pilota má v poznámce „dopočteno mimo pořadí“. Pozor: ve stěně, kde jsou v sledu jen 2 body piloty a třetí přijde později (nebo v jiném souboru), může hlavní hledání body sousedních pilot spojit dřív – měř pilotu ve stěně celou najednou."><input type="checkbox" id="zssoo" checked> Dopočítat body mimo pořadí</label><small class="hp">nepoužité body se zkusí poskládat do dalších kružnic</small></div>
     </div>
   </details>
-  <div class="fld"><button type="button" id="zssfoldb" class="wi io" data-m="0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" id="zsspdef" aria-label="Výchozí hodnoty" class="wi io" title="Vrátí všechny parametry (průměry, tolerance bodů, mezní odchylky, přepínače i rozsah názvů) na výchozí hodnoty a přepočítá. Načtené soubory a ruční výběr zůstanou."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+  <div class="fld"><button type="button" id="zssfoldb" class="wi io" data-m="0" aria-label="Zabalit všechna nastavení" aria-controls="zssparams" aria-expanded="true" title="Zabalit všechna nastavení"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" id="zsspdef" aria-label="Výchozí hodnoty" class="wi io" title="Vrátí všechny parametry (průměry, tolerance bodů, mezní odchylky, přepínače i rozsah názvů) na výchozí hodnoty a přepočítá. Načtené soubory a ruční výběr zůstanou."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 </div></div></section>
 <section class="xzone zexp" id="zssxzone" aria-labelledby="zssExportTitle"><div class="zh"><span class="znum" title="4. Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg></span><h2 class="zt" id="zssExportTitle">Export</h2></div><div class="xacts" id="zssxl"><button class="wi xpri" id="zsssprt" disabled title="Zkratka Shift+R. Protokol (PDF): úvodní strana A4 s údaji zakázky, seznam souřadnic středů pilot A4 a plán ve formátu PDF 2D z Nastavení. Údaje se doplní v okně před uložením a průběžně se ukládají v prohlížeči."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Protokol</button><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="zssxmpdf" title="PDF plán: PDF 2D s celým půdorysem ve formátu z Nastavení nebo PDF 3D s aktuálním pohledem plánu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>PDF plán</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="zssxmpdf" role="menu" hidden><button class="wi" id="zssspdf" disabled title="Zkratka Shift+P. Uloží celý půdorys na jednu stránku PDF ve zvoleném formátu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>PDF 2D<small class="xsub" id="zssPdfPaperCaption">A3</small></button><button class="wi" id="zssspdf3" hidden disabled title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D. Použije skutečné výšky."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>PDF 3D<small class="xsub">aktuální pohled</small></button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="zssxmdxf" title="DXF: výkres pro CAD v půdorysu (DXF 2D) nebo se skutečnými výškami (DXF 3D)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg><span>DXF</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="zssxmdxf" role="menu" hidden><button class="wi" id="zsssdxf" disabled title="Uloží výkres do DXF pro CAD: kružnice pilot, body projektu (křížky jako bodové prvky – blok KRIZEK), vypočtené středy, měřené body, odchylky a popisy v samostatných vrstvách."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>DXF 2D</button><button class="wi" id="zsssdxf3" hidden disabled title="Uloží výkres do DXF pro CAD: kružnice pilot, body projektu (křížky jako bodové prvky – blok KRIZEK), vypočtené středy, měřené body, odchylky a popisy v samostatných vrstvách."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>DXF 3D</button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="zssxmdata" title="Data: textové soubory STX, CSV a výsledky DOCX."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><span>Data</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="zssxmdata" role="menu" hidden><button class="wi" id="zsssstx" disabled title="Zkratka Shift+T. Uloží vypočtené středy pilot do souboru STX: název, Y, X, Z a kód PIL. Pilotu s odškrtnutým „použít pilotu“ soubor neobsahuje."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>STX</button><button class="wi" id="zssscsv" disabled title="Zkratka Shift+C. Uloží podrobnou tabulku (středy, poloměry, průměry, odchylky od projektu, poznámky) jako CSV pro Excel. Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení (karta Body a výstup)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg>CSV</button><button type="button" class="wi" id="zsssdocx" disabled title="Uloží výsledkovou přílohu protokolu jako editovatelný DOCX."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg>DOCX</button></div></div></div></section>
 <section class="xzone rz" id="zssrzone" aria-labelledby="zssResultsTitle"><div class="rzh"><span class="znum" title="5. Výsledky"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg></span><h2 class="zt" id="zssResultsTitle">Výsledky</h2><div class="xzm"><div id="zssfbar"><label title="Filtr pilot: určuje, které piloty se zobrazí v tabulce, v plánu (včetně PDF a DXF) a které se uloží do všech exportů (STX, CSV, kopírování). Zaškrtávátka „použít pilotu“ a ruční výběr bodů fungují dál, odškrtnuté piloty se nepoužijí nikdy.">Filtr pilot <select id="zssflt"><option value="all">všechny piloty</option><option value="in">jen do mezní odchylky od PD</option><option value="over">jen nad mezní odchylkou od PD</option><option value="sus">jen podezřelé (body nad mezí od kružnice)</option><option value="inv">jen neplatné</option><option value="prob">jen problémové (nad mezní odchylkou, podezřelé i neplatné)</option></select></label><span id="zssfcnt" aria-live="polite"></span><span id="zsstsw"><input type="search" id="zsstsr" placeholder="Hledat v tabulce…" autocomplete="off" aria-label="Hledat v tabulce" title="Hledá v zobrazené tabulce (včetně rozbalených seznamů bodů) bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání. Hledání se uplatní na piloty, které prošly filtrem."><span id="zsstsc" aria-live="polite"></span></span></div>
@@ -3244,7 +3272,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Výškové sekce ve Výsledcích a v plánu: tabulka má sloupec Sekce (řazení, rozsah pásma v bublině buňky) a Filtr bodů nabízí položky jen sekce …, které platí i pro plán. Při Počtu úrovní se sekce v tabulce, plánu i exportech jmenují u dvou úrovní Nahoře a Dole, u tří úrovní Nahoře, Uprostřed a Dole a od čtyř úrovní H1, H2 … shora; Pevný interval značí sekce vždy H1, H2 … shora. V plánu stojí název nebo značka sekce před popiskem odchylky a volba Sekce ve skupině Body a popisky ji připíše i k bodu; legenda u značek H1, H2 … uvede pořadí úrovně nebo rozsah výšek. V DXF jsou body a odchylky ve vrstvách s příponou _Nahore, _Uprostred, _Dole nebo _H1, _H2 … a text odchylky začíná názvem nebo značkou sekce; kopírování do schránky přidá sloupec Sekce.</p>
 <p>Volba Barvy odchylek určuje barvy šipek a jejich popisků v plánu, PDF i DXF. Výchozí volba Podle mezní odchylky barví odchylky do meze zeleně a nad mezí červeně. Podle výškových sekcí používá duhu od červené nahoře po modrou dole a legenda vysvětlí barvy jednotlivých sekcí. Hodnocení v tabulce se dál řídí mezní odchylkou.</p>
 <p>Při zapnutých popiscích odchylek plán a PDF zobrazí hodnotu každé zobrazené odchylky. U jedné zápory jsou hodnoty pod sebou v pořadí od nejvyšší úrovně po nejnižší. Popisky se automaticky odsunou, aby se co nejméně překrývaly, a při větším posunu je k odchylce připojí šedá čárkovaná čára.</p>
-<p>Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Volba Seskupit duplicitní odchylky ponechá v plánu, PDF a DXF pro stejnou záporu a stejnou výškovou sekci jen nejmenší odchylku.</p>
+<p>Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Seskupit duplicitní odchylky ponechá pro stejnou záporu a výškovou sekci nejmenší odchylku. Ostatní body se v tabulce automaticky odškrtnou s poznámkou a plán i exporty používají stejný výběr.</p>
 <p>V nabídce Upravit můžete ve 2D plánu přesunout celý štítek zápory nebo jednotlivý popisek. Dvojklik vrátí automatickou polohu. Upravit odchylky otevře po dvojkliku na hodnotu nebo šipku zadání v milimetrech a přepočítá polohu bodu. Přidat bod doplní měření klikem do plánu nebo zadáním Y, X a volitelně Z.</p>
 <p>Ruční líc: v plánu otevřete Upravit → Ruční líc (L) a klikejte postupně na body PD nebo vrcholy DXF podél líce zápor; nabízené body jsou označené oranžovými kroužky. Vrchol se přichytí jen k bodu načteného projektu, klik mimo něj nic nepřidá. Bod PD lze přidat i podle názvu. Linii dokončíte tlačítkem Dokončit linii, Enterem nebo dvojklikem, klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii, Ctrl+Z / Ctrl+Y vrátí nebo obnoví krok. Linií může být více, v seznamu je lze odebrat. Po uložení první linie se v Nastavení přepne Líc zápor na Ruční líc z plánu a kolmé odchylky se počítají jen k naklikaným úsečkám. Linie se zobrazí fialovou čerchovanou čarou (volba Ruční líc ve skupině Výkres), jdou do PDF 2D a DXF 2D (vrstva LIC_rucni) a pamatují se v prohlížeči. Pokud vrchol linie v projektu už není (soubor odebrán, hladina zhasnutá), linie je neplatná a do výpočtu se nepoužije. Zadává se jen ve 2D půdorysu.</p>
 <p>Volby Výkres (mřížka, legenda, měřítko, hlavička, logo), písmo a šipky platí i pro export. PDF 2D (Shift+P) uloží celý půdorys ve formátu z Nastavení, PDF 3D aktuální prostorový pohled na A3. DXF 2D a DXF 3D uloží výkres v metrech s vrstvami BODY a ODCHYLKY a s rozsvíceným podkladem DXF. Slouží-li jako líc spojnice bodů PD, exportují se v šedé vrstvě LIC_PD. V DXF 3D se ukládají jen úseky se známou výškou obou konců.</p>
@@ -3275,7 +3303,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Prostorový pohled otevřete kliknutím na navigační šipku u kostky, výběrem její boční stěny či rohu nebo tažením kostky. Výkres můžete natočit také tažením se stisknutou klávesou Shift. Tlačítko Půdorys nebo klávesa Home vrátí poslední 2D výřez. Zaměřené body a 3D DXF se vykreslují ve skutečných výškách. 2D DXF se v prostorovém pohledu zobrazí ve zvolené referenční výšce Z (výchozí 0 m).</p>
 <h3>3. Nastavení</h3>
  <ul><li>Režim odchylky (výchozí Dvousložkové): u rohu a volného konce se odchylka rozloží do dvou směrů (kolmo na stěnu A a B, nebo kolmo a podél stěny), každý s vlastní šipkou a hodnotou v mm.</li>
- <li>Jednosložkové zobrazí jednu šipku na bod. U bodu se dvěma složkami vede od projektového vrcholu k měřenému bodu.</li>
+ <li>Jednosložkové sloučí složky u volných konců. Na rohu se vždy zobrazí oba směry.</li>
  <li>Mezní odchylka (výchozí 20 mm): každý vyhodnocený směr bodu s odchylkou do této hodnoty včetně je v tabulce, souhrnu i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky je buňka i červeně podbarvená. Zadává se v celých milimetrech, 1 až 999 mm.</li>
  <li>Okolí vrcholu (výchozí 3,5 × mezní odchylka, tj. 70 mm): bod do této vzdálenosti od vrcholu výkresu se vyhodnotí jako roh nebo volný konec; stejná vzdálenost je i horní hranicí kolmé vzdálenosti v kroku 2. Zadává se jako násobek mezní odchylky (1 až 10, na desetiny), výsledná vzdálenost v mm je uvedená pod polem.</li>
  <li>Výchozí: vyhodnotí se jen body s kódem nebo s předponou názvu <b>ZSS</b> (apriorní kód, ve skupině „Body a výstup“ zobrazený jako pilulka bez křížku); zaškrtnutím volby „Všechny body“ se použijí všechny body v souboru bez omezení kódů. Ve skupině „Body a výstup“ lze přidat až 20 vlastních kódů (písmena A–Z a číslice bez diakritiky, 1 až 8 znaků; <kbd>Enter</kbd> nebo tlačítko „Přidat“): body s takovým kódem nebo předponou názvu se použijí také. Dvacátý první kód přepíše nejstarší vložený, kód odeberete křížkem. Při zapnuté volbě „Všechny body“ se kódy nepoužívají. Body mimo výběr se nevyhodnocují, v tabulce ani plánu nejsou; počet vybraných bodů je uvedený pod volbou „Všechny body“ a pod rozsahem názvů.</li>
@@ -3476,6 +3504,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <li><b>PaV</b> – polohopis a výškopis, kresba linií a mapových značek podle kódů zaměřených bodů.</li></ul>
 <p>ZSS pilot, ZSS SK a Rovinnost mohou používat všichni přihlášení. ZSS zápor vidí všichni na úvodní stránce i v liště. ZSS zápor a DMT mohou používat administrátor a tester. PaV může otevřít administrátor, tester vidí zašedlé tlačítko a kartu.</p>
 <p>Podrobný popis má každý modul pod tlačítkem i vpravo nahoře. Ozubené kolečko v záhlaví sekce Co program umí otevře Nastavení, koš vpravo nahoře provede generální reset.</p>
+<p>Nastavení na konci ukazuje využití úložiště prohlížeče. IndexedDB obsahuje soubory zakázek a data DMT, localStorage nastavení modulů a údaje oken, sessionStorage dočasný stav relace. Každý druh má vlastní pruh a vlastní limit (IndexedDB proti kvótě prohlížeče, obě úložiště klíčů proti 5 MB); při naplnění se pruh zbarví oranžově a GeoMAT upozorní, že se nová data nemusí uložit. Hodnoty se zjišťují při otevření okna, tlačítko ↺ je přepočítá.</p>
 <p>Protokol na úvodní stránce otevřete také klávesami Shift+R. Volba Typ úlohy nabízí předlohy včetně ZSS zápor. Samostatný Geodetický protokol lze uložit do PDF, DOCX nebo jako zakázku .geomat s údaji formuláře.</p>
 <p>V modulech s hotovými výstupy se stránka plánu v PDF protokolu řídí volbou Formát PDF 2D (A4 až A0). Úvodní a výsledkové stránky jsou na A4. DOCX protokol obsahuje úvodní část. Výsledky do DOCX jsou v nabídce Export → Data.</p>
 <p>Zakázka .geomat odkazuje na zdrojové soubory. Pokud ji otevřete z jiného modulu, okno načtení ukáže, kam se GeoMAT po potvrzení přepne. Načtení nahradí údaje nebo data v cílovém modulu.</p>
@@ -3485,7 +3514,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <tr class="gk-grp"><th colspan="2">Celá aplikace</th></tr>
 <tr><td><kbd>Shift</kbd> + <kbd>0</kbd></td><td>Úvodní stránka GeoMAT</td></tr>
 <tr><td><kbd>Shift</kbd> + <kbd>1</kbd> / … / <kbd>6</kbd></td><td>Modul ZSS pilot / ZSS SK / ZSS zápor / Rovinnost / DMT / PaV</td></tr>
-<tr><td><kbd>N</kbd></td><td>Nastavení: jazyk rozhraní, hlavní lišta, režim zobrazení a verze protokolu</td></tr>
+<tr><td><kbd>N</kbd></td><td>Nastavení: jazyk rozhraní, hlavní lišta, režim zobrazení, verze protokolu a úložiště</td></tr>
 <tr><td><kbd>J</kbd></td><td>Přepne jazyk rozhraní (čeština / angličtina)</td></tr>
 <tr><td><kbd>I</kbd></td><td>Otevře a zavře popis modulu, na úvodní stránce tyto informace</td></tr>
 <tr><td><kbd>Shift</kbd> + <kbd>S</kbd></td><td>Uloží zakázku aktivního modulu nebo Geodetického protokolu (.geomat)</td></tr>
@@ -5972,7 +6001,7 @@ for(const module of ["zss","rv","tr","zsk","pav","zap"]){
 function saveSet(){ if(RESTORING||PROJECT_FILES_BOOTING) return; try{ const o={n:{},c:{},sc:sortCol,sd:sortDir,g:{},am:1,gv:2};
   DEF_NUM.forEach(id=>o.n[id]=$(id).value); DEF_SEL.forEach(id=>o.n[id]=$(id).value); DEF_CHK.forEach(id=>o.c[id]=$(id).checked);
   PLAN_IDS.forEach(id=>{ const e=$(id); o.g[id]=e.type==="checkbox"?e.checked:e.value; });   // volby a velikosti v plánu
-  o.fl=$("zssflt").value; o.adv=$("zssadv").open; o.sy=$("zsstw").scrollTop; o.sx=$("zsstw").scrollLeft; o.lg={o:$("zsslogd").open,t:$("zsslogd").open?$("zsslog").scrollTop:0};   // filtr tabulky, rozbalené „Pokročilé nastavení“
+  o.fl=$("zssflt").value; o.sy=$("zsstw").scrollTop; o.sx=$("zsstw").scrollLeft; o.lg={o:$("zsslogd").open,t:$("zsslogd").open?$("zsslog").scrollTop:0};   // filtr tabulky a její poloha
   o.cc=[...customCodes]; o.fold=foldMode;o.nameRange=gmNameRangeValue('zss');o.paper=planPdfPaper('zss');
   o.off=[...off]; o.skip=[...skip].map(k=>[k,skipSig.get(k)||""]); o.exp=[...expanded];   // ruční výběr: vypnuté body, nepoužité piloty, rozbalené řádky
   writeStorage(LSK,JSON.stringify(o)); }catch(e){} }
@@ -5984,24 +6013,23 @@ function loadSet(){ try{ const o=zssSetUpgrade(JSON.parse(localStorage.getItem(L
   DEF_CHK.forEach(id=>{ if(typeof o.c?.[id]==="boolean") $(id).checked=o.c[id]; });
   if(o.c&&o.c.only===false&&typeof o.c.zssallp!=="boolean") $("zssallp").checked=true;   // starší uložené nastavení: vypnutý filtr kódů = Všechny body
   DEF_SEL.forEach(id=>{ const v=o.n?.[id]; if(typeof v==="string"&&[...$(id).options].some(x=>x.value===v)) $(id).value=v; });
-  if(o.fold===true) foldMode=1; else if(o.fold===0||o.fold===1||o.fold===2) foldMode=o.fold;   // true = starý uložený formát (zabaleno)
+  foldMode=o.fold===true||o.fold===1?1:0;   // starý stav 2 (vše rozbaleno) se převede na 0
   if(Array.isArray(o.cc)) o.cc.forEach(c=>{ c=String(c).toUpperCase(); if(CC_RE.test(c)&&!VALID.has(c)&&!customCodes.includes(c)&&customCodes.length<CC_MAX) customCodes.push(c); });
   if(Number.isInteger(o.sc)&&SORTS[o.sc]){ sortCol=o.sc; sortDir=o.sd===-1?-1:1; } }catch(e){} }
-// Tlačítko se šipkou má 3 polohy: 0 = výchozí (první dvě skupiny rozbalené, Pokročilé nastavení zabalené), 1 = vše zabalené (skupiny lze rozbalit klikem na nadpis), 2 = vše rozbalené; klik přepíná 0 → 1 → 2 → 0
 var foldMode=0;
-const FOLD_I=['<path d="M6 15l6-6 6 6"/>','<path d="M6 9l6 6 6-6"/>','<path d="M6 11l6-6 6 6"/><path d="M6 19l6-6 6 6"/>'];   // každá poloha má vlastní ikonu: šipka nahoru (výchozí), šipka dolů (vše zabaleno), dvojitá šipka nahoru (vše rozbaleno)
-const FOLD_T=["Zabalit všechna nastavení","Rozbalit všechna nastavení","Vrátit výchozí zobrazení (Pokročilé nastavení zabalit)"];
-function applyFold(){ const b=$("zssfoldb"), m=foldMode;
-  document.body.classList.toggle("foldall",m===1);
-  document.querySelectorAll("#zssparams details.grp").forEach(d=>{ d.open=m!==1; });
-  $("zssadv").open=m===2;
-  b.dataset.m=m; b.querySelector("svg").innerHTML=FOLD_I[m]; foldTooltip(); }
+const FOLD_I=['<path d="M6 15l6-6 6 6"/>','<path d="M6 9l6 6 6-6"/>'];
+const FOLD_T=["Zabalit všechna nastavení","Rozbalit všechna nastavení"];
+function applyFold(){ const b=$("zssfoldb"), folded=foldMode===1;
+  document.body.classList.toggle("foldall",folded);
+  $("zssparams").querySelectorAll("details.grp").forEach(d=>{ d.open=!folded; });
+  b.dataset.m=String(foldMode); b.querySelector("svg").innerHTML=FOLD_I[foldMode];
+  b.setAttribute("aria-expanded",String(!folded)); foldTooltip(); }
 function foldTooltip(){const b=$("zssfoldb");b.title=gmPreviewText(FOLD_T[foldMode]);b.setAttribute("aria-label",b.title);}
 document.querySelectorAll("#zssparams details.grp>summary").forEach(sm=>sm.addEventListener("click",e=>{ if(foldMode!==1) e.preventDefault(); }));   // mimo úplné zabalení nadpis skupinu nezavře (ani klávesnicí)
-$("zssfoldb").onclick=()=>{ foldMode=(foldMode+1)%3; applyFold(); saveSet(); };
+$("zssfoldb").onclick=()=>{ foldMode=foldMode===0?1:0; applyFold(); saveSet(); };
 loadSet(); applyFold(); renderCC();
 [...DEF_NUM,...DEF_CHK,...DEF_SEL].forEach(id=>{ $(id).addEventListener("input",()=>{ syncDef(); saveSet(); }); $(id).addEventListener("change",()=>{ syncDef(); saveSet(); }); });
-["zssflt"].forEach(id=>{ $(id).addEventListener("input",saveSet); $(id).addEventListener("change",saveSet); }); $("zssadv").addEventListener("toggle",saveSet);
+["zssflt"].forEach(id=>{ $(id).addEventListener("input",saveSet); $(id).addEventListener("change",saveSet); });
 syncDef();
 ["zssMeasureMode","zssrmin","zssrmax","zsstol","zssrlim","zssallp","zssoo","zssr0","zssdv","zssronly","zssrdist","zssddist","zsslim","zsszlim","zsscsig","zsscmode","zssrmode"].forEach(id=>$(id).addEventListener("change",()=>recalc()));   // hotová změna (Enter, opuštění pole, přepínače): přepočet hned
 $("zssMeasureModes").addEventListener("change",e=>{if(e.target.getAttribute("name")!=="pileMeasureMode"||!e.target.checked)return;$("zssMeasureMode").value=e.target.value;syncDef();saveSet();recalc();});
@@ -9096,7 +9124,7 @@ function doReset(){planMeasureClear("zss");gmLayerReset('zss');gLabelClose(false
   $("zsshist").open=false;
   clearMeasurement(); $("zssrclr").onclick(); $("zsspdef").onclick(); $("gdef").onclick();
   [$("gt"),$("ga")].forEach(e=>{ e.value=50; e.dispatchEvent(new Event("input")); });
-  foldMode=0; applyFold(); $("zssadv").open=false; $("zssflt").value="all"; sortCol=null; sortDir=1; GSEL=null; GV=null; clearView(); $("zsstw").scrollTop=0; $("zsstw").scrollLeft=0; $("zsslogd").open=false; setSp(50);
+  foldMode=0; applyFold(); $("zssflt").value="all"; sortCol=null; sortDir=1; GSEL=null; GV=null; clearView(); $("zsstw").scrollTop=0; $("zsstw").scrollLeft=0; $("zsslogd").open=false; setSp(50);
   try{ [LSK,SPK,GLBL_K,FIX_K,ZSS_ADD_K].forEach(k=>removeStorage(k)); }catch(e){}
   zprtResetModule("zss");
   renderTable(); syncSplit();return projectFilesResetResult('zss'); }
@@ -9110,13 +9138,12 @@ $("rm").addEventListener("click",e=>{ if(e.target===$("rm")) rmClose(); });
 document.addEventListener("keydown",e=>{ if($("rm").hidden) return;
   if(e.key==="Escape"){ e.stopImmediatePropagation(); e.preventDefault(); rmClose(); }
   else if(e.key==="Tab"){ e.preventDefault(); ($("rmn")===document.activeElement?$("rmy"):$("rmn")).focus(); } },true);
-// po F5: vrátí uložené volby plánu, filtr, „Pokročilé nastavení“, a pak projekt a měření s ručním výběrem (nastavení v localStorage, soubory se obnoví asynchronně z IndexedDB)
+// po F5: vrátí uložené volby plánu, filtr, a pak projekt a měření s ručním výběrem (nastavení v localStorage, soubory se obnoví asynchronně z IndexedDB)
 renderTable=(o=>function(){ const r=o.apply(this,arguments); saveSet(); return r; })(renderTable);   // každé překreslení tabulky uloží i její stav
 try{ const o=JSON.parse(localStorage.getItem(LSK)||"null"); if(o){ RST=o;
   PLAN_IDS.forEach(id=>{ const e=$(id), v=o.g&&o.g[id]; if(id==="gc"&&o.gv!==2) return;   // starší uložené nastavení: odhad piloty dostane nový výchozí stav (vypnuto)
     if(e.type==="checkbox"){ if(typeof v==="boolean") e.checked=v; } else if(typeof v==="string"&&(e.tagName!=="SELECT"||[...e.options].some(x=>x.value===v))) e.value=v; });
   if(typeof o.fl==="string"&&[...$("zssflt").options].some(x=>x.value===o.fl)) $("zssflt").value=o.fl;
-  if(typeof o.adv==="boolean") $("zssadv").open=o.adv;
   PLAN_IDS.forEach(id=>$(id).dispatchEvent(new Event("input"))); } }catch(e){}
 RESTORING=false; syncPts();
 const saveSetD=(()=>{ let t=0; return ()=>{ clearTimeout(t); t=setTimeout(saveSet,300); }; })();
@@ -9158,7 +9185,7 @@ function gmInfoSearch(id){return $(id==='zssInfo'?'zssInfoSearch':id==='rvInfo'?
 function gmInfoOpener(id){return $(id==='zssInfo'?'zssInfoButton':id==='rvInfo'?'rvInfoButton':id==='homeInfo'?'homeInfoButton':id==='zsskInfo'?'zsskInfoButton':id==='pavInfo'?'pavInfoButton':id==='zapInfo'?'zapInfoButton':'trInfoButton');}
 const GM_IMPORT_REPORTS=[];
 let GM_ACTION_DECISION=null;
-function gmActionOpen(title,text,report=null,onDecision=null,acceptLabel="Zahodit změny"){
+function gmActionOpen(title,text,report=null,onDecision=null,acceptLabel="Zahodit změny",backLabel="Zůstat v úpravách"){
  const dialog=$('gmActionDialog'),list=$('gmActionList'),back=$('gmActionBack');
  if(dialog.open)return false;
  GM_ACTION_DECISION=onDecision;
@@ -9170,7 +9197,7 @@ function gmActionOpen(title,text,report=null,onDecision=null,acceptLabel="Zahodi
  $('gmActionCopyStatus').textContent='';
  gmSetText($('gmActionTitleText'),'text',title);
  $('gmActionText').textContent=text;
- gmSetText(back,'text',report?"Zavřít":"Zůstat v úpravách");
+ gmSetText(back,'text',report?"Zavřít":backLabel);
  list.replaceChildren();
  if(report){
   for(const {name,reason} of report.issues){
@@ -9450,7 +9477,7 @@ wireDrop($("rvdrop"),rvLoad);
 /* ---------- ZSS SK: 1. Zaměřený skutečný stav (1.516: převzato z Rovinnosti / ZSS pilot – stejné limity, štítky, stavový řádek, log, IndexedDB) ---------- */
 const ZK={files:[],pts:[],bad:0,dup:null,log:[]}, ZSK_OFF=new Set(), ZSK_KEEP=new Set();
 const zskAutoOut=r=>r.type==="remote"&&!ZSK_KEEP.has(r.key);
-const zskUsed=r=>!ZSK_OFF.has(r.key)&&!zskAutoOut(r);
+const zskUsed=r=>!ZSK_OFF.has(r.key)&&!zskAutoOut(r)&&!r.duplicateOf;
 const zskPointKey=q=>q.originalKey??JSON.stringify([q.file,q.line,q.id,q.y,q.x,q.z]);
 const kgEmptyEdits=()=>({label:{},fix:{},add:[]});
 const KG_EDIT={data:kgEmptyEdits(),mode:null,undo:[],redo:[],preview:null,target:null,hover:null,lastClick:null};
@@ -9701,7 +9728,7 @@ $("zapSecColor").addEventListener("change",event=>{
 $("zapSecMerge").addEventListener("change",event=>{
   if(event.target.disabled)return;
   ZAP_HS.merge=event.target.checked;
-  zapSetUi(); zapSetSave(); zgRequest();
+  zapSetUi(); zapSetSave(); zapResultsTable();
 });
 for(const [id,key,lo,hi] of [["zapSecN","n",2,10],["zapSecStep","step",10,100000]])$(id).onchange=event=>{
   const n=event.target.valueAsNumber; if(Number.isFinite(n))ZAP_HS[key]=Math.max(lo,Math.min(hi,Math.round(n)));
@@ -11311,10 +11338,10 @@ wireDrop($("zsskprow"),zkpLoad);
 // 1.517: ZSS SK – Reset a „i“ (popis modulu) v horní liště, stejné chování jako v ZSS pilot a Rovinnosti
 /* ---------- 1.520: ZSS SK – vyhodnocení vůči DXF: krok 1 roh / volný konec, krok 2 kolmá vzdálenost ---------- */
 const ZSK_SORT={k:"",dir:1};
-const ZSK_EVAL={lim:20,k:3.5,single:false,merge:0.001,minAngle:5,tol:0.0002};   // mezní odchylka [mm]; okolí vrcholu = k × mezní odchylka; sloučení vrcholů [m]; zlom menší než minAngle [°] není roh; tětiva oblouků [m]
+const ZSK_EVAL={lim:20,k:3.5,single:false,group:false,groupSpan:.2,merge:0.001,minAngle:5,tol:0.0002};   // mezní odchylka [mm]; okolí vrcholu = k × mezní odchylka; sloučení vrcholů [m]; zlom menší než minAngle [°] není roh; tětiva oblouků [m]
 let ZSK_RES={stamp:null,rows:[],note:""};
 /* ---------- 1.523: ZSS SK – 3. Nastavení (mezní odchylka a okolí vrcholu); převzato z Nastavení Rovinnosti (pole, zabalení, Výchozí hodnoty) ---------- */
-var ZSK_SD={lim:20,k:3.5,single:false}, ZSK_SK=GM_KEY("geomat.zsssk.set.v1"), zskFoldMode=0;
+var ZSK_SD={lim:20,k:3.5,single:false,group:false,groupSpan:.2}, ZSK_SK=GM_KEY("geomat.zsssk.set.v1"), zskFoldMode=0;
 const zskTq=v=>Math.min(999,Math.max(1,Math.round(v))), zskKq=v=>Math.min(10,Math.max(1,Math.round(v*10)/10));
 // 1.524: skupina Body a výstup převzatá ze ZSS pilot (bez Způsobu zaměření): apriorní kód ZSS, vlastní kódy, rozsah názvů (GM_NAME_RANGES.zsk), CSV s des. čárkou
 // 1.535: hladiny DXF jako seznam s žárovkami. mode = výchozí stav nových hladin: "exclude" = rozsvícené (množina drží zhasnuté), "include" = zhasnuté (množina drží rozsvícené)
@@ -11569,7 +11596,8 @@ zapSetUi();
 globalThis.GeoMATLanguage?.onChange(()=>gmLayerRefresh("zap"));
 const ZSK_FIXED=["ZSS"], ZSK_PT={all:false,codes:[],comma:true,version:0,source:null,selected:null,sv:-1,rv:-1};
 try{ const o=JSON.parse(localStorage.getItem(ZSK_SK)||"null"); if(o){ if(isFinite(o.t)) ZSK_EVAL.lim=zskTq(+o.t); if(isFinite(o.k)) ZSK_EVAL.k=zskKq(+o.k); if(o.f===1) zskFoldMode=1;
-  ZSK_EVAL.single=o.single===true;
+  ZSK_EVAL.single=o.single===true; ZSK_EVAL.group=o.group===true;
+  if(Number.isFinite(o.groupSpan)&&o.groupSpan>=.001)ZSK_EVAL.groupSpan=o.groupSpan;
   planPdfPaperSet("zsk",o.paper);
   if(o.a===true) ZSK_PT.all=true; if(o.c===false) ZSK_PT.comma=false; gmNameRangeSet('zsk',o.nr);
   for(const [saved,set] of [[o.off,ZSK_OFF],[o.keep,ZSK_KEEP]]) if(Array.isArray(saved)) for(const key of saved) if(typeof key==='string') set.add(key);
@@ -11609,20 +11637,36 @@ function zskCcAdd(){ if(ZSK_PT.all) return; const v=$("zsskccin").value.trim().t
   ZSK_PT.codes.push(v); const gone=ZSK_PT.codes.length>CC_MAX?ZSK_PT.codes.shift():"";
   $("zsskccin").value=""; zskCcMsg(gone?gmPreviewText("Seznam má nejvýš ⟦0⟧ kódů, nejstarší kód ⟦1⟧ byl přepsán.", [CC_MAX, gone]):"",gone?"warn":""); zskPtChanged(); }
 function zskPtResetVals(){ ZSK_PT.all=false; ZSK_PT.codes.length=0; ZSK_PT.comma=true; gmNameRangeSet('zsk',null); $("zsskccin").value=""; zskCcMsg(""); ZSK_PT.version++; ZSK_PT.selected=null; KGSEL=null; }
-function zskSetSave(){ try{ writeStorage(ZSK_SK,JSON.stringify({t:ZSK_EVAL.lim,k:ZSK_EVAL.k,single:ZSK_EVAL.single,paper:planPdfPaper("zsk"),f:zskFoldMode,a:ZSK_PT.all,cc:ZSK_PT.codes.slice(),nr:gmNameRangeValue('zsk'),c:ZSK_PT.comma,off:[...ZSK_OFF],keep:[...ZSK_KEEP],layers:{mode:ZSK_LAYERS.mode,[ZSK_LAYERS.mode]:[...ZSK_LAYERS.choices[ZSK_LAYERS.mode]],pl:ZSK_LAYERS.plan}})); }catch(e){} }
+function zskSetSave(){ try{ writeStorage(ZSK_SK,JSON.stringify({t:ZSK_EVAL.lim,k:ZSK_EVAL.k,single:ZSK_EVAL.single,group:ZSK_EVAL.group,groupSpan:ZSK_EVAL.groupSpan,paper:planPdfPaper("zsk"),f:zskFoldMode,a:ZSK_PT.all,cc:ZSK_PT.codes.slice(),nr:gmNameRangeValue('zsk'),c:ZSK_PT.comma,off:[...ZSK_OFF],keep:[...ZSK_KEEP],layers:{mode:ZSK_LAYERS.mode,[ZSK_LAYERS.mode]:[...ZSK_LAYERS.choices[ZSK_LAYERS.mode]],pl:ZSK_LAYERS.plan}})); }catch(e){} }
 function zskSetUi(){ if(document.activeElement!==$("zssktol")) $("zssktol").value=String(ZSK_EVAL.lim); if(document.activeElement!==$("zsskk")) $("zsskk").value=String(ZSK_EVAL.k);
   gmSetText($("zsskkh"),"text","× mezní odchylka = ⟦0⟧ mm; platí i pro kolmou vzdálenost",[Math.round(ZSK_EVAL.k*ZSK_EVAL.lim)]);
-  const single=ZSK_EVAL.single;
-  for(const input of $("zsskDevMode").querySelectorAll("input")) input.checked=(input.value==="single")===single;
+  $("zsskGroup").checked=ZSK_EVAL.group;
+  $("zsskGroupSpan").disabled=!ZSK_EVAL.group;
+  $("zsskGroupSpan").value=String(ZSK_EVAL.groupSpan);
+  for(const input of $("zsskDevMode").querySelectorAll("input")) input.checked=(input.value==="single")===ZSK_EVAL.single;
+  zskColumnUi();
+  gmResetIdle($("zsskPtsDefaults"),zskPtDefault()&&planPdfPaper("zsk")===PDF_PAPER_DEFAULT,"Body a výstup už jsou na výchozích hodnotách, není co vracet.");
+  const evaluationDefault=Object.keys(ZSK_SD).every(key=>ZSK_EVAL[key]===ZSK_SD[key]);
+  gmResetIdle($("zsskEvalDefaults"),evaluationDefault,"Vyhodnocení už je na výchozích hodnotách, není co vracet.");
+  const b=$("zsskpdef"), d=evaluationDefault&&zskPtDefault()&&planPdfPaper("zsk")===PDF_PAPER_DEFAULT&&ZSK_LAYERS.mode==="exclude"&&ZSK_LAYERS.plan&&!ZSK_LAYERS.choices.include.size&&!ZSK_LAYERS.choices.exclude.size;
+  b.title=gmPreviewText(d?"Nastavení už je na výchozích hodnotách (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou), není co vracet.":"Vrátí nastavení (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou) na výchozí hodnoty a přepočítá výsledky i plán. Smaže vlastní kódy i rozsah názvů. Načtené soubory, filtr, řazení a volby plánu zůstanou.");
+  b.disabled=d;
+}
+function zskSingleColumns(){return ZSK_EVAL.single&&!ZSK_RES.rows.some(r=>r.type==="corner"&&r.c[1]);}
+function zskColumnUi(){
+  const single=zskSingleColumns();
   $("zsskDevHeadSingle").hidden=!single;
   $("zsskDevHeadDouble").hidden=single;
   $("zsskDev2Head").hidden=single;
   if(single&&ZSK_SORT.k==="d2"){ ZSK_SORT.k="d1"; }
-  gmResetIdle($("zsskPtsDefaults"),zskPtDefault()&&planPdfPaper("zsk")===PDF_PAPER_DEFAULT,"Body a výstup už jsou na výchozích hodnotách, není co vracet.");   /* 1.631 */
-  const evaluationDefault=single===ZSK_SD.single&&ZSK_EVAL.lim===ZSK_SD.lim&&ZSK_EVAL.k===ZSK_SD.k;
-  gmResetIdle($("zsskEvalDefaults"),evaluationDefault,"Vyhodnocení už je na výchozích hodnotách, není co vracet.");
-  const b=$("zsskpdef"), d=evaluationDefault&&zskPtDefault()&&planPdfPaper("zsk")===PDF_PAPER_DEFAULT&&ZSK_LAYERS.mode==="exclude"&&ZSK_LAYERS.plan&&!ZSK_LAYERS.choices.include.size&&!ZSK_LAYERS.choices.exclude.size; b.disabled=d; b.title=gmPreviewText(d?"Nastavení už je na výchozích hodnotách (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou), není co vracet.":"Vrátí nastavení (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou) na výchozí hodnoty a přepočítá výsledky i plán. Smaže vlastní kódy i rozsah názvů. Načtené soubory, filtr, řazení a volby plánu zůstanou."); }
+}
 function zskSetApply(){ ZSK_RES.stamp=null; zskSetUi(); zskSetSave(); zskResultsRender(); }
+$("zsskGroup").addEventListener("change",e=>{ZSK_EVAL.group=e.target.checked;zskSetApply();});
+$("zsskGroupSpan").addEventListener("change",e=>{
+  const v=e.target.valueAsNumber;
+  if(Number.isFinite(v)&&v>=.001)ZSK_EVAL.groupSpan=v;
+  zskSetApply();
+});
 $("zsskDevMode").addEventListener("change",e=>{
   if(e.target.name!=="zsskDevMode"||!e.target.checked)return;
   ZSK_EVAL.single=e.target.value==="single";
@@ -11682,7 +11726,11 @@ function zskGeometry(cad){
   const chain=(pts,m,closed,inner)=>{   // inner: napojení tětiv oblouku/splajnu je vnitřní bod hrany (pata kolmice tam platí)
     const c=[]; for(const p of pts){ const q=P2(p); if(!c.length||len(c[c.length-1],q)>1e-9) c.push(q); }
     if(c.length<2) return null;
-    const k0=segs.length; for(let i=0;i<c.length-1;i++) segs.push({a:c[i],b:c[i+1],m,s:inner&&(i>0||closed),e:inner&&(i<c.length-2||closed)});
+    let station=0;
+    for(let i=0;i<c.length-1;i++){
+      segs.push({a:c[i],b:c[i+1],m,edge:inner?c:null,station,s:inner&&(i>0||closed),e:inner&&(i<c.length-2||closed)});
+      station+=len(c[i],c[i+1]);
+    }
     return c;
   };
   const end=(p,d,m)=>{ const u=unit(d); if(u) ends.push({p:P2(p),d:u,m}); };
@@ -11992,17 +12040,33 @@ function zapSections(rows){
   const seen=new Map(); for(const r of use)if(!seen.has(r.sec.key))seen.set(r.sec.key,r.sec);
   ZAP_RES.secs=[...seen.values()].sort((a,b)=>a.k-b.k);
 }
+function zapGroupDuplicates(rows){
+  const piles=new Map();
+  for(const r of rows){
+    r.duplicateOf=null;
+    if(!ZAP_HS.merge||ZAP_HS.mode==="all"||ZAP_RES.off.has(r.key)||r.mm==null||!Number.isFinite(r.fy)||!r.pile||!r.sec)continue;
+    if(!piles.has(r.pile))piles.set(r.pile,new Map());
+    const sections=piles.get(r.pile);
+    if(!sections.has(r.sec.key))sections.set(r.sec.key,[]);
+    sections.get(r.sec.key).push(r);
+  }
+  for(const sections of piles.values())for(const list of sections.values()){
+    const winner=list.reduce((best,r)=>Math.abs(r.mm)<Math.abs(best.mm)?r:best);
+    for(const r of list)if(r!==winner)r.duplicateOf=winner;
+  }
+}
 function zapRowState(row){
   if(row.mm==null)return row.status==="ambiguous"?"Nejednoznačné přiřazení":"Bez protějšku";
-  if(ZAP_RES.off.has(row.key))return "Vyřazeno";
+  if(!zgUsed(row))return "Vyřazeno";
   return pdOver(row.mm,ZAP_EVAL.lim)?"Nad mezní odchylkou":"Do mezní odchylky";
 }
 function zapFilterPass(r,filter){   // filtr tabulky výsledků; plán zobrazuje stejný výběr (1.716)
-  return filter==="all"||filter==="over"&&r.mm!=null&&!ZAP_RES.off.has(r.key)&&pdOver(r.mm,ZAP_EVAL.lim)||
-    filter==="unmatched"&&r.mm==null||filter==="off"&&ZAP_RES.off.has(r.key)||filter.startsWith("sec:")&&r.sec?.key===filter.slice(4);
+  return filter==="all"||filter==="over"&&r.mm!=null&&zgUsed(r)&&pdOver(r.mm,ZAP_EVAL.lim)||
+    filter==="unmatched"&&r.mm==null||filter==="off"&&!zgUsed(r)||filter.startsWith("sec:")&&r.sec?.key===filter.slice(4);
 }
 function zapResultsTable(){   // 1.718: filtr s počty, hledání se zvýrazněním a tlačítka v záhlaví převzaté ze ZSS SK
   const table=$("zapResultTable"),flt=$("zapflt"),all=ZAP_RES.rows,secOn=ZAP_RES.secs.length>0;
+  zapGroupDuplicates(all);
   const prevFilter=flt.value; flt.querySelectorAll("option[data-sec]").forEach(o=>o.remove());   // 1.723: filtr podle výškových sekcí
   for(const sec of ZAP_RES.secs){ const o=document.createElement("option"); o.value="sec:"+sec.key; o.dataset.sec=sec.key; o.textContent=gmPreviewText("jen sekce ⟦0⟧",[zapSecLabel(sec)])+" ("+all.filter(r=>r.sec?.key===sec.key).length+")"; flt.appendChild(o); }
   flt.value=[...flt.options].some(o=>o.value===prevFilter)?prevFilter:"all";
@@ -12020,10 +12084,10 @@ function zapResultsTable(){   // 1.718: filtr s počty, hledání se zvýrazněn
   });
   const num=(v,d=3)=>Number.isFinite(v)?gmDec(v.toFixed(d)):"–";
   $("zapResultBody").innerHTML=!rows.length&&all.length?'<tr><td colspan="11" style="color:var(--mut)">'+esc(gmPreviewText("Zvolenému filtru nevyhovuje žádný bod. Filtr změníte v záhlaví Výsledků."))+'</td></tr>':rows.map(r=>{
-    const used=!ZAP_RES.off.has(r.key),state=zapRowState(r);
+    const used=zgUsed(r),state=zapRowState(r);
     const cls=r.mm==null||!used?"":(pdOver(r.mm,ZAP_EVAL.lim)?"bad":"ok")+heat(r.mm,ZAP_EVAL.lim);
-    const note=r.status==="unnamed"?gmPreviewText("Nejednoznačné označení zápory."):"";
-    return '<tr data-zr="'+r.i+'" class="'+[used?"":"skip",ZG_PLAN_READY&&ZG.sel===r.i?"sel":""].filter(Boolean).join(" ")+'"><td><input type="checkbox" data-zap-use="'+r.i+'" '+(used?"checked":"")+
+    const note=r.duplicateOf?gmDeviationDuplicateNote(r.duplicateOf.point.id,[r.duplicateOf.mm]):r.status==="unnamed"?gmPreviewText("Nejednoznačné označení zápory."):"";
+    return '<tr data-zr="'+r.i+'" class="'+[used?"":"skip",ZG_PLAN_READY&&ZG.sel===r.i?"sel":""].filter(Boolean).join(" ")+'"><td><input type="checkbox" data-zap-use="'+r.i+'" '+(used?"checked":"")+(r.duplicateOf?" disabled":"")+
       ' aria-label="'+esc(gmPreviewText("Použít bod ⟦0⟧",[r.point.id]))+'"></td><td>'+(r.i+1)+'</td><td>'+esc(r.point.id)+'</td><td>'+esc(zapPileName(r)||"–")+
       '</td><td>'+num(r.point.y)+'</td><td>'+num(r.point.x)+'</td><td>'+num(r.point.z)+
       (secOn?'</td><td'+(r.sec?' title="'+esc(gmPreviewText("Pásmo výšek ⟦0⟧–⟦1⟧ m",[gmDec(r.sec.lo.toFixed(3)),gmDec(r.sec.hi.toFixed(3))]))+'"':'')+'>'+esc(r.sec?zapSecLabel(r.sec):"–"):"")+'</td><td class="'+cls+'">'+(Number.isFinite(r.mm)?(Number.isFinite(r.fy)?'<span class="dv">'+zskArrow(r.point.y-r.fy,r.point.x-r.fx)+'<b>'+Math.round(r.mm)+'</b></span>':String(Math.round(r.mm))):"–")+
@@ -12036,7 +12100,7 @@ function zapResultsTable(){   // 1.718: filtr s počty, hledání se zvýrazněn
     b.parentElement.setAttribute("aria-sort",dir);
     b.querySelector("span").textContent=dir==="ascending"?" ↑":dir==="descending"?" ↓":"";
   });
-  ZAP_VW=rows.filter(r=>!ZAP_RES.off.has(r.key)); ZAP_VWN=rows.length;
+  ZAP_VW=rows.filter(zgUsed); ZAP_VWN=rows.length;
   zapDataExportSync();
   zapSearch(false);
   if(ZG_PLAN_READY){ if(ZG.sel!==null&&!ZAP_RES.rows[ZG.sel])ZG.sel=null; zgPlanSync(); }   // 1.716: plán sleduje výsledky, filtr i odškrtnuté body
@@ -12202,9 +12266,25 @@ function zskEvaluate(pts,cad){
   rows.forEach(r=>{ const y=r.q.y,x=r.q.x,i=Math.floor(y/R),j=Math.floor(x/R); let best=null,bd=Infinity;
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const v of vg.get(K(i+a,j+b))||[]){ const d=Math.hypot(y-v.p[0],x-v.p[1]); if(d<=reach&&d<bd){ bd=d; best=v; } }
     if(best){ (groups.get(best)||groups.set(best,[]).get(best)).push(r); r.cand=best; r.vd=bd; } });
-  for(const [v,list] of groups) for(let s=0;s<2;s++){ const e=v.e[s]; let pick=null,pv=Infinity;
-    for(const r of list){ const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1]; if(Math.abs(c)<pv){ pv=Math.abs(c); pick={r,c}; } }
-    if(pick){ const r=pick.r; r.type=v.type; r.v=v; r.dist=r.vd; r.c[s]={mm:Math.abs(pick.c)*1000,vy:pick.c*e[0],vx:pick.c*e[1],lab:v.lab[s],normal:e}; } }
+  for(const [v,list] of groups){
+    if(v.type==="corner"){
+      const eligible=list.filter(r=>!ZSK_OFF.has(r.key));
+      const closest=(eligible.length?eligible:list).reduce((a,r)=>r.vd<a.vd?r:a);
+      for(const r of ZSK_EVAL.group?list:[closest]){
+        r.type=v.type; r.v=v; r.dist=r.vd;
+        r.c=v.e.map((e,i)=>{
+          const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];
+          return {mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};
+        });
+      }
+      continue;
+    }
+    for(let i=0;i<2;i++){
+      const e=v.e[i]; let pick=null,pv=Infinity;
+      for(const r of list){const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];if(Math.abs(c)<pv){pv=Math.abs(c);pick={r,c};}}
+      if(pick){const {r,c}=pick;r.type=v.type;r.v=v;r.dist=r.vd;r.c[i]={mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};}
+    }
+  }
   // krok 2: kolmá vzdálenost k nejbližší hraně (pata jen na hraně), do R
   const left=rows.filter(r=>!r.c[0]&&!r.c[1]);
   if(left.length){
@@ -12214,10 +12294,10 @@ function zskEvaluate(pts,cad){
       for(let i=0;i<=n;i++){ const k=K(Math.floor((g.a[0]+(g.b[0]-g.a[0])*i/n)/C),Math.floor((g.a[1]+(g.b[1]-g.a[1])*i/n)/C)); if(seen.has(k)) continue; seen.add(k); (sg.get(k)||sg.set(k,[]).get(k)).push(g); } });
     for(const r of left){ const y=r.q.y,x=r.q.x,i=Math.floor(y/C),j=Math.floor(x/C); let best=null,bd=Infinity,near=Infinity; const seen=new Set();
       const test=g=>{ if(seen.has(g)) return; seen.add(g); const dy=g.b[0]-g.a[0],dx=g.b[1]-g.a[1],L2=dy*dy+dx*dx; if(!(L2>0)) return; let t=((y-g.a[0])*dy+(x-g.a[1])*dx)/L2;
-        const ok=(t>=-1e-9||g.s)&&(t<=1+1e-9||g.e); t=Math.max(0,Math.min(1,t)); const fy=g.a[0]+t*dy,fx=g.a[1]+t*dx,d=Math.hypot(y-fy,x-fx); if(d<near) near=d; if(ok&&d<bd){ bd=d; best={g,fy,fx}; } };
+        const ok=(t>=-1e-9||g.s)&&(t<=1+1e-9||g.e); t=Math.max(0,Math.min(1,t)); const fy=g.a[0]+t*dy,fx=g.a[1]+t*dx,d=Math.hypot(y-fy,x-fx); if(d<near) near=d; if(ok&&d<bd){ bd=d; best={g,fy,fx,t}; } };
       for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const g of sg.get(K(i+a,j+b))||[]) test(g);
       longs.forEach(test);
-      if(best&&bd<=reach){ r.type="perp"; r.m=[best.g.m]; r.c[0]={mm:bd*1000,vy:y-best.fy,vx:x-best.fx,lab:"⊥",normal:[best.g.a[1]-best.g.b[1],best.g.b[0]-best.g.a[0]].map(v=>v/Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]))}; r.dist=bd; }
+      if(best&&bd<=reach){ r.type="perp"; r.m=[best.g.m]; r.c[0]={mm:bd*1000,vy:y-best.fy,vx:x-best.fx,lab:"⊥",normal:[best.g.a[1]-best.g.b[1],best.g.b[0]-best.g.a[0]].map(v=>v/Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]))}; r.dist=bd; r.edge=best.g.edge||best.g; r.station=best.g.station+best.t*Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]); }
       else{
         if(!G.segs.length) r.note="empty";
         else if(!r.cand&&near>reach) r.type="remote";
@@ -12227,15 +12307,48 @@ function zskEvaluate(pts,cad){
   }
   for(const r of rows){
     if(r.v) r.m=r.v.m;
-    if(!ZSK_EVAL.single||!r.v) continue;
+    if(!ZSK_EVAL.single||!r.v||r.type==="corner") continue;
     const [a,b]=r.c;
     if(a&&b){
-      // At an oblique corner the normals are not orthogonal. Use the actual vertex-to-point vector.
+      // For a free end the combined vector runs from the design endpoint to the measured point.
       const vy=r.q.y-r.v.p[0], vx=r.q.x-r.v.p[1];
       r.c=[{mm:Math.hypot(vy,vx)*1000,vy,vx,lab:"Δ"}];
     }else r.c=[a||b];
   }
   return {rows,verts:G.verts.length,segs:G.segs.length};
+}
+function zskGroupDuplicates(rows){
+  const edges=new Map(),corners=new Map();
+  for(const r of rows){
+    r.duplicateOf=null;
+    if(!ZSK_EVAL.group||!zskUsed(r))continue;
+    if(r.type==="corner"){
+      if(!corners.has(r.v))corners.set(r.v,[]);
+      corners.get(r.v).push(r);
+    }else if(r.type==="perp"&&r.edge){
+      if(!edges.has(r.edge))edges.set(r.edge,[]);
+      edges.get(r.edge).push(r);
+    }
+  }
+  for(const list of corners.values()){
+    const winner=list.reduce((a,r)=>r.vd<a.vd?r:a);
+    for(const r of list)if(r!==winner)r.duplicateOf=winner;
+  }
+  for(const list of edges.values()){
+    list.sort((a,b)=>a.station-b.station);
+    for(let start=0;start<list.length;){
+      let end=start+1,winner=list[start];
+      while(end<list.length&&list[end].station-list[start].station<=ZSK_EVAL.groupSpan+1e-9){
+        if(list[end].c[0].mm<winner.c[0].mm)winner=list[end];
+        end++;
+      }
+      for(let i=start;i<end;i++)if(list[i]!==winner)list[i].duplicateOf=winner;
+      start=end;
+    }
+  }
+}
+function gmDeviationDuplicateNote(id,values){
+  return gmPreviewText("Duplicita · použit bod ⟦0⟧ (⟦1⟧ mm)",[id,values.map(v=>Math.round(v)).join(" / ")]);
 }
 function zskArrow(vy,vx){ const sx=-vy, sy=vx;   // obrazovka: x doprava, y dolů (stejně jako ZSS pilot)
   return Math.hypot(sx,sy)<0.0005?'<svg width="24" height="24" viewBox="-13 -13 26 26"><circle r="2.5" fill="currentColor"/></svg>'
@@ -12261,6 +12374,7 @@ function zskResultsRender(){
     const index=selected==null?-1:ZSK_RES.rows.findIndex(r=>r.key===selected);
     KGSEL=index<0?null:index;
   }
+  zskGroupDuplicates(ZSK_RES.rows); zskColumnUi();
   zone.hidden=false; $("zssktw").hidden=false;
   const designNote=$("zsskNoLayers");
   designNote.hidden=true;
@@ -12271,7 +12385,8 @@ function zskResultsRender(){
   const cell=c=>c?`<td class="${zssPdClass(c.mm,lim)}${heat(c.mm,lim)}"><span class="dv">${zskArrow(c.vy,c.vx)}<b>${Math.round(c.mm)}</b><small>${esc(lab(c.lab))}</small></span></td>`:"<td>–</td>";
   const ent=r=>{ const u=[...new Set(r.m.map(m=>m.src+" · "+m.layer))]; return u.length?`<td title="${esc([...new Set(r.m.map(m=>m.file))].join(", "))}">${esc(u.join(" / "))}</td>`:"<td>–</td>"; };
   const mmr=v=>Math.round(v*1000);
-  const note=r=>{ if(r.type==="corner") return gmPreviewText("vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°", [mmr(r.dist), gmDec(r.v.ang.toFixed(1))])+(r.v.walls>2?gmPreviewText(" · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°", [r.v.walls]):"");
+  const note=r=>{ if(r.duplicateOf)return gmDeviationDuplicateNote(r.duplicateOf.q.id,r.duplicateOf.c.filter(Boolean).map(c=>c.mm));
+    if(r.type==="corner") return gmPreviewText("vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°", [mmr(r.dist), gmDec(r.v.ang.toFixed(1))])+(r.v.walls>2?gmPreviewText(" · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°", [r.v.walls]):"");
     if(r.type==="end") return gmPreviewText("volný konec ve vzdálenosti ⟦0⟧ mm", [mmr(r.dist)]);
     if(r.type==="perp"||r.type==="nolayers") return "";
     if(r.type==="remote") return gmPreviewText("Žádný prvek DXF v dosahu ⟦0⟧ mm.", [gmDec(R)]);
@@ -12289,7 +12404,7 @@ function zskResultsRender(){
   $("zsskfcnt").textContent=fv==="all"?"":gmPreviewText("Zobrazeno ⟦0⟧ z ⟦1⟧ ⟦2⟧", [vw.length, all.length, bodu(all.length)]);
   document.querySelectorAll("#zssktw thead th").forEach(th=>{ const b=th.querySelector("button.sb"); if(!b) return; const on=b.dataset.k===k;
     th.setAttribute("aria-sort",on?(dir>0?"ascending":"descending"):"none"); b.querySelector(".si").textContent=on?(dir>0?"▲":"▼"):""; });
-  const tb=$("zssktb"), focused=document.activeElement?.dataset.zskUse, single=ZSK_EVAL.single, columns=single?9:10;
+  const tb=$("zssktb"), focused=document.activeElement?.dataset.zskUse, single=zskSingleColumns(), columns=single?9:10;
   const rs=ZSK_RES.rows.filter(zskUsed), autoCount=ZSK_RES.rows.filter(zskAutoOut).length;
   zskSyncChecks(ZSK_RES.rows,rs.length);
   if(KGSEL!==null&&!ZSK_RES.rows[KGSEL]) KGSEL=null;
@@ -12299,7 +12414,7 @@ function zskResultsRender(){
     const remote=r.type==="remote", kept=remote&&zskUsed(r);
     const tip=remote?gmPreviewText(kept?"Odlehlý bod ručně vrácený do výběru.":"Automaticky vyřazený odlehlý bod. Zaškrtnutím ho vrátíte do výběru."):"";
     const badge=(remote?`<span class="rvol${kept?" kp":""}" title="${esc(tip)}">${esc(gmPreviewText("odlehlý"))}</span>`:"")+(r.q.added?`<span class="rvol rvad" title="${esc(gmPreviewText("Ručně přidaný bod (Upravit → Přidat bod)"))}">${esc(gmPreviewText("přidaný"))}</span>`:"");
-    return `<tr data-zk="${i-1}" class="${cls}"><td class="hd"><input type="checkbox" data-zsk-use="${i-1}" ${excluded?"":"checked"} aria-label="${esc(gmPreviewText("Použít bod ⟦0⟧", [r.q.id]))}" title="${remote?esc(tip):checkTitle}"> ${i}</td><td><b>${esc(r.q.id)}</b>${badge}</td><td class="n">${zskCo(r.q.y)}</td><td class="n">${zskCo(r.q.x)}</td><td class="n">${zskCo(r.q.z)}</td><td>${remote?"-":esc(zskType(r))}</td>${cell(r.c[0])}${single?"":cell(r.c[1])}${ent(r)}<td>${esc(note(r))}</td></tr>`;
+    return `<tr data-zk="${i-1}" class="${cls}"><td class="hd"><input type="checkbox" data-zsk-use="${i-1}" ${excluded?"":"checked"} ${r.duplicateOf?"disabled":""} aria-label="${esc(gmPreviewText("Použít bod ⟦0⟧", [r.q.id]))}" title="${r.duplicateOf?esc(gmPreviewText("Automaticky vyřazená duplicita. Výběr změníte vypnutím seskupení nebo vyřazením použitého bodu.")):remote?esc(tip):checkTitle}"> ${i}</td><td><b>${esc(r.q.id)}</b>${badge}</td><td class="n">${zskCo(r.q.y)}</td><td class="n">${zskCo(r.q.x)}</td><td class="n">${zskCo(r.q.z)}</td><td>${remote?"-":esc(zskType(r))}</td>${cell(r.c[0])}${single?"":cell(r.c[1])}${ent(r)}<td>${esc(note(r))}</td></tr>`;
   }).join("");
   if(focused!==undefined) tb.querySelector(`input[data-zsk-use="${focused}"]`)?.focus({preventScroll:true});
   const cnt=t=>rs.filter(r=>r.type===t).length, comps=rs.flatMap(r=>r.c.filter(Boolean));
@@ -12359,7 +12474,7 @@ $("zssktsr").addEventListener("keydown",e=>{
 function zskSyncChecks(rows,used){
   const all=$("zskUseAll");
   all.disabled=!rows.length;
-  all.checked=used>0&&rows.every(r=>zskUsed(r)||zskAutoOut(r));
+  all.checked=used>0&&rows.every(r=>zskUsed(r)||zskAutoOut(r)||r.duplicateOf);
   all.indeterminate=used>0&&!all.checked;
 }
 $("zskUseAll").addEventListener("change",e=>{
@@ -12368,7 +12483,7 @@ $("zskUseAll").addEventListener("change",e=>{
     ZSK_KEEP.clear();
     for(const r of ZSK_RES.rows) ZSK_OFF.add(r.key);
   }
-  zskSetSave(); zskResultsRender();
+  ZSK_RES.stamp=null; zskSetSave(); zskResultsRender();
 });
 $("zssktb").addEventListener("change",e=>{
   const input=e.target.closest("input[data-zsk-use]");
@@ -12380,10 +12495,10 @@ $("zssktb").addEventListener("change",e=>{
   }else if(r.type==="remote"){
     ZSK_KEEP.delete(r.key);
   }else ZSK_OFF.add(r.key);
-  zskSetSave(); zskResultsRender();
+  ZSK_RES.stamp=null; zskSetSave(); zskResultsRender();
 });
 function zskRoffUpd(){ $("zsskroff").disabled=!(ZSK_OFF.size||ZSK_KEEP.size||((ZSK_RES&&ZSK_RES.rows.length)&&($("zsskflt").value!=="all"||ZSK_SORT.k||$("zssktsr").value.trim()!==""))); }
-$("zsskroff").onclick=()=>{ ZSK_OFF.clear(); ZSK_KEEP.clear(); zskSetSave(); $("zsskflt").value="all"; ZSK_SORT.k=""; ZSK_SORT.dir=1; $("zssktsr").value=""; $("zssktw").scrollTop=0; $("zssktw").scrollLeft=0; $("zsskstf").textContent=""; zskResultsRender(); };
+$("zsskroff").onclick=()=>{ ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_RES.stamp=null; zskSetSave(); $("zsskflt").value="all"; ZSK_SORT.k=""; ZSK_SORT.dir=1; $("zssktsr").value=""; $("zssktw").scrollTop=0; $("zssktw").scrollLeft=0; $("zsskstf").textContent=""; zskResultsRender(); };
 function zskProtocolCan(){
   return ZSK_VW.length>0&&kgHasExport(false);
 }
@@ -12414,7 +12529,7 @@ function zskDataStx(){
   }).join("\r\n")+"\r\n";
 }
 function zskResultsPages(makePage){
-  const single=ZSK_EVAL.single;
+  const single=zskSingleColumns();
   const column=(cs,en,w,a,v)=>({t:[cs,en],w,a,v});
   const coord=k=>({r})=>Number.isFinite(r.q[k])?zprtNum(r.q[k]):"–";
   const deviation=(i,cs,en)=>({
@@ -12446,7 +12561,7 @@ function zskExpRows(sep){ const cv=ZSK_VW, lim=ZSK_EVAL.lim, R=Math.round(ZSK_EV
   const q=v=>{ const s=gmCsvSafe(v); return (/["\r\n\t;]/.test(s)||s.includes(sep))?'"'+s.replace(/"/g,'""')+'"':s; };
   const lab=l=>l==="∥"?gmPreviewText("podél"):l;
   const ev=r=>{ const cs=r.c.filter(Boolean); return r.type==="remote"?"-":!cs.length?zskType(r):cs.some(c=>pdOver(c.mm,1.5*lim))?gmPreviewText("nad 150 % mezní odchylky"):cs.some(c=>pdOver(c.mm,lim))?gmPreviewText("nad mezní odchylkou"):gmPreviewText("do mezní odchylky"); };
-  const single=ZSK_EVAL.single, directions=single?["Odchylka_mm","Smer"]:["Odchylka1_mm","Smer1","Odchylka2_mm","Smer2"];
+  const single=zskSingleColumns(), directions=single?["Odchylka_mm","Smer"]:["Odchylka1_mm","Smer1","Odchylka2_mm","Smer2"];
   const rows=[[gmPreviewText("Mezni_odchylka_mm"),lim],[gmPreviewText("Okoli_vrcholu_mm"),R],[gmPreviewText("Poradi"),gmPreviewText("Bod"),"Y","X","Z",gmPreviewText("Typ"),...directions.map(k=>gmPreviewText(k)),gmPreviewText("Vyhodnoceni"),gmPreviewText("PrvekDXF"),gmPreviewText("Poznamka"),gmPreviewText("Kod")].concat(multi?[gmPreviewText("Soubor")]:[])];
   cv.forEach(({r,i})=>{ const a=r.c[0], b=r.c[1]; rows.push([i,r.q.id,coord(r.q.y),coord(r.q.x),coord(r.q.z),zskType(r),a?Math.round(a.mm):"",a?lab(a.lab):"",...(single?[]:[b?Math.round(b.mm):"",b?lab(b.lab):""]),ev(r),[...new Set(r.m.map(m=>m.src+" · "+m.layer))].join(" / "),(document.querySelector(`#zssktb tr[data-zk="${i-1}"] td:last-child`)||{}).textContent||"",r.q.code||""].concat(multi?[r.q.file||""]:[])); });
   return {n:cv.length,t:rows.map(r=>r.map(q).join(sep)).join("\r\n")+"\r\n"}; }
@@ -21430,7 +21545,7 @@ const zgCan=()=>ZAP_RES.rows.length>0||projectCADGeometries("zap").length>0||ZAP
 const zgFont=()=>kgNum("zapgtn"), zgArrowPct=()=>kgNum("zapgan");
 const zgAxes=(yaw=ZG3.yaw,pitch=ZG3.pitch,roll=ZG3.roll)=>gmCameraAxes(yaw,pitch,roll);
 const zgCube=()=>gmCubeControl("zapg");
-const zgUsed=r=>!ZAP_RES.off.has(r.key);
+function zgUsed(r){return !ZAP_RES.off.has(r.key)&&!r.duplicateOf;}
 const zgPointColor=r=>!zgUsed(r)?GC.gray:r.mm==null?GC.unp:GC.pt;
 function zgRead(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch{return null;}}
 function zgSetSplit(value,save=false){
@@ -21561,22 +21676,7 @@ function zgRows(){
   });
   return out;
 }
-function zgPlanRows(){
-  const rows=zgRows();
-  if(!ZAP_HS.merge||ZAP_HS.mode==="all")return rows;
-  const piles=new Map(), hidden=new Set();
-  for(const entry of rows){
-    const {r,dev}=entry;
-    if(!dev||!r.pile||!r.sec)continue;
-    if(!piles.has(r.pile))piles.set(r.pile,new Map());
-    const sections=piles.get(r.pile), previous=sections.get(r.sec.key);
-    if(!previous||Math.abs(r.mm)<Math.abs(previous.r.mm)){
-      if(previous)hidden.add(previous);
-      sections.set(r.sec.key,entry);
-    }else hidden.add(entry);
-  }
-  return rows.flatMap(entry=>hidden.has(entry)?entry.point?[{...entry,dev:false}]:[]:[entry]);
-}
+function zgPlanRows(){return zgRows();}
 function zgPointLabel(r){
   const q=r.point;
   return [$("zapgnm").checked?String(q.id):"",$("zapgpile").checked&&zapPileName(r)?String(zapPileName(r)):"",$("zapgsec").checked&&!$("zapgsec").disabled&&r.sec?zapSecMark(r.sec):"",$("zapgheight").checked&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):""].filter(Boolean).join(" / ");
@@ -23439,7 +23539,15 @@ gmJobResume();
   <noscript><div class="gm-js-required"><p lang="cs">Pro přihlášení a používání GeoMATu je potřeba zapnout JavaScript.</p><p lang="en">Enable JavaScript to sign in and use GeoMAT.</p></div></noscript><div class="gm-auth-footer"><div class="gm-language" role="group" aria-label="Jazyk rozhraní" title="Změnit jazyk (J)"><button type="button" id="gmLoginLangCS" lang="cs" data-gm-language="cs" aria-label="Čeština" aria-pressed="true">CS</button><button type="button" id="gmLoginLangEN" lang="en" data-gm-language="en" aria-label="English" aria-pressed="false">EN</button></div><span class="gm-auth-meta"><span>v<span id="gmAuthVersion"></span></span><span>Jan Bartůněk</span></span></div>
  </div>
 </div>
-<div id="gmAuthAccount" role="dialog" aria-modal="true" aria-labelledby="gmAuthAccountTitle" aria-describedby="gmAuthAccountRole" hidden><div class="gm-auth-card"><button type="button" id="gmAuthAccountClose" aria-label="Zavřít okno účtu" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><img class="gm-auth-logo" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="" title="GeoMat" width="96" height="96"><h2 id="gmAuthAccountTitle" class="gm-auth-title"><span style="color:#2f855a">Geo</span><span style="color:#000">MAT</span></h2><div class="gm-auth-role"><span id="gmAuthAccountCrown" class="gm-auth-crown" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M4 16 2.5 7.5 8 11 12 4 16 11 21.5 7.5 20 16Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2.5" cy="7.5" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="21.5" cy="7.5" r="1.6"/><rect x="4" y="18" width="16" height="3" rx=".8"/></svg></span><span id="gmAuthAccountUserIcon" class="gm-auth-crown gm-auth-user-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="7.5" y="2" width="9" height="12" rx="1.5"/><circle cx="12" cy="7" r="2.2"/><path d="M10.5 11h3M9 14v2h6v-2M8 16h8M12 16 3 26M12 16v10M12 16l9 10M7 21h10"/></svg></span><span id="gmAuthAccountTesterIcon" class="gm-auth-crown gm-auth-user-icon gm-auth-tester-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8.5" width="19" height="7" rx="1"/><path d="M5.5 8.5v2M8.5 8.5v3.5M11.5 8.5v2M14.5 8.5v3.5M17.5 8.5v2"/></g></svg></span><p id="gmAuthAccountRole"></p></div><button type="button" id="gmAuthLogout" title="Načtená data a nastavení zůstanou zachována.">Odhlásit</button><div class="gm-auth-footer"><button type="button" id="gmSettingsOpen" class="gm-settings-btn" aria-label="Nastavení" title="Nastavení" aria-haspopup="dialog" aria-controls="gmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="gm-auth-meta"><span>v<span id="gmAuthAccountVersion"></span></span><span>Jan Bartůněk</span></span></div></div><div id="gmSettings" role="dialog" aria-modal="true" aria-labelledby="gmSettingsTitle" hidden><div class="gm-auth-card gm-settings-card"><button type="button" id="gmSettingsClose" aria-label="Zavřít okno nastavení" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2 id="gmSettingsTitle" class="gm-settings-title">Nastavení</h2><div class="gm-settings-row"><span id="gmSettingsLangLabel">Jazyk rozhraní</span><div class="gm-language" role="group" aria-labelledby="gmSettingsLangLabel" title="Změnit jazyk (J)"><button type="button" id="gmLangCS" lang="cs" data-gm-language="cs" aria-label="Čeština" aria-pressed="true">CS</button><button type="button" id="gmLangEN" lang="en" data-gm-language="en" aria-label="English" aria-pressed="false">EN</button></div></div><div class="gm-settings-row"><span id="gmSettingsPinLabel">Hlavní lišta</span><div class="gm-language" role="group" aria-labelledby="gmSettingsPinLabel" title="Ukotvená hlavní lišta zůstává při posouvání stránky nahoře."><button type="button" id="gmPinOff" data-gm-pin="0" aria-pressed="false">Posouvat</button><button type="button" id="gmPinOn" data-gm-pin="1" aria-pressed="true">Ukotvit</button></div></div><div class="gm-settings-row"><span id="gmSettingsThemeLabel">Režim zobrazení</span><div class="gm-language" role="group" aria-labelledby="gmSettingsThemeLabel" title="Noční režim ztmaví barvy aplikace. Volba se zapamatuje v prohlížeči."><button type="button" id="gmThemeLight" data-gm-theme="light" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Denní</span></button><button type="button" id="gmThemeDark" data-gm-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Noční</span></button></div></div><div class="gm-settings-row"><span id="gmSettingsReportLabel">Verze protokolu</span><div class="gm-language" role="group" aria-labelledby="gmSettingsReportLabel" title="Vzhled Protokolu PDF podle šablony Geodetický protokol GK (Excel): Světlá má nadpis PROTOKOL a podnadpis na bílém podkladu, Tmavá má nadpis PROTOKOL v barvě loga s bílým textem a podnadpis modrý jako názvy bloků. Volba se zapamatuje v prohlížeči."><button type="button" id="gmReportLight" data-gm-report="svetla" aria-pressed="false">Světlá</button><button type="button" id="gmReportDark" data-gm-report="tmava" aria-pressed="true">Tmavá</button></div></div></div></div></div>
+<div id="gmAuthAccount" role="dialog" aria-modal="true" aria-labelledby="gmAuthAccountTitle" aria-describedby="gmAuthAccountRole" hidden><div class="gm-auth-card"><button type="button" id="gmAuthAccountClose" aria-label="Zavřít okno účtu" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><img class="gm-auth-logo" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="" title="GeoMat" width="96" height="96"><h2 id="gmAuthAccountTitle" class="gm-auth-title"><span style="color:#2f855a">Geo</span><span style="color:#000">MAT</span></h2><div class="gm-auth-role"><span id="gmAuthAccountCrown" class="gm-auth-crown" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M4 16 2.5 7.5 8 11 12 4 16 11 21.5 7.5 20 16Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="2.5" cy="7.5" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="21.5" cy="7.5" r="1.6"/><rect x="4" y="18" width="16" height="3" rx=".8"/></svg></span><span id="gmAuthAccountUserIcon" class="gm-auth-crown gm-auth-user-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="7.5" y="2" width="9" height="12" rx="1.5"/><circle cx="12" cy="7" r="2.2"/><path d="M10.5 11h3M9 14v2h6v-2M8 16h8M12 16 3 26M12 16v10M12 16l9 10M7 21h10"/></svg></span><span id="gmAuthAccountTesterIcon" class="gm-auth-crown gm-auth-user-icon gm-auth-tester-icon" aria-hidden="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><g transform="rotate(-45 12 12)"><rect x="2.5" y="8.5" width="19" height="7" rx="1"/><path d="M5.5 8.5v2M8.5 8.5v3.5M11.5 8.5v2M14.5 8.5v3.5M17.5 8.5v2"/></g></svg></span><p id="gmAuthAccountRole"></p></div><button type="button" id="gmAuthLogout" title="Načtená data a nastavení zůstanou zachována.">Odhlásit</button><div class="gm-auth-footer"><button type="button" id="gmSettingsOpen" class="gm-settings-btn" aria-label="Nastavení" title="Nastavení" aria-haspopup="dialog" aria-controls="gmSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><span class="gm-auth-meta"><span>v<span id="gmAuthAccountVersion"></span></span><span>Jan Bartůněk</span></span></div></div><div id="gmSettings" role="dialog" aria-modal="true" aria-labelledby="gmSettingsTitle" hidden><div class="gm-auth-card gm-settings-card"><button type="button" id="gmSettingsClose" aria-label="Zavřít okno nastavení" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><h2 id="gmSettingsTitle" class="gm-settings-title">Nastavení</h2><div class="gm-settings-row"><span id="gmSettingsLangLabel">Jazyk rozhraní</span><div class="gm-language" role="group" aria-labelledby="gmSettingsLangLabel" title="Změnit jazyk (J)"><button type="button" id="gmLangCS" lang="cs" data-gm-language="cs" aria-label="Čeština" aria-pressed="true">CS</button><button type="button" id="gmLangEN" lang="en" data-gm-language="en" aria-label="English" aria-pressed="false">EN</button></div></div><div class="gm-settings-row"><span id="gmSettingsPinLabel">Hlavní lišta</span><div class="gm-language" role="group" aria-labelledby="gmSettingsPinLabel" title="Ukotvená hlavní lišta zůstává při posouvání stránky nahoře."><button type="button" id="gmPinOff" data-gm-pin="0" aria-pressed="false">Posouvat</button><button type="button" id="gmPinOn" data-gm-pin="1" aria-pressed="true">Ukotvit</button></div></div><div class="gm-settings-row"><span id="gmSettingsThemeLabel">Režim zobrazení</span><div class="gm-language" role="group" aria-labelledby="gmSettingsThemeLabel" title="Noční režim ztmaví barvy aplikace. Volba se zapamatuje v prohlížeči."><button type="button" id="gmThemeLight" data-gm-theme="light" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><span>Denní</span></button><button type="button" id="gmThemeDark" data-gm-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Noční</span></button></div></div><div class="gm-settings-row"><span id="gmSettingsReportLabel">Verze protokolu</span><div class="gm-language" role="group" aria-labelledby="gmSettingsReportLabel" title="Vzhled Protokolu PDF podle šablony Geodetický protokol GK (Excel): Světlá má nadpis PROTOKOL a podnadpis na bílém podkladu, Tmavá má nadpis PROTOKOL v barvě loga s bílým textem a podnadpis modrý jako názvy bloků. Volba se zapamatuje v prohlížeči."><button type="button" id="gmReportLight" data-gm-report="svetla" aria-pressed="false">Světlá</button><button type="button" id="gmReportDark" data-gm-report="tmava" aria-pressed="true">Tmavá</button></div></div>
+<div class="gm-storage" id="gmStorage">
+<div class="gm-storage-head"><span>Úložiště v prohlížeči</span><button type="button" id="gmStorageRefresh" class="gm-storage-refresh" aria-label="Přepočítat" title="Přepočítá využití úložiště. Hodnoty se zjišťují při otevření okna."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+<div class="gm-storage-item" id="gmStoreIdb"><div class="gm-storage-line"><span>IndexedDB</span><b id="gmStoreIdbVal">—</b></div><div class="gm-storage-bar" id="gmStoreIdbBarBox" role="img"><span id="gmStoreIdbBar"></span></div><div class="gm-storage-sub" id="gmStoreIdbSub" hidden></div></div>
+<div class="gm-storage-item" id="gmStoreLs"><div class="gm-storage-line"><span>localStorage</span><b id="gmStoreLsVal">—</b></div><div class="gm-storage-bar" id="gmStoreLsBarBox" role="img"><span id="gmStoreLsBar"></span></div></div>
+<div class="gm-storage-item" id="gmStoreSs"><div class="gm-storage-line"><span>sessionStorage</span><b id="gmStoreSsVal">—</b></div><div class="gm-storage-bar" id="gmStoreSsBarBox" role="img"><span id="gmStoreSsBar"></span></div></div>
+<div class="gm-storage-note" id="gmStorageNote" role="status" hidden></div>
+</div>
+</div></div></div></div>
 <div id="gmLogoView" role="dialog" aria-modal="true" aria-label="Logo GeoMAT" hidden><button type="button" id="gmLogoViewClose" aria-label="Zavřít logo" title="Zavřít (Escape)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><svg class="gm-logo-art" id="gmLogoArt" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="GeoMAT"><g id="gmLogoArtBody"><g id="gmLogoArtMark" transform="translate(100 0) scale(5)"><rect id="gmLogoArtTile" width="24" height="24" rx="5" fill="#fff"/><g fill="none" stroke="#2f855a" stroke-width="2.08" stroke-linecap="round"><circle cx="12" cy="12" r="5.2"/><path d="M12 4v4.8M12 15.2V20M4 12h4.8M15.2 12H20"/></g></g><text id="gmLogoArtText" x="160" y="205" text-anchor="middle" font-family="Orbitron, Arial, Helvetica, sans-serif" font-size="56" font-weight="800" letter-spacing="1.1"><tspan fill="#2f855a">Geo</tspan><tspan fill="#000">MAT</tspan></text></g></svg></div>
 <div id="gmAuthNotice" role="status" hidden></div>
 
@@ -23709,7 +23817,7 @@ gmJobResume();
 "Dvojklikem vyberte jinou odchylku.": "Double-click to select another deviation.",
 "Seskupit duplicitní odchylky": "Group duplicate deviations",
 "V plánu a PDF zobrazí pro stejnou záporu ve stejné výškové sekci jen odchylku s nejmenší velikostí. Dostupné při rozdělení na výškové sekce.": "Shows only the smallest deviation for the same soldier pile and height section in the plan and PDF. Available when dividing into height sections.",
-"Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Volba Seskupit duplicitní odchylky ponechá v plánu, PDF a DXF pro stejnou záporu a stejnou výškovou sekci jen nejmenší odchylku.": "Each identified soldier pile has one deviation box with its name in front. Group duplicate deviations keeps only the smallest deviation for the same soldier pile and height section in the plan, PDF and DXF.",
+"Každá označená zápora má jeden rámeček s odchylkami a názvem zápory před ním. Seskupit duplicitní odchylky ponechá pro stejnou záporu a výškovou sekci nejmenší odchylku. Ostatní body se v tabulce automaticky odškrtnou s poznámkou a plán i exporty používají stejný výběr.": "Each identified soldier pile has one deviation box with its name in front. Group duplicate deviations keeps the smallest deviation for the same soldier pile and elevation band. Other points are automatically unchecked and annotated in the table. The plan and exports use the same selection.",
 "Při zapnutých popiscích odchylek plán a PDF zobrazí hodnotu každé zobrazené odchylky. U jedné zápory jsou hodnoty pod sebou v pořadí od nejvyšší úrovně po nejnižší. Popisky se automaticky odsunou, aby se co nejméně překrývaly, a při větším posunu je k odchylce připojí šedá čárkovaná čára.": "When deviation labels are enabled, the plan and PDF show a value for every displayed deviation. Values for a soldier pile are stacked from the highest level to the lowest. Labels move automatically to minimise overlap and a dashed grey leader connects those moved farther to their deviation.",
 "Podle výškových sekcí": "By height section",
 "Barví šipky a hodnoty odchylek v plánu, PDF a DXF. Při rozdělení Vše najednou se používají barvy podle mezní odchylky.": "Colours deviation arrows and values in the plan, PDF and DXF. All at once uses colours by tolerance.",
@@ -23720,7 +23828,6 @@ gmJobResume();
 "Režim odchylky": "Deviation mode",
 "Dvousložkové": "Two components",
 "Jednosložkové": "Single component",
-"Jednosložkové zobrazí jednu šipku na bod. U bodu se dvěma složkami vede od projektového vrcholu k měřenému bodu.": "Single-component mode shows one arrow per point. Where both components are available, it runs from the design vertex to the surveyed point.",
 "Velikost odchylky v půdorysu. Šipka ukazuje směr od projektu ke skutečnosti.": "Magnitude of the planimetric deviation. The arrow points from the design to the surveyed position.",
 "<span class=\"sl\">Odchylky (⟦0⟧):</span>": "<span class=\"sl\">Deviations (⟦0⟧):</span>",
 "Odchylka_mm": "Deviation_mm",
@@ -24027,6 +24134,13 @@ gmJobResume();
 "Zůstat v úpravách": "Keep editing",
 "Změnit typ úlohy?": "Change task type?",
 "Změnit typ úlohy": "Change task type",
+"Seskupit blízké odchylky": "Group nearby deviations",
+"Rozpětí skupiny": "Group span",
+"Vzdálenost podél stejné projektové hrany nebo oblouku. Použije se nejmenší odchylka.": "Distance along the same design edge or curve. The smallest deviation is used.",
+"Jednosložkové sloučí složky u volných konců. Na rohu se vždy zobrazí oba směry.": "Single component combines deviations at free ends. Both directions are always displayed at corners.",
+"Duplicita · použit bod ⟦0⟧ (⟦1⟧ mm)": "Duplicate · point ⟦0⟧ used (⟦1⟧ mm)",
+"Automaticky vyřazená duplicita. Výběr změníte vypnutím seskupení nebo vyřazením použitého bodu.": "Automatically excluded duplicate. Change the selection by turning off grouping or excluding the selected point.",
+"Seskupit duplicitní odchylky u stejné zápory ve stejné výškové sekci. Ve výsledcích i exportech se použije nejmenší odchylka.": "Group duplicate deviations for the same soldier pile in the same elevation band. Results and exports use the smallest deviation.",
 "Výsledek importu": "Import result",
 "Načteno ⟦0⟧ z ⟦1⟧ souborů. Odmítnuto: ⟦2⟧.": "Imported ⟦0⟧ of ⟦1⟧ files. Rejected: ⟦2⟧.",
 "Seznam zkopírován.": "List copied.",
@@ -24376,7 +24490,7 @@ gmJobResume();
 "Celá aplikace": "Whole application",
 "Úvodní stránka GeoMAT": "GeoMAT home page",
 "Modul ZSS pilot / ZSS SK / ZSS zápor / Rovinnost / DMT / PaV": "ABS piles / ABS vertical / ABS soldier piles / Flatness / DTM / Topo module",
-"Nastavení: jazyk rozhraní, hlavní lišta, režim zobrazení a verze protokolu": "Settings: interface language, main bar, display mode and report version",
+"Nastavení: jazyk rozhraní, hlavní lišta, režim zobrazení, verze protokolu a úložiště": "Settings: interface language, main bar, display mode, report version and storage",
 "Přepne jazyk rozhraní (čeština / angličtina)": "Switches the interface language (Czech / English)",
 "Otevře a zavře popis modulu, na úvodní stránce tyto informace": "Opens and closes the module description; on the home page, this information",
 "Zavře otevřené okno nebo plán": "Closes the open window or plan",
@@ -27100,7 +27214,6 @@ gmJobResume();
 "Neplatný kód exportovaného DXF.": "Invalid group code in the DXF export.",
 "Export DXF nemá platný výchozí styl tisku.": "The DXF export lacks a valid default plot style.",
 "Rozbalit všechna nastavení": "Expand all settings",
-"Vrátit výchozí zobrazení (Pokročilé nastavení zabalit)": "Restore default settings layout (collapse Advanced Settings)",
 "Jednotky DXF": "DXF units",
 "Potvrdit import": "Confirm import",
 "Zdroj obsahuje neplatnou výšku.": "The source contains an invalid elevation.",
@@ -27571,11 +27684,23 @@ gmJobResume();
 "Verze protokolu": "Report version",
 "Vzhled Protokolu PDF podle šablony Geodetický protokol GK (Excel): Světlá má nadpis PROTOKOL a podnadpis na bílém podkladu, Tmavá má nadpis PROTOKOL v barvě loga s bílým textem a podnadpis modrý jako názvy bloků. Volba se zapamatuje v prohlížeči.": "PDF report layout following the GK survey report template (Excel): Light has the REPORT heading and the subheading on a white background, Dark has the REPORT heading in the logo colour with white text and the subheading in blue like the block titles. The choice is remembered in the browser.",
 "Světlá": "Light",
+"Přepnout na světlý styl protokolu?": "Switch to the light report style?",
+"Světlý styl není oficiálním stylem protokolu.": "The light style is not the official report style.",
+"Přepnout na světlý": "Switch to light",
+"Ponechat styl": "Keep current style",
 "Vymazat pole": "Clear field",
 "Tmavá": "Dark",
 "Posouvat": "Scroll",
 "Ukotvit": "Pin",
 "Režim zobrazení": "Display mode",
+"Úložiště v prohlížeči": "Browser storage",
+"Přepočítat": "Recalculate",
+"Přepočítá využití úložiště. Hodnoty se zjišťují při otevření okna.": "Recalculates storage usage. Values are measured when the window opens.",
+"⟦0⟧ z ⟦1⟧ (⟦2⟧ %)": "⟦0⟧ of ⟦1⟧ (⟦2⟧ %)",
+"⟦0⟧: ⟦1⟧ z ⟦2⟧ (⟦3⟧ %)": "⟦0⟧: ⟦1⟧ of ⟦2⟧ (⟦3⟧ %)",
+"soubory zakázek ⟦0⟧ · DMT ⟦1⟧ · složky ⟦2⟧": "job files ⟦0⟧ · DTM ⟦1⟧ · folders ⟦2⟧",
+"Úložiště ⟦0⟧ je z ⟦1⟧ % plné. Nová data se už nemusí uložit.": "⟦0⟧ is ⟦1⟧ % full. New data may not be saved.",
+"Nastavení na konci ukazuje využití úložiště prohlížeče. IndexedDB obsahuje soubory zakázek a data DMT, localStorage nastavení modulů a údaje oken, sessionStorage dočasný stav relace. Každý druh má vlastní pruh a vlastní limit (IndexedDB proti kvótě prohlížeče, obě úložiště klíčů proti 5 MB); při naplnění se pruh zbarví oranžově a GeoMAT upozorní, že se nová data nemusí uložit. Hodnoty se zjišťují při otevření okna, tlačítko ↺ je přepočítá.": "At the end, Settings shows browser storage usage. IndexedDB holds job files and DTM data, localStorage module settings and window data, sessionStorage the temporary session state. Each kind has its own bar and its own limit (IndexedDB against the browser quota, both key stores against 5 MB); as it fills, the bar turns orange and GeoMAT warns that new data may not be saved. Values are measured when the window opens; the ↺ button recalculates them.",
 "Denní": "Day",
 "Noční": "Night",
 "Noční režim ztmaví barvy aplikace. Volba se zapamatuje v prohlížeči.": "Night mode darkens the app colours. The choice is remembered in the browser.",
@@ -28374,7 +28499,7 @@ function gmPreviewText(message,params=[]){
 <script data-gm-auth="shared">
 (function(root){
  'use strict';
- const DAY=86400000,MAX_AGE=30*DAY;
+ const DAY=86400000,MAX_AGE=29.5*DAY;   // 1.768: platnost přihlášení 29 dní a 12 h od vydání lístku
  const fail=m=>{throw new Error(m);};
  function random(n){const a=new Uint8Array(n);root.crypto.getRandomValues(a);return b64(a);}
  function b64(bytes){let s='';for(const n of bytes)s+=String.fromCharCode(n);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -28433,14 +28558,67 @@ function gmPreviewText(message,params=[]){
  function accountFocusables(){return [$('gmAuthAccountClose'),...(logoAdmin()?[accountLogo,accountTitle]:[]),$('gmAuthLogout'),$('gmSettingsOpen')].filter(Boolean);}
  // 1.361: Nastavení (jazyk, ukotvení hlavní lišty) – modal nad oknem účtu
  const settings=$('gmSettings'),PIN_KEY='geomat.ui.pinbar.v1';
- function settingsFocusables(){return [$('gmSettingsClose'),$('gmLangCS'),$('gmLangEN'),$('gmPinOff'),$('gmPinOn'),$('gmThemeLight'),$('gmThemeDark'),$('gmReportLight'),$('gmReportDark')];}
+ function settingsFocusables(){return [$('gmSettingsClose'),$('gmLangCS'),$('gmLangEN'),$('gmPinOff'),$('gmPinOn'),$('gmThemeLight'),$('gmThemeDark'),$('gmReportLight'),$('gmReportDark'),$('gmStorageRefresh')];}
  function pinApply(on){document.body.classList.toggle('gm-pinbar',on);$('gmPinOn').setAttribute('aria-pressed',String(on));$('gmPinOff').setAttribute('aria-pressed',String(!on));}
  function reportApply(v){for(const b of settings.querySelectorAll('[data-gm-report]'))b.setAttribute('aria-pressed',String(b.dataset.gmReport===v));}
  function reportSet(v){reportApply(v);try{localStorage.setItem(ZPRT_VER_K,v);}catch{}}
  reportApply(zprtDark()?'tmava':'svetla');
  function pinSet(on){pinApply(on);try{localStorage.setItem(PIN_KEY,on?'1':'0');}catch{}}
  try{pinApply(localStorage.getItem(PIN_KEY)!=='0');}catch{pinApply(true);}
- function openSettings(){if(account.hidden||!settings.hidden)return;settings.hidden=false;$('gmSettingsClose').focus({preventScroll:true});}
+ function openSettings(){if(account.hidden||!settings.hidden)return;settings.hidden=false;$('gmSettingsClose').focus({preventScroll:true});gmStorageRefresh();}
+ // 1.767: Nastavení – využití úložiště prohlížeče. IndexedDB se měří součtem uložených souborů a dat, localStorage a sessionStorage součtem klíčů GeoMATu (UTF-16).
+ const GM_STORE_LS_LIMIT=5*1024*1024;
+ let gmStoreRun=0;
+ function gmStoreOwn(key){return /^(geomat[.-]|zsspilot[.-])/.test(key)||GM_STORAGE_KEYS.some(([a,b])=>key===a||key===b);}
+ function gmStoreWeb(kind){let total=0;try{const st=globalThis[kind];if(!st)return 0;for(const key of Object.keys(st))if(gmStoreOwn(key))total+=(key.length+String(st.getItem(key)??'').length)*2;}catch(error){}return total;}
+ function gmStoreSize(value,depth=0){if(value==null||depth>4)return 0;if(typeof value==='string')return value.length*2;if(typeof value==='number'||typeof value==='boolean')return 8;if(typeof Blob!=='undefined'&&value instanceof Blob)return value.size;if(value instanceof ArrayBuffer)return value.byteLength;if(ArrayBuffer.isView(value))return value.byteLength;if(Array.isArray(value)){let sum=0;for(const item of value)sum+=gmStoreSize(item,depth+1);return sum;}if(typeof value==='object'){let sum=0;for(const key of Object.keys(value))sum+=key.length*2+gmStoreSize(value[key],depth+1);return sum;}return 0;}
+ function gmStoreDb(name,stores){return new Promise(resolve=>{
+  let settled=false;const finish=value=>{if(!settled){settled=true;resolve(value);}};
+  const names=()=>{try{const q=globalThis.indexedDB?.databases?.();if(!q)return Promise.resolve(null);return q.then(list=>list.map(db=>db.name),()=>null);}catch(error){return Promise.resolve(null);}};
+  names().then(list=>{
+   if(list&&!list.includes(name))return finish(0);
+   let request;try{request=indexedDB.open(name);}catch(error){return finish(0);}
+   request.onupgradeneeded=()=>{try{request.transaction?.abort();}catch(error){}finish(0);};
+   request.onerror=()=>finish(0);
+   request.onsuccess=()=>{const db=request.result;const use=stores.filter(store=>db.objectStoreNames.contains(store));
+    if(!use.length){db.close();return finish(0);}
+    let total=0,tx;try{tx=db.transaction(use,'readonly');}catch(error){db.close();return finish(0);}
+    for(const store of use){const cursor=tx.objectStore(store).openCursor();cursor.onsuccess=event=>{const row=event.target.result;if(!row)return;total+=gmStoreSize(row.value);row.continue();};}
+    tx.oncomplete=()=>{db.close();finish(total);};tx.onerror=tx.onabort=()=>{db.close();finish(total);};};
+  });
+ });}
+ function gmStoreNum(text){return gmLangEn()?String(text):gmDec(String(text));}   // 1.767: v angličtině desetinná tečka, v češtině čárka
+ function gmStoreBytes(bytes){const units=['B','kB','MB','GB'];let value=bytes,unit=0;while(value>=1024&&unit<units.length-1){value/=1024;unit++;}const digits=unit===0?0:(value<10?1:0);return gmStoreNum(value.toFixed(digits))+' '+units[unit];}
+ function gmStorePercent(used,limit){if(!(limit>0))return null;const percent=used/limit*100;return percent>=10?Math.round(percent):Math.round(percent*10)/10;}
+ function gmStoreRow(id,name,used,limit){
+  const item=$(id),value=$(id+'Val'),bar=$(id+'Bar'),box=$(id+'BarBox'),percent=gmStorePercent(used,limit);
+  if(percent===null){gmSetText(value,'text',"⟦0⟧",[gmStoreBytes(used)]);box.hidden=true;item.dataset.level='';return;}
+  const text=percent<0.1?(gmLangEn()?'< 0.1':'< 0,1'):gmStoreNum(percent);
+  gmSetText(value,'text',"⟦0⟧ z ⟦1⟧ (⟦2⟧ %)",[gmStoreBytes(used),gmStoreBytes(limit),text]);
+  gmSetText(box,'aria-label',"⟦0⟧: ⟦1⟧ z ⟦2⟧ (⟦3⟧ %)",[name,gmStoreBytes(used),gmStoreBytes(limit),text]);
+  box.hidden=false;bar.style.width=Math.min(100,used>0?Math.max(percent,1):0)+'%';
+  item.dataset.level=percent>95?'crit':percent>80?'warn':'';
+ }
+ async function gmStorageRefresh(){
+  const run=++gmStoreRun,button=$('gmStorageRefresh');button.setAttribute('aria-busy','true');
+  try{
+   const [files,terrain,folders]=await Promise.all([gmStoreDb('geomat-files',['manifests','contents']),gmStoreDb('geomat-terrain',['groups']),gmStoreDb('geomat-folders',['dirs'])]);
+   if(run!==gmStoreRun)return;
+   let quota=0;try{const estimate=await globalThis.navigator?.storage?.estimate?.();if(estimate&&Number.isFinite(estimate.quota)&&estimate.quota>0)quota=estimate.quota;}catch(error){}
+   if(run!==gmStoreRun)return;
+   const idb=files+terrain+folders,local=gmStoreWeb('localStorage'),session=gmStoreWeb('sessionStorage');
+   gmStoreRow('gmStoreIdb','IndexedDB',idb,quota);
+   gmStoreRow('gmStoreLs','localStorage',local,GM_STORE_LS_LIMIT);
+   gmStoreRow('gmStoreSs','sessionStorage',session,GM_STORE_LS_LIMIT);
+   const sub=$('gmStoreIdbSub');sub.hidden=!(idb>0);
+   if(idb>0)gmSetText(sub,'text',"soubory zakázek ⟦0⟧ · DMT ⟦1⟧ · složky ⟦2⟧",[gmStoreBytes(files),gmStoreBytes(terrain),gmStoreBytes(folders)]);
+   const rows=[['IndexedDB',idb,quota],['localStorage',local,GM_STORE_LS_LIMIT],['sessionStorage',session,GM_STORE_LS_LIMIT]].map(([name,used,limit])=>[name,gmStorePercent(used,limit)]).filter(([,percent])=>percent!==null&&percent>80).sort((a,b)=>b[1]-a[1]);
+   const note=$('gmStorageNote');note.hidden=!rows.length;
+   if(rows.length)gmSetText(note,'text',"Úložiště ⟦0⟧ je z ⟦1⟧ % plné. Nová data se už nemusí uložit.",[rows[0][0],gmStoreNum(rows[0][1])]);
+  } finally { if(run===gmStoreRun)button.removeAttribute('aria-busy'); }
+ }
+ $('gmStorageRefresh').onclick=()=>{if(!$('gmStorageRefresh').hasAttribute('aria-busy'))gmStorageRefresh();};
+
  // 1.377: ozubené kolečko na úvodní stránce otevře Nastavení přímo – okno účtu zůstane skryté (jen jako nosič modalu), po zavření se fokus vrátí na kolečko
  let settingsOnly=null;
  function openSettingsDirect(opener){if(!account.hidden){openSettings();return;}check();if(locked||!memory||!A.ticketUser(config,memory))return;accountBackground={inert:!!app.inert,overflow:document.body.style.overflow};app.inert=true;document.body.style.overflow='hidden';settingsOnly=opener||null;account.classList.add('gm-settings-only');account.hidden=false;openSettings();}
@@ -28528,7 +28706,17 @@ function gmPreviewText(message,params=[]){
  // 1.399: klávesa N (dříve Shift+N) otevře Nastavení odkudkoli (stejné podmínky jako Shift+0 / Shift+1 …: ne při psaní do pole, potvrzení resetu, importu ani v okně Protokol PDF; otevřený popis modulu se zavře)
  window.addEventListener('keydown',e=>{if(e.code!=='KeyN'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.repeat||locked||unlocking||!account.hidden)return;const t=e.target,tag=t&&t.tagName;if((tag==='INPUT'&&!/^(checkbox|radio|range|button|file)$/.test(t.type))||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;if(['rm','zprt','trImport','cadImport'].some(id=>{const m=$(id);return m&&!m.hidden;}))return;e.preventDefault();e.stopImmediatePropagation();if(typeof gmInfoClose==='function')gmInfoClose(false);const a=document.activeElement;const home=$('gmHomeSettings');openSettingsDirect(a&&a!==document.body&&a.isConnected&&!a.closest('[hidden]')?a:home&&home.offsetParent?home:$('mods').querySelector('button.mod.act')||$('gmHomeBtn'));},true);
  for(const b of settings.querySelectorAll('[data-gm-pin]'))b.addEventListener('click',()=>pinSet(b.dataset.gmPin==='1'));
- for(const b of settings.querySelectorAll('[data-gm-report]'))b.addEventListener('click',()=>reportSet(b.dataset.gmReport));
+ for(const b of settings.querySelectorAll('[data-gm-report]'))b.addEventListener('click',()=>{
+  if(b.getAttribute('aria-pressed')==='true')return;
+  const style=b.dataset.gmReport;
+  if(style==='tmava'){reportSet(style);return;}
+  gmActionOpen("Přepnout na světlý styl protokolu?",
+   gmPreviewText("Světlý styl není oficiálním stylem protokolu."),null,confirmed=>{
+    if(settings.hidden||account.hidden)return;
+    if(confirmed)reportSet(style);
+    b.focus({preventScroll:true});
+   },"Přepnout na světlý","Ponechat styl");
+ });
  for(const b of settings.querySelectorAll('[data-gm-theme]'))b.addEventListener('click',()=>window.GeoMATTheme?.set(b.dataset.gmTheme));window.GeoMATTheme?.apply();
  $('gmAuthLogout').addEventListener('click',()=>{closeAccount(false);A.clear(config);memory=null;storedKind=null;$('gmAuthNotice').hidden=true;lock("Odhlášeno.");});
  window.GeoMATLanguage?.onChange(()=>{if(!error.hidden)error.textContent=gmPreviewText(authMessage);const user=config&&memory?A.ticketUser(config,memory):null;if(user)showUser(user,false);});
