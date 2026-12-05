@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.768", APP_DATE="5. 12. 2026";
+<script>const APP_VERSION="1.769", APP_DATE="5. 12. 2026";
+// 1.769: Modul PaV umí načíst podklad VFK (výměnný formát katastru, 128 MB): soubor se pozná jako katastrální mapa i bez názvu kódu k. ú., načte se bez dialogu nastavení (metry, S-JTSK, 2D), ořízne se na okolí měření + 95 m, kreslí se ve vrstvách KN_ a exportuje do DXF; v zakázce se ukládá jen kompaktní geometrie a velký soubor se při načtení přepočítá s průběhem v procentech.
 // 1.768: Platnost přihlášení zkrácena z 30 na 29 dní a 12 h (29,5×24 h). Lístky vydané starší verzí přestanou platit, po aktualizaci je nutné zadat heslo.
 // 1.767: Nastavení – přehled využití úložiště prohlížeče: samostatný pruh pro IndexedDB (proti kvótě prohlížeče, s rozpisem souborů zakázek, DMT a složek), localStorage a sessionStorage (proti 5 MB), přepočet tlačítkem ↺, oranžové a červené zbarvení při naplnění a upozornění na blížící se limit; nápověda a slovník doplněny.
 // 1.766: Přepnutí na světlý styl protokolu vyžaduje potvrzení v Nastavení účtu. ZSS pilot sbaluje a rozbaluje všechny skupiny nastavení společně.
@@ -2347,13 +2348,13 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
   <input type="file" id="pavfi" accept=".stx,.txt,.csv" multiple hidden>
   <details id="pavlogd" class="logd" hidden><summary id="pavlogs">Log</summary><pre id="pavlog"></pre></details>
 </section>
-<section class="zcard pro cta" id="pavbase" aria-labelledby="pavBaseTitle" title="Nepovinný podklad. Načtěte katastrální mapu nebo jiný výkres DXF.">
+<section class="zcard pro cta" id="pavbase" aria-labelledby="pavBaseTitle" title="Nepovinný podklad. Načtěte katastrální mapu nebo jiný výkres DXF, případně soubor VFK.">
   <div class="zh"><span class="znum" title="2. Podklad"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h2 class="zt" id="pavBaseTitle">Podklad</h2><span class="ztag">volitelné</span><button type="button" class="zx" id="pavpclr" aria-label="Zrušit podklad" hidden title="Odebere všechny podkladové výkresy tohoto modulu. Jednotlivý soubor odeberete křížkem na jeho štítku."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></div>
-  <p class="project-import-help" id="pavpbHelp">Pro zpracování měření není podklad povinný. Katastrální mapu nebo jiný podklad plánu lze načíst jako DXF.</p>
-  <button type="button" class="zdrop" id="pavpb" aria-describedby="pavpbHelp" aria-label="Načíst podklad" title="Vybere podkladové výkresy DXF. Po výběru zkontrolujte jednotky a souřadnicový systém."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span><b>Přetáhněte soubory sem</b> <span>nebo klikněte pro výběr · DXF · max. 20 souborů</span></span></button>
+  <p class="project-import-help" id="pavpbHelp">Pro zpracování měření není podklad povinný. Katastrální mapu nebo jiný podklad plánu lze načíst jako DXF nebo VFK.</p>
+  <button type="button" class="zdrop" id="pavpb" aria-describedby="pavpbHelp" aria-label="Načíst podklad" title="Vybere podkladové výkresy DXF nebo soubory VFK. U DXF po výběru zkontrolujte jednotky a souřadnicový systém, VFK se načte rovnou."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span><b>Přetáhněte soubory sem</b> <span>nebo klikněte pro výběr · DXF, VFK · max. 20 souborů</span></span></button>
   <div id="pavProjectCoordWarn" class="project-coord-warning" role="status" aria-live="polite" hidden></div>
     <div class="fchips" id="pavpcadchips" hidden></div><small class="hp" id="pavpcadstatus" role="status" aria-live="polite" hidden></small>
-  <input type="file" id="pavpfi" accept=".dxf" multiple hidden>
+  <input type="file" id="pavpfi" accept=".dxf,.vfk" multiple hidden>
 </section>
 <section class="xzone zset" id="pavszone" aria-labelledby="pavSettingsTitle"><div class="zh"><span class="znum" title="3. Nastavení"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><h2 class="zt" id="pavSettingsTitle">Nastavení</h2></div><div class="xzm"><div class="params" id="pavparams">
 <div class="tr-settings-side"><!-- 1.664: sloupec Body a výstup + Katastrální mapa (jako DMT tr-settings-side) -->
@@ -2370,7 +2371,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 </details>
   <details class="pg grp" open id="pavKmGrp"><summary class="tr-settings-head"><span class="tr-settings-caption">Katastrální mapa</span><button type="button" class="wi io tr-settings-reset" id="pavKmDefaults" aria-label="Obnovit nastavení – Katastrální mapa" title="Obnovit výchozí nastavení – Katastrální mapa: detekce katastrální mapy zapnutá."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
   <div class="pf">
-    <div class="fld"><label title="Zapnuto: podkladový výkres DXF pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, například 600016.dxf) se pozná jako katastrální mapa: na štítku souboru je uvedeno „katastrální mapa“ a načte se jen v okolí měření: obalový obdélník všech zaměřených bodů (min. a max. Y a X) zvětšený na každou stranu o 95 m, ze všech vrstev; prvky přesahující hranici se o ni oříznou. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná vlastní volba KN mapa v sekci Výkres. V exportu DXF jde každá vrstva mapy do vlastní vrstvy KN_ s původním názvem (např. KN_21900), legenda má jednu položku katastrální mapa. Vypnuto: všechny podklady se exportují jako ostatní výkresy (vrstvy PD_)."><input type="checkbox" id="pavkm" checked> Detekovat katastrální mapu</label><small class="hp">apriorně zapnuto; podklad DXF s názvem kódu k.ú.; jen okolí měření + 95 m</small></div>   <!-- 1.657 -->
+    <div class="fld"><label title="Zapnuto: podkladový výkres DXF pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, například 600016.dxf) se pozná jako katastrální mapa, soubor VFK vždy: na štítku souboru je uvedeno „katastrální mapa“ a načte se jen v okolí měření: obalový obdélník všech zaměřených bodů (min. a max. Y a X) zvětšený na každou stranu o 95 m, ze všech vrstev; prvky přesahující hranici se o ni oříznou. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná vlastní volba KN mapa v sekci Výkres. V exportu DXF jde každá vrstva mapy do vlastní vrstvy KN_ s původním názvem (např. KN_21900), legenda má jednu položku katastrální mapa. Soubor VFK se načítá vždy jako katastrální mapa a bez nastavení jednotek (metry, S-JTSK, 2D); vypnutá volba jen zruší ořez na okolí měření a zmenšení textů. Vypnuto: všechny podklady se exportují jako ostatní výkresy (vrstvy PD_)."><input type="checkbox" id="pavkm" checked> Detekovat katastrální mapu</label><small class="hp">apriorně zapnuto; DXF s názvem kódu k. ú., VFK vždy; jen okolí měření + 95 m</small></div>   <!-- 1.657 -->
   </div>
 </details>
 </div>
@@ -3213,10 +3214,10 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div class="row" style="margin:8px 0 0"><input type="search" id="pavInfoSearch" placeholder="Hledat v popisu…" autocomplete="off" aria-label="Hledat v popisu" title="Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání."><span id="pavInfoCount" aria-live="polite"></span></div></div>
 <div id="pavInfoBody">
 <h3>K čemu slouží</h3>
-<p>Modul PaV (polohopis a výškopis) doplňuje ze zaměřených bodů a jejich kódů kresbu: na body s bodovým kódem vloží mapovou značku a body se stejným liniovým kódem spojí do 3D linie ve vrstvě podle kódovníku. Modul je ve vývoji a je dostupný jen pro administrátora; tester ho na úvodní stránce vidí zašedlý. Obsahuje načtení měření a podkladů DXF včetně katastrální mapy, výběr bodů podle kódů a názvů, tabulku bodů, 2D plán i prostorový pohled s liniemi a značkami, úpravy bodů v plánu, protokol, exporty PDF, DXF, STX, CSV a DOCX a uložení a načtení zakázky.</p>
+<p>Modul PaV (polohopis a výškopis) doplňuje ze zaměřených bodů a jejich kódů kresbu: na body s bodovým kódem vloží mapovou značku a body se stejným liniovým kódem spojí do 3D linie ve vrstvě podle kódovníku. Modul je ve vývoji a je dostupný jen pro administrátora; tester ho na úvodní stránce vidí zašedlý. Obsahuje načtení měření a podkladů DXF a VFK včetně katastrální mapy, výběr bodů podle kódů a názvů, tabulku bodů, 2D plán i prostorový pohled s liniemi a značkami, úpravy bodů v plánu, protokol, exporty PDF, DXF, STX, CSV a DOCX a uložení a načtení zakázky.</p>
 <h3>Sekce modulu</h3>
 <ul><li>1. Zaměřené body: načtení souborů STX, TXT a CSV s názvem bodu, Y, X, Z a volitelným kódem. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst měření.</li>
-<li>2. Podklad: nepovinné výkresy DXF, například katastrální mapa. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst podklad. Se zapnutou volbou Detekovat katastrální mapu (Nastavení, skupina Katastrální mapa, apriorně zapnuto) program pozná výkres pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, např. 600016.dxf) jako katastrální mapu: na štítku souboru ukáže „katastrální mapa“ a v exportu DXF uloží každou jeho vrstvu do vlastní vrstvy KN_ s původním názvem (např. KN_21900); legenda má jednu položku katastrální mapa. Načte se jen v okolí měření (obalový obdélník zaměřených bodů zvětšený na každou stranu o 95 m) ze všech vrstev, prvky přes hranici se o ni oříznou; po načtení dalšího měření se rozsah přepočítá. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná a vypíná vlastní volba KN mapa v sekci Výkres; Projekt DXF řídí ostatní podklady.</li>
+<li>2. Podklad: nepovinné výkresy DXF nebo soubory VFK, například katastrální mapa. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst podklad. VFK se načte bez nastavení jednotek (metry, S-JTSK, 2D) a bez ohledu na název jako katastrální mapa; přepočet velkého souboru ukazuje průběh v procentech a lze jej zrušit. Se zapnutou volbou Detekovat katastrální mapu (Nastavení, skupina Katastrální mapa, apriorně zapnuto) program pozná výkres pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, např. 600016.dxf) jako katastrální mapu: na štítku souboru ukáže „katastrální mapa“ a v exportu DXF uloží každou jeho vrstvu do vlastní vrstvy KN_ s původním názvem (např. KN_21900); legenda má jednu položku katastrální mapa. Načte se jen v okolí měření (obalový obdélník zaměřených bodů zvětšený na každou stranu o 95 m) ze všech vrstev, prvky přes hranici se o ni oříznou; po načtení dalšího měření se rozsah přepočítá. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná a vypíná vlastní volba KN mapa v sekci Výkres; Projekt DXF řídí ostatní podklady. VFK se načítá bez dialogu nastavení, znovu otevřít nastavení u něj nelze.</li>
 <li>3. Nastavení: skupina Body a výstup. Formát PDF 2D (A4 až A0), přesnost souřadnic Y, X a Z cm nebo mm (apriorně cm; v cm se hodnoty zaokrouhlí, v mm se doplní nuly), výška textu v DXF (apriorně 0,25 m), volba Všechny body, vlastní kódy a předpony názvů, rozsah názvů s apriorními hranicemi 1 až 3999, hranice včetně, a CSV s desetinnou čárkou. Kódy i rozsah rozhodují, které body se zobrazí v tabulce a v plánu. Hranice potvrdí Enter nebo opuštění pole, prázdné pole mez neomezuje a obě prázdná pole filtr vypnou. Nastavení i zabalení sekce (šipka vpravo) se pamatují v prohlížeči a ukládají se do zakázky. Výchozí hodnoty (tlačítko vpravo) vrátí A3, cm, 0,25 m, všechny body, rozsah 1 až 3999, CSV s des. čárkou, liniové prvky zapnuté, tolerance pravých úhlů budov 10° a vzdálenost bodů stejného prvku 0,40 m a smažou vlastní kódy; jsou zašedlé, když není co vracet. Každou skupinu (Body a výstup, Liniová kresba, Bodové značky, Katastrální mapa) vrátí na výchozí hodnoty tlačítko ↺ v jejím záhlaví; ostatní nastavení nezmění a je zašedlé, když není co vracet.</li>
 <li>3. Nastavení: skupina Liniová kresba. Přepínač Liniové prvky (apriorně zapnutý) spojí body se stejným liniovým kódem do linií ve vrstvě podle kódovníku. Do jedné linie jdou jen body s navazujícími čísly (například 101, 102, 103); mezi dvěma body téže linie smí být dohromady nejvýš 5 bodů s bodovým kódem (včetně OO pro měření šířky obrubníku) nebo s jinou číselnou variantou téhož liniového kódu (například O a O2). Ostatní liniové kódy, bod bez kódu, neznámý kód, mezera v číslování nebo vyřazený liniový bod linii ukončí. Linie, která by se sama překřížila, se v místě překřížení ukončí, poslední 3 úseky se nekreslí a další bod začne novou linii. U budov (D, D_BV a DNAD) musí být od třetího bodu úhel mezi úsekem a předchozím úsekem blízko 0°, 90°, 180° nebo 270° (tolerance pravých úhlů budov, apriorně 10°); jinak bod začne novou linii. U obrubníku (O, SN) se nespojí bod, který je k poslednímu bodu linie blíž než nejkratší úsek obrubníku (apriorně 0,40 m, bod na šířku obruby); linie pokračuje dalším bodem. Úsek delší než 50 m (mimo budovy) se nekreslí a další bod začne novou linii, stejně jako při lomu aspoň 160° (čára se vrací skoro po sobě). Linie z 5 a více bodů (mimo budovy), u níž je aspoň polovina lomů ostrá (víc než 35° a ne blízko pravého úhlu) a ostré lomy se střídají doleva a doprava, se nekreslí celá: jde zřejmě o skákání mezi dvěma čárami, například mezi okraji silnice. Sousední body téže linie se považují za opakované měření, pokud vyhoví mezi v poloze i ve výšce (obě apriorně 0,01 m). Body různých linií, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se v kresbě sloučí do jednoho společného bodu (stejné místo zaměřené dvakrát, například roh plotu u zdi): platí poloha bodu linie vyšší úrovně v pořadí budova (D, D_BV, DNAD), zeď (ZD, PRI), plot (PL, PL_RZ), obrubník (O, SN), dlažba, beton a asfalt (DL, B, A); na stejné úrovni a u ostatních kódů průměr poloh. Potom se první a poslední bod linie, pokud není společným bodem, přichytí k linii vyšší úrovně v nastavených mezích v poloze i výšce: k jejímu nejbližšímu vhodnému bodu, jinak kolmo na úsek. Výška průmětu se odvodí z konců úseku. Linie DL, B a A se přichytávají i navzájem; dva jejich konce se posunou do průměru poloh. Výšky bodů linií se nemění. Volba Detekovat šířku obruby z bodů OO (apriorně vypnutá) u linií O, O2 a dalších číselných variant určí z bodů OO šířku a výšku zadní hrany obruby: body OO do vzdálenosti 0,375 m od přední hrany na jedné její straně, jejichž šířky se liší nejvýš o 0,04 m, dají šířku zaokrouhlenou na nejbližší běžnou šířku obruby (0,05; 0,08; 0,10; 0,125; 0,15; 0,20; 0,25; 0,30 nebo 0,35 m) a zadní hrana se nakreslí jako souběžná linie, takže obrubník je dvojlinka. Meze sousedních bodů linie (apriorně 0,01 m) a společných bodů a konců linií (apriorně 0,04 m) se zadávají zvlášť pro polohu a výšku; nula příslušné pravidlo vypne.</li>
 <li>3. Nastavení: skupina Bodové značky. Volba Generovat bodové značky (apriorně zapnutá) vkládá značky podle kódovníku nezávisle na liniové kresbě. Kód bodové značky s 2 na konci (například ST2, VO2) označuje prvek zaměřený více body. Body se stejným kódem, které mají k nejbližšímu bodu téhož prvku nejvýš vzdálenost bodů stejného prvku (apriorně 0,40 m), dají jednu značku: ze 2 bodů v průměru jejich poloh, ze 3 a více bodů ve středu proložené kružnice; leží-li body téměř na přímce, použije se průměr poloh. Výška značky je průměr výšek bodů. Samostatný bod s takovým kódem značku nevytvoří. Stejné bodové značky, které vyhoví mezi v poloze i ve výšce (obě apriorně 0,04 m), se vloží jen jednou: v průměru jejich poloh, výška je průměr výšek. Zaměřené body zůstávají v tabulce, plánu i exportech beze změny.</li>
@@ -5389,6 +5390,184 @@ function cadDXFEngine(root){
 }
 cadDXFEngine(globalThis);
 
+/* 1.769: VFK jako podklad v modulu PaV.
+   Soubor VFK (výměnný formát ISKN v textové podobě) se čte po blocích, body, spojnice, popisy a symboly se
+   složí do stejného modelu, jaký vyrábí DXF parser, a uloží se jako kompaktní geometrie s hlavičkou GMVFK1.
+   Díky tomu PaV kreslí VFK i DXF stejnou cestou a do úložiště jde přibližně 2 MB místo desítek MB originálu. */
+const VFK_MAGIC="GMVFK1", VFK_EXT=/\.vfk$/i;
+function vkFile(value){   /* soubor VFK podle přípony (řetězec názvu i objekt souboru) */
+ const name=typeof value==="string"?value:(value&&value.n)||"";
+ return VFK_EXT.test(name);
+}
+const GeoMATVFK=(()=>{
+ "use strict";
+ const BLOCKS=new Set(["SOBR","SPOL","SBP","HP","OB","DPM","OP","OBBP"]), CHUNK=1<<22, pad8=v=>(v+7)&~7;
+ const fail=message=>(()=>{throw Error(gmPreviewText(message));})();
+ const unq=s=>{ if(!s)return ""; const t=s.length>1&&s.charCodeAt(0)===34?s.slice(1,-1):s; return t.indexOf('""')<0?t:t.replace(/""/g,'"'); };
+ const finite=s=>{ const v=Number(s); return Number.isFinite(v)?v:NaN; };
+ function isCompact(bytes){
+  if(bytes instanceof Uint8Array)bytes=abuf(bytes);
+  if(!bytes||bytes.byteLength<14)return false; const a=new Uint8Array(bytes,0,6); let s="";
+  for(let i=0;i<6;i++)s+=String.fromCharCode(a[i]);
+  return s===VFK_MAGIC;
+ }
+ function head(bytes){   /* hlavička: verze, kódování, kód a název katastrálního území */
+  const text=new TextDecoder("latin1").decode(bytes.subarray(0,Math.min(bytes.byteLength,4096)));
+  if(!/&HVERZE;/.test(text)||!/&HCODEPAGE;/.test(text))fail("Soubor VFK nemá platnou hlavičku, nelze jej načíst.");
+  const ver=(/&HVERZE;"([^"]*)"/.exec(text)||[])[1]||"";
+  const code=((/&HCODEPAGE;"([^"]*)"/.exec(text)||[])[1]||"").trim().toUpperCase();
+  const encoding=["UTF-8","UTF8"].includes(code)?"utf-8":["ANSI_1250","CP1250","WINDOWS-1250","1250"].includes(code)?"windows-1250":null;
+  if(!encoding)fail("Kódování souboru VFK není podporované.");
+  return {ver,encoding};
+ }
+ /* model se skládá z kompaktních polí: body [Y, X], úsečky (dvojice indexů + vrstva), popisy (poloha, výška, úhel, vrstva, text) */
+ function pack(header,py,px,segA,segB,segL,texts,strings){
+  const hb=new TextEncoder().encode(JSON.stringify(header)), blob=new TextEncoder().encode(strings.join("\n")), lens=strings.map(s=>s.length);
+  let o=pad8(6+4+hb.length); const off={};
+  for(const [key,size] of [["ptsY",py.length*8],["ptsX",px.length*8],["segA",segA.length*4],["segB",segB.length*4],["segL",segL.length*2],["tY",texts.length*8],["tX",texts.length*8],["tH",texts.length*4],["tA",texts.length*4],["tL",texts.length*2],["tLen",lens.length*4]]){ off[key]=o; o=pad8(o+size); }
+  off.blob=o; o+=blob.length;
+  const buffer=new ArrayBuffer(o), view=new DataView(buffer), u8=new Uint8Array(buffer);
+  for(let i=0;i<6;i++)u8[i]=VFK_MAGIC.charCodeAt(i);
+  view.setUint32(6,hb.length,true); u8.set(hb,10);
+  const put=(key,array)=>{ new Uint8Array(buffer,off[key],array.byteLength).set(new Uint8Array(array.buffer,array.byteOffset,array.byteLength)); };
+  put("ptsY",Float64Array.from(py)); put("ptsX",Float64Array.from(px));
+  put("segA",Uint32Array.from(segA)); put("segB",Uint32Array.from(segB)); put("segL",Uint16Array.from(segL));
+  put("tY",Float64Array.from(texts.map(t=>t[0]))); put("tX",Float64Array.from(texts.map(t=>t[1])));
+  put("tH",Float32Array.from(texts.map(t=>t[2]))); put("tA",Float32Array.from(texts.map(t=>t[3])));
+  put("tL",Uint16Array.from(texts.map(t=>t[4]))); put("tLen",Uint32Array.from(lens));
+  u8.set(blob,off.blob);
+  return buffer;
+ }
+ function abuf(bytes){ return bytes instanceof ArrayBuffer?bytes:bytes&&bytes.buffer?bytes.buffer.slice(bytes.byteOffset||0,(bytes.byteOffset||0)+(bytes.byteLength||0)):bytes; }
+ function unpack(bytes){
+  bytes=abuf(bytes); const view=new DataView(bytes), u8=new Uint8Array(bytes), hl=view.getUint32(6,true);
+  const header=JSON.parse(new TextDecoder("utf-8").decode(u8.subarray(10,10+hl)));
+  let o=pad8(10+hl); const off={};
+  const n=header.npts,s=header.nseg,t=header.ntext;
+  for(const [key,size] of [["ptsY",n*8],["ptsX",n*8],["segA",s*4],["segB",s*4],["segL",s*2],["tY",t*8],["tX",t*8],["tH",t*4],["tA",t*4],["tL",t*2],["tLen",t*4]]){ off[key]=o; o=pad8(o+size); }
+  const view8=(key,Type,count)=>new Type(bytes.slice(off[key],off[key]+count*Type.BYTES_PER_ELEMENT));
+  const lens=view8("tLen",Uint32Array,t), blob=new TextDecoder("utf-8").decode(u8.subarray(o)), strings=[];
+  let at=0; for(const len of lens){ strings.push(blob.slice(at,at+len)); at+=len+1; }
+  return {header,py:view8("ptsY",Float64Array,n),px:view8("ptsX",Float64Array,n),segA:view8("segA",Uint32Array,s),segB:view8("segB",Uint32Array,s),segL:view8("segL",Uint16Array,s),tY:view8("tY",Float64Array,t),tX:view8("tX",Float64Array,t),tH:view8("tH",Float32Array,t),tA:view8("tA",Float32Array,t),tL:view8("tL",Uint16Array,t),strings};
+ }
+ const CACHE=new WeakMap();
+ function info(bytes){ return unpackCached(bytes).header; }
+ function unpackCached(bytes){ let data=CACHE.get(bytes); if(!data){ data=unpack(bytes); CACHE.set(bytes,data); } return data; }
+ function model(bytes,rect,scale){
+  const data=unpackCached(bytes), h=data.header, K=Number.isFinite(scale)&&scale>0?scale:1, entities=[], layers=h.layers;
+  const inside=(y,x)=>!rect||(y>=rect.y0&&y<=rect.y1&&x>=rect.x0&&x<=rect.x1);
+  const box=(y0,x0,y1,x1)=>!rect||!(Math.max(y0,y1)<rect.y0||Math.min(y0,y1)>rect.y1||Math.max(x0,x1)<rect.x0||Math.min(x0,x1)>rect.x1);
+  const base=layer=>({layer,visible:true,source:"VFK",handle:null,linetype:"CONTINUOUS",color:7,lineScale:1});
+  for(let i=0;i<data.segA.length;i++){
+   const a=data.segA[i], b=data.segB[i], y0=data.py[a], x0=data.px[a], y1=data.py[b], x1=data.px[b];
+   if(!Number.isFinite(y0)||!Number.isFinite(x0)||!Number.isFinite(y1)||!Number.isFinite(x1))continue;
+   if(!box(y0,x0,y1,x1))continue;
+   entities.push({...base(layers[data.segL[i]]),kind:"line",points:[[y0,x0,0],[y1,x1,0]]});
+  }
+  for(let i=0;i<data.tY.length;i++){
+   const y=data.tY[i], x=data.tX[i]; if(!inside(y,x))continue;
+   const text=data.strings[i]; if(!text)continue;
+   const height=Math.max(.02,Math.abs(data.tH[i])||2)*K, angle=data.tA[i]||0, c=Math.cos(angle), s=Math.sin(angle);
+   entities.push({...base(layers[data.tL[i]]),kind:"text",p:[y,x,0],u:[height*c,height*s,0],v:[-height*s,height*c,0],text,raw:text,style:"STANDARD",alignH:0,alignV:0,fitApplied:true,boxWidth:0});
+  }
+  for(const p of h.symbols||[]){ if(!inside(p[0],p[1]))continue; entities.push({...base(layers[p[2]]),kind:"point",p:[p[0],p[1],0]}); }
+  if(!entities.length)throw Error("Katastrální mapa nemá v okolí měření (obdélník bodů zvětšený o 95 m) žádné prvky.");
+  const bounds=GeoMATDXF.bounds(entities), report={unsupported:{},invalid:{},warnings:{},paper:0};
+  if(h.counts&&h.counts.skipped)report.invalid["Spojnice bez použitelného bodu"]=h.counts.skipped;
+  return {schema:1,type:"2d",vfk:true,unitCode:6,codePage:"UTF-8",entities,layers:layers.map(name=>({name,color:7,linetype:"CONTINUOUS",visible:true})),linetypes:[],styles:[],report,bounds,visibleBounds:GeoMATDXF.bounds(entities,true),explicitZ:false,nonzeroZ:false,suggestedType:"2d",vfkInfo:{ku:h.ku||"",kuName:h.kuName||"",ver:h.ver||"",counts:h.counts||{}}};
+ }
+ async function parse(bytes,opt={}){
+  if(bytes instanceof ArrayBuffer)bytes=new Uint8Array(bytes);
+  const {ver,encoding}=head(bytes), scale=Number.isFinite(opt.scale)&&opt.scale>0?opt.scale:1;
+  let decoder; try{ decoder=new TextDecoder(encoding,{fatal:false}); }catch(error){ fail("Kódování souboru VFK není podporované."); }
+  const ptsId=new Map(), py=[], px=[], objects=new Map(), types=[new Map(),new Map(),new Map()];
+  const texts=[], symbols=[], layers=[], layerIndex=new Map();
+  let ku="", kuName="", carry="", skipped=0, noType=0, orphan=0, arcs=0, bom=true;
+  const layer=code=>{ let i=layerIndex.get(code); if(i===undefined){ i=layers.length; layers.push(code); layerIndex.set(code,i); } return i; };
+  function line(text){
+   const n=text.length; if(n<4||text.charCodeAt(0)!==38||text.charCodeAt(1)!==68)return;
+   if(bom){ if(text.charCodeAt(0)===0xFEFF)text=text.slice(1); bom=false; }
+   const semi=text.indexOf(";",2); if(semi<3)return;
+   const block=text.slice(2,semi);
+   if(block==="KATUZE"){ if(ku)return; const g=text.slice(semi+1).split(";"); ku=unq(g[0]); kuName=unq(g[2]); return; }
+   if(!BLOCKS.has(block))return;
+   const f=text.slice(semi+1).split(";");
+   if(block==="SOBR"||block==="SPOL"){
+    const id=unq(f[0]), y=finite(f[7]), x=finite(f[8]);
+    if(!id||!Number.isFinite(y)||!Number.isFinite(x)){skipped++;return;}
+    if(!ptsId.has(id)){ ptsId.set(id,py.length); py.push(y); px.push(x); }
+    return;
+   }
+   if(block==="SBP"){
+    let key="", kind=-1;
+    if(unq(f[10])){ key="H"+unq(f[10]); kind=0; } else if(unq(f[9])){ key="O"+unq(f[9]); kind=1; } else if(unq(f[11])){ key="D"+unq(f[11]); kind=2; }
+    const point=unq(f[7]), order=finite(f[8]);
+    if(!key){orphan++;return;}   /* spojnice věcných břemen a jiné vazby se nekreslí */
+    if(!point||!Number.isFinite(order)){skipped++;return;}
+    if(unq(f[12])==="16")arcs++;
+    let object=objects.get(key); if(!object){ object={kind,list:[]}; objects.set(key,object); }
+    object.list.push(order,point);
+    return;
+   }
+   if(block==="HP"){ const id=unq(f[0]), code=unq(f[7]); if(id&&code)types[0].set(id,code); return; }
+   if(block==="OB"){
+    const id=unq(f[0]), code=unq(f[7]), y=finite(f[8]), x=finite(f[9]);
+    if(id&&code)types[1].set(id,code);
+    if(code==="404"||code==="424"||code==="425"){ if(Number.isFinite(y)&&Number.isFinite(x))symbols.push([y,x,layer(code)]); }
+    return;
+   }
+   if(block==="DPM"){
+    const id=unq(f[0]), code=unq(f[7]), y=finite(f[8]), x=finite(f[9]), value=unq(f[10]);
+    if(id&&code)types[2].set(id,code);
+    if(value&&Number.isFinite(y)&&Number.isFinite(x))texts.push([y,x,finite(f[11])||0,gon(f[12]),layer(code),value]);
+    return;
+   }
+   if(block==="OP"||block==="OBBP"){
+    const code=unq(f[7]), y=finite(f[8]), x=finite(f[9]), value=unq(f[10]);
+    if(value&&Number.isFinite(y)&&Number.isFinite(x))texts.push([y,x,finite(f[11])||0,gon(f[12]),layer(code||"OP"),value]);
+    return;
+   }
+  }
+  const gon=value=>{ const v=finite(value); return Number.isFinite(v)?v*Math.PI/200:0; };
+  const total=bytes.byteLength;
+  for(let off=0;off<total;off+=CHUNK){
+   if(opt.cancelled&&opt.cancelled())throw Error(gmPreviewText("Načítání souboru VFK bylo zrušeno."));
+   const part=decoder.decode(bytes.subarray(off,Math.min(total,off+CHUNK)),{stream:off+CHUNK<total});
+   const text=carry+part; carry="";
+   let start=0, nl=0;
+   while((nl=text.indexOf("\n",start))>=0){ line(text.slice(start,nl).replace(/\r$/,"")); start=nl+1; }
+   carry=text.slice(start);
+   if(opt.onProgress)opt.onProgress(Math.min(99,Math.round((off+CHUNK)/total*100)));
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(carry)line(carry.replace(/\r$/,""));
+  return finish();
+  function finish(){
+   const segA2=[], segB2=[], segL2=[];
+   for(const [key,object] of objects){
+    const list=object.list, count=list.length>>1, code=types[object.kind].get(key.slice(1));
+    if(!code){noType++;continue;}
+    const index=layer(code), sorted=[];
+    for(let i=0;i<count;i++)sorted.push(i);
+    if(count>2)sorted.sort((a,b)=>list[2*a]-list[2*b]);
+    for(let i=0;i+1<count;i++){
+     const a=ptsId.get(list[2*sorted[i]+1]), b=ptsId.get(list[2*sorted[i+1]+1]);
+     if(a===undefined||b===undefined){skipped++;continue;}
+     segA2.push(a); segB2.push(b); segL2.push(index);
+    }
+   }
+   if(!segA2.length)fail("Soubor VFK neobsahuje katastrální mapu (žádné parcely ani budovy).");
+   let minY=Infinity,minX=Infinity,maxY=-Infinity,maxX=-Infinity;
+   for(let i=0;i<py.length;i++){ if(py[i]<minY)minY=py[i]; if(py[i]>maxY)maxY=py[i]; if(px[i]<minX)minX=px[i]; if(px[i]>maxX)maxX=px[i]; }
+   const header={v:1,ver,ku,kuName,layers,npts:py.length,nseg:segA2.length,ntext:texts.length,bounds:[minY,minX,maxY,maxX],symbols,counts:{segments:segA2.length,texts:texts.length,symbols:symbols.length,objects:objects.size,arcs,skipped,noType,orphan}};
+   const buffer=pack(header,py,px,segA2,segB2,segL2,texts,texts.map(t=>t[5]));
+   return {compact:buffer,header,bytes:total};
+  }
+ }
+ return Object.freeze({isCompact,info,model,parse});
+})();
+
+
 
 /* CAD model/cache and explicit import settings. */
 const PROJECT_CAD_DATA=new WeakMap(),PROJECT_CAD_PROGRESS={zss:null,rv:null,tr:null,zsssk:null,pav:null,zap:null},PROJECT_LOAD_EPOCH={zss:0,rv:0,tr:0,zsssk:0,pav:0,zap:0};
@@ -5419,10 +5598,28 @@ async function projectCADRunParser(bytes,localized=true,km=null){   /* 1.658: km
 function projectCADModel(file){
  let state=PROJECT_CAD_DATA.get(file);if(state&&state.promise)return state.promise;if(state&&(state.model||state.status==='error'))return Promise.resolve(state);
  state={status:'parsing',model:null,geometry:null,error:''};PROJECT_CAD_DATA.set(file,state);
- const km=typeof pavKmOpt==='function'?pavKmOpt(file):null;state.kmKey=km?km.key:'';state.km=!!km;state.kmRect=km?km.rect:null;   /* 1.658: katastrální mapa v PaV – jen v okolí měření (1.659: všechny vrstvy) */
- state.promise=projectCADRunParser(projectCADBytes(file),false,km?{layers:km.layers,rects:km.rects,scale:km.scale}:null).then(model=>{state.model=model;state.status='pending';return state;}).catch(error=>{state.status='error';state.error=error.message||gmT("import.dxf.failed");return state;}).finally(()=>{state.promise=null;});return state.promise;
+ const km=typeof pavKmOpt==='function'?pavKmOpt(file):null;state.kmKey=km?km.key:'';state.km=!!km&&!!km.rect;state.kmRect=km?km.rect:null;   /* 1.658: katastrální mapa v PaV – jen v okolí měření (1.659: všechny vrstvy) */
+ const bytes=projectCADBytes(file);
+ if(vkFile(file.n)){   /* 1.769: VFK – kompaktní geometrie se skládá bez parsování, originál zůstává v počítači */
+  const rect=km?km.rect:null, scale=km&&Number.isFinite(km.scale)?km.scale:1, epoch=PROJECT_LOAD_EPOCH[CAD_FILE_MODULE.get(file)]||0, module=CAD_FILE_MODULE.get(file);
+  if(GeoMATVFK.isCompact(bytes)){state.compact=bytes;state.model=GeoMATVFK.model(bytes,rect,scale);state.status='pending';return Promise.resolve(state);}
+  state.promise=vkParseModel(file,bytes,state,rect,scale,module,epoch).finally(()=>{state.promise=null;});return state.promise;
+ }
+ state.promise=projectCADRunParser(bytes,false,km?{layers:km.layers,rects:km.rects,scale:km.scale}:null).then(model=>{state.model=model;state.status='pending';return state;}).catch(error=>{state.status='error';state.error=error.message||gmT("import.dxf.failed");return state;}).finally(()=>{state.promise=null;});return state.promise;
 }
-function projectCADRefresh(file){const state=PROJECT_CAD_DATA.get(file);if(!state||!state.model)return;const cfg=projectCADConfig(file.cfg);if(cfg){cfg.type=state.model.nonzeroZ?'3d':'2d';file.cfg=cfg;}if(!cfg){state.geometry=null;state.status='pending';return;}try{let g=projectReferenceGeometry(GeoMATDXF.convert(state.model,cfg),cfg);if(state.km)g=pavKmClip(g,state.kmRect);state.geometry=g;state.status='ready';state.error='';}catch(error){state.geometry=null;state.status='pending';state.error=error.message;}}
+async function vkParseModel(file,bytes,state,rect,scale,module,epoch){
+ const progress=PROJECT_CAD_PROGRESS[module];let last=0;
+ try{
+  const parsed=await GeoMATVFK.parse(bytes,{scale,rect,
+   cancelled:()=>{const now=PROJECT_LOAD_EPOCH[module]||0;return now!==epoch;},
+   onProgress:pct=>{ if(progress)progress.pct=pct; if(Date.now()-last>250){last=Date.now();projectRender(module);} }});
+  if((PROJECT_LOAD_EPOCH[module]||0)!==epoch)throw Error(gmPreviewText("Načítání souboru VFK bylo zrušeno."));
+  file.bytes=parsed.compact;file.size=parsed.compact.byteLength;state.compact=parsed.compact;
+  state.model=GeoMATVFK.model(parsed.compact,rect,scale);state.status='pending';state.error='';
+  return state;
+ }catch(error){state.status='error';state.error=error.message||gmT("import.dxf.failed");return state;}
+}
+function projectCADRefresh(file){const state=PROJECT_CAD_DATA.get(file);if(!state||!state.model)return;const cfg=projectCADConfig(file.cfg);if(cfg){cfg.type=state.model.nonzeroZ?'3d':'2d';file.cfg=cfg;}if(!cfg){state.geometry=null;state.status='pending';return;}try{let g=projectReferenceGeometry(state.model.vfk?state.model:GeoMATDXF.convert(state.model,cfg),cfg);if(state.km)g=pavKmClip(g,state.kmRect);state.geometry=g;state.status='ready';state.error='';}catch(error){state.geometry=null;state.status='pending';state.error=error.message;}}
 function projectCADGeometries(module){return PROJECT_CAD[module].map(file=>({file,geometry:(PROJECT_CAD_DATA.get(file)||{}).geometry})).filter(v=>v.geometry);}
 function projectCADDefaultConfig(model,file){const old=projectCADConfig(file.cfg);return {confirmed:true,unit:old&&['m','mm','ft'].includes(old.unit)?old.unit:'m',mapping:old&&['neg_yx','pos_xy'].includes(old.mapping)?old.mapping:'neg_yx',type:model.nonzeroZ?'3d':'2d',...(old?.zOffset?{zOffset:old.zOffset}:{})};}
 function projectCADReport(model){const out=[];for(const [kind,title] of [['unsupported',gmPreviewText("Nepodporováno")],['invalid',gmPreviewText("Neplatný prvek")],['warnings',gmPreviewText("Upozornění")]])for(const [name,count] of Object.entries(model.report[kind]))out.push({kind:title,name:gmDXFMessage(name),count});if(model.report.paper)out.push({kind:gmPreviewText("Vynecháno"),name:gmPreviewText("Výkresové rozvržení (paper space); načítá se pouze model"),count:model.report.paper});return out;}
@@ -5536,10 +5733,14 @@ const CAD_FILE_MODULE=new WeakMap();   /* 1.658: modul, do kterého se DXF práv
 async function projectCADPrepare(module,file,isCurrent){
  CAD_FILE_MODULE.set(file,module);
  const progress={file};PROJECT_CAD_PROGRESS[module]=progress;projectRender(module);
- try{const state=await projectCADModel(file);if(isCurrent&&!isCurrent())return null;if(state.status==='error')throw Error(state.error);const cfg=await projectCADRequestDialog(module,file,state.model,isCurrent);if(!cfg||isCurrent&&!isCurrent())return null;file.cfg=cfg;projectCADRefresh(file);if(state.status!=='ready')throw Error(state.error||gmPreviewText("Nastavení DXF není platné."));return file;}
+ try{const state=await projectCADModel(file);if(isCurrent&&!isCurrent())return null;if(state.status==='error')throw Error(state.error);
+  if(vkFile(file.n)){file.cfg={confirmed:true,unit:'m',mapping:'neg_yx',type:'2d'};projectCADRefresh(file);if(state.status!=='ready')throw Error(state.error||gmPreviewText("Soubor VFK nelze načíst."));return file;}   /* 1.769: VFK má pevné metry, S-JTSK a 2D */
+  const cfg=await projectCADRequestDialog(module,file,state.model,isCurrent);if(!cfg||isCurrent&&!isCurrent())return null;file.cfg=cfg;projectCADRefresh(file);if(state.status!=='ready')throw Error(state.error||gmPreviewText("Nastavení DXF není platné."));return file;}
  finally{if(PROJECT_CAD_PROGRESS[module]===progress)PROJECT_CAD_PROGRESS[module]=null;projectRender(module);}
 }
-async function projectCADEdit(module,index){const file=PROJECT_CAD[module][index];if(!file)return;try{const state=await projectCADModel(file);if(state.status==='error')throw Error(state.error);const cfg=await projectCADRequestDialog(module,file,state.model,()=>PROJECT_CAD[module].includes(file));if(!cfg||!PROJECT_CAD[module].includes(file))return;file.cfg=cfg;projectCADRefresh(file);await projectSaveCAD(module);projectRender(module);}catch(e){alert('DXF „'+file.n+'“: '+gmDXFMessage(e.message));}}
+async function projectCADEdit(module,index){const file=PROJECT_CAD[module][index];if(!file)return;
+ if(vkFile(file.n)){toast(gmPreviewText("VFK se načítá bez nastavení: metry, S-JTSK a 2D."));return;}   /* 1.769 */
+ try{const state=await projectCADModel(file);if(state.status==='error')throw Error(state.error);const cfg=await projectCADRequestDialog(module,file,state.model,()=>PROJECT_CAD[module].includes(file));if(!cfg||!PROJECT_CAD[module].includes(file))return;file.cfg=cfg;projectCADRefresh(file);await projectSaveCAD(module);projectRender(module);}catch(e){alert('DXF „'+file.n+'“: '+gmDXFMessage(e.message));}}
 async function projectCADReprocess(module){for(const file of PROJECT_CAD[module].slice()){await projectCADModel(file);if(!PROJECT_CAD[module].includes(file))continue;projectCADRefresh(file);projectRender(module);}}
 function projectCADStage2Init(){
  for(const radio of document.querySelectorAll('input[name="cadUnitChoice"]'))radio.addEventListener('change',()=>{if(radio.checked){$('cadUnit').value=radio.value;projectCADDialogUpdate();}});
@@ -5566,16 +5767,17 @@ function projectFileProjectId(module){return module==='zss'?'zp':module==='zsssk
 function projectMax(module){return PROJECT_FILE_SPEC[projectFileProjectId(module)].max;}
 function projectPointFiles(module){return module==='zss'?refFiles:module==='zsssk'?ZKP.files:module==='zap'?ZAPP.files:module==='pav'?[]:RVP.files;}
 function projectCadHint(module){
- const files=PROJECT_CAD[module],progress=PROJECT_CAD_PROGRESS[module];if(progress)return gmT("import.dxf.loading")+progress.file.n+'…';if(!files.length)return '';
- let ready=0,pending=0,errors=0,two=0,three=0;for(const f of files){const state=PROJECT_CAD_DATA.get(f);if(state&&state.status==='ready'){ready++;if(state.geometry.type==='2d')two++;else three++;}else if(state&&state.status==='error')errors++;else pending++;}
- return 'DXF: '+files.length+' '+souboru(files.length)+(ready?gmPreviewText(" · připraveno ")+ready+' ('+two+'× 2D, '+three+'× 3D)':'')+(pending?' · '+pending+gmPreviewText(" čeká na zpracování nebo potvrzení importu"):'')+(errors?' · '+errors+gmPreviewText(" nelze zpracovat"):'')+gmPreviewText(module==="pav"?" · podklad pro připravovaný plán.":" · podklad pro plán i exporty.");
+ const files=PROJECT_CAD[module],progress=PROJECT_CAD_PROGRESS[module];if(progress)return progress.file&&vkFile(progress.file.n)?gmPreviewText("VFK: ⟦0⟧ · zpracovávám ⟦1⟧ %",[1,progress.pct||0]):gmT("import.dxf.loading")+progress.file.n+'…';if(!files.length)return '';
+ let ready=0,pending=0,errors=0,two=0,three=0,name='DXF';for(const f of files){const state=PROJECT_CAD_DATA.get(f);if(vkFile(f.n))name='VFK';if(state&&state.status==='ready'){ready++;if(state.geometry.type==='2d')two++;else three++;}else if(state&&state.status==='error')errors++;else pending++;}
+ const both=files.some(f=>vkFile(f.n))&&files.some(f=>!vkFile(f.n)),label=both?gmPreviewText("Podklady DXF a VFK"):name;
+ return label+': '+files.length+' '+souboru(files.length)+(ready?gmPreviewText(" · připraveno ")+ready+' ('+two+'× 2D, '+three+'× 3D)':'')+(pending?' · '+pending+gmPreviewText(" čeká na zpracování nebo potvrzení importu"):'')+(errors?' · '+errors+gmPreviewText(" nelze zpracovat"):'')+gmPreviewText(module==="pav"?" · podklad pro připravovaný plán.":" · podklad pro plán i exporty.");
 }
 function projectEmptyHint(module){return gmPreviewText("Načtěte STX, TXT, CSV nebo DXF; lze kombinovat, celkem nejvýš ")+projectMax(module)+gmPreviewText(" souborů projektu. Body: název, Y, X, [Z], [kód].");}
 function projectRender(module){
  if(!PROJECT_CAD)return;if(module==='tr'){if(typeof trCadRender==='function')trCadRender();return;}const cad=PROJECT_CAD[module],zss=module==='zss',sk=module==='zsssk',zp=module==='zap',pointFiles=projectPointFiles(module),has=pointFiles.length>0||cad.length>0;
  const P=module==='pav'?{chips:'pavpcadchips',note:'pavpcadstatus',btn:'pavpb',clr:'pavpclr'}:zp?{chips:'zappcadchips',note:'zappcadstatus',btn:'zappb',clr:'zappclr',st:'zappst'}:sk?{chips:'zsskpcadchips',note:'zsskpcadstatus',btn:'zsskpb',clr:'zsskpclr',st:'zsskpst'}:zss?{chips:'zssrcadchips',note:'zssrcadstatus',btn:'zssbr',clr:'zssrclr',st:'zssrefst'}:{chips:'rvpcadchips',note:'rvpcadstatus',btn:'rvpb',clr:'rvpclr',st:'rvpdst'};   // 1.519: prvky sekce Projekt podle modulu
  const chips=$(P.chips),note=$(P.note);if(!chips||!note)return;
- chips.innerHTML=cad.map((f,i)=>{const state=PROJECT_CAD_DATA.get(f),status=state&&state.status==='ready'?state.geometry.type.toUpperCase()+(module==='pav'&&pavKmFile(f.n)?' · '+gmPreviewText("katastrální mapa"):''):state&&state.status==='error'?gmPreviewText("chyba"):state&&state.status==='parsing'?gmPreviewText("zpracovávám"):gmPreviewText("potvrdit import");return '<span class="fp" title="'+esc(f.n)+' – '+esc(state?.error?gmDXFMessage(state.error):status)+'"><button type="button" class="cad-file" data-cad-edit="'+i+gmPreviewText("\" aria-label=\"Nastavení DXF ")+esc(f.n)+gmPreviewText("\" title=\"Podrobnosti a nastavení importu\">")+esc(f.n)+'</button><small>'+esc(status)+'</small><button type="button" data-cad-i="'+i+gmPreviewText("\" aria-label=\"Odebrat DXF ")+esc(f.n)+gmPreviewText("\" title=\"Odebrat tento výkres DXF\">×</button></span>");}).join('');chips.hidden=!cad.length;
+ chips.innerHTML=cad.map((f,i)=>{const state=PROJECT_CAD_DATA.get(f),vk=vkFile(f.n),km=module==='pav'&&pavKnFile(f),vkInfo=vk&&state&&state.model?state.model.vfkInfo:null,status=state&&state.status==='ready'?(vk?'VFK'+(state.km?' · '+gmPreviewText("katastrální mapa"):''):state.geometry.type.toUpperCase()+(km?' · '+gmPreviewText("katastrální mapa"):'')):state&&state.status==='error'?gmPreviewText("chyba"):state&&state.status==='parsing'?gmPreviewText("zpracovávám"):gmPreviewText("potvrdit import"),ku=vkInfo&&vkInfo.ku?gmPreviewText(" · k. ú. ⟦0⟧",[vkInfo.ku+(vkInfo.kuName?' '+vkInfo.kuName:'')]):'';return '<span class="fp" title="'+esc(f.n)+' – '+esc(state?.error?gmDXFMessage(state.error):status+ku)+'"><button type="button" class="cad-file" data-cad-edit="'+i+gmPreviewText("\" aria-label=\"Nastavení DXF ")+esc(f.n)+gmPreviewText("\" title=\"Podrobnosti a nastavení importu\">")+esc(f.n)+'</button><small>'+esc(status)+'</small><button type="button" data-cad-i="'+i+gmPreviewText("\" aria-label=\"Odebrat DXF ")+esc(f.n)+gmPreviewText("\" title=\"Odebrat tento výkres DXF\">×</button></span>");}).join('');chips.hidden=!cad.length;
  note.textContent=projectCadHint(module);note.hidden=!cad.length&&!PROJECT_CAD_PROGRESS[module];note.style.color='';
  projectCADPlanSync(module);
  coordCheckRefresh(module);if(sk)zskResultsRender();if(zp)zapDxfNote();   // 1.520: přepočet výsledků ZSS SK po změně DXF
@@ -5638,7 +5840,7 @@ function projectFileUid(id){return id+'|'+(globalThis.crypto?.randomUUID?.()||Da
 function projectFileSnapshot(id,files,identities=PROJECT_FILE_STATE[id].identities){
  const state=PROJECT_FILE_STATE[id],seen=new Set(),descriptors=[],contents=[];
  if(files.length>PROJECT_FILE_SPEC[id].max)throw Error('Překročen počet souborů projektu nebo měření.');
- for(const value of files){const kind=value&&/\.dxf$/i.test(value.n)?'dxf':'text',file=kind==='dxf'?projectCADRecord(value):value;
+ for(const value of files){const kind=value&&(/\.dxf$/i.test(value.n)||vkFile(value.n))?'dxf':'text',file=kind==='dxf'?projectCADRecord(value):value;
   if(!file||typeof file.n!=='string'||!file.n||seen.has(file.n)||kind==='text'&&typeof file.t!=='string'||kind==='dxf'&&!PROJECT_FILE_SPEC[id].project)throw Error('Neplatný nebo duplicitní uložený soubor.');seen.add(file.n);
   const body=kind==='dxf'?file.bytes:file.t,old=identities.get(kind+'|'+file.n),sid=old&&old.body===body?old.id:projectFileUid(id);
   identities.set(kind+'|'+file.n,{body,id:sid});
@@ -5791,7 +5993,8 @@ window.addEventListener('beforeunload',event=>{if(PROJECT_FILE_PENDING&&!globalT
 
 function projectSaveCAD(module){if(module==='tr')return terrainSave('p');if(module==='pav')return projectSaveFiles('ap',PROJECT_CAD.pav);return projectSaveText(module,true,projectPointFiles(module));}
 function projectCADRecord(value){
- if(!value||typeof value.n!=='string'||! /\.dxf$/i.test(value.n)||!Number.isSafeInteger(value.size)||value.size<=0||value.size>67108864)return null;
+ const vk=vkFile(value.n), limit=vk?134217728:67108864;   /* 1.769: VFK – 128 MB, ukládá se jen kompaktní geometrie */
+ if(!value||typeof value.n!=='string'||!(/\.dxf$/i.test(value.n)||vk)||!Number.isSafeInteger(value.size)||value.size<=0||value.size>limit)return null;
  let bytes=projectFileBuffer(value.bytes);
  if(!bytes&&typeof value.b64==='string'){
   const text=value.b64;if(!text.length||text.length%4||! /^[A-Za-z0-9+/]*={0,2}$/.test(text)||text.length/4*3-(text.endsWith('==')?2:text.endsWith('=')?1:0)!==value.size)return null;
@@ -5802,7 +6005,7 @@ function projectCADRecord(value){
 function projectMerge(module,records,report){
  let pointFiles=projectPointFiles(module).map(f=>({n:f.n,t:f.t})),cad=PROJECT_CAD[module].slice(),changedPoints=false,changedCAD=false;
  for(const record of records){
-  const isCAD=/\.dxf$/i.test(record.n),f=isCAD?projectCADRecord(record):record;
+  const isCAD=/\.dxf$/i.test(record.n)||vkFile(record.n),f=isCAD?projectCADRecord(record):record;
   if(!f||(isCAD?false:typeof f.t!=='string'||!parseRef(f.t).refs.length)){report.issues.push({name:record.n,reason:gmPreviewText(isCAD?"Neplatný výkres DXF.":"Soubor neobsahuje žádný použitelný řádek.")});continue;}
   if(isCAD&&PROJECT_CAD_DATA.has(record))PROJECT_CAD_DATA.set(f,PROJECT_CAD_DATA.get(record));
   const list=isCAD?cad:pointFiles,index=list.findIndex(q=>q.n===f.n);
@@ -5818,17 +6021,18 @@ function projectMerge(module,records,report){
 async function projectLoad(module,list){
  const all=Array.from(list||[]);
  const epoch=++PROJECT_LOAD_EPOCH[module];projectCADCancelModule(module);await projectFilesProjectReady(module);if(epoch!==PROJECT_LOAD_EPOCH[module])return null;
- const ext=module==='pav'?/\.dxf$/i:PROJECT_EXT;
+ const ext=module==='pav'?/\.(dxf|vfk)$/i:PROJECT_EXT;
  const report={total:all.length,loaded:0,issues:[]},max=projectMax(module),accepted=[],records=[];
  for(const file of all){
-  if(!ext.test(file.name))report.issues.push({name:file.name,reason:gmPreviewText(module==='pav'?"Podklad přijímá pouze soubory DXF.":"Nepodporovaná přípona projektu. Použijte DXF, STX, TXT nebo CSV.")});
+  if(!ext.test(file.name))report.issues.push({name:file.name,reason:gmPreviewText(module==='pav'?"Podklad přijímá pouze soubory DXF nebo VFK.":"Nepodporovaná přípona projektu. Použijte DXF, STX, TXT nebo CSV.")});
   else if(accepted.length>=max)report.issues.push({name:file.name,reason:gmPreviewText("Překročen limit ⟦0⟧ souborů.",[max])});
   else accepted.push(file);
  }
  for(const f of accepted){if(epoch!==PROJECT_LOAD_EPOCH[module])break;try{
+  if(vkFile(f.name)&&f.size>134217728)throw Error(gmPreviewText("Soubor VFK je větší než 128 MB, zmenšete výřez území."));
   if(/\.dxf$/i.test(f.name)&&f.size>67108864)throw Error(gmT("import.dxf.limit"));
   const buffer=await readFileBuffer(f);if(epoch!==PROJECT_LOAD_EPOCH[module])break;
-  if(/\.dxf$/i.test(f.name)){if(!buffer.byteLength){report.issues.push({name:f.name,reason:gmPreviewText("Prázdný soubor.")});continue;}const ready=await projectCADPrepare(module,{n:f.name,bytes:buffer,size:buffer.byteLength},()=>epoch===PROJECT_LOAD_EPOCH[module]);if(ready)records.push(ready);}
+  if(/\.dxf$/i.test(f.name)||vkFile(f.name)){if(!buffer.byteLength){report.issues.push({name:f.name,reason:gmPreviewText("Prázdný soubor.")});continue;}const ready=await projectCADPrepare(module,{n:f.name,bytes:buffer,size:buffer.byteLength},()=>epoch===PROJECT_LOAD_EPOCH[module]);if(ready)records.push(ready);}
   else records.push({n:f.name,t:decode(buffer)});
  }catch(e){if(epoch!==PROJECT_LOAD_EPOCH[module])break;report.issues.push({name:f.name,reason:gmDXFMessage(e.message)||gmT("import.read.reason")});}}
  if(epoch!==PROJECT_LOAD_EPOCH[module])return null;
@@ -10439,6 +10643,7 @@ function pavKuCode(name){
   const n=Number(m[1]); return n>=PAV_KU_MIN&&n<=PAV_KU_MAX?m[1]:null;
 }
 const pavKmFile=name=>PAV_SET.km!==false&&!!pavKuCode(name);
+function pavKnFile(value){const name=typeof value==='string'?value:(value&&value.n)||'';return vkFile(name)||pavKmFile(name);}   /* 1.769: VFK je vždy katastrální mapa */
 /* 1.658: katastrální mapa se načte jen v okolí měření – obalový obdélník všech načtených bodů (min a max Y a X) zvětšený na každou stranu o PAV_KM_MARGIN m;
    převezmou se prvky všech vrstev, které se obdélníku dotýkají, a oříznou se na jeho hranici. Při změně rozsahu měření se mapa zpracuje znovu. */
 const PAV_KM_MARGIN=95, PAV_KM_SCALE=.2;   /* 1.660: texty a značky KN mapy (1:1000) zmenšené na 1:200 */   /* 1.659: načítají se všechny vrstvy */
@@ -10448,7 +10653,8 @@ function pavKmRect(){
   if(!Number.isFinite(y0)) return null; const m=PAV_KM_MARGIN; return {y0:y0-m,y1:y1+m,x0:x0-m,x1:x1+m};
 }
 function pavKmOpt(file){
-  if(!file||!(CAD_FILE_MODULE.get(file)==="pav"||PROJECT_CAD.pav.includes(file))||!pavKmFile(file.n)) return null;
+  if(!file||!(CAD_FILE_MODULE.get(file)==="pav"||PROJECT_CAD.pav.includes(file))||!pavKnFile(file)) return null;
+  if(vkFile(file.n)&&PAV_SET.km===false) return {key:"off",layers:[],scale:1,rect:null,rects:null};   /* 1.769: vypnutá volba = obecný podklad bez ořezu */
   const r=pavKmRect();   // obdélníky v souřadnicích DXF pro S-JTSK (CAD X = −Y, CAD Y = −X) i matematický systém (CAD X = X, CAD Y = Y), v metrech
   return {key:r?[r.y0,r.y1,r.x0,r.x1].map(v=>v.toFixed(3)).join(","):"all",layers:[],scale:PAV_KM_SCALE,rect:r,rects:r?[[-r.y1,-r.x1,-r.y0,-r.x0],[r.x0,r.y0,r.x1,r.y1]]:null};
 }
@@ -17482,7 +17688,7 @@ var CAD_PLAN_READY=false;
 const CAD_PLAN={zss:{show:null,files:[],models:[]},rv:{show:null,files:[],models:[]},tr:{show:null,files:[],models:[]},zsssk:{show:null,files:[],models:[]},pav:{show:null,files:[],models:[]},zap:{show:null,files:[],models:[]}},CAD_DRAW_CACHE=new WeakMap();
 function projectCADPlanID(module){return module==='zss'?'gproject':module==='tr'?'tpproject':module==='zsssk'?'kgproject':module==='pav'?'pvproject':module==='zap'?'zapgproject':'rgproject';}
 function projectCADPlanKey(module){return GM_KEY('geomat.'+module+'.projectDxf.v1');}
-function pavKmGeoms(){return new Set(projectCADGeometries('pav').filter(q=>pavKmFile(q.file.n)).map(q=>q.geometry));}   /* 1.660: geometrie detekovaných katastrálních map */
+function pavKmGeoms(){return new Set(projectCADGeometries('pav').filter(q=>pavKnFile(q.file)).map(q=>q.geometry));}   /* 1.660: geometrie detekovaných katastrálních map */
 function projectCADPlanUI(module){
  if(!CAD_PLAN_READY||!CAD_PLAN[module])return;
 const state=CAD_PLAN[module],input=$(projectCADPlanID(module)),km=module==='pav'?pavKmGeoms():null,ready=state.models.some(g=>!km||!km.has(g)),spatial=module==='zss'?pg3Active():module==='tr'?tp3Active():module==='zsssk'?KG3.active:module==='pav'?PV3.active:module==='zap'?ZG3.active:rg3Active(),local=module==='rv'&&RV.plane!=='h',hidden=ready&&(spatial||local)&&state.models.every(g=>g.type==='2d'&&!Number.isFinite(g.referenceZ));
@@ -17701,7 +17907,7 @@ function projectCADAttachDXF(text,module,spatial=false,sheet=null){   /* 1.653: 
   if(!multi&&rows.length===1){if(!rows[0].trim())return;const tags=[...pTags(10,O.to(P)),tag(40,height),tag(41,ul/height),tag(1,str(rows[0])),tag(50,rotation),tag(51,oblique),tag(7,styleName),tag(72,e.alignH||0),tag(73,e.alignV||0),...pTags(210,N)];if(e.alignPoint)tags.push(...pTags(11,O.to(point(e.alignPoint))));emit('TEXT',e,tags);return;}
   for(const row of GeoMATDXF.textLayout(e)){if(!row.text.trim())continue;emit('TEXT',e,[...pTags(10,O.to(point(row.p))),tag(40,height),tag(41,ul/height),tag(1,str(row.text)),tag(50,rotation),tag(51,oblique),tag(7,styleName),...pTags(210,N)]);}
  }
- for(const g of models){kmFile=module==='pav'&&!!pavKmFile(GM_LAYER_GFILE.get(g));for(const e of g.entities){if(!e.visible)continue;
+ for(const g of models){kmFile=module==='pav'&&!!pavKnFile(GM_LAYER_GFILE.get(g));for(const e of g.entities){if(!e.visible)continue;
   if(e.kind==='line')line(e,point(e.points[0]),point(e.points[1]));
   else if(e.kind==='point')emit('POINT',e,pTags(10,point(e.p)));
   else if(e.kind==='curve')curve(e);
@@ -23639,8 +23845,21 @@ gmJobResume();
 "KN mapa": "Cadastral map",
 "Zobrazí katastrální mapu (podklad DXF pojmenovaný kódem katastrálního území) v plánu, PDF a DXF. Texty a bodové značky jsou zmenšené na 0,2 pro měřítko 1:200.": "Shows the cadastral map (a DXF underlay named with a cadastral area code) in the plan, PDF and DXF. Texts and point symbols are reduced to 0.2 for the 1:200 scale.",
 "Katastrální mapa nemá v okolí měření (obdélník bodů zvětšený o 95 m) žádné prvky.": "The cadastral map has no features around the survey (the bounding box of the points enlarged by 95 m).",
-"Zapnuto: podkladový výkres DXF pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, například 600016.dxf) se pozná jako katastrální mapa: na štítku souboru je uvedeno „katastrální mapa“ a načte se jen v okolí měření: obalový obdélník všech zaměřených bodů (min. a max. Y a X) zvětšený na každou stranu o 95 m, ze všech vrstev; prvky přesahující hranici se o ni oříznou. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná vlastní volba KN mapa v sekci Výkres. V exportu DXF jde každá vrstva mapy do vlastní vrstvy KN_ s původním názvem (např. KN_21900), legenda má jednu položku katastrální mapa. Vypnuto: všechny podklady se exportují jako ostatní výkresy (vrstvy PD_).": "On: a DXF underlay named with a cadastral area code (six digits 600000 to 999999, for example 600016.dxf) is recognised as the cadastral map: its file tag says “cadastral map” and only the area around the survey is loaded: the bounding box of all surveyed points (min and max Y and X) enlarged by 95 m on each side, from all layers; features crossing the boundary are clipped to it. Map texts and point symbols (scale 1:1000) are reduced to 0.2 of their size for the 1:200 scale. In the plan it has its own Cadastral map option in the Drawing group. In the DXF export each map layer goes to its own KN_ layer with the original name (e.g. KN_21900); the legend has a single cadastral map entry. Off: all underlays are exported like other drawings (PD_ layers).",
-"apriorně zapnuto; podklad DXF s názvem kódu k.ú.; jen okolí měření + 95 m": "on by default; DXF underlay named with a cadastral area code; only the survey area + 95 m",
+"Zapnuto: podkladový výkres DXF pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, například 600016.dxf) se pozná jako katastrální mapa, soubor VFK vždy: na štítku souboru je uvedeno „katastrální mapa“ a načte se jen v okolí měření: obalový obdélník všech zaměřených bodů (min. a max. Y a X) zvětšený na každou stranu o 95 m, ze všech vrstev; prvky přesahující hranici se o ni oříznou. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná vlastní volba KN mapa v sekci Výkres. V exportu DXF jde každá vrstva mapy do vlastní vrstvy KN_ s původním názvem (např. KN_21900), legenda má jednu položku katastrální mapa. Soubor VFK se načítá vždy jako katastrální mapa a bez nastavení jednotek (metry, S-JTSK, 2D); vypnutá volba jen zruší ořez na okolí měření a zmenšení textů. Vypnuto: všechny podklady se exportují jako ostatní výkresy (vrstvy PD_).": "On: a DXF underlay named with a cadastral area code (six digits 600000 to 999999, for example 600016.dxf) is recognised as the cadastral map: its file tag says “cadastral map” and only the area around the survey is loaded: the bounding box of all surveyed points (min and max Y and X) enlarged by 95 m on each side, from all layers; features crossing the boundary are clipped to it. Map texts and point symbols (scale 1:1000) are reduced to 0.2 of their size for the 1:200 scale. In the plan it has its own Cadastral map option in the Drawing group. In the DXF export each map layer goes to its own KN_ layer with the original name (e.g. KN_21900); the legend has a single cadastral map entry. Off: all underlays are exported like other drawings (PD_ layers).",
+"apriorně zapnuto; DXF s názvem kódu k. ú., VFK vždy; jen okolí měření + 95 m": "on by default; DXF named with a cadastral area code, VFK always; only the survey area + 95 m",
+"Podklad přijímá pouze soubory DXF nebo VFK.": "The underlay accepts only DXF or VFK files.",
+"Soubor VFK je větší než 128 MB, zmenšete výřez území.": "The VFK file is larger than 128 MB; reduce the area.",
+"Soubor VFK nemá platnou hlavičku, nelze jej načíst.": "The VFK file has no valid header and cannot be loaded.",
+"Kódování souboru VFK není podporované.": "The VFK file encoding is not supported.",
+"Soubor VFK neobsahuje katastrální mapu (žádné parcely ani budovy).": "The VFK file contains no cadastral map (no parcels or buildings).",
+"Načítání souboru VFK bylo zrušeno.": "Loading of the VFK file was cancelled.",
+"Soubor VFK nelze načíst.": "The VFK file cannot be loaded.",
+"VFK se načítá bez nastavení: metry, S-JTSK a 2D.": "VFK is loaded without settings: metres, S-JTSK and 2D.",
+"VFK: ⟦0⟧ · zpracovávám ⟦1⟧ %": "VFK: ⟦0⟧ · processing ⟦1⟧ %",
+" · k. ú. ⟦0⟧": " · cadastral area ⟦0⟧",
+"Spojnice bez použitelného bodu": "Connections without a usable point",
+"nebo klikněte pro výběr · DXF, VFK · max. 20 souborů": "or click to select · DXF, VFK · max. 20 files",
+"Podklady DXF a VFK": "DXF and VFK underlays",
 "Detekovat katastrální mapu": "Detect cadastral map",
 "Křížky": "Crosses",
 "Platí pro obrubník (kódy O a SN). Bod, který je k poslednímu bodu linie blíž než tato vzdálenost, se do linie nespojí (bod na šířku obruby patří k jiné čáře); linie pokračuje dalším bodem. Povoleno 0 až 2 m, 0 = pravidlo vypnuté.": "Applies to kerbs (codes O and SN). A point closer than this distance to the last point of the line is not joined to it (a point across the kerb width belongs to another line); the line continues with the next point. Allowed 0 to 2 m, 0 = rule off.",
@@ -23933,7 +24152,7 @@ gmJobResume();
 "Pro výpočet odchylek je povinný DXF s lícem zápor nebo nejméně dva různé projektové body v jednom souboru STX, TXT či CSV, seřazené po líci. Oba typy lze kombinovat.": "To calculate deviations, supply a DXF with the wall face or at least two distinct design points along the face in one STX, TXT or CSV file. You can combine both types.",
 "Rovinnost lze vyhodnotit bez projektu. Projektové body (STX, TXT nebo CSV) jsou potřeba při zadání nebo posunu roviny podle projektu. DXF je volitelný podklad plánu.": "Flatness can be evaluated without a design. Design points (STX, TXT or CSV) are required when using the design to define or shift the plane. DXF is an optional plan underlay.",
 "Pro model měřeného terénu je reference volitelná. Pro porovnání dvou terénů je povinná referenční plocha z bodů (STX, TXT, CSV), LandXML nebo z DXF s prvky 3DFACE či POINT při zapnuté volbě Použít pro DMT. DXF lze načíst i jen jako podklad.": "A reference is optional for modelling the surveyed terrain. Comparing two terrain surfaces requires a reference surface from points (STX, TXT or CSV), LandXML, or a DXF with 3DFACE or POINT entities and Use for DTM enabled. A DXF file can also be imported as an underlay only.",
-"Pro zpracování měření není podklad povinný. Katastrální mapu nebo jiný podklad plánu lze načíst jako DXF.": "An underlay is optional for processing the survey. You can import a cadastral map or another plan underlay as a DXF file.",
+"Pro zpracování měření není podklad povinný. Katastrální mapu nebo jiný podklad plánu lze načíst jako DXF nebo VFK.": "An underlay is optional for processing the survey. You can import a cadastral map or another plan underlay as DXF or VFK.",
 "Body PD povinné pro odchylky": "Design points required for deviations",
 "DXF nebo body PD povinné": "DXF or design points required",
 "Výkres bez nenulových výšek se načte jako 2D do vodorovné referenční roviny, výchozně Z = 0 m. Referenční posun platí pro 2D i 3D DXF; mění pouze Z, nikoli Y, X nebo natočení. Automaticky: 2D podklad do minima použitých měřených bodů, u 3D podkladu medián výšek geometrie do minima měření; vyřazené body se nepoužijí. Ikona obnovení vrátí posun na 0 m. Výškové rozdíly 3D projektu se zachovají. Volba Projekt DXF platí pro plán, PDF i DXF; prostorový výstup zachovává skutečné výšky.": "A drawing without nonzero elevations is imported in 2D at the horizontal reference elevation, which defaults to Z = 0 m. The offset applies only to Z in both 2D and 3D. Automatic placement aligns a 2D underlay, or the median elevation of a 3D underlay, with the lowest included survey point. Reset restores the offset to 0 m. Elevation differences in a 3D design are preserved. The Design DXF option applies to plan, PDF and DXF. Spatial outputs use actual elevations.",
@@ -23964,10 +24183,10 @@ gmJobResume();
 "Informace o modulu PaV. Zkratka I.": "About Topo. Shortcut I.",
 "Popis modulu PaV": "About Topo",
 "PaV – co modul dělá": "About Topo",
-"Modul PaV (polohopis a výškopis) doplňuje ze zaměřených bodů a jejich kódů kresbu: na body s bodovým kódem vloží mapovou značku a body se stejným liniovým kódem spojí do 3D linie ve vrstvě podle kódovníku. Modul je ve vývoji a je dostupný jen pro administrátora; tester ho na úvodní stránce vidí zašedlý. Obsahuje načtení měření a podkladů DXF včetně katastrální mapy, výběr bodů podle kódů a názvů, tabulku bodů, 2D plán i prostorový pohled s liniemi a značkami, úpravy bodů v plánu, protokol, exporty PDF, DXF, STX, CSV a DOCX a uložení a načtení zakázky.": "The Topo module (topographic survey) completes the drawing from surveyed points and their codes: it inserts a map symbol at points with a point code and joins points with the same line code into a 3D line on the layer given by the code list. The module is under development and available to the administrator only; the tester sees it greyed out on the home page. It contains loading of survey data and DXF backgrounds including the cadastral map, point selection by codes and names, a point table, a 2D plan and a spatial view with lines and symbols, point editing in the plan, the report, PDF, DXF, STX, CSV and DOCX exports and saving and loading of jobs.",
+"Modul PaV (polohopis a výškopis) doplňuje ze zaměřených bodů a jejich kódů kresbu: na body s bodovým kódem vloží mapovou značku a body se stejným liniovým kódem spojí do 3D linie ve vrstvě podle kódovníku. Modul je ve vývoji a je dostupný jen pro administrátora; tester ho na úvodní stránce vidí zašedlý. Obsahuje načtení měření a podkladů DXF a VFK včetně katastrální mapy, výběr bodů podle kódů a názvů, tabulku bodů, 2D plán i prostorový pohled s liniemi a značkami, úpravy bodů v plánu, protokol, exporty PDF, DXF, STX, CSV a DOCX a uložení a načtení zakázky.": "The Topo module (topographic survey) completes the drawing from surveyed points and their codes: it inserts a map symbol at points with a point code and joins points with the same line code into a 3D line on the layer given by the code list. The module is under development and available to the administrator only; the tester sees it greyed out on the home page. It contains loading of survey data and DXF backgrounds including the cadastral map, point selection by codes and names, a point table, a 2D plan and a spatial view with lines and symbols, point editing in the plan, the report, PDF, DXF, STX, CSV and DOCX exports and saving and loading of jobs.",
 "Sekce modulu": "Module sections",
 "1. Zaměřené body: načtení souborů STX, TXT a CSV s názvem bodu, Y, X, Z a volitelným kódem. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst měření.": "1. Surveyed points: load STX, TXT and CSV files containing a point name, Y, X, Z and an optional code. Drop files or select them with Load survey.",
-"2. Podklad: nepovinné výkresy DXF, například katastrální mapa. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst podklad. Se zapnutou volbou Detekovat katastrální mapu (Nastavení, skupina Katastrální mapa, apriorně zapnuto) program pozná výkres pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, např. 600016.dxf) jako katastrální mapu: na štítku souboru ukáže „katastrální mapa“ a v exportu DXF uloží každou jeho vrstvu do vlastní vrstvy KN_ s původním názvem (např. KN_21900); legenda má jednu položku katastrální mapa. Načte se jen v okolí měření (obalový obdélník zaměřených bodů zvětšený na každou stranu o 95 m) ze všech vrstev, prvky přes hranici se o ni oříznou; po načtení dalšího měření se rozsah přepočítá. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná a vypíná vlastní volba KN mapa v sekci Výkres; Projekt DXF řídí ostatní podklady.": "2. Underlay: optional DXF drawings, for example a cadastral map. Drop files or select them with Load underlay. With Detect cadastral map on (Settings, Cadastral map group, on by default), a drawing named with a cadastral area code (six digits 600000 to 999999, e.g. 600016.dxf) is recognised as the cadastral map: its file tag shows “cadastral map” and the DXF export puts each of its layers into its own KN_ layer with the original name (e.g. KN_21900); the legend has a single cadastral map entry. Only the area around the survey (the bounding box of the surveyed points enlarged by 95 m on each side) is loaded from all layers; features crossing the boundary are clipped to it, and the extent is recalculated after more survey data is loaded. Map texts and point symbols (scale 1:1000) are reduced to 0.2 of their size for the 1:200 scale. In the plan it is switched on and off by its own Cadastral map option in the Drawing group; Design DXF controls the other underlays.",
+"2. Podklad: nepovinné výkresy DXF nebo soubory VFK, například katastrální mapa. Soubory lze přetáhnout nebo vybrat tlačítkem Načíst podklad. VFK se načte bez nastavení jednotek (metry, S-JTSK, 2D) a bez ohledu na název jako katastrální mapa; přepočet velkého souboru ukazuje průběh v procentech a lze jej zrušit. Se zapnutou volbou Detekovat katastrální mapu (Nastavení, skupina Katastrální mapa, apriorně zapnuto) program pozná výkres pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, např. 600016.dxf) jako katastrální mapu: na štítku souboru ukáže „katastrální mapa“ a v exportu DXF uloží každou jeho vrstvu do vlastní vrstvy KN_ s původním názvem (např. KN_21900); legenda má jednu položku katastrální mapa. Načte se jen v okolí měření (obalový obdélník zaměřených bodů zvětšený na každou stranu o 95 m) ze všech vrstev, prvky přes hranici se o ni oříznou; po načtení dalšího měření se rozsah přepočítá. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. V plánu ji zapíná a vypíná vlastní volba KN mapa v sekci Výkres; Projekt DXF řídí ostatní podklady. VFK se načítá bez dialogu nastavení, znovu otevřít nastavení u něj nelze.": "2. Underlay: optional DXF drawings, for example a cadastral map. Drop files or select them with Load underlay. With Detect cadastral map on (Settings, Cadastral map group, on by default), a drawing named with a cadastral area code (six digits 600000 to 999999, e.g. 600016.dxf) is recognised as the cadastral map: its file tag shows “cadastral map” and the DXF export puts each of its layers into its own KN_ layer with the original name (e.g. KN_21900); the legend has a single cadastral map entry. Only the area around the survey (the bounding box of the surveyed points enlarged by 95 m on each side) is loaded from all layers; features crossing the boundary are clipped to it, and the extent is recalculated after more survey data is loaded. Map texts and point symbols (scale 1:1000) are reduced to 0.2 of their size for the 1:200 scale. In the plan it is switched on and off by its own Cadastral map option in the Drawing group; Design DXF controls the other underlays.",
 "Reset (koš vpravo nahoře) po potvrzení smaže vše uložené v modulu PaV. Ostatní moduly ani přihlášení se nezmění. Generální reset na úvodní stránce smaže data všech modulů.": "Reset (the bin at the top right) deletes everything stored in Topo after confirmation. Other modules and sign-in are not affected. The general reset on the home page deletes the data of all modules.",
 "Resetovat modul PaV?": "Reset Topo?",
 "Smaže data a nastavení modulu PaV a vrátí výchozí hodnoty.": "Clears Topo data and settings and restores the defaults.",
@@ -24153,7 +24372,6 @@ gmJobResume();
 "Překročen limit ⟦0⟧ souborů.": "The limit of ⟦0⟧ files was exceeded.",
 "Neplatný výkres DXF.": "Invalid DXF drawing.",
 "Soubor neobsahuje žádný použitelný řádek.": "The file has no usable rows.",
-"Podklad přijímá pouze soubory DXF.": "The underlay accepts DXF files only.",
 "Nepodporovaná přípona projektu. Použijte DXF, STX, TXT nebo CSV.": "Unsupported design file extension. Use DXF, STX, TXT, or CSV.",
 "Prázdný soubor.": "Empty file.",
 "Zrušit všechny soubory reference": "Remove all reference files",
@@ -25730,18 +25948,16 @@ gmJobResume();
 "RUB": "BACK",
 "Rovina": "Plane",
 "Import projektu DXF": "Import design DXF",
-"Nepovinný podklad. Načtěte katastrální mapu nebo jiný výkres DXF.": "Optional underlay. Load a cadastral map or another DXF drawing.",
+"Nepovinný podklad. Načtěte katastrální mapu nebo jiný výkres DXF, případně soubor VFK.": "Optional underlay. Load a cadastral map, another DXF drawing or a VFK file.",
 "Načíst podklad": "Load underlay",
 "Zrušit podklad": "Remove underlay",
 "Odebere všechny podkladové výkresy tohoto modulu. Jednotlivý soubor odeberete křížkem na jeho štítku.": "Removes all underlay drawings in this module. Use the cross on a file chip to remove that file.",
-"Vybere podkladové výkresy DXF. Po výběru zkontrolujte jednotky a souřadnicový systém.": "Selects underlay DXF drawings. Check the units and coordinate system after selection.",
-"nebo klikněte pro výběr · DXF · max. 20 souborů": "or click to select · DXF · max. 20 files",
+"Vybere podkladové výkresy DXF nebo soubory VFK. U DXF po výběru zkontrolujte jednotky a souřadnicový systém, VFK se načte rovnou.": "Selects underlay DXF drawings or VFK files. For DXF, check the units and coordinate system after selection; VFK loads right away.",
 "Import podkladu DXF": "DXF underlay import",
 "Polohopis a výškopis · 3D": "Topographic survey · 3D",
 "Polohopis a výškopis · 2D půdorys": "Topographic survey · 2D plan",
 "Velikost popisků v plánu. Dvojklik na posuvník vrátí výchozí velikost.": "Label size in the plan. Double-click the slider to restore the default size.",
 "Volby plánu a velikost písma jsou už na výchozích hodnotách.": "Plan options and font size are already at their defaults.",
-"Podklad přijímá pouze soubory DXF. Nepřidáno: ": "The underlay accepts DXF files only. Not added: ",
 " · podklad pro připravovaný plán.": " · underlay for the planned drawing view.",
 "Resetovat modul ZSS pilot?": "Reset ABS piles?",
 "Vyhodnotí vodorovné, svislé i obecně orientované plochy ze zaměřených bodů: odchylky od referenční roviny, místní rovinnost latí, mezní odchylka, sklon či odklon, RMS vůči vyrovnané rovině a kubatury. Pro všechny tři typy nabízí tabulku, 2D a 3D plán, TIN, mapu odchylek, vrstevnice a exporty STX, CSV, PDF a DXF. Obecnou rovinu lze určit třemi body nebo ortogonální metodou nejmenších čtverců (MNČ). Výpočty i ukládání probíhají místně v prohlížeči, data se nikam neodesílají.": "Evaluates horizontal, vertical and generally oriented surfaces from surveyed points: deviations from the reference plane, local straightedge flatness, tolerance, slope or tilt, RMS relative to the fitted plane and volumes. For all three types it offers a table, 2D and 3D plan, TIN, deviation map, contours and STX, CSV, PDF and DXF exports. A general plane can be defined by three points or by the orthogonal least-squares method (LSQ). Calculations and storage take place locally in the browser; data are not sent anywhere.",
