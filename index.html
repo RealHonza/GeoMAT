@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.773", APP_DATE="5. 12. 2026";
+<script>const APP_VERSION="1.774", APP_DATE="5. 12. 2026";
+// 1.774: DMT při obnově zakázky používá limity importu pro každou sekci včetně DXF podkladu.
 // 1.773: PaV načítá i VFK v ISO 8859-2 a Windows-1250 podle hlavičky. Ukazatel celkového využití zobrazuje odhad prohlížeče, rozpis IndexedDB zvlášť.
 // 1.772: ZSS SK přepočítá volné konce z použitých bodů. VFK mimo rozsah zůstává v PaV a obnoví se při změně měření.
 // 1.771: PaV ukládá zakázky s VFK a při obnově znovu přečte původní podklad. Kruhové prvky VFK zachovávají geometrii při ořezu i exportu DXF.
@@ -18626,7 +18627,7 @@ function terrainBreakDXF(bytes){if(!bytes?.byteLength||bytes.byteLength>TERRAIN_
 function terrainBreakConvert(model,cfg){const factor=terrainUnitFactor(model,cfg.unit)*(cfg.unitScale??1),chord=cfg.chord??.001;if(!(chord>=.000001&&chord<=1))terrainFail(gmPreviewText("Přesnost oblouků musí být od 0,000001 do 1 m."));let total=0;const surfaces=model.surfaces.map((s,index)=>{if(!cfg.surfaces.includes(index))return s;const points=[],lines=[],warnings=[];let last=null;for(const e of s.meta.primitives){let raw;if(e.kind==='line')raw=e.points;else{const radius=Math.hypot(...e.u,...e.v)*factor,step=radius>chord?2*Math.acos(Math.max(-1,1-chord/radius)):Math.PI/2,n=Math.max(1,Math.ceil(Math.abs(e.sweep)/Math.max(step,1e-7)));if(n>TR_BREAK_LIMIT.vertices)terrainFail(gmPreviewText("Oblouk vyžaduje příliš mnoho vrcholů. Zvyšte přesnostní toleranci nebo vyberte méně vrstev."));raw=Array.from({length:n+1},(_,i)=>{const t=e.start+e.sweep*i/n;return e.c.map((v,j)=>v+e.u[j]*Math.cos(t)+e.v[j]*Math.sin(t));});}const tol=128*Number.EPSILON*Math.max(1,...raw[0].map(Math.abs)),same=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))<=tol;const signature=e.source+':'+e.handle;let line=last&&last.signature===signature&&same(points[last.points.at(-1)].p,raw[0])?last:null;if(!line){line={name:s.meta.layer+' · '+(lines.length+1),points:[],closed:false,signature};lines.push(line);}for(const p of raw){if(line.points.length&&same(points[line.points.at(-1)].p,p))continue;line.points.push(points.length);points.push(terrainRawPoint(String(points.length+1),p));if(++total>TR_BREAK_LIMIT.vertices)terrainFail(gmPreviewText("Vybrané vrstvy překročily limit 4096 vrcholů hran. Vyberte méně vrstev nebo zvyšte toleranci oblouků."));}last=line;}
  for(const line of lines){if(line.points.length>2){const a=points[line.points[0]].p,b=points[line.points.at(-1)].p;if(Math.hypot(...a.map((v,i)=>v-b[i]))<1e-9/Math.max(factor,1e-12)){line.points.pop();line.closed=true;}}delete line.signature;}return {...s,points,lines:lines.filter(l=>l.points.length>=2),warnings};});const converted=terrainConvert({...model,kind:'dxf',surfaces},cfg);if(!converted.some(s=>s.lines?.length))terrainFail(gmPreviewText("Vybrané vrstvy neobsahují použitelnou linii."));for(const s of converted){for(const l of s.lines)for(let i=0;i<l.points.length-(l.closed?0:1);i++){const a=s.points[l.points[i]],b=s.points[l.points[(i+1)%l.points.length]];if(Math.hypot(b.y-a.y,b.x-a.x)<1e-9)terrainFail('Linie „'+l.name+gmPreviewText("“ obsahuje nulový nebo svislý úsek. DMT vyžaduje jednoznačnou půdorysnou hranu."));}if(s.points.every(p=>p.z===0))s.warnings.push(gmPreviewText("Vybrané hrany mají Z = 0 m. Potvrzením převezmete skutečně nulovou výšku; výšky se neodhadují z měření."));}return converted;}
 function terrainBreakCoordWarning(key,surfaces,name){const selected=trBreakSources(key),pts=selected.flatMap(s=>s.surface.points),m=coordCheckSource(key==='m'?gmPreviewText("Měření"):'Reference',coordCheckBox(pts),'points'),p=coordCheckSource(name,coordCheckBox(surfaces.flatMap(s=>s.points)),'dxf');if(!m||!p)return '';const q=coordCheckPair(m,p);return q.far?gmPreviewText("Pravděpodobně nesourodá data: mezera mezi bodovými vstupy a hranami DXF je ")+coordCheckNumber(q.distance)+' m (mez '+coordCheckNumber(q.limit)+gmPreviewText(" m). Ověřte jednotky a souřadnicovou konvenci."):'';}
-async function terrainBreakLoad(key,list){const selected=Array.from(list||[]);if(!terrainAdmin()||TERRAIN.busy||!selected.length)return;TERRAIN.busy=true;const epoch=++TERRAIN.epoch,g=TERRAIN[key];terrainRender('m');terrainRender('p');const errors=[],report={total:selected.length,loaded:0,issues:[]};try{await terrainActivate();for(const file of selected){if(epoch!==TERRAIN.epoch||!terrainAdmin())break;try{if(typeof file.name!=='string'||file.name.length>300||!/\.dxf$/i.test(file.name)||file.size>TERRAIN_LIMIT.bytes)throw Error(gmPreviewText("Použijte DXF do 64 MiB."));const old=(g.breakFiles||[]).find(f=>f.name===file.name);if(!old&&g.files.length+(g.breakFiles||[]).length>=trFileMax(key))throw Error(gmPreviewText("Nejvýše ⟦0⟧ zdrojových souborů a DXF hran dohromady v jedné sekci.",[trFileMax(key)]));const bytes=file.bytes?projectFileBuffer(file.bytes).slice(0):await readFileBuffer(file);if(epoch!==TERRAIN.epoch||!terrainAdmin())break;if([...g.files,...(g.breakFiles||[]).filter(f=>f!==old)].reduce((n,f)=>n+f.bytes.byteLength,0)+bytes.byteLength>TERRAIN_LIMIT.total)throw Error(gmPreviewText("Sekce překračuje 128 MiB vstupních dat."));const model=terrainBreakDXF(bytes),choice=await terrainConfirm(file.name,model,old?.cfg,{key,size:bytes.byteLength});if(!choice||epoch!==TERRAIN.epoch||!terrainAdmin())continue;g.breakFiles=(g.breakFiles||[]).filter(f=>f.name!==file.name).concat({name:file.name,bytes,kind:model.kind,warnings:model.warnings,...choice});g.model=trPrefs({...g.model,breaks:{...g.model.breaks,enabled:true}});report.loaded++;terrainSave(key);}catch(e){const reason=e.message||gmT("import.read.reason");errors.push(file.name+': '+reason);report.issues.push({name:file.name,reason});}}}finally{TERRAIN.busy=false;terrainRender('m');terrainRender('p');if(errors.length){const el=$('tr'+key+'BreakStatus');el.textContent=errors.join('\n');el.classList.add('bad');if(epoch===TERRAIN.epoch&&terrainAdmin())gmReportImport(report);}}}
+async function terrainBreakLoad(key,list){const selected=Array.from(list||[]);if(!terrainAdmin()||TERRAIN.busy||!selected.length)return;TERRAIN.busy=true;const epoch=++TERRAIN.epoch,g=TERRAIN[key];terrainRender('m');terrainRender('p');const errors=[],report={total:selected.length,loaded:0,issues:[]};try{await terrainActivate();for(const file of selected){if(epoch!==TERRAIN.epoch||!terrainAdmin())break;try{if(typeof file.name!=='string'||file.name.length>300||!/\.dxf$/i.test(file.name)||file.size>TERRAIN_LIMIT.bytes)throw Error(gmPreviewText("Použijte DXF do 64 MiB."));const old=(g.breakFiles||[]).find(f=>f.name===file.name),cad=key==='p'?PROJECT_CAD.tr:[];if(!old&&g.files.length+(g.breakFiles||[]).length+cad.length>=trFileMax(key))throw Error(gmT("import.terrain.file.count",[trFileMax(key)]));const bytes=file.bytes?projectFileBuffer(file.bytes).slice(0):await readFileBuffer(file);if(epoch!==TERRAIN.epoch||!terrainAdmin())break;if([...g.files,...(g.breakFiles||[]).filter(f=>f!==old),...cad].reduce((n,f)=>n+f.bytes.byteLength,0)+bytes.byteLength>TERRAIN_LIMIT.total)throw Error(gmT("import.terrain.group.size"));const model=terrainBreakDXF(bytes),choice=await terrainConfirm(file.name,model,old?.cfg,{key,size:bytes.byteLength});if(!choice||epoch!==TERRAIN.epoch||!terrainAdmin())continue;g.breakFiles=(g.breakFiles||[]).filter(f=>f.name!==file.name).concat({name:file.name,bytes,kind:model.kind,warnings:model.warnings,...choice});g.model=trPrefs({...g.model,breaks:{...g.model.breaks,enabled:true}});report.loaded++;terrainSave(key);}catch(e){const reason=e.message||gmT("import.read.reason");errors.push(file.name+': '+reason);report.issues.push({name:file.name,reason});}}}finally{TERRAIN.busy=false;terrainRender('m');terrainRender('p');if(errors.length){const el=$('tr'+key+'BreakStatus');el.textContent=errors.join('\n');el.classList.add('bad');if(epoch===TERRAIN.epoch&&terrainAdmin())gmReportImport(report);}}}
 async function terrainBreakEdit(key,index){if(!terrainAdmin()||TERRAIN.busy)return;const g=TERRAIN[key],file=g.breakFiles?.[index];if(!file)return;TERRAIN.busy=true;const epoch=++TERRAIN.epoch;terrainRender('m');terrainRender('p');try{const model=terrainBreakDXF(file.bytes),choice=await terrainConfirm(file.name,model,file.cfg,{key,editing:true,size:file.bytes.byteLength});if(choice&&epoch===TERRAIN.epoch&&terrainAdmin()&&g.breakFiles[index]===file){g.breakFiles=g.breakFiles.map((f,i)=>i===index?{...f,...choice}:f);await terrainSave(key);}}catch(e){toast(gmPreviewText("Nastavení hran: ")+e.message);}finally{TERRAIN.busy=false;terrainRender('m');terrainRender('p');}}
 
 /* Planar clipping in translated JTSK coordinates. Every cut stays on its source TIN plane. */
@@ -23489,6 +23490,9 @@ function gmJobCheck(e,file,job){
  const read=async()=>{
   if(!current())return;
   try{
+   if(module==='terrain'&&file.size>TERRAIN_LIMIT.bytes){
+    e.status='invalid';e.reason=()=>gmT("import.terrain.filename.size");gmJobRender();return;
+   }
    if(vfk&&file.size>VFK_MAX_BYTES)throw Error(gmPreviewText("Soubor VFK je větší než 128 MB, zmenšete výřez území."));
    const buf=await readFileBuffer(file);if(!current())return;
    let data,hash,size=buf.byteLength;
@@ -23612,15 +23616,25 @@ function gmJobPrepare(job){
   for(const id of projectFileModuleIds(m)){const list=by(id);if(list.length>PROJECT_FILE_SPEC[id].max)throw Error(gmPreviewText("Zakázka obsahuje příliš mnoho souborů."));
    out[id]=list.map(e=>e.kind==='dxf'||e.kind==='vfk'?{n:e.n,size:e.data.size,bytes:e.data.bytes,cfg:e.data.cfg??projectCADConfig(e.ref.cfg)}:e.data);}
   return {files:out};}
- const out={};let total=0;
- for(const key of ['m','p']){const files=by(key+'.files'),breaks=by(key+'.break'),cad=key==='p'?by('p.cad'):[];
-  if(files.length+breaks.length>TERRAIN_LIMIT.files)throw Error(gmPreviewText("Zakázka obsahuje příliš mnoho souborů."));
+ const out={};
+ for(const key of ['m','p']){
+  const files=by(key+'.files'),breaks=by(key+'.break'),cad=key==='p'?by('p.cad'):[];
+  const sources=[...files,...breaks,...cad],limit=trFileMax(key);
+  const label=gmPreviewText(key==='m'?"Zaměřený terén":"Reference");
+  if(sources.length>limit)throw Error(label+' · '+gmT("import.terrain.file.count",[limit]));
+  let total=0;
+  for(const e of sources){
+   const size=e.data.bytes.byteLength;
+   if(e.n.length>300||size>TERRAIN_LIMIT.bytes)throw Error(e.n+' · '+gmT("import.terrain.filename.size"));
+   total+=size;
+  }
+  if(total>TERRAIN_LIMIT.total)throw Error(label+' · '+gmT("import.terrain.group.size"));
   const snap={schema:1,resetToken:terrainResetToken(key),model:trPrefs(p.model?.[key]),files:[],breakFiles:[]};
-  for(const e of files){total+=e.data.size;terrainConvert(terrainParse(e.n,e.data.bytes),e.ref.cfg);snap.files.push({name:e.n,bytes:e.data.bytes,cfg:gmProjectClone(e.ref.cfg)});}
-  for(const e of breaks){total+=e.data.size;terrainBreakConvert(terrainBreakDXF(e.data.bytes),e.ref.cfg);snap.breakFiles.push({name:e.n,bytes:e.data.bytes,cfg:gmProjectClone(e.ref.cfg),enabled:e.ref.enabled!==false});}
+  for(const e of files){terrainConvert(terrainParse(e.n,e.data.bytes),e.ref.cfg);snap.files.push({name:e.n,bytes:e.data.bytes,cfg:gmProjectClone(e.ref.cfg)});}
+  for(const e of breaks){terrainBreakConvert(terrainBreakDXF(e.data.bytes),e.ref.cfg);snap.breakFiles.push({name:e.n,bytes:e.data.bytes,cfg:gmProjectClone(e.ref.cfg),enabled:e.ref.enabled!==false});}
   if(key==='p')snap.cadFiles=cad.map(e=>({n:e.n,size:e.data.size,bytes:e.data.bytes,cfg:projectCADConfig(e.ref.cfg)}));
-  if(total>TERRAIN_LIMIT.total)throw Error(gmPreviewText("Uložená data překračují limit."));
-  out[key]=snap;}
+  out[key]=snap;
+ }
  return {terrain:out};
 }
 function gmJobState(m,state){
