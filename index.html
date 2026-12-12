@@ -50,7 +50,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.795", APP_DATE="11. 12. 2026";
+<script>const APP_VERSION="1.797", APP_DATE="12. 12. 2026";
+// 1.797: Shift+P spouští PDF 2D ze sekce Export s celým rozsahem i při otevřeném plánu.
+// 1.796: PDF 2D z plánu používá tiskové rozvržení jako export celého výkresu a zachovává aktuální výřez.
 // 1.795: Dostupnost ZSS zápor a PaV je uvedena na kartách, v liště a v nápovědě.
 // 1.794: ZSS zápor je dostupný všem přihlášeným. PaV vidí všichni přihlášení, otevře ho administrátor.
 // 1.793: Investor je nepovinný ve všech protokolech.
@@ -2152,7 +2154,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 
     <div class="plan-side"><div class="kg-tools-exports">
     <div id="kgexp">
-    <button type="button" class="wi" id="kgpdf" title="Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="zsk">A3</small></button>
+    <button type="button" class="wi" id="kgpdf" title="Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="zsk">A3</small></button>
     <button type="button" class="wi" id="kgpdf3" title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button>
     <button type="button" class="wi" id="kgdxf" title="Uloží půdorys v metrech. CAD X = −Y, CAD Y = −X, CAD Z = 0." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button>
     <button type="button" class="wi" id="kgdxf3" title="Uloží prostorový výkres v metrech. CAD X = −Y, CAD Y = −X, CAD Z = výška bodu." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button>
@@ -2302,7 +2304,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
   <div id="zapgtop"><div class="plan-toolbar-layout"><div class="plan-toolbar-head"><div class="plan-title"><span class="znum" title="6. Plán"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></span><h2 class="zt">Plán</h2></div><div id="zapgbtn" data-plan-toolbar="zapg"></div></div><div id="zapgleft" class="plan-toolbar-content">
     <div class="plan-side"><div class="kg-tools-exports">
     <div id="zapgexp">
-    <button type="button" class="wi" id="zapgpdf" title="Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="zap">A3</small></button>
+    <button type="button" class="wi" id="zapgpdf" title="Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="zap">A3</small></button>
     <button type="button" class="wi" id="zapgpdf3" title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button>
     <button type="button" class="wi" id="zapgdxf" title="Uloží půdorys v metrech. CAD X = −Y, CAD Y = −X, CAD Z = 0." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button>
     <button type="button" class="wi" id="zapgdxf3" title="Uloží prostorový výkres v metrech. CAD X = −Y, CAD Y = −X, CAD Z = výška bodu." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button>
@@ -2505,7 +2507,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 
     <div class="plan-side"><div class="kg-tools-exports">
     <div id="pvexp">
-    <button type="button" class="wi" id="pvpdf" title="Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="pav">A3</small></button>
+    <button type="button" class="wi" id="pvpdf" title="Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="pav">A3</small></button>
     <button type="button" class="wi" id="pvpdf3" title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button>
     <button type="button" class="wi" id="pvdxf" title="Uloží body jako DXF 2D pro CAD: půdorys v Z = 0, vrstvy GKNR_00_bod, GKNR_01_nazev, GKNR_02_vyska a GKNR_03_kod, popisy a kódy podle výběru v Nastavení, skupina Body a výstup. Název souboru podle načteného souboru s příponou _pav_2D.dxf." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button>
     <button type="button" class="wi" id="pvdxf3" title="Uloží body jako DXF 3D pro CAD: skutečné výšky Z u značky i u popisů, vrstvy GKNR_00_bod, GKNR_01_nazev, GKNR_02_vyska a GKNR_03_kod, popisy a kódy podle výběru v Nastavení, skupina Body a výstup. Název souboru podle načteného souboru s příponou _pav_3D.dxf." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button>
@@ -2588,7 +2590,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div id="trBatchResults" hidden><div class="tw trtw" id="trBatchTw"><table><thead><tr><th class="hd" title="Viditelnost zdroje v plánu. Odškrtnutý zdroj zůstane v tabulce zašedlý, nezobrazí se v plánu (ani v PDF a DXF z plánu) a nezkopíruje se do schránky. Výpočty ani CSV neovlivní."><input type="checkbox" id="trBatchAll" checked aria-label="Zobrazit / skrýt všechny zdroje v plánu" title="Zaškrtnout / odškrtnout všechny zdroje najednou."> #</th><th data-k="label" title="Měřený zdroj (soubor nebo skupina). Kliknutím na název zdroj zaměříte v plánu.">Zdroj</th><th data-k="level" class="r" title="Referenční výška vodorovné roviny pro daný zdroj.">Z₀ [m]</th><th data-k="area" class="r" title="Půdorysná plocha vybraného TIN.">Plocha [m²]</th><th data-k="above" class="r" title="Násyp: objem nad rovinou Z₀.">Násyp [m³]</th><th data-k="below" class="r" title="Výkop: objem pod rovinou Z₀.">Výkop [m³]</th><th data-k="balance" class="r" title="Bilance = násyp − výkop.">Bilance [m³]</th><th data-k="fix" class="r" title="Výška vodorovné roviny, při které by bilance tohoto zdroje byla nulová: Z₀ + bilance / plocha (plošně vážený průměr výšky TIN). Přesné pro lineární TIN.">Z₀ pro bilanci 0 [m]</th><th data-k="status" title="Stav výpočtu řádku.">Stav</th><th class="fill" aria-hidden="true"></th></tr></thead><tbody id="trBatchRows"></tbody></table></div><p class="hp tr-results-note" id="trBatchStatus" role="status" aria-live="polite"></p></div><p id="trResultsEmpty" class="hp">Výsledky kubatur se zobrazí po dokončení výpočtu.</p><div id="trstf" class="hp" aria-live="polite"></div></div></section>
  <div class="lrow"><p class="author">Autor: Jan Bartůněk · GeoMAT verze <span class="ver"></span></p><details id="trlogd" class="logd" hidden><summary id="trlogs">Log</summary><pre id="trlog"></pre></details>
 </div></div>
-<div id="tpm" hidden><div id="tpSourcesPanel" role="group" aria-label="Viditelnost měření" hidden><div class="tp-sources-head"><b>Viditelnost měření</b><span><button type="button" id="tpSourcesAll">Vše</button><button type="button" id="tpSourcesNone">Nic</button></span></div><div id="tpSourcesList"></div><p class="hp">Pouze zobrazení · výpočty beze změny</p></div><div id="tpsplit" title="Tažením změníte poměr rozdělení. Dvojklik obnoví 50:50."></div><div id="tptop"><div class="plan-toolbar-layout"><div class="plan-toolbar-head"><div class="plan-title"><span class="znum" title="6. Plán"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></span><h2 class="zt">Plán</h2></div><div id="tpbtn" data-plan-toolbar="tp"></div></div><div id="tpleft" class="plan-toolbar-content"><div id="tpexp"><button type="button" class="wi" id="tppdf" title="Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="tr">A3</small></button><button type="button" class="wi" id="tppdf3" title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D. Respektuje zobrazené modely a volby plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button><button type="button" class="wi" id="tpdxf" title="DXF 2D: respektuje zobrazené modely a volby plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button><button type="button" class="wi" id="tpdxf3" title="DXF 3D: respektuje zobrazené modely a volby plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button></div><div class="plan-side"><div class="plan-opt-group plan-tools" role="group" aria-labelledby="tpToolsTitle"><span class="gk" id="tpToolsTitle">Nástroje</span><span class="gi"><button type="button" class="wi measure-toggle" id="tpMeasure" aria-pressed="false" title="Měření mezi body (M)"><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="m3 15 12-12 6 6-12 12zM7 11l3 3m1-7 3 3m1-7 3 3"></path></svg><span data-gm-text="Nástroj Měření">Měření</span></button><button type="button" class="wi measure-toggle tin-toggle" id="tpTinEdit" hidden aria-pressed="false" aria-expanded="false" aria-controls="tpTinPanel" title="Upravit TIN: mazání, přidávání a otáčení hran, povinné hrany, hranice a otvory v 2D plánu"><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 19 12 5l8 14z"></path><path d="m9 12 6 6m0-6-6 6"></path></svg>Upravit TIN</button></span></div><div class="gsl"><label><span>Písmo</span><input type="range" id="tpFontRange" min="0" max="100" value="50" step="any" title="Velikost písma; dvojklik = 100 %"><input type="number" id="tpFont" min="25" max="300" step="1" value="100" aria-label="Velikost písma v procentech"><span id="tpFontReset" class="pctr" role="button" tabindex="0" title="Výchozích 100 %">%</span></label></div></div><span id="tpchk"><span id="tpopt"><div class="plan-opt-group"><span class="gk">Modely</span><span class="gi"><label id="tpShowmLabel"><input type="checkbox" id="tpShowm" checked>Měření</label><button type="button" class="wi" id="tpSources" aria-expanded="false" aria-controls="tpSourcesPanel" title="Viditelnost měření; výpočty se nemění." hidden><span id="tpSourcesText">Měření</span><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><label><input type="checkbox" id="tpShowp" checked>Reference</label><label id="tpRefAlphaLabel" title="Krytí ploch Reference ve 2D, 3D a PDF. 100 % = neprůhledná, 0 % = bez výplně (zůstane TIN a body). Výchozí 75 %. Výpočty se nemění."><span>Krytí</span><select id="tpRefAlpha" aria-label="Krytí plochy Reference"><option value="0">0 %</option><option value="25">25 %</option><option value="50">50 %</option><option value="75" selected>75 %</option><option value="100">100 %</option></select></label><label id="tpSourceColorsLabel" hidden title="Barvy jednotlivých měření; červeno-modrá stupnice ΔZ se nemění."><input type="checkbox" id="tpSourceColors" checked>Rozlišit zdroje barvou</label></span></div><div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi">
+<div id="tpm" hidden><div id="tpSourcesPanel" role="group" aria-label="Viditelnost měření" hidden><div class="tp-sources-head"><b>Viditelnost měření</b><span><button type="button" id="tpSourcesAll">Vše</button><button type="button" id="tpSourcesNone">Nic</button></span></div><div id="tpSourcesList"></div><p class="hp">Pouze zobrazení · výpočty beze změny</p></div><div id="tpsplit" title="Tažením změníte poměr rozdělení. Dvojklik obnoví 50:50."></div><div id="tptop"><div class="plan-toolbar-layout"><div class="plan-toolbar-head"><div class="plan-title"><span class="znum" title="6. Plán"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></span><h2 class="zt">Plán</h2></div><div id="tpbtn" data-plan-toolbar="tp"></div></div><div id="tpleft" class="plan-toolbar-content"><div id="tpexp"><button type="button" class="wi" id="tppdf" title="Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="tr">A3</small></button><button type="button" class="wi" id="tppdf3" title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D. Respektuje zobrazené modely a volby plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button><button type="button" class="wi" id="tpdxf" title="DXF 2D: respektuje zobrazené modely a volby plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button><button type="button" class="wi" id="tpdxf3" title="DXF 3D: respektuje zobrazené modely a volby plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button></div><div class="plan-side"><div class="plan-opt-group plan-tools" role="group" aria-labelledby="tpToolsTitle"><span class="gk" id="tpToolsTitle">Nástroje</span><span class="gi"><button type="button" class="wi measure-toggle" id="tpMeasure" aria-pressed="false" title="Měření mezi body (M)"><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="m3 15 12-12 6 6-12 12zM7 11l3 3m1-7 3 3m1-7 3 3"></path></svg><span data-gm-text="Nástroj Měření">Měření</span></button><button type="button" class="wi measure-toggle tin-toggle" id="tpTinEdit" hidden aria-pressed="false" aria-expanded="false" aria-controls="tpTinPanel" title="Upravit TIN: mazání, přidávání a otáčení hran, povinné hrany, hranice a otvory v 2D plánu"><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 19 12 5l8 14z"></path><path d="m9 12 6 6m0-6-6 6"></path></svg>Upravit TIN</button></span></div><div class="gsl"><label><span>Písmo</span><input type="range" id="tpFontRange" min="0" max="100" value="50" step="any" title="Velikost písma; dvojklik = 100 %"><input type="number" id="tpFont" min="25" max="300" step="1" value="100" aria-label="Velikost písma v procentech"><span id="tpFontReset" class="pctr" role="button" tabindex="0" title="Výchozích 100 %">%</span></label></div></div><span id="tpchk"><span id="tpopt"><div class="plan-opt-group"><span class="gk">Modely</span><span class="gi"><label id="tpShowmLabel"><input type="checkbox" id="tpShowm" checked>Měření</label><button type="button" class="wi" id="tpSources" aria-expanded="false" aria-controls="tpSourcesPanel" title="Viditelnost měření; výpočty se nemění." hidden><span id="tpSourcesText">Měření</span><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button><label><input type="checkbox" id="tpShowp" checked>Reference</label><label id="tpRefAlphaLabel" title="Krytí ploch Reference ve 2D, 3D a PDF. 100 % = neprůhledná, 0 % = bez výplně (zůstane TIN a body). Výchozí 75 %. Výpočty se nemění."><span>Krytí</span><select id="tpRefAlpha" aria-label="Krytí plochy Reference"><option value="0">0 %</option><option value="25">25 %</option><option value="50">50 %</option><option value="75" selected>75 %</option><option value="100">100 %</option></select></label><label id="tpSourceColorsLabel" hidden title="Barvy jednotlivých měření; červeno-modrá stupnice ΔZ se nemění."><input type="checkbox" id="tpSourceColors" checked>Rozlišit zdroje barvou</label></span></div><div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi">
     <label><input type="checkbox" id="tpPoints" checked> Body</label>
     <label><input type="checkbox" id="tpMarks" checked> Křížky</label>   <!-- 1.701: stejně jako PaV (pvpts, pvmk, pvnm, pvheight, pvcode) -->
     <label><input type="checkbox" id="tpNames" checked> Názvy</label>
@@ -2945,7 +2947,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
   <div id="rgsplit" title="Tažením myší změníte poměr tabulky a plánu. Dvojklik vrátí rozdělení na polovinu."></div>
   <div id="rgtop"><div class="plan-toolbar-layout"><div class="plan-toolbar-head"><div class="plan-title"><span class="znum" id="rgtitlenum" title="6. Plán"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></span><h2 class="zt" id="rgtitle">Plán</h2></div><div id="rgbtn" data-plan-toolbar="rg"></div></div><div id="rgleft" class="plan-toolbar-content">
     <div id="rgexp">
-    <button class="wi" id="rgpdf" title="Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="rv">A3</small></button>
+    <button class="wi" id="rgpdf" title="Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="rv">A3</small></button>
     <button class="wi" id="rgpdf3" hidden disabled title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D. Zachová zvětšení odchylek nastavené v plánu."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button>
     <button class="wi rv-dxf" id="rgdxf" title="Uloží výkres do DXF pro CAD: měřené body (křížky jako bodové prvky – blok KRIZEK), odchylky ΔZ a názvy bodů v samostatných vrstvách. Texty mají velikost podle posuvníku velikosti písma."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><span class="rv-dxf-label">DXF<span class="rv-dxf-dim"> 2D</span></span></button>
     <button class="wi rv-dxf rv-dxf-wall" id="rgdxf3" hidden disabled aria-label="DXF 3D JTSK" title="Uloží DXF 3D JTSK: CAD X = −Y, CAD Y = −X, CAD Z = původní výška. Body a popisky ve skutečné poloze stěny."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg><span class="rv-dxf-label">DXF<span class="rv-dxf-dim"> 3D</span></span></button>
@@ -3573,7 +3575,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <tr><td><kbd>Esc</kbd></td><td>Zavře otevřené okno nebo plán</td></tr>
 <tr class="gk-grp"><th colspan="2">Moduly</th></tr>
 <tr><td><kbd>V</kbd></td><td>Přepíná zobrazení: tabulka, rozdělená obrazovka, plán na celou obrazovku</td></tr>
-<tr><td><kbd>Shift</kbd> + <kbd>P</kbd></td><td>Uloží samostatný plán PDF 2D</td></tr>
+<tr><td><kbd>Shift</kbd> + <kbd>P</kbd></td><td>Uloží celý výkres jako PDF 2D ze sekce Export.</td></tr>
 <tr><td><kbd>Shift</kbd> + <kbd>C</kbd></td><td>Uloží tabulku do CSV</td></tr>
 <tr><td><kbd>Shift</kbd> + <kbd>T</kbd></td><td>Uloží body do STX (ZSS pilot, Rovinnost, ZSS SK, PaV)</td></tr>
 <tr><td><kbd>Shift</kbd> + <kbd>R</kbd></td><td>Otevře okno Protokol, pokud je v modulu dostupné</td></tr>
@@ -3611,7 +3613,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
   <div id="gsplit" title="Tažením myší změníte poměr tabulky a plánu. Dvojklik vrátí rozdělení na polovinu."></div>
   <div id="gtop"><div class="plan-toolbar-layout"><div class="plan-toolbar-head"><div class="plan-title"><span class="znum" title="6. Plán"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></span><h2 class="zt">Plán</h2></div><div id="gbtn" data-plan-toolbar="g"></div></div><div id="gleft" class="plan-toolbar-content">
     <div id="gexp">
-    <button class="wi" id="gpdf" title="Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="zss">A3</small></button>
+    <button class="wi" id="gpdf" title="Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 2D<small class="xsub" data-pdf-paper-caption="zss">A3</small></button>
     <button class="wi" id="gpdf3" hidden title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D. Použije skutečné výšky."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>PDF 3D</button>
     <button class="wi" id="gdxf" title="Uloží výkres do DXF pro CAD (kružnice pilot, body a středy jako křížky – blok KRIZEK, odchylky a popisy ve vrstvách). Texty mají velikost podle posuvníku velikosti písma."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 2D</button>
     <button class="wi" id="gdxf3" hidden title="Uloží výkres do DXF pro CAD (kružnice pilot, body a středy jako křížky – blok KRIZEK, odchylky a popisy ve vrstvách). Texty mají velikost podle posuvníku velikosti písma."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path><path d="M7 11l5 5 5-5"></path><path d="M12 4v12"></path></svg>DXF 3D</button>
@@ -3832,7 +3834,7 @@ document.addEventListener('keydown',event=>{
  if(trVolumePickKey(event)){event.stopImmediatePropagation();return;}
  const target=event.target,typing=planIsTyping(target);
  if(event.code==='KeyR'&&event.shiftKey&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.repeat&&!typing){event.preventDefault();event.stopImmediatePropagation();if(typeof trPrtIssue==='function')zprtOpen('tr');return;}   // Protokol PDF (okno s údaji, stejně jako v ZSS pilot a Rovinnosti)
- if(event.shiftKey&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.repeat&&!typing&&/^Key[PC]$/.test(event.code||'')){event.preventDefault();event.stopImmediatePropagation();const plan=!document.getElementById('tpm').hidden,id={KeyP:plan?'tppdf':'trxpdf',KeyC:'trxcsv'}[event.code],b=document.getElementById(id);if(b&&!b.disabled&&!b.hidden)b.click();return;}   // Shift+P = PDF 2D, Shift+C = CSV (stejně jako v ZSS pilot a Rovinnosti); zašedlé tlačítko nic neudělá
+ if(event.shiftKey&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.repeat&&!typing&&/^Key[PC]$/.test(event.code||'')){event.preventDefault();event.stopImmediatePropagation();const id={KeyP:'trxpdf',KeyC:'trxcsv'}[event.code],b=document.getElementById(id);if(b&&!b.disabled&&!b.hidden)b.click();return;}   // Shift+P = PDF 2D, Shift+C = CSV (stejně jako v ZSS pilot a Rovinnosti); zašedlé tlačítko nic neudělá
  if(event.code==='KeyI'&&!event.shiftKey&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.repeat&&!typing){event.preventDefault();terrainInfoOpen();event.stopImmediatePropagation();return;}
  const moduleKey=event.shiftKey&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&/^(Digit|Numpad)[0-6]$/.test(event.code||'');
  if(typing&&event.key==='Enter'&&/^tpDomain[YX]$/.test(target.id)){event.preventDefault();tpDomainManual();}
@@ -6520,7 +6522,7 @@ function pileTextOverlap(a,b){
          Math.abs(dy*b.co-dx*b.si)<b.h+a.w*s+a.h*c;
 }
 function buildScene(W,H,v,o){
-  const pl=plotRect(W,H,headTop(W,H,o)), pl0=plotRect(W,H), s=v.s, ccx=pl.x+pl.w/2, ccy=pl.y+pl.h/2;
+  const layout=plotRect(W,H,headTop(W,H,o)), pl=o.plot||layout, pl0=plotRect(W,H), s=v.s, ccx=pl.x+pl.w/2, ccy=pl.y+pl.h/2;
   // velikost písma i šipek se odvozuje z velikosti výkresu (plochy grafu) a z rozestupu pilot v datech
   const fs=(o.fsFixed||Math.min(1.5,Math.max(0.75,Math.min(pl0.w,pl0.h)/600)))*(o.tx||1);   // 1.409: v PDF je fsFixed už výsledná velikost (hustota pilot × Písmo), bez spodní hranice
   const SX=y=>ccx-(y-v.cy)*s, SY=x=>ccy+(x-v.cx)*s;     // JTSK: Y roste doleva (západ), X dolů (jih)
@@ -6811,7 +6813,7 @@ function buildScene(W,H,v,o){
     fr.push({t:"text",x:pl.x,y:52*hs,s:gmPreviewText(HEAD3),size:10*hs,c:GC.gray,a:"start"});   // 1.394: poznámka šedě jako v Rovinnosti a DMT
   }
   const hd=o.hd!==false;   // „Hlavička“ odškrtnutá: mimo rám zůstanou jen 3 řádky nadpisu vlevo nahoře
-  if(hd) fr.push({t:"text",x:pl.x+pl.w,y:16*hs,s:gmPreviewText("Měření: ")+(fname||"")+", "+gmDateText(new Date())+(o.pg?gmPreviewText(", str. ")+o.pg:""),size:8.5*hs,c:GC.gray,a:"end",k:"hlavicka"});
+  if(hd) fr.push({t:"text",x:layout.x+layout.w,y:16*hs,s:gmPreviewText("Měření: ")+(fname||"")+", "+gmDateText(new Date())+(o.pg?gmPreviewText(", str. ")+o.pg:""),size:8.5*hs,c:GC.gray,a:"end",k:"hlavicka"});
   const bx2=pl.x+pl.w-16, by=pl.y+pl.h-16*fs, mAvail=Math.max(1e-9,(pl.w-32)/s);
   if(!o.dxf)fr.push(...planScale(pl,s,zssScreen(o)?(o.tx||1)*1.5:fs,"g"));   // 3.11: stejná měřítková lišta jako Rovinnost a DMT (dělení, popisky, desetinná čárka)
   const legStart=fr.length;
@@ -6837,18 +6839,18 @@ function buildScene(W,H,v,o){
       if(circ&&gPiles().some(p=>pileSrc(p)===-1)) LG.push([gmPreviewText("Pilota z více souborů"),(cx,cy)=>fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:FMIX,sw:1.8*ls})]); }
     if(refs.length&&lim>0){ LG.push([gmPreviewText("Odchylka ≤ ")+lim+" mm",(cx,cy)=>arr(cx,cy,GC.ok)]); LG.push([gmPreviewText("Odchylka > ")+lim+" mm",(cx,cy)=>arr(cx,cy,GC.bad)]); }
     else if(refs.length)LG.push([gmPreviewText("Odchylka od PD (bez hodnocení)"),(cx,cy)=>arr(cx,cy,zssPdColor(0,lim))]);
-    const mw=22*ls, colW=Math.max(...LG.map(g=>mw+tw(g[0],lsz)*(o.dxf?1.3:1)))+16*ls, cols=Math.max(1,Math.floor(pl.w/colW)), rowH=15*ls, yb=pl.y+pl.h;
+    const mw=22*ls, colW=Math.max(...LG.map(g=>mw+tw(g[0],lsz)*(o.dxf?1.3:1)))+16*ls, cols=Math.max(1,Math.floor(layout.w/colW)), rowH=15*ls, yb=layout.y+layout.h;
     LG.forEach((g,k)=>{ const cx=pl.x+(k%cols)*colW+9*ls, cy=yb+17*ls+Math.floor(k/cols)*rowH;
       g[1](cx,cy); fr.push({t:"text",x:pl.x+(k%cols)*colW+mw,y:cy+0.35*lsz,s:g[0],size:lsz,c:GC.txt,a:"start"}); });
     const nrows=Math.ceil(LG.length/cols), sepY=Math.max(yb+17*ls+(nrows-1)*rowH+11*ls,H-14-12*ls-8*ls);
-    fr.push({t:"line",x1:pl.x,y1:sepY,x2:pl.x+pl.w,y2:sepY,c:GC.grid,sw:0.8});
+    fr.push({t:"line",x1:layout.x,y1:sepY,x2:layout.x+layout.w,y2:sepY,c:GC.grid,sw:0.8});
     fr.push(legNote={t:"text",x:pl.x,y:Math.max(H-14,sepY+13*ls),s:refs.length?gmPreviewText("Šipka: od PD ke skutečnosti (délka orientační), u ní odchylka v mm · JTSK [m]: Y doleva (západ), X dolů (jih)"):gmPreviewText("JTSK [m]: Y doleva (západ), X dolů (jih)"),size:8.5*ls,c:GC.gray,a:"start"});
   }
   for(let q=legStart;q<fr.length;q++) fr[q].k="legenda";   // legenda se exportuje i do DXF (vrstva LEGENDA)
   if(legNote){ if(hd) legNote.k="hlavicka"; else fr.splice(fr.indexOf(legNote),1); }   // poznámka je součástí hlavičky: bez hlavičky se nekreslí
   if(o.logo&&!o.dxf){   // logo firmy vpravo dole: nad čarou poznámky a autorem, pod legendou
     const ls=o.a3?0.9:Math.min(1.1,Math.max(o.fsFixed||Math.min(1.5,Math.max(0.75,Math.min(pl0.w,pl0.h)/600)),0.8));
-    fr.push(logoItem(pl.x+pl.w,H-14-20*ls-4)); }
+    fr.push(logoItem(layout.x+layout.w,H-14-20*ls-4)); }
   if(hd){   // autor dole vpravo patří k hlavičce
     const ls=o.a3?0.9:Math.min(1.1,Math.max(o.fsFixed||Math.min(1.5,Math.max(0.75,Math.min(pl0.w,pl0.h)/600)),0.8));
     fr.push({t:"text",x:W-16,y:H-14,s:gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,size:8*hs,c:GC.gray,a:"end",k:"hlavicka"});
@@ -7075,10 +7077,7 @@ function pdfContent(sc){
       return `${rgb(i.fill)} rg ${rgb(i.c||i.fill)} RG ${i.c?0.6:0.4} w 1 j ${pth} B\n`; }   // plochy mapy: výplň i obrys ve stejné barvě (bez švů)
     if(i.t==="pl"){ let d=`${N(i.p[0])} ${Y(i.p[1])} m`; for(let k=2;k<i.p.length;k+=2) d+=` ${N(i.p[k])} ${Y(i.p[k+1])} l`;
       return `${rgb(i.c)} RG ${i.sw} w 1 j 1 J ${i.dash?`[${i.dash.map(N).join(" ")}] 0 d `:""}${d} S${i.dash?" [] 0 d":""} 0 J 0 j\n`; }
-    if(i.t==="line"){
-      const dash=sc.viewport&&i.dash?.length?`[${i.dash.map(N).join(" ")}] 0 d `:"";
-      return `${rgb(i.c)} RG ${i.sw} w ${dash}${N(i.x1)} ${Y(i.y1)} m ${N(i.x2)} ${Y(i.y2)} l S${dash?" [] 0 d":""}\n`;
-    }
+    if(i.t==="line") return `${rgb(i.c)} RG ${i.sw} w ${N(i.x1)} ${Y(i.y1)} m ${N(i.x2)} ${Y(i.y2)} l S\n`;
     if(i.t==="rect") return `${rgb(i.c)} RG ${i.sw} w ${N(i.x)} ${Y(i.y+i.h)} ${N(i.w)} ${N(i.h)} re S\n`;
     if(i.t==="circ"){
       const r=i.r; if(r<0.05) return "";
@@ -7096,14 +7095,25 @@ function pdfContent(sc){
   if(sc.page){const {W,H}=sc.page,k=Math.min(W/sc.W,H/sc.H),x=(W-sc.W*k)/2,y=(H-sc.H*k)/2;return `1 1 1 rg 0 0 ${W} ${H} re f\nq ${k.toFixed(10)} 0 0 ${k.toFixed(10)} ${N(x)} ${N(y)} cm\n${c}Q\n`;}
   return c;
 }
-// Render at the live plot dimensions, then fit that exact aspect ratio onto the paper.
-function planPdfViewport(paper,modalId,plotId,spatial,draw){
+// Carry only the live map center and world extent into the paper renderer.
+function planPdfExtent(modalId,plotId,spatial,capture,scaleKey="s"){
   if(spatial||$(modalId).hidden)return null;
   const {clientWidth:W,clientHeight:H}=$(plotId);
   if(!(W>0&&H>0))return null;
-  const sc=draw(W,H);
-  if(!sc)return null;
-  return {...sc,items:sc.items.filter(i=>i.k!=="sel"),page:planPdfPage(paper,W>=H),viewport:true};
+  const [pl,v]=capture(W,H),scale=v?.[scaleKey];
+  if(!pl||!(scale>0&&Number.isFinite(scale)&&Number.isFinite(v.cx)&&Number.isFinite(v.cy)))return null;
+  const w=pl.w/scale,h=pl.h/scale;
+  if(!(w>0&&h>0&&Number.isFinite(w)&&Number.isFinite(h)))return null;
+  return {cx:v.cx,cy:v.cy,w,h};
+}
+// Place the undistorted crop inside the usual print frame, with any spare space
+// to the right or below it. Headers and legends retain their paper layout.
+function planPdfCrop(plot,extent,scaleKey="s"){
+  const scale=Math.min(plot.w/extent.w,plot.h/extent.h);
+  return {plot:{x:plot.x,y:plot.y,w:extent.w*scale,h:extent.h*scale},view:{cx:extent.cx,cy:extent.cy,[scaleKey]:scale}};
+}
+function planPdfLandscape(extent,drawingLandscape){
+  return extent?extent.w>=extent.h:drawingLandscape;
 }
 function pdfOf(scs){
   const n=scs.length, cs=scs.map(pdfContent);
@@ -7123,14 +7133,16 @@ function pdfOf(scs){
   pdf+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
   return pdf;
 }
-function pdfA3(o,paper=PDF_PAPER_DEFAULT){
+function pdfA3(o,paper=PDF_PAPER_DEFAULT,extent=null){
   o={...o,a3:true};   // vždy celý výkres na jednu stránku zvoleného formátu (na šířku nebo na výšku podle tvaru plánu), drobné ale čitelné popisky
-  const b=gBounds(0,o), {W,H}=planPdfPage(paper,b[1]-b[0]>=b[3]-b[2]);
+  const b=gBounds(0,o), {W,H}=planPdfPage(paper,planPdfLandscape(extent,b[1]-b[0]>=b[3]-b[2]));
   // 1.409: písmo v PDF podle hustoty pilot. Při Písmu 100 % (pt_100) má typický rozestup pilot na papíře ZSS_PDF_GAP·fs,
   // popisek bodu (9·fs) je omezen na 6–12 pt. Posuvník Písmo pak násobí v celém rozsahu 25–300 % (bez spodní hranice, bez mrtvé zóny).
   const k=(o.tx||1)*1.5, auto=zssPdfFsAuto(W,H,o);
   const o2={...o,fsFixed:auto*k,tx:1,a3:true};   // 1.394: hlavička podle společné šablony (planHs), jako PDF Rovinnosti a DMT
-  return buildScene(W,H,fitView(W,H,0,o2),o2);
+  if(!extent)return buildScene(W,H,fitView(W,H,0,o2),o2);
+  const {plot,view}=planPdfCrop(plotRect(W,H,headTop(W,H,o2)),extent);
+  return buildScene(W,H,view,{...o2,plot});
 }
 const ZSS_PDF_GAP=70, ZSS_PDF_PT=[6,12];   // 1.409: rozestup pilot v jednotkách fs při Písmu 100 %; rozsah popisku bodu (pt) při Písmu 100 %
 // 1.409: základní velikost písma PDF A3 (fs při Písmu 100 %) z mediánu vzdálenosti k nejbližší pilotě v měřítku výkresu
@@ -7693,10 +7705,12 @@ const savePdf=(viewport=false)=>{
   if(!needPiles())return;
   const paper=planPdfPaper("zss"),opts=gOpts(1);
   gmPlanExport('PDF',()=>{
-    const sc=viewport&&planPdfViewport(paper,"gm","gsvg",pg3Active(),(W,H)=>{
-      const v=GV||(GVZ?{cy:GVZ.cy,cx:GVZ.cx,s:fitView(W,H,0,opts).s*GVZ.z}:fitView(W,H,0,opts));
-      return buildScene(W,H,v,{...opts,fcol:true});
-    })||pdfA3(opts,paper);
+    const extent=viewport&&planPdfExtent("gm","gsvg",pg3Active(),(W,H)=>{
+      const fit=()=>fitView(W,H,0,opts);
+      const v=GV||(GVZ?{cy:GVZ.cy,cx:GVZ.cx,s:fit().s*GVZ.z}:fit());
+      return [plotRect(W,H,headTop(W,H,opts)),v];
+    });
+    const sc=pdfA3(opts,paper,extent);
     download(gmPlanFilename(zssExportBase(),false,paper),pdfOf([sc]),false,"application/pdf");
   });
 };
@@ -9552,7 +9566,7 @@ document.addEventListener("keydown",e=>{
   if(e.code==="KeyI"&&!e.shiftKey){ e.preventDefault(); gmInfoToggle("zssInfo"); return; }
   if(!$("zssInfo").hidden) return;   // při otevřeném popisu ostatní zkratky nefungují
   if(e.code==="KeyV"&&!e.shiftKey){ e.preventDefault(); if(viewState()===0&&!piles.length) return; cycleView(); return; }
-  if(e.code==="KeyP"&&e.shiftKey){ e.preventDefault(); if(piles.length) $($("gm").hidden?"zssspdf":"gpdf").click(); }   // bez pilot se nic neděje (žádné okno s hláškou)
+  if(e.code==="KeyP"&&e.shiftKey){ e.preventDefault(); if(piles.length) $("zssspdf").click(); }   // bez pilot se nic neděje (žádné okno s hláškou)
   if(e.code==="KeyC"&&e.shiftKey){ e.preventDefault(); if(piles.length) $("zssscsv").click(); }   // CSV (tlačítko je zašedlé, dokud není co uložit)
   if(e.code==="KeyT"&&e.shiftKey){ e.preventDefault(); if(piles.length) $("zsssstx").click(); }
   if(e.code==="KeyR"&&e.shiftKey){ e.preventDefault(); zprtOpen("zss"); }   // Protokol PDF (okno s údaji)
@@ -10284,12 +10298,12 @@ function pavCcAdd(){ if(PAV_SET.all) return; const v=$("pavccin").value.trim().t
   pavFilterChanged(); }
 /* PDF 2D a CSV vycházejí z bodů podle výběru v Nastavení */
 const pvExportBase=()=>gmSurveyExportBase(PAV.files[0]?.n,"pav");
-function pvPdfScene(paper=planPdfPaper("pav"),{surveyPoints,autoOrientation=false}={}){
+function pvPdfScene(paper=planPdfPaper("pav"),{surveyPoints,autoOrientation=false,extent=null}={}){
   const keep={active:PV3.active,yaw:PV3.yaw,pitch:PV3.pitch,roll:PV3.roll,view:PV.view&&{...PV.view},sp:PV3.view&&{...PV3.view}};
-  const {W,H}=planPdfPage(paper,true);
+  const {W,H}=planPdfPage(paper,planPdfLandscape(extent,true));
   try{
     PV3.active=false; PV.view=null; PV3.view=null;
-    const sc=pvScene(W,H,{surveyPoints,autoPaper:autoOrientation?paper:null});
+    const sc=pvScene(W,H,{surveyPoints,extent,autoPaper:autoOrientation&&!extent?paper:null});
     return {...sc,page:{W:sc.W,H:sc.H}};
   }
   finally{ PV.view=keep.view; Object.assign(PV3,{active:keep.active,yaw:keep.yaw,pitch:keep.pitch,roll:keep.roll,view:keep.sp}); }
@@ -10298,8 +10312,12 @@ function pvSavePdf(viewport=false){
   if(!pavPts().length)return;
   const paper=planPdfPaper("pav");
   gmPlanExport('PDF',()=>{
-    const sc=viewport&&planPdfViewport(paper,"pvm","pvsvg",PV3.active,(W,H)=>pvScene(W,H))||
-      pvPdfScene(paper,{autoOrientation:true});
+    const extent=viewport&&planPdfExtent("pvm","pvsvg",PV3.active,(W,H)=>{
+      const pl=pvPlot(W,H,false);
+      const v=PV.view??pvScene(W,H).v;
+      return [pl,v];
+    });
+    const sc=pvPdfScene(paper,{autoOrientation:true,extent});
     download(gmPlanFilename(pvExportBase(),false,paper),pdfOf([sc]),false,"application/pdf");
   });
 }
@@ -13223,7 +13241,7 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("keydown",e=>{   // 1.716: Shift+P uloží PDF 2D plánu
   if(!document.body.classList.contains("mzap")||!e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.code!=="KeyP"||!$("rm").hidden||!$("zprt").hidden) return;
   const t=e.target, tag=t&&t.tagName; if((tag==="INPUT"&&!/^(checkbox|radio|range|button|file)$/.test(t.type))||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
-  if(ZG_PLAN_READY){const button=$(zgState()?"zapgpdf":"zapxpdf");if(!button.disabled){e.preventDefault();button.click();}} });
+  if(ZG_PLAN_READY){const button=$("zapxpdf");if(!button.disabled){e.preventDefault();button.click();}} });
 document.addEventListener("keydown",e=>{   // 1.737: Shift+R protokol, Shift+T STX, Shift+C CSV (jako ZSS SK)
   if(!document.body.classList.contains("mzap")||!e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.repeat||!["KeyR","KeyT","KeyC"].includes(e.code)||!$("rm").hidden||!$("zprt").hidden) return;
   const t=e.target, tag=t&&t.tagName; if((tag==="INPUT"&&!/^(checkbox|radio|range|button|file)$/.test(t.type))||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
@@ -13253,9 +13271,9 @@ document.addEventListener("keydown",e=>{
   if(e.code==="KeyI"&&!e.shiftKey){ e.preventDefault(); gmInfoToggle("pavInfo"); return; }
   if(!$("pavInfo").hidden) return;   // při otevřeném popisu ostatní zkratky nefungují (jako v ZSS pilot a Rovinnosti)
   if(e.code==="KeyV"&&!e.shiftKey){ e.preventDefault(); if(pvCan()) pvSetView((pvState()+1)%3); return; }   // 1.626: V jen tabulka / rozdělená obrazovka / plán na celou obrazovku
-  if(!e.shiftKey) return;   /* 1.619: Shift+P PDF 2D (v otevřeném plánu tlačítko plánu), Shift+C CSV, Shift+T STX; 1.622: Shift+R Protokol */
+  if(!e.shiftKey) return;   /* 1.619: Shift+P PDF 2D ze sekce Export, Shift+C CSV, Shift+T STX; 1.622: Shift+R Protokol */
   if(e.code==="KeyR"){ e.preventDefault(); zprtOpen("pav"); return; }   // nedostupný protokol ohlásí důvod toastem
-  const b=e.code==="KeyP"?$(pvState()?"pvpdf":"pavxpdf"):e.code==="KeyC"?$("pavxcsv"):e.code==="KeyT"?$("pavxstx"):null;
+  const b=e.code==="KeyP"?$("pavxpdf"):e.code==="KeyC"?$("pavxcsv"):e.code==="KeyT"?$("pavxstx"):null;
   if(b&&!b.disabled){ e.preventDefault(); b.click(); } });
 // Reset modulu PaV včetně uloženého protokolu.
 function pavReset(){
@@ -13547,8 +13565,8 @@ function kgFindLabelPosition(candidates,bounds,occupied,allowOverlap=true,prefer
   return best;
 }
 const kgLab=l=>l==="∥"?gmPreviewText("podél"):l;
-function kgScene(W,H,v,exporting=false){
-  const rows=kgRows(true), leg=kgLegend(W,H,rows), pl=kgPlot(W,H,leg), s=v.s, ccx=pl.x+pl.w/2, ccy=pl.y+pl.h/2, lim=ZSK_EVAL.lim;
+function kgScene(W,H,v,exporting=false,cropPlot){
+  const rows=kgRows(true), leg=kgLegend(W,H,rows), layout=kgPlot(W,H,leg), pl=cropPlot||layout, s=v.s, ccx=pl.x+pl.w/2, ccy=pl.y+pl.h/2, lim=ZSK_EVAL.lim;
   const fb=kgFb(W,H), fs=kgFs(W,H), ax=kgApct()/100, hs=planHs(W,H), axs=planAxisSize(kgPct());
   const SX=y=>ccx-(y-v.cy)*s, SY=x=>ccy+(x-v.cx)*s;   // JTSK: Y roste doleva (západ), X dolů (jih)
   const it=[], fr=[], pts=[];
@@ -13674,16 +13692,16 @@ function kgScene(W,H,v,exporting=false){
   if(head2) fr.push({t:"text",x:pl.x,y:36*hs,s:head2,size:11*hs,c:GC.txt,a:"start"});
   fr.push({t:"text",x:pl.x,y:52*hs,s:gmPreviewText(KG_DEVIATION_NOTE),size:10*hs,c:GC.gray,a:"start"});
   const hd=$("kghd").checked;
-  if(hd) fr.push({t:"text",x:pl.x+pl.w,y:16*hs,s:gmPreviewText("Měření: ")+listName((ZK.files||[]).map(f=>({n:f.n})),60)+", "+gmDateText(new Date()),size:8.5*hs,c:GC.gray,a:"end",k:"hlavicka"});
+  if(hd) fr.push({t:"text",x:layout.x+layout.w,y:16*hs,s:gmPreviewText("Měření: ")+listName((ZK.files||[]).map(f=>({n:f.n})),60)+", "+gmDateText(new Date()),size:8.5*hs,c:GC.gray,a:"end",k:"hlavicka"});
   fr.push(...scale);
-  if($("kgll").checked&&leg.LG.length){ const {ls,lsz,LG,mw,colW,cols,rowH,nrows}=leg, yb=pl.y+pl.h;
+  if($("kgll").checked&&leg.LG.length){ const {ls,lsz,LG,mw,colW,cols,rowH,nrows}=leg, yb=layout.y+layout.h;
     const cross=(cx,cy,c)=>{ const d=4.5*ls; fr.push({t:"line",x1:cx-d,y1:cy-d,x2:cx+d,y2:cy+d,c,sw:1.5*ls}); fr.push({t:"line",x1:cx-d,y1:cy+d,x2:cx+d,y2:cy-d,c,sw:1.5*ls}); };
     LG.forEach((g,k)=>{ const x=pl.x+(k%cols)*colW, cx=x+9*ls, cy=yb+17*ls+Math.floor(k/cols)*rowH;
       if(g[0]==="remote"||g[0]==="excluded") fr.push({t:"circ",x:cx,y:cy,r:4.5*ls,fill:"#fff",c:g[0]==="remote"?GC.unp:GC.gray,sw:1.5*ls});
       else if(g[0]==="pt"||g[0]==="unp") cross(cx,cy,GC[g[0]]); else { const c=GC[g[0]]; fr.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c,sw:1.7*ls}); for(const d of [0.45,-0.45]) fr.push({t:"line",x1:cx+8*ls,y1:cy,x2:cx+8*ls-7*ls*Math.cos(d),y2:cy-7*ls*Math.sin(d),c,sw:1.7*ls}); }
       fr.push({t:"text",x:x+mw,y:cy+0.35*lsz,s:g[1],size:lsz,c:GC.txt,a:"start"}); });
     const sepY=Math.max(yb+17*ls+(nrows-1)*rowH+11*ls,H-14-12*ls-8*ls-kgLogoBand());
-    fr.push({t:"line",x1:pl.x,y1:sepY,x2:pl.x+pl.w,y2:sepY,c:GC.grid,sw:0.8});
+    fr.push({t:"line",x1:layout.x,y1:sepY,x2:layout.x+layout.w,y2:sepY,c:GC.grid,sw:0.8});
     if(hd) fr.push({t:"text",x:pl.x,y:Math.max(H-14-kgLogoBand(),sepY+13*ls),s:gmPreviewText("Šipka: od projektu ke skutečnosti (délka orientační), u ní odchylka v mm · JTSK [m]: Y doleva (západ), X dolů (jih)"),size:8.5*ls,c:GC.gray,a:"start",k:"hlavicka"}); }
   if(hd) fr.push({t:"text",x:W-16,y:H-14,s:gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,size:8*hs,c:GC.gray,a:"end",k:"hlavicka"});
   if($("kglogo").checked) fr.push(logoItem(W-18,H-(hd?20:8)));
@@ -13711,13 +13729,14 @@ function kgRender0(){
 var kgRequestRender=planFrame(kgRender,()=>!$("kgm").hidden&&document.body.classList.contains("mzsssk"));
 // ZSS SK: the 2D PDF fits the entire drawing, the 3D PDF keeps the current camera.
 
-function kgPdfA3(spatial,paper=spatial?"A3":planPdfPaper("zsk")){
+function kgPdfA3(spatial,paper=spatial?"A3":planPdfPaper("zsk"),extent=null){
   if(spatial){
     const sc=KG2SC;
     return {...sc,items:sc.items.filter(i=>i.k!=="sel"),page:planPdfPage(paper,sc.W>=sc.H)};
   }
-  const b=kgBounds(kgRows(true)),page=planPdfPage(paper,b[1]-b[0]>=b[3]-b[2]),{W,H}=page;
-  const sc=kgScene(W,H,kgFit(W,H,true),true);
+  const rows=kgRows(true),b=kgBounds(rows),page=planPdfPage(paper,planPdfLandscape(extent,b[1]-b[0]>=b[3]-b[2])),{W,H}=page;
+  const crop=extent&&planPdfCrop(kgPlot(W,H,kgLegend(W,H,rows)),extent);
+  const sc=kgScene(W,H,crop?.view||kgFit(W,H,true),true,crop?.plot);
   return {...sc,page};
 }
 function kgDeviationSegments(q,c,arrowScale=1){
@@ -13782,10 +13801,12 @@ function kgPlanExport(format,spatial,viewport=false){
     if(format==="PDF"){
       if(spatial){if(!KG3.active)return;kgRequestRender.flush();if($("kgpdf3").disabled||!KG2SC?.project)return;}
       const paper=spatial?"A3":planPdfPaper("zsk");
-      const sc=viewport&&planPdfViewport(paper,"kgm","kgsvg",KG3.active,(W,H)=>{
-        const v=KGV||(KGZ?{cy:KGZ.cy,cx:KGZ.cx,s:kgFit(W,H).s*KGZ.z}:kgFit(W,H));
-        return kgScene(W,H,v);
-      })||kgPdfA3(spatial,paper);
+      const extent=viewport&&planPdfExtent("kgm","kgsvg",KG3.active,(W,H)=>{
+        const fit=()=>kgFit(W,H);
+        const v=KGV||(KGZ?{cy:KGZ.cy,cx:KGZ.cx,s:fit().s*KGZ.z}:fit());
+        return [kgPlot(W,H,kgLegend(W,H,kgRows(true))),v];
+      });
+      const sc=kgPdfA3(spatial,paper,extent);
       download(gmPlanFilename(baseName,spatial,paper),pdfOf([sc]),false,"application/pdf");
     }else download(gmPlanFilename(baseName,spatial),kgDxfOf(spatial),false);
   });
@@ -14266,7 +14287,7 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if(e.code==="KeyV"&&!e.shiftKey&&kgCan()){ e.preventDefault(); kgCycle(); return; }
-  if(e.shiftKey&&e.code==="KeyP"){const button=$(kgState()?"kgpdf":"zsskxpdf");if(!button.disabled){e.preventDefault();button.click();}return;}
+  if(e.shiftKey&&e.code==="KeyP"){const button=$("zsskxpdf");if(!button.disabled){e.preventDefault();button.click();}return;}
   if(e.shiftKey&&(e.code==="KeyC"||e.code==="KeyT")){
     const button=$(e.code==="KeyC"?"zsskxcsv":"zsskxstx");
     if(!button.disabled){e.preventDefault();button.click();}
@@ -16651,7 +16672,7 @@ function rgLegMapRows(ls,wmax,entries=rgLegMapEntries()){const rows=[];let x=0;f
 
 function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v ZSS pilot): kreslí se z ní SVG na obrazovce i exporty PDF a DXF
   o=o||{};
-  const fs=o.fsFixed||rgFs(W,H), pl=rgPlot(W,H,fs,o.dxf,!!o.a3), rows=rgRows(), s=v.s, ccx=pl.x+pl.w/2, ccy=pl.y+pl.h/2;
+  const fs=o.fsFixed||rgFs(W,H), layout=rgPlot(W,H,fs,o.dxf,!!o.a3), pl=o.plot||layout, rows=rgRows(), s=v.s, ccx=pl.x+pl.w/2, ccy=pl.y+pl.h/2;
   const rax=o.fsFixed?10.5*fs:planAxisSize(rgPct());   // 3.10: popisky os na obrazovce 10 px × Písmo
   const vertical=RV.plane==="v",general=RV.plane==="o", SX=y=>ccx-(y-v.cy)*s, SY=x=>ccy+(x-v.cx)*s;   // jako v plánu pilot: Y roste doleva (západ), X dolů (jih)
   const it=[], fr=[];
@@ -16759,10 +16780,10 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
           const ra=an*Math.PI/180, bw=Math.abs(w*Math.cos(ra))+Math.abs(ch*Math.sin(ra)), bh=Math.abs(w*Math.sin(ra))+Math.abs(ch*Math.cos(ra)), a={x:cx-bw/2,y:cy-bh/2,w:bw,h:bh};
           if(a.x<pl.x||a.y<pl.y||a.x+bw>pl.x+pl.w||a.y+bh>pl.y+pl.h||hit(a)) continue; occupied.add(a);
           labels.push({t:"text",x:cx-Math.sin(ra)*cs*0.35,y:cy+Math.cos(ra)*cs*0.35,s:t,size:cs,c:o2.c.q.kind==="t"?RG_CTC.t:RG_CTC.z,a:"middle",halo:true,rot:Math.abs(an)<0.5?0:an,k:"VRSTEVNICE_popis"}); } }); }
-  const legendData=$('rgll').checked?rg2LegendData(W,H,fs,pl.w,pl.y,o.dxf,!!o.a3):null;
-  const rlogo=!o.dxf&&$("rglogo").checked, leg=legendData?rgWallLegendScene(W,H,fs,pl,legendData,rlogo?LOGO_BAND:0):[];
-  if(rlogo) fr.push(logoItem(pl.x+pl.w,H-12-($("rghd").checked?12*rgHs(W,H):0)+4));   // logo firmy vpravo dole nad autorem
-  if(general)fr.push(...rgGeneralHeader(pl,W,fs));
+  const legendData=$('rgll').checked?rg2LegendData(W,H,fs,layout.w,layout.y,o.dxf,!!o.a3):null;
+  const rlogo=!o.dxf&&$("rglogo").checked, leg=legendData?rgWallLegendScene(W,H,fs,layout,legendData,rlogo?LOGO_BAND:0):[];
+  if(rlogo) fr.push(logoItem(layout.x+layout.w,H-12-($("rghd").checked?12*rgHs(W,H):0)+4));   // logo firmy vpravo dole nad autorem
+  if(general)fr.push(...rgGeneralHeader(layout,W,fs));
   if(vertical){const f=rvPlaneFrame();fr.push(axisCaption(pl,`s [m] → (1: 0; 2: ${rvStationFmt(f.L)}) · Z [m] ↑`,rax));}
   else if(!general)fr.push(axisCaption(pl,AXIS_PLAN,rax));
   const hs=rgHs(W,H);   // nadpis, název souboru a jednotky odchylek
@@ -16770,8 +16791,8 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
   fr.push({t:"text",x:pl.x,y:36*hs,s:rgHead2(),size:11*hs,c:GC.txt,a:"start",k:"nadpis"});
   fr.push({t:"text",x:pl.x,y:52*hs,s:gmPreviewText(rvZMode()?"Odchylky v ose Z (ΔZ) jsou uvedeny v ⟦0⟧.":"Odchylky jsou uvedeny v ⟦0⟧.", [RV.set.u==="m"?"m":"mm"]),size:10*hs,c:GC.gray,a:"start",k:"nadpis"});
   if($("rghd").checked){   // hlavička jako v ZSS pilot (bez poznámky o šipkách)
-    const hdTxt=gmPreviewText("Měření: ")+listName(RV.files||[],70)+", "+gmDateText(new Date()), hdTitle=fr.find(f=>f.k==="nadpis"), hdLeft=general||((hdTitle?String(hdTitle.s).length*14*.56:0)+hdTxt.length*8.5*.52)*hs+24>pl.w;   // když se hlavička vpravo nevejde vedle nadpisu, přejde pod nadpis vlevo (jako u obecné roviny)
-    fr.push({t:"text",x:hdLeft?pl.x:pl.x+pl.w,y:hdLeft?70*hs:16*hs,s:hdTxt,size:8.5*hs,c:GC.gray,a:hdLeft?"start":"end",k:"hlavicka"});
+    const hdTxt=gmPreviewText("Měření: ")+listName(RV.files||[],70)+", "+gmDateText(new Date()), hdTitle=fr.find(f=>f.k==="nadpis"), hdLeft=general||((hdTitle?String(hdTitle.s).length*14*.56:0)+hdTxt.length*8.5*.52)*hs+24>layout.w;   // když se hlavička vpravo nevejde vedle nadpisu, přejde pod nadpis vlevo (jako u obecné roviny)
+    fr.push({t:"text",x:hdLeft?layout.x:layout.x+layout.w,y:hdLeft?70*hs:16*hs,s:hdTxt,size:8.5*hs,c:GC.gray,a:hdLeft?"start":"end",k:"hlavicka"});
     fr.push({t:"text",x:W-16,y:H-5,s:gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,size:8*hs,c:GC.gray,a:"end",k:"hlavicka"}); }
   fr.push({t:"rect",x:pl.x,y:pl.y,w:pl.w,h:pl.h,c:GC.frame,sw:1});
   rgSurfaceWarning(fr,pl,fs);return projectCADAdd2D({W,H,pl,items:it.concat(mp,tnl,ctl,(typeof RGTE!=='undefined'&&RGTE.open&&!o.dxf&&!o.a3)?[]:rgTinDomItems(SX,SY,fs),marks,labels),frame:fr.concat(o.dxf?[]:planScale(pl,s,o.fsFixed?fs:rgPct()/100,"rg"),leg),pts},'rv',v,o);   // mřížka pod mapou (v ploše ji mapa zakryje, souřadnice zůstanou na okraji)
@@ -16839,14 +16860,15 @@ function rvPlanSync(){
   if(has&&wasOff) nudge(planButton); else if(!has) planButton.classList.remove("shine");
   const canExport=rgExportCan();
   gmProtocolButtonSync("rvprt",rvPrtIssue);   // 1.686: důvod podle stavu (měření, rovina, výběr) jako v ZSS pilot
-  ["rvpdf","rvdxf","rvdxf3","rgpdf","rgdxf","rgdxf3"].forEach(id=>{ const b=$(id); if(b.dataset.t0===undefined) b.dataset.t0=globalThis.GeoMATLanguage?.original(b,'title')??b.title; b.disabled=!canExport; b.title=!canExport?gmPreviewText("V aktuálním výběru není žádný zobrazený bod pro export. Změňte filtr nebo zapněte odškrtnuté a odlehlé body."):unavailable?(id.endsWith("pdf")?gmPreviewText("Shift+P: celý pohled na stěnu jako PDF 2D ve formátu z Nastavení, včetně zvolené mapy, vrstevnic a legendy."):id.endsWith("dxf3")?gmPreviewText("DXF 3D JTSK: skutečná poloha stěny. CAD X = −Y, CAD Y = −X, CAD Z = původní výška. Oba definiční body jsou v záhlaví."):gmPreviewText("DXF 2D – pohled na stěnu. CAD X = staničení s, CAD Y = výška Z, CAD Z = 0. Oba definiční body jsou v záhlaví.")):id.endsWith("dxf3")?gmPreviewText("DXF 3D JTSK: skutečná poloha bodů a plochy. CAD X = −Y, CAD Y = −X, CAD Z = skutečná výška. Nezávisí na natočení ani zvětšení ΔZ."):gmPreviewText(b.dataset.t0); });
+  ["rvpdf","rvdxf","rvdxf3","rgpdf","rgdxf","rgdxf3"].forEach(id=>{ const b=$(id); if(b.dataset.t0===undefined) b.dataset.t0=globalThis.GeoMATLanguage?.original(b,'title')??b.title; b.disabled=!canExport; b.title=!canExport?gmPreviewText("V aktuálním výběru není žádný zobrazený bod pro export. Změňte filtr nebo zapněte odškrtnuté a odlehlé body."):unavailable?(id.endsWith("pdf")?gmPreviewText(id==="rgpdf"?b.dataset.t0:"Shift+P: celý pohled na stěnu jako PDF 2D ve formátu z Nastavení, včetně zvolené mapy, vrstevnic a legendy."):id.endsWith("dxf3")?gmPreviewText("DXF 3D JTSK: skutečná poloha stěny. CAD X = −Y, CAD Y = −X, CAD Z = původní výška. Oba definiční body jsou v záhlaví."):gmPreviewText("DXF 2D – pohled na stěnu. CAD X = staničení s, CAD Y = výška Z, CAD Z = 0. Oba definiční body jsou v záhlaví.")):id.endsWith("dxf3")?gmPreviewText("DXF 3D JTSK: skutečná poloha bodů a plochy. CAD X = −Y, CAD Y = −X, CAD Z = skutečná výška. Nezávisí na natočení ani zvětšení ΔZ."):gmPreviewText(b.dataset.t0); });
   if(RV.plane==="o"){
     const used=!!RV.defOk&&(RV.view||[]).some(r=>r.use);
     for(const id of ['rvcp','rvcsv','rvstx','rvdocx'])$(id).disabled=!used;
     $('rvcp').title=gmPreviewText("Kopíruje použité body podle filtru a řazení: Y, X, Z, místní x′, y′, d a případně h; včetně definice roviny a kubatur.");
     $('rvcsv').title=gmPreviewText("Shift+C: CSV – Y, X, Z, místní x′, y′ a d, případně h od latě, definice, jednotky, znaménko a kubatury.");
     $('rvstx').title=gmPreviewText("Shift+T: původní Y, X a kolmá odchylka d místo Z, vždy v metrech a podle nastavené přesnosti; nejde o výšku Z ani h od latě. Použité body podle filtru a řazení.");
-    for(const p of ['rv','rg']){ $(p+'pdf').title=gmPreviewText("Shift+P: PDF 2D – celý místní pohled na obecnou rovinu ve zvoleném formátu, x′ dolů, y′ doleva; definice roviny v původních Y, X, Z.");$(p+'dxf').title=gmPreviewText("DXF 2D – místní pohled, CAD X = −y′, CAD Y = −x′, CAD Z = 0; vše v metrech. Vazba na JTSK v záhlaví.");$(p+'dxf3').title=gmPreviewText("DXF 3D JTSK: CAD X = −Y, CAD Y = −X, CAD Z = původní výška Z. Skutečné body a plocha bez zvětšení d; popisky v rovině x′, y′.");}
+    if(canExport)$('rvpdf').title=gmPreviewText("Shift+P: PDF 2D – celý místní pohled na obecnou rovinu ve zvoleném formátu, x′ dolů, y′ doleva; definice roviny v původních Y, X, Z.");
+    for(const p of ['rv','rg']){ $(p+'dxf').title=gmPreviewText("DXF 2D – místní pohled, CAD X = −y′, CAD Y = −x′, CAD Z = 0; vše v metrech. Vazba na JTSK v záhlaví.");$(p+'dxf3').title=gmPreviewText("DXF 3D JTSK: CAD X = −Y, CAD Y = −X, CAD Z = původní výška Z. Skutečné body a plocha bez zvětšení d; popisky v rovině x′, y′.");}
     $('rvgb').title=gmPreviewText("Místní pohled: x′ roste dolů, y′ doleva. Kostka / Shift + tažení otevře 3D; V přepíná zobrazení, F zobrazí celý výkres.");
   }
   if(has&&rgPend){ rgPend=false; if(rgWant) { rgSetView(rgWant); return; } }
@@ -16881,10 +16903,11 @@ function rvPdf2DFrame(sc){
   const bottom=sc.pl.y+sc.pl.h;
   return {...sc,frame:sc.frame.filter(i=>i.k!=="leg"&&i.t!=="logo"&&!(i.t==="text"&&i.y>bottom))};
 }
-function rgPdfA3(paper=PDF_PAPER_DEFAULT){   // vždy celý výkres na jednu stránku zvoleného formátu (na šířku nebo na výšku podle tvaru plánu), drobné ale čitelné popisky jako v ZSS pilot
-  const b=rgBounds(rgRows(),true), {W,H}=planPdfPage(paper,b[1]-b[0]>=b[3]-b[2]);
+function rgPdfA3(paper=PDF_PAPER_DEFAULT,extent=null){   // vždy celý výkres na jednu stránku zvoleného formátu (na šířku nebo na výšku podle tvaru plánu), drobné ale čitelné popisky jako v ZSS pilot
+  const b=rgBounds(rgRows(),true), {W,H}=planPdfPage(paper,planPdfLandscape(extent,b[1]-b[0]>=b[3]-b[2]));
   const o2={fsFixed:Math.max(PDF_MIN_PT/10,0.62*rgPct()/100),a3:true};   // 1.394: nejmenší popisky bodů 10×fs ≥ 6 pt   // velikost písma podle posuvníku Písmo v plánu (jako v ZSS pilot)
-  const sc=rgScene(W,H,rgFit(W,H,o2.fsFixed,true,true),o2);
+  const crop=extent&&planPdfCrop(rgPlot(W,H,o2.fsFixed,false,true),extent);
+  const sc=rgScene(W,H,crop?.view||rgFit(W,H,o2.fsFixed,true,true),{...o2,plot:crop?.plot});
   if(RV.plane==="v"){
     const f=rvPlaneFrame(), text=`1: Y ${rvPtFmt(f.y)}, X ${rvPtFmt(f.x)} · 2: Y ${rvPtFmt(f.y2)}, X ${rvPtFmt(f.x2)}`;
     sc.frame.push({t:"text",x:sc.pl.x,y:66*rgHs(W,H),s:text,size:Math.min(7.5*rgHs(W,H),sc.pl.w/(text.length*.56)),c:GC.gray,a:"start",k:"definice"});
@@ -17059,11 +17082,12 @@ const rvSavePdf=(viewport=false)=>{
   if(!rgExportCan())return;
   const paper=planPdfPaper("rv");
   gmPlanExport('PDF',()=>{
-    const sc=viewport&&planPdfViewport(paper,"rgm","rgsvg",rg3Active(),(W,H)=>{
+    const extent=viewport&&planPdfExtent("rgm","rgsvg",rg3Active(),(W,H)=>{
       const fit=()=>rgFit(W,H);
       const v=RGV||(RGZ?{cy:RGZ.cy,cx:RGZ.cx,s:fit().s*RGZ.z}:fit());
-      return rvPdf2DFrame(rgScene(W,H,v,{screen2d:true}));
-    })||rgPdfA3(paper);
+      return [rgPlot(W,H),v];
+    });
+    const sc=rgPdfA3(paper,extent);
     download(gmPlanFilename(rvExportBase(),false,paper),pdfOf([sc]),false,"application/pdf");
   });
   $("rvstf").textContent=RV.plane==='o'?gmPreviewText("Uloženo PDF 2D (⟦0⟧): místní pohled na obecnou rovinu.",[paper]):RV.plane==="v"?gmPreviewText("Uloženo PDF 2D (⟦0⟧): pohled na stěnu.",[paper]):gmPreviewText("Uloženo PDF 2D (⟦0⟧): plán bodů.",[paper]); };
@@ -17709,7 +17733,7 @@ document.addEventListener("keydown",e=>{
   if(e.code==="KeyV"&&!e.shiftKey){ e.preventDefault(); rgCycle(); return; }   // V: jen tabulka / rozdělená obrazovka / plán na celou obrazovku (jako v ZSS pilot)
   if(e.code==="KeyT"&&e.shiftKey){ e.preventDefault(); if(!$("rvstx").disabled) $("rvstx").click(); }   // STX s ΔZ místo Z
   if(e.code==="KeyC"&&e.shiftKey){ e.preventDefault(); if(!$("rvcsv").disabled) $("rvcsv").click(); }   // CSV (stejně jako v ZSS pilot)
-  if(e.code==="KeyP"&&e.shiftKey){ e.preventDefault(); if(rgCan()) rvSavePdf(!$("rgm").hidden); }   // PDF plánu (stejně jako v ZSS pilot)
+  if(e.code==="KeyP"&&e.shiftKey){ e.preventDefault(); if(!$("rvpdf").disabled) $("rvpdf").click(); }   // PDF plánu (stejně jako v ZSS pilot)
   if(e.code==="KeyR"&&e.shiftKey){ e.preventDefault(); zprtOpen("rv"); } });   // Protokol PDF (okno s údaji, stejně jako v ZSS pilot)
 // Reset modulu Rovinnost: měření, PD, typ a zadání roviny, odškrtnuté body, filtr, řazení, hledání a uložená nastavení modulu; ZSS pilot se nemění
 function rvReset(){planMeasureClear("rv");gmLayerReset('rv');
@@ -19311,10 +19335,10 @@ function* tpDeltaVertices(s){s.anchor=trDeltaWorlds(s.triangles[0])[0];s.gpuChun
 function tpDeltaGPURelease(G){if(!G)return;for(const b of G.deltaBuffers||[])G.gl.deleteBuffer(b);G.deltaBuffers=[];G.delta=null;}
 function tpDeltaDrawGL(m,v,W,H,G,draw){const s=TR_DELTA_MAP.state;if(!tpDeltaFillReady()&&!(tpDeltaLines()&&trDeltaWanted()&&s?.status==='ready'&&trDeltaCurrent(s))){tpDeltaGPURelease(G);return;}const gl=G.gl;if(G.delta!==s){tpDeltaGPURelease(G);G.delta=s;G.deltaFaces=[];G.deltaLines=[];const upload=(values,target)=>{if(!values.length)return;const buffer=gl.createBuffer();G.deltaBuffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,values,gl.STATIC_DRAW);target.push({buffer,count:values.length/8});};for(const chunk of s.gpuChunks)upload(chunk,G.deltaFaces);let vertices=[];for(const path of s.contours){const c=$('tpZero').checked&&tpZeroPath(path)?[0,0,0]:[.17,.21,.27];for(let i=1;i<path.points.length;i++){for(const p of [path.points[i-1],path.points[i]])vertices.push(-p.y-s.anchor[0],-p.x-s.anchor[1],p.z-s.anchor[2],...c,1,0);if(vertices.length>=65536){upload(new Float32Array(vertices),G.deltaLines);vertices=[];}}}upload(new Float32Array(vertices),G.deltaLines);}
  const matrix=tpMatrix(m,v,W,H),shift=s.anchor.map((x,i)=>x-m.center[i]),offset=new Float32Array(matrix);for(let i=0;i<4;i++)offset[12+i]+=matrix[i]*shift[0]+matrix[4+i]*shift[1]+matrix[8+i]*shift[2];gl.uniformMatrix4fv(G.matrix,false,offset);if(tpDeltaFillReady()){gl.uniform1f(G.bias,0);for(const buffer of G.deltaFaces)draw(buffer,gl.TRIANGLES);}if(tpDeltaLines()){gl.uniform1f(G.bias,-.000015);for(const buffer of G.deltaLines)draw(buffer,gl.LINES);}gl.uniformMatrix4fv(G.matrix,false,matrix);}
-function tpContourFrame(m,v,W,H,spatial,depthIndex,labels){
+function tpContourFrame(m,v,W,H,spatial,depthIndex,labels,pl=tpPlot(W,H)){
  const s=TR_DELTA_MAP.state,out=[],captions=[];
  if(!tpDeltaLines()||!trDeltaWanted()||s?.status!=='ready'||!trDeltaCurrent(s))return out;
- const pl=tpPlot(W,H),project=tpProjector(m,v,W,H,spatial,pl),view={pl,depthIndex,labels,tolerance:Math.max(1e-7,v.depth*3e-5)};
+ const project=tpProjector(m,v,W,H,spatial,pl),view={pl,depthIndex,labels,tolerance:Math.max(1e-7,v.depth*3e-5)};
  let count=0;
  for(const path of s.contours){
   const P=path.points.map(p=>project([-p.y,-p.x,p.z])),zero=tpZeroPath(path),strong=zero&&$('tpZero').checked;
@@ -20983,10 +21007,10 @@ function tpContourLabels(out,P,text,color,key,{pl,depthIndex,labels,tolerance},l
  }
  return count;
 }
-function tpHcFrame(m,v,W,H,spatial,depthIndex,labels){
+function tpHcFrame(m,v,W,H,spatial,depthIndex,labels,pl=tpPlot(W,H)){
  const d=tpHcData(m),out=[],captions=[];
  if(!d?.paths.length)return out;
- const pl=tpPlot(W,H),project=tpProjector(m,v,W,H,spatial,pl),view={pl,depthIndex,labels,tolerance:Math.max(1e-7,v.depth*3e-5)};
+ const project=tpProjector(m,v,W,H,spatial,pl),view={pl,depthIndex,labels,tolerance:Math.max(1e-7,v.depth*3e-5)};
  let count=0;
  for(const path of d.paths){
   const P=path.points.map(project);
@@ -21164,7 +21188,7 @@ function tpGridFmt(n,step){const d=step>=1?0:Math.min(3,Math.ceil(-Math.log10(st
 function tpNice(n){const p=10**Math.floor(Math.log10(Math.max(n,1e-9)));return [1,2,5,10].find(v=>v*p>=n)*p;}
 function tpColor(key){return key==='m'?'#2f855a':'#5b6573';}
 function tpRefAlpha(){const v=Number($('tpRefAlpha')?.value);return [0,25,50,75,100].includes(v)?v/100:.75;}
-function tpGrid(m,v,W,H,spatial,axisLabels=false){if(!axisLabels&&!$('tpGrid').checked)return [];const step=tpNice(85/v.scale),out=[],z=m.min[2],x0=spatial?m.min[0]:m.center[0]+v.cx-tpPlot(W,H).w/2/v.scale,x1=spatial?m.max[0]:m.center[0]+v.cx+tpPlot(W,H).w/2/v.scale,y0=spatial?m.min[1]:m.center[1]+v.cy-tpPlot(W,H).h/2/v.scale,y1=spatial?m.max[1]:m.center[1]+v.cy+tpPlot(W,H).h/2/v.scale;for(let x=Math.ceil(x0/step)*step,n=0;x<=x1&&n++<100;x+=step)out.push({a:[x,y0,z],b:[x,y1,z],dir:'Y',label:tpGridFmt(-x,step)});for(let y=Math.ceil(y0/step)*step,n=0;y<=y1&&n++<100;y+=step)out.push({a:[x0,y,z],b:[x1,y,z],dir:'X',label:tpGridFmt(-y,step)});return out;}
+function tpGrid(m,v,W,H,spatial,axisLabels=false,pl=tpPlot(W,H)){if(!axisLabels&&!$('tpGrid').checked)return [];const step=tpNice(85/v.scale),out=[],z=m.min[2],x0=spatial?m.min[0]:m.center[0]+v.cx-pl.w/2/v.scale,x1=spatial?m.max[0]:m.center[0]+v.cx+pl.w/2/v.scale,y0=spatial?m.min[1]:m.center[1]+v.cy-pl.h/2/v.scale,y1=spatial?m.max[1]:m.center[1]+v.cy+pl.h/2/v.scale;for(let x=Math.ceil(x0/step)*step,n=0;x<=x1&&n++<100;x+=step)out.push({a:[x,y0,z],b:[x,y1,z],dir:'Y',label:tpGridFmt(-x,step)});for(let y=Math.ceil(y0/step)*step,n=0;y<=y1&&n++<100;y+=step)out.push({a:[x0,y,z],b:[x1,y,z],dir:'X',label:tpGridFmt(-y,step)});return out;}
 function tpGpuRelease(){const g=TP3.gl;if(g?.cad){for(const b of [g.cad.buffer,g.cad.pbuffer])if(b)g.gl.deleteBuffer(b);g.cad=null;}tpDeltaGPURelease(g);tpHcGPURelease(g);tpBalanceAreaGPURelease(g);if(g?.buffers){for(const b of g.buffers)g.gl.deleteBuffer(b);g.buffers=null;g.model=null;}}
 function tpMatrix(m,v,W,H){
  return gmCameraMatrix(tp3Axes(),tpPlot(W,H),v.scale,v.cx,v.cy,v.depth,W,H);
@@ -21207,10 +21231,10 @@ function tpPdfMapScale(zmap,x,y){
   return {t:'poly',rs:[[a,y,b,y,b,y+H,a,y+H]],fill,k:'map-scale'};
  });
 }
-function tpFrame(m,v,W,H,spatial,opt){const pl=tpPlot(W,H),items=[],frame=[],line=(a,b,c='#d4d8df',sw=.7)=>({t:'line',x1:a.x,y1:a.y,x2:b.x,y2:b.y,c,sw}),text=(x,y,s,size=12,c='#263040')=>({t:'text',x,y,s,size,c,a:'start'}),font=TPLAN.font/100,tax=opt?9:planAxisSize(TPLAN.font);   // 3.10: popisky os na obrazovce 10 px × Písmo, PDF beze změny
+function tpFrame(m,v,W,H,spatial,opt){const layoutPlot=tpPlot(W,H),pl=opt?.plot||layoutPlot,items=[],frame=[],line=(a,b,c='#d4d8df',sw=.7)=>({t:'line',x1:a.x,y1:a.y,x2:b.x,y2:b.y,c,sw}),text=(x,y,s,size=12,c='#263040')=>({t:'text',x,y,s,size,c,a:'start'}),font=TPLAN.font/100,tax=opt?9:planAxisSize(TPLAN.font);   // 3.10: popisky os na obrazovce 10 px × Písmo, PDF beze změny
  const layout=tpLayout(W,H,m.groups);frame.push(text(pl.x,layout.titleY,gmPreviewText("Digitální model terénu · ")+(spatial?'3D':gmPreviewText("2D půdorys")),14*layout.hs,GC.txt));const names=m.groups.map(g=>(g.key==='m'?gmPreviewText("Měření"):'Reference')+': '+g.label),action=opt?.head2?.trim()||zprtPlanAction("tr"),header=action||names.join(' · '),maxChars=Math.max(16,Math.floor((W-(!opt&&planSeparateNav()?0:planNavWidth())-pl.x-30)/(6*layout.hs)));if(!layout.tiny||action)frame.push(text(pl.x,layout.fileY,header.length>maxChars?header.slice(0,maxChars-1)+'…':header,11*layout.hs,GC.txt));if(!layout.compact)frame.push(text(pl.x,layout.noteY,(tpDeltaMapOn()?gmPreviewText("Plocha ΔZ = měření − ")+(trCompareOn()?trRefLabel()+gmPreviewText(" [m] · pouze společná plocha"):'Z₀ [m]'):tpZmapData(m)?gmPreviewText("Mapa Z = výšky [m] · ")+tpZmapLabel():gmPreviewText("Souřadnice a výšky v metrech · skutečné měřítko všech os")),10*layout.hs,GC.gray));frame.push({t:'rect',x:pl.x,y:pl.y,w:pl.w,h:pl.h,c:'#cbd0d8',sw:.7});
  const project=tpProjector(m,v,W,H,spatial,pl);if(!spatial){const headerBottom=layout.status.text?layout.statusY:layout.tiny?layout.titleY:layout.compact?layout.fileY:layout.noteY;if(pl.y-Math.round(tax+12)-tax>=headerBottom)frame.push(axisCaption(pl,AXIS_PLAN,tax));}   // popis os jako v ostatních modulech
- const tpGridLines=spatial?[]:tpGrid(m,v,W,H,false,true),tpGridStep=tpNice(85/v.scale),tpYEvery=axisLabelEvery(tpGridStep,v.scale,tpGridLines.filter(g=>g.dir==='Y').map(g=>g.label),tax);if(!spatial)for(const grid of tpGridLines){const a=project(grid.a),b=project(grid.b);if($('tpGrid').checked)items.push(line(a,b));if(grid.dir==='Y'){if(Math.round(grid.a[0]/tpGridStep)%tpYEvery!==0)continue;const half=grid.label.length*2.5,headerBottom=layout.status.text?layout.statusY:layout.tiny?layout.titleY:layout.compact?layout.fileY:layout.noteY;if(pl.y-17>=headerBottom+6&&a.x>=pl.x+half&&a.x<=pl.x+pl.w-half)frame.push(planAxisLabel(pl,"Y",a.x,grid.label,tax));}else if(a.y>=pl.y+12&&a.y<=pl.y+pl.h-6&&tpAxisTextWidth(grid.label,tax)<=pl.x-14)frame.push(planAxisLabel(pl,"X",a.y,grid.label,tax));}
+ const tpGridLines=spatial?[]:tpGrid(m,v,W,H,false,true,pl),tpGridStep=tpNice(85/v.scale),tpYEvery=axisLabelEvery(tpGridStep,v.scale,tpGridLines.filter(g=>g.dir==='Y').map(g=>g.label),tax);if(!spatial)for(const grid of tpGridLines){const a=project(grid.a),b=project(grid.b);if($('tpGrid').checked)items.push(line(a,b));if(grid.dir==='Y'){if(Math.round(grid.a[0]/tpGridStep)%tpYEvery!==0)continue;const half=grid.label.length*2.5,headerBottom=layout.status.text?layout.statusY:layout.tiny?layout.titleY:layout.compact?layout.fileY:layout.noteY;if(pl.y-17>=headerBottom+6&&a.x>=pl.x+half&&a.x<=pl.x+pl.w-half)frame.push(planAxisLabel(pl,"Y",a.x,grid.label,tax));}else if(a.y>=pl.y+12&&a.y<=pl.y+pl.h-6&&tpAxisTextWidth(grid.label,tax)<=pl.x-14)frame.push(planAxisLabel(pl,"X",a.y,grid.label,tax));}
  if(!spatial&&trDeltaWanted()){const delta=trDeltaItems(project,pl);for(const item of delta)items.push(item);}
  const zmap=tpZmapData(m);if(!spatial&&zmap)items.push(...tpZmapItems(zmap,project,pl));
  if(!spatial)for(const group of m.groups){const color=group.color||tpColor(group.key),alpha=group.alpha??1,fill=$('tpFill').checked&&!tpDeltaFillReady()&&!zmap&&alpha>0,fillColor=group.sourceId?tpSourceFill(group.color):group.key==='m'?'#d8e9df':'#e4e7eb',at=items.length,rings=[];for(const t of group.model.kept){const p=t.f.map(i=>project(group.points[i].world));if(fill){if(alpha<1)rings.push(p.flatMap(q=>[q.x,q.y]));else items.push({t:'poly',rs:[p.flatMap(q=>[q.x,q.y])],fill:fillColor});}if($('tpEdges').checked||TPLAN.tinDraft)for(const [i,j] of [[0,1],[1,2],[2,0]])items.push(line(p[i],p[j],color,.8));}if(rings.length)items.splice(at,0,{t:'poly',rs:rings,fill:fillColor,alpha});}
@@ -21234,20 +21258,20 @@ function tpFrame(m,v,W,H,spatial,opt){const pl=tpPlot(W,H),items=[],frame=[],lin
   const parts=segs.flatMap((g,k)=>k?[[' / ',GC.gray],g]:[g]).map(([t,c])=>({s:t,c,w:pdfWidth(pdfTxt(t),size)*1.04})),w=parts.reduce((a,t)=>a+t.w,0),h=size*1.25;
   for(const [x,y] of [[px+rad+3,py-rad-h],[px-rad-w-3,py-rad-h],[px+rad+3,py+rad+2],[px-rad-w-3,py+rad+2]]){const b={x,y,w,h};if(x<pl.x||y<pl.y||x+w>pl.x+pl.w||y+h>pl.y+pl.h||labels.hit(b))continue;labels.add(b);let tx=x;for(const t of parts){items.push({t:'text',x:tx,y:y+h*.8,s:t.s,size,c:t.c,a:'start',halo:true});tx+=t.w;}break;}
  }}
- for(const item of tpContourFrame(m,v,W,H,spatial,depthIndex,labels))items.push(item);
- for(const item of tpHcFrame(m,v,W,H,spatial,depthIndex,labels))items.push(item);
+ for(const item of tpContourFrame(m,v,W,H,spatial,depthIndex,labels,pl))items.push(item);
+ for(const item of tpHcFrame(m,v,W,H,spatial,depthIndex,labels,pl))items.push(item);
  if(!spatial)for(const q of tpBalanceAreaLines(m)){const a=project(q.a),b=project(q.b);items.push({...line(a,b,'#7c3aed',2),dash:[10,4,2,4],k:'balance-area'});}if(!spatial)for(const q of tpDomainLines(m)){const a=project(q.a),b=project(q.b);items.push({...line(a,b,q.color||tpColor(q.key),2),dash:q.kind==='hole'?[6,4]:undefined,k:'domain'});}if(!spatial)for(const q of tpBreakLines(m)){const a=project(q.a),b=project(q.b);items.push({...line(a,b,'#7c3aed',2.5),k:'breakline'});}items.push(...tpPtFrameItems(m,project,pl));const audit=tpAuditFrame(m,v,W,H,spatial);if(audit?.items)items.push(...audit.items);const status=tpAuditStatus(m);if(status.text)frame.push(text(pl.x,layout.statusY,status.text.slice(0,maxChars),10,status.invalid?'#d92d20':'#a36810'));if(H>=240&&audit?.total>audit.shown)frame.push(text(pl.x,H-35,gmPreviewText("Nálezy: zobrazeno ")+audit.shown+' z '+audit.total+gmPreviewText("; souhrn obsahuje všechny nalezené chyby."),9,'#a36810'));
  if(!spatial){
   const scale=planScale(pl,v.scale,font,"tp");
   frame.push(...scale);
   if($('tpVolumes').checked&&!tpEditing())items.push(...tpSourceLabelItems(m,project,pl,scale[0]?.rs[0][1]??pl.y+pl.h));   // 1.393: štítky zdrojů s bilancí v plánu, PDF 2D i protokolu podle volby Bilance (dříve jen v PDF)
  }
- const lb=tpLogoOn(H)?LOGO_BAND:0;if(lb)frame.push(logoItem(pl.x+pl.w,H-17));layout.legendRows.forEach((r,i)=>frame.push({...text(pl.x,H-42-lb-(layout.legendRows.length-1-i)*layout.lh,r.text,r.size,r.color),k:'legend'}));if($('tpLegend').checked&&H>=180){
+ const lb=tpLogoOn(H)?LOGO_BAND:0;if(lb)frame.push(logoItem(layoutPlot.x+layoutPlot.w,H-17));layout.legendRows.forEach((r,i)=>frame.push({...text(pl.x,H-42-lb-(layout.legendRows.length-1-i)*layout.lh,r.text,r.size,r.color),k:'legend'}));if($('tpLegend').checked&&H>=180){
  const scale=tpPdfMapScale(zmap,pl.x,H-27-lb);   // 1.394: barevná stupnice v legendě plánu i na obrazovce (dříve jen v PDF), samostatný pruh pod plánem se pak nezobrazuje
  frame.push(...scale);
  frame.push(text(pl.x+(scale.length?114:0),H-20-lb,(tpDeltaMapOn()&&!spatial?gmPreviewText(tpDeltaRainbow()?"ΔZ: duha od modré (minimum) po červenou (maximum)":"ΔZ: záporně modře · nula neutrálně · kladně červeně"):tpZmapData(m)?gmPreviewText(tpZRainbow()?"Mapa Z: nízko modře · vysoko červeně":"Mapa Z: nízko zeleně · vysoko hnědě"):gmPreviewText("Měření: zeleně · Reference: šedě")+(tpRefAlpha()<1&&$('tpShowp').checked?gmPreviewText(" (krytí ")+Math.round(100*tpRefAlpha())+' %)':''))+(spatial&&$('tpGrid').checked?gmPreviewText(" · Mřížka Z = ")+terrainFormat(m.min[2])+' m':'')+tpHcLegend(m)+(tpPtMarks(m).length?gmPreviewText(" · Upravené body: oranžově"):''),layout.ls,'#6b7280'));}
  if($('tpHeader').checked&&H>=180){   // hlavička jako v ZSS a Rovinnosti: vpravo nahoře měření a datum, vpravo dole autor
-  const hdDate=gmDateText(new Date()),hdFiles=(TERRAIN.m.files||[]).map(f=>({n:f.name})),hdRight=pl.x+pl.w,hdFree=hdRight-16-pdfWidth(pdfTxt(String(frame[0]?.s||'')),15)-24,hdFit=t=>pdfWidth(pdfTxt(t),9)<=hdFree;
+  const hdDate=gmDateText(new Date()),hdFiles=(TERRAIN.m.files||[]).map(f=>({n:f.name})),hdRight=layoutPlot.x+layoutPlot.w,hdFree=hdRight-16-pdfWidth(pdfTxt(String(frame[0]?.s||'')),15)-24,hdFit=t=>pdfWidth(pdfTxt(t),9)<=hdFree;
   let hdTxt=gmPreviewText("Měření: ")+(hdFiles.length?listName(hdFiles,70)+', ':'')+hdDate;
   if(!hdFit(hdTxt)&&hdFiles.length>1)hdTxt=gmPreviewText("Měření: ")+gmPreviewText("⟦0⟧ + ⟦1⟧ dalších", [hdFiles[0].n, hdFiles.length-1])+', '+hdDate;   // úzký plán: nejdřív zkrácený seznam souborů
   if(!hdFit(hdTxt))hdTxt=gmPreviewText("Měření: ")+hdDate;   // pak jen datum; když se nevejde ani to, hlavička nahoře se vynechá
@@ -21582,7 +21606,7 @@ function tpSourceLabelItems(m,project,pl,bottom){
   }
   return leaders.concat(out);
 }
-function tpPlanA3(m,head2,paper=PDF_PAPER_DEFAULT,autoOrientation=false){
+function tpPlanA3(m,head2,paper=PDF_PAPER_DEFAULT,autoOrientation=false,extent=null){
  let landscape=true;
  if(autoOrientation){
   let [minX,minY]=m.min,[maxX,maxY]=m.max;
@@ -21592,17 +21616,19 @@ function tpPlanA3(m,head2,paper=PDF_PAPER_DEFAULT,autoOrientation=false){
   }
   landscape=maxX-minX>=maxY-minY;
  }
- const {W,H}=planPdfPage(paper,landscape);
+ const {W,H}=planPdfPage(paper,planPdfLandscape(extent,landscape));
  TPLAN.pdf=true;   // rozvržení pro PDF (velikost legendy 8 pt)
  try{
-  const v=tpFitView(m,W,H,false),sc=tpFrame(m,v,W,H,false,{head2:head2||'',mapScale:true});
+  const crop=extent&&planPdfCrop(tpPlot(W,H),extent,'scale');
+  const fit=tpFitView(m,W,H,false),v=crop?{...fit,...crop.view}:fit;
+  const sc=tpFrame(m,v,W,H,false,{head2:head2||'',mapScale:true,plot:crop?.plot});
   sc.page={W,H};
   return sc;
  }finally{TPLAN.pdf=false;}
 }
 async function tpSavePDF(spatial=false,zone=false){if(!terrainAdmin()||!(zone&&!spatial?trExportState():tp3State())||tpEditing()||TPLAN.exporting||spatial&&(!tp3Active()||TP3.transition))return;TPLAN.exporting=true;tp3Ui();try{await tpDeltaExportReady();const m=tpScene();if(!m.points.length)return;const paper=spatial?PDF_PAPER_DEFAULT:planPdfPaper('tr');let sc;if(!spatial){
-  sc=!zone&&planPdfViewport(paper,'tpm','tpCanvas',tp3Active(),(W,H)=>tpFrame(m,tpView(m,W,H,false),W,H,false))||
-    tpPlanA3(m,'',paper,true);
+  const extent=!zone&&planPdfExtent('tpm','tpCanvas',tp3Active(),(W,H)=>[tpPlot(W,H),tpView(m,W,H,false)],'scale');
+  sc=tpPlanA3(m,'',paper,true,extent);
  }else{trDraw();const original=TPLAN.scene,canvas=$('tp3canvas'),gl=TP3.gl?.gl;if(!original||!gl)throw Error(gmT("camera.error.pending"));const width=canvas.width,height=canvas.height,rgba=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,rgba);if(gl.isContextLost?.())throw Error(gmT("camera.error.context"));let bytes=new Uint8Array(width*height*3);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const from=((height-1-y)*width+x)*4,to=(y*width+x)*3;bytes[to]=rgba[from];bytes[to+1]=rgba[from+1];bytes[to+2]=rgba[from+2];}let deflated=false;if(typeof CompressionStream!=='undefined')try{bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());deflated=true;}catch{}const hex=[];for(let i=0;i<bytes.length;i+=16384)hex.push(Array.from(bytes.subarray(i,i+16384),v=>v.toString(16).padStart(2,'0')).join(''));sc={...original,image:{width,height,deflated,hex:hex.join('')},page:original.W>=original.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};}download(gmPlanFilename(trPlanExportBase(m),spatial,paper),pdfOf([sc]),false,'application/pdf');}catch(error){gmDiagnostic("export.terrain.PDF",error);toast(gmT("export.pdf.failed")+error.message);}finally{TPLAN.exporting=false;tp3Ui();}}
 for(const id of ['tpShowm','tpShowp','tpPoints','tpEdges','tpOutline','tpGrid','tpNames','tpFill','tpSourceColors','tpContours','tpHContours','tpZero','tpAudit','tpParts','tpDomainShow','tpBreakShow','tpHeights','tpMarks','tpCodes','tpLegend','tpscale','tpVolumes','tpHeader','tpLogo'])$(id).onchange=()=>{if(!terrainCanView())return;if(id==='tpShowm'||id==='tpShowp'){tpVisibilityChanged();return;}if(id==='tpSourceColors'){TPLAN.cache=null;tpGpuRelease();}if(id==='tpPoints')$('tptip').hidden=true;if(['tpContours','tpZero'].includes(id)&&!tpDeltaOn()&&!tpDeltaLines())TR_DELTA_MAP.state=null;tpSourcesUI();tpSavePrefs();tpMeasureUI();trDrawRequest();};
 for(const key of ['m','p']){$('tr'+key+'BreakDraw').onclick=()=>tpBreakStart(key,null,tpTinToolTarget(key)?.id);$('tr'+key+'BreakLoad').onclick=()=>$('tr'+key+'BreakInput').click();$('tr'+key+'BreakCad').onchange=e=>{const f=PROJECT_CAD.tr[Number(e.target.value)];e.target.value='';if(f?.bytes)terrainBreakLoad(key,[{name:f.n,size:f.size,bytes:f.bytes}]);};$('tr'+key+'BreakInput').onchange=e=>{const files=Array.from(e.target.files||[]);e.target.value='';terrainBreakLoad(key,files);};$('tr'+key+'BreakOn').onchange=()=>{if(!terrainAdmin()||TERRAIN.busy)return;TERRAIN[key].model.breaks.enabled=$('tr'+key+'BreakOn').checked;trModelRefresh();terrainSave(key);};$('tr'+key+'BreakFiles').addEventListener('click',e=>{if(TERRAIN.busy||!terrainAdmin())return;const edit=e.target.closest('[data-break-edit]'),remove=e.target.closest('[data-break-remove]');if(edit)terrainBreakEdit(key,Number(edit.dataset.breakEdit));if(remove){TERRAIN[key].breakFiles.splice(Number(remove.dataset.breakRemove),1);trModelRefresh();terrainSave(key);}});$('tr'+key+'BreakFiles').addEventListener('change',e=>{if(TERRAIN.busy||!terrainAdmin())return;const i=Number(e.target.dataset.breakFileOn);if(Number.isInteger(i)&&TERRAIN[key].breakFiles[i]){TERRAIN[key].breakFiles[i].enabled=e.target.checked;trModelRefresh();terrainSave(key);}});$('tr'+key+'BreakList').addEventListener('click',e=>{if(TERRAIN.busy||!terrainAdmin())return;const edit=e.target.closest('[data-break-line]'),remove=e.target.closest('[data-break-delete]');if(edit)tpBreakStart(key,Number(edit.dataset.breakLine));if(remove){TERRAIN[key].model.breaks.lines.splice(Number(remove.dataset.breakDelete),1);trModelRefresh();terrainSave(key);}});$('tr'+key+'BreakList').addEventListener('change',e=>{if(!terrainAdmin()||TERRAIN.busy)return;const i=Number(e.target.dataset.breakOn);if(Number.isInteger(i)&&TERRAIN[key].model.breaks.lines[i]){TERRAIN[key].model.breaks.lines[i].enabled=e.target.checked;trModelRefresh();terrainSave(key);}});}
@@ -21816,10 +21842,10 @@ function pvBounds(spatial,surveyPoints,lines,showSurveyPoints=true){
   for(const g of projectCADPlanModels("pav",spatial))if(g.visibleBounds){add(...g.visibleBounds.min);add(...g.visibleBounds.max);}
   return Number.isFinite(lo[0])?{lo,hi}:null;
 }
-function pvProjection(bounds,pl,spatial,band){
+function pvProjection(bounds,pl,spatial,band,printView){
   const {lo,hi}=bounds,center=lo.map((v,i)=>(v+hi[i])/2);
   if(!spatial){
-    const v=PV.view??={cy:center[0],cx:center[1],s:Math.min(Math.max(10,pl.w-28)/Math.max(.5,(hi[0]-lo[0])*1.16),Math.max(10,pl.h-band-28)/Math.max(.5,(hi[1]-lo[1])*1.16))};
+    const v=printView??(PV.view??={cy:center[0],cx:center[1],s:Math.min(Math.max(10,pl.w-28)/Math.max(.5,(hi[0]-lo[0])*1.16),Math.max(10,pl.h-band-28)/Math.max(.5,(hi[1]-lo[1])*1.16))});
     return {v,project:([y,x])=>({x:pl.x+pl.w/2+(v.cy-y)*v.s,y:pl.y+pl.h/2+(x-v.cx)*v.s})};
   }
   const axes=pvAxes(),local=([y,x,z])=>[center[0]-y,center[1]-x,z-center[2]];
@@ -21840,7 +21866,8 @@ function pvScene(W,H,opt){
     const {lo,hi}=bounds;
     ({W,H}=planPdfPage(opt.autoPaper,hi[0]-lo[0]>=hi[1]-lo[1]));
   }
-  const hs=planHs(W,H),fs=kgFb(W,H)*pvFont()/100,pl=pvPlot(W,H,spatial,opt?.nav);
+  const hs=planHs(W,H),fs=kgFb(W,H)*pvFont()/100,layout=pvPlot(W,H,spatial,opt?.nav);
+  const crop=opt?.extent&&planPdfCrop(layout,opt.extent),pl=crop?.plot||layout;
   const items=[],frame=[],points=[];
   const label=(x,y,s,size,c=GC.txt,a="start")=>frame.push({t:"text",x,y,s,size,c,a});
   label(pl.x,20*hs,gmPreviewText(spatial?"Polohopis a výškopis · 3D":"Polohopis a výškopis · 2D půdorys"),14*hs);
@@ -21851,7 +21878,7 @@ function pvScene(W,H,opt){
   if($("pvhd").checked)label(W-16,H-10,gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,8*hs,GC.gray,"end");
   if($("pvlogo").checked)frame.push(logoItem(W-18,H-($("pvhd").checked?20:8)));
   if(!bounds)return {W,H,pl,items,frame,points};
-  const {v,project}=pvProjection(bounds,pl,spatial,spatial?0:planScaleBand(pl,fs,"pv"));
+  const {v,project}=pvProjection(bounds,pl,spatial,spatial?0:planScaleBand(pl,fs,"pv"),crop?.view);
   const line=(xs,ys,xe,ye,c=GC.grid,sw=.6)=>items.push({t:"line",x1:xs,y1:ys,x2:xe,y2:ye,c,sw});
   if(!spatial){
     const step=niceStep(110*fs/v.s),dec=step>=1?0:Math.min(6,Math.ceil(-Math.log10(step)-1e-9)),axis=planAxisSize(pvFont());
@@ -22451,10 +22478,10 @@ function zgBounds(spatial,rows){
   if(!Number.isFinite(lo[0]))for(const q of ZAP.pts){ if(spatial&&!Number.isFinite(q.z))continue; add(q.y,q.x,q.z??0); }
   return Number.isFinite(lo[0])?{lo,hi}:null;
 }
-function zgProjection(bounds,pl,spatial,band){
+function zgProjection(bounds,pl,spatial,band,printView){
   const {lo,hi}=bounds,center=lo.map((v,i)=>(v+hi[i])/2);
   if(!spatial){
-    const v=ZG.view??={cy:center[0],cx:center[1],s:Math.min(Math.max(10,pl.w-28)/Math.max(.5,(hi[0]-lo[0])*1.16),Math.max(10,pl.h-band-28)/Math.max(.5,(hi[1]-lo[1])*1.16))};
+    const v=printView??(ZG.view??={cy:center[0],cx:center[1],s:Math.min(Math.max(10,pl.w-28)/Math.max(.5,(hi[0]-lo[0])*1.16),Math.max(10,pl.h-band-28)/Math.max(.5,(hi[1]-lo[1])*1.16))});
     return {v,project:([y,x])=>({x:pl.x+pl.w/2+(v.cy-y)*v.s,y:pl.y+pl.h/2+(x-v.cx)*v.s})};
   }
   const axes=zgAxes(),local=([y,x,z])=>[center[0]-y,center[1]-x,z-center[2]];
@@ -22476,7 +22503,8 @@ function zgScene(W,H,opt={}){
   const spatial=ZG3.active,exporting=!!opt.exporting,rows=zgPlanRows(),lim=ZAP_EVAL.lim;
   if(opt.autoPaper){ const b=zgBounds(false,rows); if(b) ({W,H}=planPdfPage(opt.autoPaper,b.hi[0]-b.lo[0]>=b.hi[1]-b.lo[1])); }
   const bounds=zgBounds(spatial,rows);
-  const leg=zgLegend(W,H,rows),hs=planHs(W,H),fb=kgFb(W,H),fs=fb*zgFont()/100,ax=zgArrowPct()/100,pl=zgPlot(W,H,spatial,leg,opt.nav);
+  const leg=zgLegend(W,H,rows),hs=planHs(W,H),fb=kgFb(W,H),fs=fb*zgFont()/100,ax=zgArrowPct()/100,layout=zgPlot(W,H,spatial,leg,opt.nav);
+  const crop=opt.extent&&planPdfCrop(layout,opt.extent),pl=crop?.plot||layout;
   const items=[],frame=[],points=[];
   const label=(x,y,s,size,c=GC.txt,a="start",k)=>frame.push({t:"text",x,y,s,size,c,a,...(k?{k}:{})});
   label(pl.x,20*hs,gmPreviewText(spatial?"Zaměření skutečného stavu (ZSS) záporového pažení · 3D":"Zaměření skutečného stavu (ZSS) záporového pažení · 2D půdorys"),14*hs);
@@ -22485,10 +22513,10 @@ function zgScene(W,H,opt={}){
   label(pl.x,52*hs,gmPreviewText(KG_DEVIATION_NOTE),10*hs,GC.gray);
   frame.push({t:"rect",x:pl.x,y:pl.y,w:pl.w,h:pl.h,c:GC.frame,sw:.8});
   const hd=$("zapghd").checked;
-  if(hd)label(pl.x+pl.w,16*hs,gmPreviewText("Měření: ")+listName((ZAP.files||[]).map(f=>({n:f.n})),60)+", "+gmDateText(new Date()),8.5*hs,GC.gray,"end","hlavicka");
+  if(hd)label(layout.x+layout.w,16*hs,gmPreviewText("Měření: ")+listName((ZAP.files||[]).map(f=>({n:f.n})),60)+", "+gmDateText(new Date()),8.5*hs,GC.gray,"end","hlavicka");
   if(hd)label(W-16,H-14,gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,8*hs,GC.gray,"end","hlavicka");
   if($("zapglogo").checked)frame.push(logoItem(W-18,H-(hd?20:8)));
-  if($("zapgll").checked&&leg.LG.length){ const {ls,lsz,LG,mw,colW,cols,rowH,nrows}=leg, yb=pl.y+pl.h;
+  if($("zapgll").checked&&leg.LG.length){ const {ls,lsz,LG,mw,colW,cols,rowH,nrows}=leg, yb=layout.y+layout.h;
     const cross=(cx,cy,c)=>{ const d=4.5*ls; frame.push({t:"line",x1:cx-d,y1:cy-d,x2:cx+d,y2:cy+d,c,sw:1.5*ls}); frame.push({t:"line",x1:cx-d,y1:cy+d,x2:cx+d,y2:cy-d,c,sw:1.5*ls}); };
     LG.forEach((g,k)=>{ const x=pl.x+(k%cols)*colW, cx=x+9*ls, cy=yb+17*ls+Math.floor(k/cols)*rowH;
       if(g[0]==="excluded") frame.push({t:"circ",x:cx,y:cy,r:4.5*ls,fill:"#fff",c:GC.gray,sw:1.5*ls});
@@ -22496,10 +22524,10 @@ function zgScene(W,H,opt={}){
       else if(g[0]==="pt"||g[0]==="unp"||g[0]==="pd") cross(cx,cy,g[0]==="pd"?GC.gray:GC[g[0]]); else if(g[0]==="face") frame.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c:ZF_COLOR,sw:1.7*ls,dash:[5*ls,2*ls,1.5*ls,2*ls]}); else { const c=g[0]==="secColor"?g[2]:GC[g[0]]; frame.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c,sw:1.7*ls}); for(const d of [0.45,-0.45]) frame.push({t:"line",x1:cx+8*ls,y1:cy,x2:cx+8*ls-7*ls*Math.cos(d),y2:cy-7*ls*Math.sin(d),c,sw:1.7*ls}); }
       frame.push({t:"text",x:x+mw,y:cy+0.35*lsz,s:g[1],size:lsz,c:GC.txt,a:"start"}); });
     const sepY=Math.max(yb+17*ls+(nrows-1)*rowH+11*ls,H-14-12*ls-8*ls-zgLogoBand());
-    frame.push({t:"line",x1:pl.x,y1:sepY,x2:pl.x+pl.w,y2:sepY,c:GC.grid,sw:0.8});
+    frame.push({t:"line",x1:layout.x,y1:sepY,x2:layout.x+layout.w,y2:sepY,c:GC.grid,sw:0.8});
     if(hd)label(pl.x,Math.max(H-14-zgLogoBand(),sepY+13*ls),gmPreviewText("Šipka: od projektu ke skutečnosti (délka orientační), u ní odchylka v mm · JTSK [m]: Y doleva (západ), X dolů (jih)"),8.5*ls,GC.gray,"start","hlavicka"); }
   if(!bounds)return {W,H,pl,items,frame,points,spatial};
-  const {v,project}=zgProjection(bounds,pl,spatial,spatial?0:planScaleBand(pl,fs,"zapg"));
+  const {v,project}=zgProjection(bounds,pl,spatial,spatial?0:planScaleBand(pl,fs,"zapg"),crop?.view);
   const line=(xs,ys,xe,ye,c=GC.grid,sw=.6)=>items.push({t:"line",x1:xs,y1:ys,x2:xe,y2:ye,c,sw});
   let scale=[];
   if(!spatial){
@@ -22712,12 +22740,12 @@ function zgExportSync(){
   for(const id of ["zapgpdf3","zapxpdf3"])$(id).disabled=!three||!shown;
 }
 const zgExportBase=()=>gmSurveyExportBase(ZAP.files[0]?.n,"zap");
-function zgPdfScene(paper=planPdfPaper("zap")){
+function zgPdfScene(paper=planPdfPaper("zap"),extent=null){
   const keep={active:ZG3.active,yaw:ZG3.yaw,pitch:ZG3.pitch,roll:ZG3.roll,view:ZG.view&&{...ZG.view},sp:ZG3.view&&{...ZG3.view}};
-  const {W,H}=planPdfPage(paper,true);
+  const {W,H}=planPdfPage(paper,planPdfLandscape(extent,true));
   try{
     ZG3.active=false;ZG.view=null;ZG3.view=null;
-    const sc=zgScene(W,H,{exporting:true,autoPaper:paper,nav:0});
+    const sc=zgScene(W,H,{exporting:true,extent,autoPaper:extent?null:paper,nav:0});
     return {...sc,page:{W:sc.W,H:sc.H}};
   }
   finally{ ZG.view=keep.view; Object.assign(ZG3,{active:keep.active,yaw:keep.yaw,pitch:keep.pitch,roll:keep.roll,view:keep.sp}); }
@@ -22791,8 +22819,12 @@ function zgPlanExport(format,spatial,viewport=false){
     if(format==="PDF"){
       if(spatial){if(!ZG3.active||$("zapgm").hidden)return;download(gmPlanFilename(baseName,true,"A3"),pdfOf([zgPdf3Scene()]),false,"application/pdf");return;}
       const paper=planPdfPaper("zap");
-      const sc=viewport&&planPdfViewport(paper,"zapgm","zapgsvg",ZG3.active,(W,H)=>zgScene(W,H))||
-        zgPdfScene(paper);
+      const extent=viewport&&planPdfExtent("zapgm","zapgsvg",ZG3.active,(W,H)=>{
+        const pl=zgPlot(W,H,false,zgLegend(W,H,zgPlanRows()));
+        const v=ZG.view??zgScene(W,H).v;
+        return [pl,v];
+      });
+      const sc=zgPdfScene(paper,extent);
       download(gmPlanFilename(baseName,false,paper),pdfOf([sc]),false,"application/pdf");
     }else download(gmPlanFilename(baseName,spatial),zgDxfOf(spatial),false,"application/dxf");
   });
@@ -24504,7 +24536,7 @@ gmJobResume();
 "KR je vždy křoví měřené jedním bodem (blok), KRO křoví měřené obvodem (body se spojí do čáry).": "KR is always a shrub measured by a single point (block), KRO a shrub measured along its outline (the points are joined into a line).",
 "DNAD je samostatný kód (ne varianta D), kreslí se do vrstvy GKNR_budova_nad.": "DNAD is a separate code (not a variant of D) and is drawn in layer GKNR_budova_nad.",
 "Z bodů OO určí šířku a výšku zadní hrany obruby u linií O, O2 a dalších číselných variant.": "Derives the width and elevation of the back of the kerb from OO points on O, O2 and other numeric variants.",
-"Zkratka Shift+P. Uloží aktuální výřez 2D plánu do PDF. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys.": "Shortcut Shift+P. Saves the current 2D plan view to PDF. Press F to fit the whole drawing. From a 3D view, saves the whole 2D plan.",
+"Uloží aktuální výřez 2D plánu ve zvoleném formátu papíru a se stejnými tiskovými velikostmi jako v sekci Export. F zobrazí celý výkres. Z prostorového pohledu uloží celý půdorys.": "Saves the current 2D plan view using the selected paper size and the same print sizes as the Export section. Press F to fit the whole drawing. From a 3D view, saves the whole 2D plan.",
 "Detekovat šířku obruby z bodů OO": "Detect kerb width from OO points",
 "Rozpětí šířek nejvýš 0,04 m. Dosah od přední hrany 0,375 m.": "Maximum width spread 0.04 m. Maximum distance from the front edge 0.375 m.",
 "Obruba ⟦0⟧ má nejednoznačnou šířku. Zkontrolujte body OO ⟦1⟧.": "Kerb ⟦0⟧ has an ambiguous width. Check OO points ⟦1⟧.",
@@ -25273,7 +25305,7 @@ gmJobResume();
 "Otevře a zavře popis modulu, na úvodní stránce tyto informace": "Opens and closes the module description; on the home page, this information",
 "Zavře otevřené okno nebo plán": "Closes the open window or plan",
 "Přepíná zobrazení: tabulka, rozdělená obrazovka, plán na celou obrazovku": "Switches the view: table, split screen, full-screen plan",
-"Uloží samostatný plán PDF 2D": "Saves the standalone 2D PDF plan",
+"Uloží celý výkres jako PDF 2D ze sekce Export.": "Saves the whole drawing as a 2D PDF from the Export section.",
 "Uloží zakázku aktivního modulu nebo Geodetického protokolu (.geomat)": "Saves the job of the active module or of the Survey report (.geomat)",
 "Otevře zakázku (.geomat)": "Opens a job (.geomat)",
 "Uloží tabulku do CSV": "Saves the table to CSV",
@@ -27758,7 +27790,7 @@ gmJobResume();
 "Kopíruje použité body podle filtru a řazení: Y, X, Z, místní x′, y′, d a případně h; včetně definice roviny a kubatur.": "Copy included points in filtered, sorted order with original XYZ, local x′, y′, d and optional h, plus plane definition and volumes.",
 "Shift+C: CSV – Y, X, Z, místní x′, y′ a d, případně h od latě, definice, jednotky, znaménko a kubatury.": "Shift+C: CSV with original XYZ, local x′, y′ and d, optional straightedge h, plane definition, units, sign convention and volumes.",
 "Shift+T: původní Y, X a kolmá odchylka d místo Z, vždy v metrech a podle nastavené přesnosti; nejde o výšku Z ani h od latě. Použité body podle filtru a řazení.": "Shift+T: export Y and X with perpendicular d in place of Z, in metres at the selected precision. Uses included points in filtered, sorted order.",
-"Shift+P: PDF 2D – celý místní pohled na obecnou rovinu ve zvoleném formátu, x′ dolů, y′ doleva; definice roviny v původních Y, X, Z.": "Shift+P: PDF 2D – the whole local view of the general plane on A3, x′ down, y′ to the left; plane definition in the original Y, X, Z.",
+"Shift+P: PDF 2D – celý místní pohled na obecnou rovinu ve zvoleném formátu, x′ dolů, y′ doleva; definice roviny v původních Y, X, Z.": "Shift+P: PDF 2D – the full local view of the general plane in the selected paper size, x′ down, y′ to the left; plane definition in the original Y, X, Z.",
 "DXF 2D – místní pohled, CAD X = −y′, CAD Y = −x′, CAD Z = 0; vše v metrech. Vazba na JTSK v záhlaví.": "local 2D DXF in metres, CAD X = −y′, CAD Y = −x′ and CAD Z = 0. The header documents the S-JTSK transformation.",
 "DXF 3D JTSK: CAD X = −Y, CAD Y = −X, CAD Z = původní výška Z. Skutečné body a plocha bez zvětšení d; popisky v rovině x′, y′.": "3D S-JTSK DXF: CAD X = −Y, CAD Y = −X and original Z. Points and surface use true values of d, with labels in the x′, y′ plane.",
 "Místní pohled: x′ roste dolů, y′ doleva. Kostka / Shift + tažení otevře 3D; V přepíná zobrazení, F zobrazí celý výkres.": "Local view: x′ down and y′ left. Use the cube or Shift-drag to open 3D. V cycles views and F fits the drawing.",
