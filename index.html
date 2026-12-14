@@ -50,7 +50,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.818", APP_DATE="14. 12. 2026";
+<script>const APP_VERSION="1.820", APP_DATE="14. 12. 2026";
+// 1.820: Plán – popisky měřených bodů ve všech modulech mají 9 px při 100 %.
+// 1.819: Plán – společné barvy popisků a styl měřených bodů podle PaV.
 // 1.816: Plán – tlačítka PDF a DXF jsou ve všech modulech v jedné řadě v záhlaví plánu; ZSS SK má stejnou nápovědu ke sbalení záhlaví jako ostatní moduly.
 // 1.817: Protokol – prázdné nepovinné údaje Investor, Bodové pole, Podklady, Metoda měření a Požadavky nechají prázdnou buňku hodnoty i názvu parametru.
 // 1.818: Okna – dlouhé názvy se v zakázce zalamují, názvy souborů se zkracují trojtečkou s celým názvem v bublině a tabulka klávesových zkratek se vejde na úzké displeje.
@@ -6482,6 +6484,32 @@ window.addEventListener("dragover",e=>e.preventDefault());
 window.addEventListener("drop",e=>{ e.preventDefault(); if(document.body.classList.contains("mhome")||document.body.classList.contains("mzap")) return; const f=Array.from(e.dataTransfer.files||[]);if(document.body.classList.contains("mpav")){if(f.length)pavLoad(f);return;}if(document.body.classList.contains("mterrain")){terrainLoad("m",f);return;} if(document.body.classList.contains("mzsssk")){ if(f.length&&gmZsskAccess()) zskLoad(f); return; } if(f.length) (document.body.classList.contains("mrov")?rvLoad:loadFile)(f); });
 /* ---------- graf ---------- */
 const GC={off:"#c4c8cf",ok:"#1b7a3a",bad:"#d92d20",pile:"#2b5ea7",ref:"#555555",pt:"#7c3aed",grid:"#e3e6ea",txt:"#222222",frame:"#888888",gray:"#8a8f98",real:"#7c3aed",unp:"#d97706"};
+
+const PLAN_POINT_LABEL_COLORS={id:"#008000",z:"#cc3300",code:"#007c89"};
+function planPointLabelSize(percent){return 9*percent/100;}
+function planPointLabelParts(name,height,code,...details){
+  const c=PLAN_POINT_LABEL_COLORS;
+  return [[name,c.id],[height,c.z],[code,c.code],...details.map(text=>[text,GC.txt])]
+    .filter(([text])=>text!=null&&text!=="");
+}
+function placePlanPointLabel(out,occupied,bounds,px,py,rad,size,segments,key){
+  if(!segments.length)return;
+  const parts=segments.flatMap((part,i)=>i?[[" / ",GC.gray],part]:[part])
+    .map(([text,color])=>({text,color,width:pdfWidth(pdfTxt(String(text)),size)*1.04}));
+  const w=parts.reduce((sum,part)=>sum+part.width,0),h=size*1.25;
+  const right=px+rad+3,left=px-rad-w-3,top=py-rad-h,bottom=py+rad+2;
+  for(const [x,y] of [[right,top],[left,top],[right,bottom],[left,bottom]]){
+    const box={x,y,w,h};
+    if(x<bounds.x||y<bounds.y||x+w>bounds.x+bounds.w||y+h>bounds.y+bounds.h||occupied.hit(box))continue;
+    occupied.add(box);
+    let tx=x;
+    for(const {text,color,width} of parts){
+      out.push({t:"text",x:tx,y:y+h*.8,s:String(text),size,c:color,a:"start",halo:true,...(key?{k:key}:{})});
+      tx+=width;
+    }
+    return;
+  }
+}
 // barvy měřených souborů (jen v plánu na obrazovce, je-li načteno víc souborů měření; PDF a DXF se nemění)
 const FCOL=["#2b5ea7","#a855f7","#db2777","#0891b2","#713f12","#172554","#3730a3","#155e75","#9333ea","#9d174d"], FMIX="#111827";
 const fcOf=i=>FCOL[(i||0)%FCOL.length];
@@ -6571,7 +6599,6 @@ function buildScene(W,H,v,o){
   const SX=y=>ccx-(y-v.cy)*s, SY=x=>ccy+(x-v.cx)*s;     // JTSK: Y roste doleva (západ), X dolů (jih)
   const it=[], fr=[];
   const FC=!!o.fcol&&!o.dxf&&!o.a3&&measFiles.length>1;   // barevné odlišení souborů měření (jen obrazovka)
-  const pc=q=>FC?fcOf(q.src):GC.pt;   // barva měřeného bodu
   const pileSrc=p=>{ const S=new Set((p.pts||[]).concat(p.ctrPts||[]).map(q=>q.src||0)); return S.size===1?[...S][0]:(S.size?-1:null); };   // -1 = pilota z více souborů
   const pileCol=p=>{ if(!FC) return GC.pile; const k=pileSrc(p); return k==null?GC.pile:(k<0?FMIX:fcOf(k)); };
   const ch=(o.exact?0.05*s:Math.max(0.05*s,8*fs))/2, cd=ch/Math.SQRT2;   // křížek × o délce ramen 5 cm (na obrazovce nejméně 8 bodů)
@@ -6640,11 +6667,11 @@ function buildScene(W,H,v,o){
     const tx=SX(p.y), ty=SY(p.x), rr=p.d/2*s;
     const col=p.ref?zssPdColor(p.rd*1000,o.lim):GC.txt, v={p,id:i+1,px,py,rr,col,ux:0,uy:0,arrow:false};
     if(o.pts||o.allp) (p.pts||[]).forEach(q=>{ const qx=SX(q.y), qy=SY(q.x);
-      it.push({t:"line",x1:qx-cd,y1:qy-cd,x2:qx+cd,y2:qy+cd,c:pc(q),sw:1*fs,z:q.z});
-      it.push({t:"line",x1:qx-cd,y1:qy+cd,x2:qx+cd,y2:qy-cd,c:pc(q),sw:1*fs,z:q.z}); });
+      it.push({t:"line",x1:qx-cd,y1:qy-cd,x2:qx+cd,y2:qy+cd,c:GC.pt,sw:1*fs,z:q.z});
+      it.push({t:"line",x1:qx-cd,y1:qy+cd,x2:qx+cd,y2:qy-cd,c:GC.pt,sw:1*fs,z:q.z}); });
     if(o.pts||o.allp) (p.ctrPts||[]).forEach(q=>{ const qx=SX(q.y), qy=SY(q.x);   // přímo zaměřený střed u kružnice (kontrola)
-      it.push({t:"line",x1:qx-cd,y1:qy-cd,x2:qx+cd,y2:qy+cd,c:pc(q),sw:1*fs,z:q.z});
-      it.push({t:"line",x1:qx-cd,y1:qy+cd,x2:qx+cd,y2:qy-cd,c:pc(q),sw:1*fs,z:q.z}); });
+      it.push({t:"line",x1:qx-cd,y1:qy-cd,x2:qx+cd,y2:qy+cd,c:GC.pt,sw:1*fs,z:q.z});
+      it.push({t:"line",x1:qx-cd,y1:qy+cd,x2:qx+cd,y2:qy-cd,c:GC.pt,sw:1*fs,z:q.z}); });
     if(o.pts||o.allp) (p.offPts||[]).forEach(q=>{ const qx=SX(q.y), qy=SY(q.x);   // ručně vypnuté body: světlý × v kroužku
       it.push({t:"line",x1:qx-cd,y1:qy-cd,x2:qx+cd,y2:qy+cd,c:GC.off,sw:1*fs,z:q.z});
       it.push({t:"line",x1:qx-cd,y1:qy+cd,x2:qx+cd,y2:qy-cd,c:GC.off,sw:1*fs,z:q.z});
@@ -6816,31 +6843,22 @@ function buildScene(W,H,v,o){
     }
     it.push({t:'text',x:p.x,y:p.y,s:v.s,size,c:GC.gray,a:p.a,k:'nopile'});
   }
-  // popis měřených bodů (volitelný): číslo bodu vedle křížku, nejlépe na vnější straně od středu piloty, jinak nejbližší volné místo
-  const lblPt=(q,off,px0,py0,col)=>{
-    const label=[o.lbl&&q.id?String(q.id):"",o.zlbl&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):""].filter(Boolean).join(" / ");
-    if(!label) return;
-    const qx=SX(q.y), qy=SY(q.x); if(!near(qx,qy,20)) return;
-    const sz=9*fs, w=tw(label,sz), h=sz*1.1, base=Math.atan2(qy-py0,qx-px0);
-    const angs=[0,Math.PI/4,-Math.PI/4,Math.PI/2,-Math.PI/2,3*Math.PI/4,-3*Math.PI/4,Math.PI].sort((a,b)=>Math.abs(Math.atan2(Math.sin(a-base),Math.cos(a-base)))-Math.abs(Math.atan2(Math.sin(b-base),Math.cos(b-base))));
-    let best=null, n=0;
-    outer: for(const R of [cd+2*fs,cd+2*fs+8*fs,cd+2*fs+16*fs]) for(const f of angs){
-      const c=Math.cos(f), sn=Math.sin(f), Px=qx+c*R, Py=qy+sn*R, a=c>0.35?"start":(c<-0.35?"end":"middle");
-      const x0=a==="start"?Px:(a==="end"?Px-w:Px-w/2); let y0,bl; if(sn>0.35){y0=Py;bl=Py+0.95*sz;} else if(sn<-0.35){y0=Py-h;bl=Py-0.2*sz;} else {y0=Py-h/2;bl=Py+0.35*sz;}
-      const sc=overlap(x0,y0,x0+w,y0+h,-1)+0.01*(n++);
-      if(!best||sc<best.sc) best={sc,x:Px,y:bl,a,x0,y0};
-      if(sc<=0.05) break outer;
+  if(!o.dxf&&(o.pts||o.allp)&&(o.lbl||o.zlbl)){
+    const measured=[];
+    for(const {p} of vis)measured.push(...(p.pts||[]),...(p.ctrPts||[]),...(p.offPts||[]));
+    if(o.allp)gmAppend(measured,unusedPts);
+    const visible=measured.map(q=>({q,x:SX(q.y),y:SY(q.x)})).filter(({x,y})=>near(x,y,0));
+    const radius=cd+1;
+    const occupied={
+      hit:({x,y,w,h})=>overlap(x,y,x+w,y+h,-1)>0,
+      add:({x,y,w,h})=>addR(x,y,x+w,y+h,-3),
+    };
+    for(const {x,y} of visible)occupied.add({x:x-radius,y:y-radius,w:2*radius,h:2*radius});
+    for(const {q,x,y} of visible){
+      const parts=planPointLabelParts(o.lbl?q.id:null,o.zlbl&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):null);
+      placePlanPointLabel(it,occupied,pl,x,y,radius,o.a3?9*fs:planPointLabelSize((o.tx||1)*150),parts,"bodpopis");
     }
-    if(o.a3&&best.sc>0.05) return;   // 1.394: v PDF se popisek, který se nikam nevejde bez překryvu, vynechá (jako popisky v Rovinnosti)
-    it.push({t:"text",x:best.x,y:best.y,s:label,size:sz,c:off?GC.off:col,a:best.a,k:"bodpopis"});
-    addR(best.x0,best.y0,best.x0+w,best.y0+h,-3);
-  };
-  if((o.pts||o.allp)&&(o.lbl||o.zlbl)) vis.forEach(v=>{
-    (v.p.pts||[]).forEach(q=>lblPt(q,false,v.px,v.py,pc(q)));
-    (v.p.offPts||[]).forEach(q=>lblPt(q,true,v.px,v.py,GC.pt));
-    (v.p.ctrPts||[]).forEach(q=>lblPt(q,false,v.px,v.py,pc(q)));
-  });
-  if(o.allp&&(o.lbl||o.zlbl)) unusedPts.forEach(q=>lblPt(q,false,SX(q.y)-1,SY(q.x),GC.unp));   // bez piloty: popis přednostně vpravo
+  }
   // průměry pilot (volitelné, vlastní vrstva v DXF): uvnitř kruhu, na straně odvrácené od šipky
   if(o.dia) vis.filter(v=>v.p.d>0).forEach(v=>{
     const sz=10*fs, dy=(v.arrow&&v.uy>0)?-0.5*v.rr:0.5*v.rr+0.6*sz;
@@ -6870,16 +6888,19 @@ function buildScene(W,H,v,o){
     if(refs.length) LG.push([gmPreviewText("Bod PD (projekt)"),(cx,cy)=>cross(cx,cy,GC.ref)]);
     if(refs.length&&o.nop!==false&&refs.some(r=>!fltRefs.has(r)&&!gPiles().some(p=>p.ref===r))) LG.push([gmPreviewText("Bod PD bez piloty"),(cx,cy)=>cross(cx,cy,GC.gray)]);
     if(o.ctr!==false||gPiles().some(p=>p.centresOnly)) LG.push([gPiles().every(p=>p.centresOnly)?gmPreviewText("Přímo zaměřený střed"):gmPreviewText("Vypočtený střed"),(cx,cy)=>cross(cx,cy,FC?GC.txt:GC.pile)]);
-    if((o.pts||o.allp)&&!FC) LG.push([gmPreviewText("Měřený bod"),(cx,cy)=>cross(cx,cy,GC.pt)]);
+    if(o.pts||o.allp) LG.push([gmPreviewText("Měřený bod"),(cx,cy)=>cross(cx,cy,GC.pt)]);
     if((o.pts||o.allp)&&gPiles().some(p=>p.offPts&&p.offPts.length)) LG.push([gmPreviewText("Vypnutý bod"),(cx,cy)=>{ cross(cx,cy,GC.off); fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:GC.off,sw:1*ls}); }]);
     if(o.real&&gPiles().some(p=>!p.direct&&p.r>0)) LG.push([FC?gmPreviewText("Měřená kružnice (barva souboru)"):gmPreviewText("Měřená kružnice"),(cx,cy)=>fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:FC?GC.txt:GC.real,sw:1.3*ls,dash:[3*ls,2*ls]})]);
     if(o.allp&&unusedPts.length) LG.push([gmPreviewText("Bod mimo kružnice"),(cx,cy)=>cross(cx,cy,GC.unp)]);
-    if(FC){   // barvy souborů měření (jen na obrazovce): kružnice v barvě souboru, měřené body také
+    if(FC&&o.circ!==false){
       const cut=t=>t.length>28?t.slice(0,27)+"…":t;
-      const circ=o.circ!==false;   // odškrtnutý Odhad: v legendě souborů bez kružnice
-      measFiles.forEach((f,k)=>{ if((circ&&gPiles().some(p=>pileSrc(p)===k))||((o.pts||o.allp)&&gPiles().some(p=>(p.pts||[]).some(q=>(q.src||0)===k))))
-        LG.push([(k+1)+". "+cut(noExt(f.n)),(cx,cy)=>{ if(circ) fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:fcOf(k),sw:1.8*ls}); if(o.pts||o.allp) cross(cx,cy,fcOf(k)); }]); });
-      if(circ&&gPiles().some(p=>pileSrc(p)===-1)) LG.push([gmPreviewText("Pilota z více souborů"),(cx,cy)=>fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:FMIX,sw:1.8*ls})]); }
+      measFiles.forEach((f,k)=>{
+        if(gPiles().some(p=>pileSrc(p)===k))
+          LG.push([(k+1)+". "+cut(noExt(f.n)),(cx,cy)=>fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:fcOf(k),sw:1.8*ls})]);
+      });
+      if(gPiles().some(p=>pileSrc(p)===-1))
+        LG.push([gmPreviewText("Pilota z více souborů"),(cx,cy)=>fr.push({t:"circ",x:cx,y:cy,r:6*ls,c:FMIX,sw:1.8*ls})]);
+    }
     if(refs.length&&lim>0){ LG.push([gmPreviewText("Odchylka ≤ ")+lim+" mm",(cx,cy)=>arr(cx,cy,GC.ok)]); LG.push([gmPreviewText("Odchylka > ")+lim+" mm",(cx,cy)=>arr(cx,cy,GC.bad)]); }
     else if(refs.length)LG.push([gmPreviewText("Odchylka od PD (bez hodnocení)"),(cx,cy)=>arr(cx,cy,zssPdColor(0,lim))]);
     const mw=22*ls, colW=Math.max(...LG.map(g=>mw+tw(g[0],lsz)*(o.dxf?1.3:1)))+16*ls, cols=Math.max(1,Math.floor(layout.w/colW)), rowH=15*ls, yb=layout.y+layout.h;
@@ -10378,7 +10399,7 @@ function pvSavePdf(viewport=false){
 /* 1.615: PaV – export DXF 2D a 3D podle vzoru ZSS SK (kgDxfOf). Vrstvy GKNR_*, značka jako ve vzorovém DXF,
    všechny texty ve 3D se skutečnou výškou, výška popisů a velikost křížku podle nastavení. */
 /* 1.630: barvy vrstev DXF (ACI) a stejné barvy popisů v plánu (zskAciColor: 3 = #00ff00, 22 = #cc3300, 4 = #00ffff) */
-const PV_LABEL_C={id:"#008000",z:"#cc3300",code:"#007c89"};   /* 1.631: plán a PDF – ztmavené odstíny barev vrstev DXF (ACI 3 zelená, ACI 4 tyrkysová) kvůli čitelnosti na bílém; DXF zapisuje dál původní barvy podle DXF_SURVEY_LAYERS */
+
 // Bodové značky z PaV_vzor_200.dxf v lokálních osách CAD. Vkládací bod je [0,0].
 const PV_SYMBOL_BLOCKS={
   "313":[[[-0.05,0.0],[0.0,0.0],[0.05,0.0]],[[2.0,0.0],[1.9,-0.43],[1.62,-0.78],[1.22,-0.97],[1.0,-1.0],[0.9,-1.43],[0.62,-1.78],[0.22,-1.97],[-0.23,-1.97],[-0.63,-1.78],[-0.91,-1.43],[-1.01,-1.0],[-1.23,-0.97],[-1.63,-0.78],[-1.91,-0.43],[-2.01,0.0],[-1.91,0.43],[-1.63,0.78],[-1.23,0.97],[-1.01,1.0],[-0.91,1.43],[-0.63,1.78],[-0.23,1.97],[0.22,1.97],[0.62,1.78],[0.9,1.43],[1.0,1.0],[1.22,0.97],[1.62,0.78],[1.9,0.43],[2.0,0.0]]],
@@ -11219,7 +11240,8 @@ function pvSaveDxf(spatial){ if(!pvHasExport(spatial))return;
   gmPlanExport('DXF',()=>download(gmPlanFilename(pvExportBase(),spatial),pvDxfOf(spatial),false,"application/dxf")); }
 /* 1.687: PDF 3D – aktuální prostorový pohled z obrazovky (natočení, přiblížení i posun), stránka A3 podle tvaru plánu; stejně jako ZSS SK */
 function pvPdf3Scene(){
-  pvRender(); const sc=PV.scene;
+  pvRender();
+  const sc=pvScene(PV.scene.W,PV.scene.H,{screen:true,printPointLabels:true});
   return {...sc,items:sc.items.filter(i=>i.k!=="sel"),page:planPdfPage("A3",sc.W>=sc.H)};
 }
 function pvSavePdf3(){ if(!PV3.active||!pvHasExport(true))return;
@@ -13674,7 +13696,8 @@ function kgRows(withDeviations=false){ const mode=$("kgpm").value; if(mode==="no
     if(point||withDeviations&&used&&r.c.some(Boolean))out.push({r,i,point});
   }); return out; }
 function kgPointLabel(q){
-  return [$("kgnm").checked?String(q.id):"", $("kgheight").checked&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):""].filter(Boolean).join(" / ");
+  return planPointLabelParts($("kgnm").checked?q.id:null,
+    $("kgheight").checked&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):null);
 }
 const kgLogoBand=()=>$("kglogo").checked?LOGO_BAND:0;
 const kgFb=(W,H)=>Math.min(1.5,Math.max(0.75,Math.min(W,H)/600));   // činitel podle velikosti plánu (bez posuvníku)
@@ -13761,7 +13784,7 @@ function kgPlanHead2(){
   const project=projectCADGeometries("zsssk").map(q=>({n:noExt(q.file.n)}));
   return listName(project.length?project:ZK.files.map(f=>({n:noExt(f.n)})),70);
 }
-function kg3Scene(W,H){
+function kg3Scene(W,H,printPointLabels=false){
   const rows=kgRows(true), hs=planHs(W,H), fs=kgFs(W,H), top=Math.ceil(68*hs+10), pl={x:18,y:top,w:Math.max(20,W-kgNavWidth()-48),h:Math.max(20,H-top-($("kghd").checked?35:20)-kgLogoBand())};
   const models=projectCADPlanModels("zsssk",true);
   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
@@ -13834,8 +13857,7 @@ function kg3Scene(W,H){
       for(const [a,b] of kgDeviationSegments(r.q,d,kgApct()/100))line(a,b,color,1.3,i);
       if($("kgdv").checked)deviationLabels.push(()=>putLabel(kgDeviationLabel(d.mm),color,py+rad+(j+1)*13*fs,true));
     });
-    const label=point&&kgPointLabel(r.q);
-    if(label)pointLabels.push(()=>putLabel(label,c,py-3));
+    if(point)pointLabels.push(()=>placePlanPointLabel(textItems,labels,pl,px,py,rad,printPointLabels?9*fs:planPointLabelSize(kgPct()),kgPointLabel(r.q)));
   }
   for(const draw of deviationLabels)draw();
   for(const draw of pointLabels)draw();
@@ -14016,7 +14038,11 @@ function kgScene(W,H,v,exporting=false,cropPlot){
   for(const task of tasks)if(task.offset)drawLabel(task);
   for(const color of [GC.bad,GC.ok,"#000000"])
     for(const task of tasks)if(!task.offset&&task.color===color)drawLabel(task);
-  if($("kgnm").checked||$("kgheight").checked) vis.forEach(o=>{ if(!o.point||!near(o.px,o.py,0))return; const label=kgPointLabel(o.r.q); if(!label)return; const g=cd+3; place([{x:o.px+g,y:o.py-g,a:"start"},{x:o.px-g,y:o.py-g,a:"end"},{x:o.px+g,y:o.py+g+sz*.8,a:"start"},{x:o.px-g,y:o.py+g+sz*.8,a:"end"}],label,sz,kgPointColor(o.r)); });
+  if($("kgnm").checked||$("kgheight").checked){
+    const bounds={...pl,h:scaleTop-pl.y};
+    for(const o of vis)if(o.point&&near(o.px,o.py,0))
+      placePlanPointLabel(labels,occ,bounds,o.px,o.py,cd,exporting?sz:planPointLabelSize(kgPct()),kgPointLabel(o.r.q));
+  }
   gmAppend(it,leaders);
   const selected=exporting?null:kgSelectedPoint();
   if(selected)it.push(kgSelectionMark(SX(selected.y),SY(selected.x),Math.max(9,10*fs)));
@@ -14067,7 +14093,7 @@ var kgRequestRender=planFrame(kgRender,()=>!$("kgm").hidden&&document.body.class
 
 function kgPdfA3(spatial,paper=spatial?"A3":planPdfPaper("zsk"),extent=null){
   if(spatial){
-    const sc=KG2SC;
+    const sc=kg3Scene(KG2SC.W,KG2SC.H,true);
     return {...sc,items:sc.items.filter(i=>i.k!=="sel"),page:planPdfPage(paper,sc.W>=sc.H)};
   }
   const rows=kgRows(true),b=kgBounds(rows),page=planPdfPage(paper,planPdfLandscape(extent,b[1]-b[0]>=b[3]-b[2])),{W,H}=page;
@@ -16286,15 +16312,15 @@ function rg3PointVisible(p,sc=RG3.scene,m=RG3.model,v=RG3.view){
   const front=gmPlanDepthAt(I,p.px,p.py);
   return p.depth>=front-Math.max(1e-7,v.depth*3e-5);
 }
-function rg3Labels(sc,m,v){
+function rg3Labels(sc,m,v,printPointLabels=false){
   if(RG3.moving)return [];
-  const out=[],fs=rgFs(sc.W,sc.H),sz=10*fs,hh=sz*1.2,occupied=labelGrid(Math.max(32,48*fs)),pl=sc.pl;
+  const out=[],fs=rgFs(sc.W,sc.H),occupied=labelGrid(Math.max(32,48*fs)),pl=sc.pl;
   const visible=sc.pts.filter(p=>p.px>=pl.x&&p.px<=pl.x+pl.w&&p.py>=pl.y&&p.py<=pl.y+pl.h&&rg3PointVisible(p,sc,m,v));
   for(const p of visible)occupied.add({x:p.px-p.rad,y:p.py-p.rad,w:2*p.rad,h:2*p.rad});
-  const put=(p,text,c,kind)=>{const w=text.length*sz*.56+3,rad=p.rad||0,options=kind==="value"?[[p.px-w/2,p.py-rad-3-hh],[p.px-w/2,p.py+rad+3],[p.px+rad+3,p.py-hh/2]]:[[p.px+rad+3,p.py-hh/2],[p.px-rad-3-w,p.py-hh/2],[p.px-w/2,p.py+rad+3],[p.px-w/2,p.py-rad-3-hh]];for(const [x,y] of options){const box={x,y,w,h:hh};if(x<pl.x||x+w>pl.x+pl.w||y<pl.y||y+hh>pl.y+pl.h||occupied.hit(box))continue;occupied.add(box);out.push({t:"text",x:x+w/2,y:y+hh*.78,s:text,size:sz,c,a:"middle",halo:true});return true;}return false;};
+  const put=(p,text,c,kind)=>{const sz=!printPointLabels&&(kind==="name"||kind==="height")?planPointLabelSize(rgPct()):10*fs,hh=sz*1.2;const w=text.length*sz*.56+3,rad=p.rad||0,options=kind==="value"?[[p.px-w/2,p.py-rad-3-hh],[p.px-w/2,p.py+rad+3],[p.px+rad+3,p.py-hh/2]]:[[p.px+rad+3,p.py-hh/2],[p.px-rad-3-w,p.py-hh/2],[p.px-w/2,p.py+rad+3],[p.px-w/2,p.py-rad-3-hh]];for(const [x,y] of options){const box={x,y,w,h:hh};if(x<pl.x||x+w>pl.x+pl.w||y<pl.y||y+hh>pl.y+pl.h||occupied.hit(box))continue;occupied.add(box);out.push({t:"text",x:x+w/2,y:y+hh*.78,s:text,size:sz,c,a:"middle",halo:true});return true;}return false;};
   for(const {r,p} of sc.defs||[])if(p.x>=pl.x&&p.x<=pl.x+pl.w&&p.y>=pl.y&&p.y<=pl.y+pl.h&&rg3PointVisible({px:p.x,py:p.y,depth:p.depth},sc,m,v)){occupied.add({x:p.x-6,y:p.y-6,w:12,h:12});put({px:p.x,py:p.y,rad:6},r.id,'#2563a6','reference');}
   visible.sort((a,b)=>((b.r.key===RV.selk)-(a.r.key===RV.selk))||Math.abs(rvEv(b.r)||0)-Math.abs(rvEv(a.r)||0));
-  for(const p of visible){if($("rgdz").checked&&rvEv(p.r)!=null)put(p,rvDS(rvEv(p.r)),rg3PointStyle(p.r).c,"value");if($("rgnm").checked)put(p,p.r.id,GC.txt,"name");if($("rgzv").checked)put(p,fmtCz(p.r.z.toFixed(3)),GC.gray,"height");}
+  for(const p of visible){if($("rgdz").checked&&rvEv(p.r)!=null)put(p,rvDS(rvEv(p.r)),rg3PointStyle(p.r).c,"value");if($("rgnm").checked)put(p,p.r.id,PLAN_POINT_LABEL_COLORS.id,"name");if($("rgzv").checked&&Number.isFinite(p.r.z))put(p,fmtCz(p.r.z.toFixed(3)),PLAN_POINT_LABEL_COLORS.z,"height");}
   // Contour labels use true values and share the point label collision grid.
   if(m.surface&&rgCtOn())for(const q of m.surface.labels){let length=0,last=null,candidate=null;for(const p of q.points){if(!p){last=null;continue;}const A=rg3Project(p,m,v,sc.W,sc.H,pl);if(last)length+=Math.hypot(A.x-last.x,A.y-last.y);if(length>=140){const hit={px:A.x,py:A.y,depth:A.depth,rad:0};if(rg3PointVisible(hit,sc,m,v)){candidate=hit;break;}}last=A;}if(candidate)put(candidate,rgLv(q.level.l),RG_CTC[q.level.kind],"contour");}
   return out;
@@ -16393,7 +16419,7 @@ function rgSurfaceWarning(frame,pl,fs){
  frame.push({t:'poly',rs:[[pl.x+3,pl.y+3,pl.x+pl.w-3,pl.y+3,pl.x+pl.w-3,pl.y+height,pl.x+3,pl.y+height]],fill:'#fff'});
  lines.forEach((s,i)=>frame.push({t:'text',x:pl.x+8,y:pl.y+size+7+i*size*1.35,s,size,c:GC.bad,a:'start',k:'POVRCH_upozorneni'}));
 }
-function rg3Scene(W,H,m,v,preview=false){
+function rg3Scene(W,H,m,v,preview=false,printPointLabels=false){
   const pl=rg3Plot(W,H),hs=rgHs(W,H),fs=rgFs(W,H),rad=Math.max(3,5*fs),items=[],frame=[],gridEntries=[],project=rg3Projector(m,v,W,H,pl),line=(a,b,c,sw=1)=>{const A=project(a),B=project(b);items.push({t:"line",x1:A.x,y1:A.y,x2:B.x,y2:B.y,depth1:A.depth,depth2:B.depth,c,sw});};
   if($("rg3plane").checked&&rvLevelSurfaceReady()){const P=m.corners.map(project);items.push({t:'poly',rs:[P.flatMap(p=>[p.x,p.y])],fill:'#e5e9ef'});for(let i=0;i<4;i++)line(m.corners[i],m.corners[(i+1)%4],'#9aa1ab');}
   if($("rggr").checked){const step=Math.max(.001,niceStep(Math.max(m.s1-m.s0,m.z1-m.z0)/8)),entries=[];
@@ -16419,7 +16445,7 @@ function rg3Scene(W,H,m,v,preview=false){
     if($('rg3plane').checked)for(const r of m.rows)if(r.use&&Math.abs(r.d)>1e-12){const A=project(rgGeneralFoot(r,zFrame,rg3Factor)),B=project(r);items.push({t:'line',x1:A.x,y1:A.y,x2:B.x,y2:B.y,depth1:A.depth,depth2:B.depth,c:'#94a3b8',sw:.7,k:'general_normal'});}
     for(let i=0;i<defs.length;i++){const A=defs[i],B=defs[(i+1)%defs.length];items.push({t:'line',x1:A.p.x,y1:A.p.y,x2:B.p.x,y2:B.p.y,depth1:A.p.depth,depth2:B.p.depth,c:'#2563a6',sw:1,k:'general_reference'});}
   }
-  const sc={W,H,pl,items,frame,pts,defs};gmAppend(frame,rg3Labels(sc,m,v));frame.push(...planGridLabels(gridEntries,project,pl,Math.min(11,9*fs),gridReserved(sc)));rgSurfaceWarning(frame,pl,fs);return sc;
+  const sc={W,H,pl,items,frame,pts,defs};gmAppend(frame,rg3Labels(sc,m,v,printPointLabels));frame.push(...planGridLabels(gridEntries,project,pl,Math.min(11,9*fs),gridReserved(sc)));rgSurfaceWarning(frame,pl,fs);return sc;
 }
 function rg3Ensure(){
   if(RG3.gl)return RG3.gl;if(RG3.failed)return null;
@@ -17355,7 +17381,7 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
     marks.push({t:"line",x1:ax,y1:ay,x2:bx,y2:by,c:"#f59e0b",sw:3.2,k:"sel"},{t:"circ",x:ax,y:ay,r:rad*0.7,fill:"#f59e0b",c:"#b45309",sw:1,k:"sel"},{t:"circ",x:bx,y:by,r:rad*0.7,fill:"#f59e0b",c:"#b45309",sw:1,k:"sel"}); }
   if(sp) marks.push({t:"circ",x:sp.px,y:sp.py,r:rad+5,c:"#f59e0b",sw:2.6,k:"sel"});   // označení bodu: jen na obrazovce, do PDF a DXF se nekreslí (jako v ZSS pilot)
   // popisky bez překryvu: ΔZ primárně nad značkou na střed (v barvě křížku), název bodu primárně vpravo; při kolizi další volné místo, jinak se popisek vynechá
-  let labels=[]; const fixL=[]; if(o.fixEdit) RVFIX.labels=fixL; const nm=$("rgnm").checked, zv=$("rgzv").checked, dz=$("rgdz").checked||!!o.fixEdit, sz=10*fs, hh=sz*1.15, occupied=labelGrid(Math.max(32,48*fs));
+  let labels=[]; const fixL=[]; if(o.fixEdit) RVFIX.labels=fixL; const nm=$("rgnm").checked, zv=$("rgzv").checked, dz=$("rgdz").checked||!!o.fixEdit, sz=10*fs, occupied=labelGrid(Math.max(32,48*fs));
   if(!o.dxf&&pl.w>=70&&pl.h>=40*Math.min(1.2,Math.max(.6,fs)))occupied.add({x:pl.x,y:pl.y+pl.h-40*Math.min(1.2,Math.max(.6,fs)),w:pl.w,h:40*Math.min(1.2,Math.max(.6,fs))});
   pts.forEach(p=>{ const a={x:p.px-rad,y:p.py-rad,w:2*rad,h:2*rad}; if(a.x<pl.x+pl.w&&a.x+a.w>pl.x&&a.y<pl.y+pl.h&&a.y+a.h>pl.y) occupied.add(a); });
   const reference=general?rgGeneralReferenceScene(pl,SX,SY,fs,occupied):{items:[],labels:[]};marks.unshift(...reference.items);labels.push(...reference.labels);
@@ -17363,8 +17389,9 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
   if(nm||dz||zv){
     const offsetOrder=["t","tr","tl","b","br","bl","r","l"],
       nameOrder=["r","l","b","t","br","tr","bl","tl"], heightOrder=["b","br","bl","l","r","t","tr","tl"];
-    const put=(p,t,col,order,k)=>{
-      const w=t.length*sz*0.56+2, g=3;
+    const put=(p,t,col,order,k,size=sz)=>{
+      const hh=size*1.15;
+      const w=t.length*size*0.56+2, g=3;
       const left=p.px-rad-g-w,right=p.px+rad+g,top=p.py-rad-g-hh,bottom=p.py+rad+g,middle=p.py-hh/2;
       const center=p.px-w/2,innerRight=p.px+rad*0.4,innerLeft=p.px-rad*0.4-w;
       for(const position of order){
@@ -17385,13 +17412,14 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
         occupied.add(a);
         if(o.fixEdit&&k==="dz"){ const hot=o.fixHot===p.r.key,c=hot?'#2563eb':p.r.fix?'#7c3aed':'#94a3b8'; fixL.push({key:p.r.key,name:p.r.id,box:a});   // Opravit odchylky: rámeček jako v ZSS (fialový = opravený, modrý = pod kurzorem)
           labels.push({t:'pl',p:[x-1,y-1,x+w+1,y-1,x+w+1,y+hh+1,x-1,y+hh+1,x-1,y-1],c,sw:hot?1.6:1,dash:hot?null:[3,2]}); }
-        labels.push({t:"text",x:x+w/2,y:y+hh*0.78,s:t,size:sz,c:col,a:"middle",halo:true,k,...((vertical||o.dxf3)?{d:RV.plane==="h"?p.r.z-rvSurfaceReference():p.r.d}:{})}); return; } };
+        labels.push({t:"text",x:x+w/2,y:y+hh*0.78,s:t,size,c:col,a:"middle",halo:true,k,...((vertical||o.dxf3)?{d:RV.plane==="h"?p.r.z-rvSurfaceReference():p.r.d}:{})}); return; } };
     const visible=p=>p.px>=pl.x&&p.px<=pl.x+pl.w&&p.py>=pl.y&&p.py<=pl.y+pl.h;
     const drawLabel=(p,style)=>{
       const r=p.r;
       const ev=style?style.ev:rvEv(r), band=dz&&ev!=null&&(style?.ov??rvOvE(r))?"ov":"ok"; if(dz&&ev!=null) put(p,style?(style.label??=rvDS(ev)):rvDS(ev),r.use?(RV.set.pn===false?RG_MC.o[band].s:RG_MC.x[band][rvPos(ev)?"p":"n"]):GC.gray,offsetOrder,"dz");   // u latě h (bod bez latě bez popisku hodnoty)   // barva jako křížek (kladná základní, záporná tmavší)
-      if(nm) put(p,r.id,r.use?GC.txt:GC.gray,nameOrder,"BODY_popis");
-      if(zv&&isFinite(r.z)) put(p,fmtCz(r.z.toFixed(3)),r.use?GC.txt:GC.gray,heightOrder,"BODY_vyska");
+      const pointSize=screen?planPointLabelSize(rgPct()):sz;
+      if(nm) put(p,r.id,PLAN_POINT_LABEL_COLORS.id,nameOrder,"BODY_popis",pointSize);
+      if(zv&&isFinite(r.z)) put(p,fmtCz(r.z.toFixed(3)),PLAN_POINT_LABEL_COLORS.z,heightOrder,"BODY_vyska",pointSize);
       if(o.dxf&&nm&&r.code)put(p,r.code,r.use?GC.txt:GC.gray,heightOrder,"GKNR_03_kod"); };
     if(screen){
       if(sp&&visible(sp))drawLabel(sp,screen.data[pts.indexOf(sp)]);
@@ -17754,7 +17782,7 @@ async function rgPdf3A3(){
   const rgb=new Uint8Array(width*height*3);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){const a=((height-1-y)*width+x)*4,b=(y*width+x)*3,alpha=rgba[a+3]/255;for(let k=0;k<3;k++)rgb[b+k]=Math.min(255,Math.round(rgba[a+k]+255*(1-alpha)));}
   // Snapshot all overlay data before awaiting compression: later camera edits cannot alter this PDF.
-  const exportScene={...sc,items:projectCADPDFOverlay(sc,'rv',m,v),frame:sc.frame.map(i=>({...i,s:i.t==="text"?String(i.s).replace(/→/g,"->").replace(/↑/g,gmPreviewText("nahoru")):i.s})),page:sc.W>=sc.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};
+  const exportScene={...sc,items:projectCADPDFOverlay(sc,'rv',m,v),frame:rg3Scene(sc.W,sc.H,m,v,false,true).frame.map(i=>({...i,s:i.t==="text"?String(i.s).replace(/→/g,"->").replace(/↑/g,gmPreviewText("nahoru")):i.s})),page:sc.W>=sc.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};
   exportScene.frame=exportScene.frame.filter(i=>i.k!=="navigationHint");
   rvGeneralPdf(rvTiltPdf(exportScene),true);
   let bytes=rgb,deflated=false;
@@ -18566,7 +18594,7 @@ function pg3LegendSymbols(m){
   if($('gc').checked&&P.some(p=>p.d>0))LG.push({s:refs.length?gmPreviewText("Odhad piloty (střed dle PD)"):gmPreviewText("Odhad piloty (střed vypočtený)"),k:'circ',c:GC.pile});
   if(has('pd'))LG.push({s:gmPreviewText("Bod PD (projekt)"),k:'cross',c:GC.ref});
   if(has('missing'))LG.push({s:gmPreviewText("Bod PD bez výšky"),k:'ring',c:GC.gray});
-  if(has('measured'))LG.push(measFiles.length>1?{s:gmPreviewText("Měřený bod (barva souboru)"),k:'cross',c:GC.txt}:{s:gmPreviewText("Měřený bod"),k:'cross',c:GC.pt});
+  if(has('measured'))LG.push({s:gmPreviewText("Měřený bod"),k:'cross',c:GC.pt});
   if(m.circles.some(c=>c.kind==='fitted'))LG.push({s:gmPreviewText("Měřená kružnice"),k:'dash',c:GC.real});
   if(m.links.length&&lim>0){LG.push({s:gmPreviewText("Odchylka ≤ ")+lim+" mm",k:'link',c:GC.ok});LG.push({s:gmPreviewText("Odchylka > ")+lim+" mm",k:'link',c:GC.bad});}
   else if(m.links.length)LG.push({s:gmPreviewText("Odchylka od PD (bez hodnocení)"),k:'link',c:zssPdColor(0,lim)});
@@ -18586,7 +18614,7 @@ function pg3Model(){
   if(cached&&cached.source===gPiles()&&cached.refs===refs&&cached.unused===unusedPts&&cached.options===options)return cached;
   const matchedRefs=new Set(gPiles().map(p=>p.ref).filter(Boolean)),allZ=[];for(const p of gPiles()){if(Number.isFinite(p.z))allZ.push(p.z);for(const q of (p.pts||[]).concat(p.ctrPts||[]))if(Number.isFinite(q.z))allZ.push(q.z);}for(const p of refs)if(Number.isFinite(p.z)&&(matchedRefs.has(p)||$('gn').checked&&!fltRefs.has(p)))allZ.push(p.z);
   if(!allZ.length)return null;let low=Infinity,high=-Infinity;for(const z of allZ){low=Math.min(low,z);high=Math.max(high,z);}const datum=low-Math.max(1,(high-low)*.15),pts=[],circles=[],links=[],usedRefs=new Set(),mode=$('gpm').value,pointKeys=new Set();
-  const add=(q,kind,owner,label,virtual=false)=>{const z=virtual?datum:q.z;if(![q.y,q.x,z].every(Number.isFinite))return;const k=kind+'|'+(q.src||0)+'|'+q.id+'|'+q.y+'|'+q.x+'|'+z;if(pointKeys.has(k))return;pointKeys.add(k);const p={s:-q.y,z:-q.x,d:z,y:q.y,x:q.x,height:virtual?null:z,kind,owner,label:String(label||q.id||''),virtual,raw:q};p.c=kind==='centre'?(owner&&owner.ref?(zssPdColor(owner.rd*1000,lim)):GC.pile):kind==='pd'?GC.ref:kind==='missing'?GC.gray:measFiles.length>1?fcOf(q.src||0):GC.pt;pts.push(p);};
+  const add=(q,kind,owner,label,virtual=false)=>{const z=virtual?datum:q.z;if(![q.y,q.x,z].every(Number.isFinite))return;const k=kind+'|'+(q.src||0)+'|'+q.id+'|'+q.y+'|'+q.x+'|'+z;if(pointKeys.has(k))return;pointKeys.add(k);const p={s:-q.y,z:-q.x,d:z,y:q.y,x:q.x,height:virtual?null:z,kind,owner,label:String(label||q.id||''),virtual,raw:q};p.c=kind==='centre'?(owner&&owner.ref?(zssPdColor(owner.rd*1000,lim)):GC.pile):kind==='pd'?GC.ref:kind==='missing'?GC.gray:GC.pt;pts.push(p);};
   for(const p of gPiles()){add({y:p.y,x:p.x,z:p.z,id:p.name},'centre',p,p.name);if(mode!=='none')for(const q of (p.pts||[]).concat(p.ctrPts||[]))add(q,'measured',p,q.id);
     if(p.ref){const r=p.ref,virtual=!Number.isFinite(r.z);add(r,virtual?'missing':'pd',p,r.id,virtual);usedRefs.add(r);if(!virtual&&Number.isFinite(p.z))links.push({a:{s:-r.y,z:-r.x,d:r.z},b:{s:-p.y,z:-p.x,d:p.z},c:zssPdColor(p.rd*1000,lim),p});}
     if($('gc').checked&&p.d>0&&(p.ref||Number.isFinite(p.z))){const ref=p.ref,virtual=!!ref&&!Number.isFinite(ref.z),z=ref?(virtual?datum:ref.z):p.z;circles.push({s:-(ref?ref.y:p.y),z:-(ref?ref.x:p.x),d:z,r:p.d/2,c:virtual?GC.gray:GC.pile,dash:virtual,virtual,kind:'estimate',p});}
@@ -18624,7 +18652,7 @@ function pg3Matrix(m,v,W,H){
  return gmCameraMatrix(pg3Axes(),pg3Plot(W,H),v.s,v.cx,v.cy,v.depth,W,H);
 }
 function pg3Visible(p,sc){const cell=16,key=(x,y)=>Math.floor(x/cell)+','+Math.floor(y/cell);if(!sc.index){sc.index=new Map();for(const q of sc.pts){const k=key(q.px,q.py),a=sc.index.get(k)||[];a.push(q);sc.index.set(k,a);}}const gx=Math.floor(p.px/cell),gy=Math.floor(p.py/cell),rank=k=>k==='centre'?4:k==='pd'?3:k==='missing'?2:1;for(let x=gx-1;x<=gx+1;x++)for(let y=gy-1;y<=gy+1;y++)for(const q of sc.index.get(x+','+y)||[])if(q!==p&&Math.hypot(q.px-p.px,q.py-p.py)<Math.max(q.rad,p.rad)*.8&&(q.depth>p.depth+1e-7||Math.abs(q.depth-p.depth)<1e-7&&rank(q.r.kind)>rank(p.r.kind)))return false;return true;}
-function pg3Scene(W,H,m,v){
+function pg3Scene(W,H,m,v,printPointLabels=false){
   const pl=pg3Plot(W,H),fs=Math.min(1.25,Math.max(.75,Math.min(W,H)/600))*pct('gt')/100,pts=m.pts.map(r=>{const q=pg3Project(r,m,v,W,H);return {r,px:q.x,py:q.y,depth:q.depth,rad:r.kind==='centre'?6:5};}),hs=planHs(W,H),head2=zssPlanHead2(),frame=[{t:'text',x:pl.x,y:20*hs,s:gmPreviewText("Zaměření skutečného stavu (ZSS) pilot · 3D"),size:14*hs,c:GC.txt,a:'start'},...(head2?[{t:'text',x:pl.x,y:36*hs,s:head2,size:11*hs,c:GC.txt,a:'start'}]:[]),{t:'text',x:pl.x,y:52*hs,s:gmPreviewText("Souřadnice a výšky jsou uvedeny v m; skutečné měřítko."),size:10*hs,c:GC.gray,a:'start'}],sc={W,H,pl,pts,frame,items:[]};   // 1.395: hlavička podle 2D (2. řádek = Akce / projekt, měření vpravo nahoře)
   if($('gh').checked)frame.push({t:'text',x:W-18,y:16*hs,s:gmPreviewText("Měření: ")+(fname||"")+", "+gmDateText(new Date()),size:8.5*hs,c:GC.gray,a:'end',k:'hlavicka'});
   if($('ggrid').checked){const grid=pg3Grid(m);frame.push({t:'text',x:pl.x,y:68*hs,s:gmPreviewText("Mřížka Y, X [m] v rovině Z = ")+gmDec(grid.d.toFixed(3))+' m'+(m.missing?gmPreviewText(" (pomocná projekce)"):''),size:9*hs,c:GC.gray,a:'start',k:'gridlabel'});}
@@ -18636,8 +18664,29 @@ function pg3Scene(W,H,m,v){
    frame.push({t:'text',x:pl.x+(k%L.cols)*L.colW+L.mw,y:cy+.35*L.ls,s:g.s,size:L.ls,c:GC.txt,a:'start',k:'leg'});});}
  legend.rows.forEach((s,i)=>frame.push({t:'text',x:pl.x,y:start+i*legend.lh,s,size:legend.ls,c:GC.gray,a:'start',k:'leg'}));
   if($('gh').checked)frame.push({t:'text',x:W-16,y:H-5,s:gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,size:8*hs,c:GC.gray,a:'end',k:'hlavicka'});
-  if(!PG3.moving){const occupied=labelGrid(36),visible=pts.filter(p=>p.px>=pl.x&&p.px<=pl.x+pl.w&&p.py>=pl.y&&p.py<=pl.y+pl.h&&pg3Visible(p,sc));visible.forEach(p=>occupied.add({x:p.px-p.rad,y:p.py-p.rad,w:p.rad*2,h:p.rad*2}));visible.sort((a,b)=>(b.r.owner&&b.r.owner.first===GSEL?1:0)-(a.r.owner&&a.r.owner.first===GSEL?1:0));
-    for(const p of visible){const r=p.r,text=r.kind==='centre'?r.label:r.kind==='pd'?r.label+gmPreviewText(" PD"):r.kind==='missing'?r.label+gmPreviewText(" PD bez Z"):[$('gl').checked?r.label:'',$('gz').checked?'Z '+gmDec(r.height.toFixed(3)):''].filter(Boolean).join(' / ');if(!text)continue;const size=10*fs,w=text.length*size*.56+4,h=size*1.2;for(const [x,y] of [[p.px+p.rad+3,p.py-h/2],[p.px-p.rad-3-w,p.py-h/2],[p.px-w/2,p.py+p.rad+3],[p.px-w/2,p.py-p.rad-3-h]]){const box={x,y,w,h};if(x<pl.x||x+w>pl.x+pl.w||y<pl.y||y+h>pl.y+pl.h||occupied.hit(box))continue;occupied.add(box);frame.push({t:'text',x:x+w/2,y:y+h*.78,s:text,size,c:r.c,a:'middle',halo:true});break;}}
+  if(!PG3.moving){
+    const occupied=labelGrid(36),visible=pts.filter(p=>p.px>=pl.x&&p.px<=pl.x+pl.w&&p.py>=pl.y&&p.py<=pl.y+pl.h&&pg3Visible(p,sc));
+    visible.forEach(p=>occupied.add({x:p.px-p.rad,y:p.py-p.rad,w:p.rad*2,h:p.rad*2}));
+    visible.sort((a,b)=>(b.r.owner&&b.r.owner.first===GSEL?1:0)-(a.r.owner&&a.r.owner.first===GSEL?1:0));
+    for(const p of visible){
+      const r=p.r;
+      if(r.kind==='measured')continue;
+      const text=r.kind==='centre'?r.label:r.label+gmPreviewText(r.kind==='pd'?" PD":" PD bez Z");
+      if(!text)continue;
+      const size=10*fs,w=text.length*size*.56+4,h=size*1.2;
+      for(const [x,y] of [[p.px+p.rad+3,p.py-h/2],[p.px-p.rad-3-w,p.py-h/2],[p.px-w/2,p.py+p.rad+3],[p.px-w/2,p.py-p.rad-3-h]]){
+        const box={x,y,w,h};
+        if(x<pl.x||x+w>pl.x+pl.w||y<pl.y||y+h>pl.y+pl.h||occupied.hit(box))continue;
+        occupied.add(box);
+        frame.push({t:'text',x:x+w/2,y:y+h*.78,s:text,size,c:r.c,a:'middle',halo:true});
+        break;
+      }
+    }
+    for(const p of visible)if(p.r.kind==='measured'){
+      const parts=planPointLabelParts($('gl').checked?p.r.label:null,
+        $('gz').checked&&Number.isFinite(p.r.height)?'Z '+gmDec(p.r.height.toFixed(3)):null);
+      placePlanPointLabel(frame,occupied,pl,p.px,p.py,p.rad,printPointLabels?9*fs:planPointLabelSize(pct('gt')),parts);
+    }
   }if($('ggrid').checked)frame.push(...planGridLabels(pg3Grid(m).labels,p=>pg3Project(p,m,v,W,H),pl,Math.min(11,9*fs),gridReserved(sc)));return sc;
 }
 function pg3Grid(m){
@@ -18666,7 +18715,7 @@ function pg3BindViewport(){
   box.addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;drag=null;if(!pg3Active()||Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)return;gRequestRender.flush();if(gmLayerPlanPick("zss",e.clientX,e.clientY))return;if(planMeasurePick("zss",e.clientX,e.clientY))return;const p=hit(e.clientX,e.clientY);if(p&&p.r.owner)selPile(p.r.owner.first,'plan');else if(GSEL!==null)selPile(null,'plan');});
   box.addEventListener('pointercancel',()=>{drag=down=null;tip.hidden=true;});box.addEventListener('pointerleave',()=>{tip.hidden=true;});
 }
-async function pgPdf3A3(){if(!pg3Active()||PG3.transition||!pg3State())return null;pg3Stop();gRender();const sc=PG3.scene,m=PG3.model,v=PG3.view,G=PG3.gl;if(!sc||!G||!pg3Draw(sc,m,v))throw Error(gmPreviewText("Prostorový pohled se nepodařilo vykreslit."));const canvas=$('g3canvas'),width=canvas.width,height=canvas.height,rgba=new Uint8Array(width*height*4);G.gl.readPixels(0,0,width,height,G.gl.RGBA,G.gl.UNSIGNED_BYTE,rgba);if(G.gl.isContextLost&&G.gl.isContextLost())throw Error(gmT("camera.error.context"));const rgb=new Uint8Array(width*height*3);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const a=((height-1-y)*width+x)*4,b=(y*width+x)*3;rgb[b]=rgba[a];rgb[b+1]=rgba[a+1];rgb[b+2]=rgba[a+2];}const result={...sc,items:projectCADPDFOverlay(sc,'zss',m,v),frame:sc.frame.map(i=>({...i})),page:sc.W>=sc.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};let bytes=rgb,deflated=false;if(typeof CompressionStream!=='undefined')try{bytes=new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());deflated=true;}catch(e){}const table=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0')),parts=[];for(let i=0;i<bytes.length;i+=16384)parts.push(Array.from(bytes.subarray(i,i+16384),v=>table[v]).join(''));result.image={width,height,deflated,hex:parts.join('')};return result;}
+async function pgPdf3A3(){if(!pg3Active()||PG3.transition||!pg3State())return null;pg3Stop();gRender();const sc=PG3.scene,m=PG3.model,v=PG3.view,G=PG3.gl;if(!sc||!G||!pg3Draw(sc,m,v))throw Error(gmPreviewText("Prostorový pohled se nepodařilo vykreslit."));const canvas=$('g3canvas'),width=canvas.width,height=canvas.height,rgba=new Uint8Array(width*height*4);G.gl.readPixels(0,0,width,height,G.gl.RGBA,G.gl.UNSIGNED_BYTE,rgba);if(G.gl.isContextLost&&G.gl.isContextLost())throw Error(gmT("camera.error.context"));const rgb=new Uint8Array(width*height*3);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const a=((height-1-y)*width+x)*4,b=(y*width+x)*3;rgb[b]=rgba[a];rgb[b+1]=rgba[a+1];rgb[b+2]=rgba[a+2];}const result={...sc,items:projectCADPDFOverlay(sc,'zss',m,v),frame:pg3Scene(sc.W,sc.H,m,v,true).frame,page:sc.W>=sc.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};let bytes=rgb,deflated=false;if(typeof CompressionStream!=='undefined')try{bytes=new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());deflated=true;}catch(e){}const table=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,'0')),parts=[];for(let i=0;i<bytes.length;i+=16384)parts.push(Array.from(bytes.subarray(i,i+16384),v=>table[v]).join(''));result.image={width,height,deflated,hex:parts.join('')};return result;}
 async function pgSavePdf3(){if(!piles.length||!pg3Active()||!pg3State()||PG3.pdfBusy||PG3.transition)return;const filename=gmPlanFilename(zssExportBase(),true,"A3");PG3.pdfBusy=true;pg3Ui();try{const sc=await pgPdf3A3();if(sc)download(filename,pdfOf([sc]),false,'application/pdf');}catch(e){gmDiagnostic("export.PDF3D",e);toast(gmT("export.pdf.three.failed")+e.message);}finally{PG3.pdfBusy=false;pg3Ui();}}
 function pgDxf3(){
   const m=pg3Model();if(!m)return '';const L={...DXF_SURVEY_LAYERS,STREDY_vypoctene:4,STREDY_zamerene:3,BODY_PD:7,KRUZNICE_odhad:5,KRUZNICE_merene:200,ODCHYLKY_ok:3,ODCHYLKY_nad:1,ODCHYLKY_bez_hodnoceni:7,POPIS:7},a=[],g=(c,v)=>a.push(c+'\n'+v),num=v=>Number(v).toFixed(6),ascii=dxfPlanText,P=(c,p)=>{g(c,num(p.s));g(c+10,num(p.z));g(c+20,num(p.d));};
@@ -21894,7 +21943,7 @@ function tpPdfMapScale(zmap,x,y){
   return {t:'poly',rs:[[a,y,b,y,b,y+H,a,y+H]],fill,k:'map-scale'};
  });
 }
-function tpFrame(m,v,W,H,spatial,opt){const layoutPlot=tpPlot(W,H),pl=opt?.plot||layoutPlot,items=[],frame=[],line=(a,b,c='#d4d8df',sw=.7)=>({t:'line',x1:a.x,y1:a.y,x2:b.x,y2:b.y,c,sw}),text=(x,y,s,size=12,c='#263040')=>({t:'text',x,y,s,size,c,a:'start'}),font=TPLAN.font/100,tax=opt?9:planAxisSize(TPLAN.font);   // 3.10: popisky os na obrazovce 10 px × Písmo, PDF beze změny
+function tpFrame(m,v,W,H,spatial,opt,printPointLabels=false){const layoutPlot=tpPlot(W,H),pl=opt?.plot||layoutPlot,items=[],frame=[],line=(a,b,c='#d4d8df',sw=.7)=>({t:'line',x1:a.x,y1:a.y,x2:b.x,y2:b.y,c,sw}),text=(x,y,s,size=12,c='#263040')=>({t:'text',x,y,s,size,c,a:'start'}),font=TPLAN.font/100,tax=opt?9:planAxisSize(TPLAN.font);   // 3.10: popisky os na obrazovce 10 px × Písmo, PDF beze změny
  const layout=tpLayout(W,H,m.groups);frame.push(text(pl.x,layout.titleY,gmPreviewText("Digitální model terénu · ")+(spatial?'3D':gmPreviewText("2D půdorys")),14*layout.hs,GC.txt));const names=m.groups.map(g=>(g.key==='m'?gmPreviewText("Měření"):'Reference')+': '+g.label),action=opt?.head2?.trim()||zprtPlanAction("tr"),header=action||names.join(' · '),maxChars=Math.max(16,Math.floor((W-(!opt&&planSeparateNav()?0:planNavWidth())-pl.x-30)/(6*layout.hs)));if(!layout.tiny||action)frame.push(text(pl.x,layout.fileY,header.length>maxChars?header.slice(0,maxChars-1)+'…':header,11*layout.hs,GC.txt));if(!layout.compact)frame.push(text(pl.x,layout.noteY,(tpDeltaMapOn()?gmPreviewText("Plocha ΔZ = měření − ")+(trCompareOn()?trRefLabel()+gmPreviewText(" [m] · pouze společná plocha"):'Z₀ [m]'):tpZmapData(m)?gmPreviewText("Mapa Z = výšky [m] · ")+tpZmapLabel():gmPreviewText("Souřadnice a výšky v metrech · skutečné měřítko všech os")),10*layout.hs,GC.gray));frame.push({t:'rect',x:pl.x,y:pl.y,w:pl.w,h:pl.h,c:'#cbd0d8',sw:.7});
  const project=tpProjector(m,v,W,H,spatial,pl);if(!spatial){const headerBottom=layout.status.text?layout.statusY:layout.tiny?layout.titleY:layout.compact?layout.fileY:layout.noteY;if(pl.y-Math.round(tax+12)-tax>=headerBottom)frame.push(axisCaption(pl,AXIS_PLAN,tax));}   // popis os jako v ostatních modulech
  const tpGridLines=spatial?[]:tpGrid(m,v,W,H,false,true,pl),tpGridStep=tpNice(85/v.scale),tpYEvery=axisLabelEvery(tpGridStep,v.scale,tpGridLines.filter(g=>g.dir==='Y').map(g=>g.label),tax);if(!spatial)for(const grid of tpGridLines){const a=project(grid.a),b=project(grid.b);if($('tpGrid').checked)items.push(line(a,b));if(grid.dir==='Y'){if(Math.round(grid.a[0]/tpGridStep)%tpYEvery!==0)continue;const half=grid.label.length*2.5,headerBottom=layout.status.text?layout.statusY:layout.tiny?layout.titleY:layout.compact?layout.fileY:layout.noteY;if(pl.y-17>=headerBottom+6&&a.x>=pl.x+half&&a.x<=pl.x+pl.w-half)frame.push(planAxisLabel(pl,"Y",a.x,grid.label,tax));}else if(a.y>=pl.y+12&&a.y<=pl.y+pl.h-6&&tpAxisTextWidth(grid.label,tax)<=pl.x-14)frame.push(planAxisLabel(pl,"X",a.y,grid.label,tax));}
@@ -21910,16 +21959,22 @@ function tpFrame(m,v,W,H,spatial,opt){const layoutPlot=tpPlot(W,H),pl=opt?.plot|
   }
  }
  const projected=m.points.map(q=>({...project(q.world),q})),labels=labelGrid(24),dots=new Set(),showPts=$('tpPoints').checked,depthBuild=spatial&&($('tpFill').checked||tpDeltaFillReady()||!!zmap)?()=>tpDepthIndex(projected,pl,m,project):null,depthIndex=depthBuild&&(showPts||tpDeltaLines()||tpHcOn()||TPLAN.measure.on)?depthBuild():null;
- /* 1.701: body a popisky stejně jako PaV (pvScene): křížek 4 px × Písmo, popisek „číslo / Z výška / kód“ v barvách vrstev, 4 polohy kolem bodu bez překrývání; křížek v barvě zdroje měření */
- {const fs=kgFb(W,H)*font,rad=Math.max(3,4*fs),size=9*fs,pts=[];
+ {const fs=kgFb(W,H)*font,rad=Math.max(3,4*fs),size=TPLAN.pdf||printPointLabels?9*fs:planPointLabelSize(TPLAN.font),pts=[];
  for(const q of projected.slice().sort((a,b)=>(b.q.key==='m')-(a.q.key==='m')||b.depth-a.depth)){if(q.x<pl.x||q.x>pl.x+pl.w||q.y<pl.y||q.y>pl.y+pl.h)continue;const force=!spatial&&(TPLAN.breakDraft?.key===q.q.key||TPLAN.tinDraft?.key===q.q.key&&['add','pts'].includes(tpTinTool()));if(!showPts&&!force)continue;if(depthIndex&&q.depth<gmPlanDepthAt(depthIndex,q.x,q.y)-Math.max(1e-7,v.depth*3e-5))continue;const cell=(q.q.sourceId||q.q.key)+':'+Math.floor(q.x/4)+':'+Math.floor(q.y/4);if(dots.has(cell))continue;dots.add(cell);pts.push({q,force});if(showPts)labels.add({x:q.x-rad-1,y:q.y-rad-1,w:2*rad+2,h:2*rad+2});}
  if(spatial)pts.sort((a,b)=>a.q.depth-b.q.depth);
  const cross=$('tpMarks').checked,nm=$('tpNames').checked,hz=$('tpHeights').checked,cd=$('tpCodes').checked;
- for(const {q,force} of pts){const color=q.q.color||tpColor(q.q.key),px=q.x,py=q.y;if(cross&&showPts||force){items.push(line({x:px-rad,y:py-rad},{x:px+rad,y:py+rad},color,1.3*fs));items.push(line({x:px-rad,y:py+rad},{x:px+rad,y:py-rad},color,1.3*fs));}if(!showPts)continue;
-  const p=q.q.p,code=String(p.code||'').trim(),segs=[nm&&String(p.id??'')!==''?[String(p.id),PV_LABEL_C.id]:null,hz&&Number.isFinite(p.z)?['Z '+terrainFormat(p.z),PV_LABEL_C.z]:null,cd&&code?[code,PV_LABEL_C.code]:null].filter(Boolean);
-  if(!segs.length)continue;
-  const parts=segs.flatMap((g,k)=>k?[[' / ',GC.gray],g]:[g]).map(([t,c])=>({s:t,c,w:pdfWidth(pdfTxt(t),size)*1.04})),w=parts.reduce((a,t)=>a+t.w,0),h=size*1.25;
-  for(const [x,y] of [[px+rad+3,py-rad-h],[px-rad-w-3,py-rad-h],[px+rad+3,py+rad+2],[px-rad-w-3,py+rad+2]]){const b={x,y,w,h};if(x<pl.x||y<pl.y||x+w>pl.x+pl.w||y+h>pl.y+pl.h||labels.hit(b))continue;labels.add(b);let tx=x;for(const t of parts){items.push({t:'text',x:tx,y:y+h*.8,s:t.s,size,c:t.c,a:'start',halo:true});tx+=t.w;}break;}
+ for(const {q,force} of pts){
+  const color=q.q.key==='m'?GC.pt:(q.q.color||tpColor(q.q.key)),px=q.x,py=q.y;
+  if(cross&&showPts||force){
+    items.push(line({x:px-rad,y:py-rad},{x:px+rad,y:py+rad},color,1.3*fs));
+    items.push(line({x:px-rad,y:py+rad},{x:px+rad,y:py-rad},color,1.3*fs));
+  }
+  if(!showPts)continue;
+  const p=q.q.p,parts=planPointLabelParts(nm?p.id:null,
+    hz&&Number.isFinite(p.z)?'Z '+terrainFormat(p.z):null,
+    cd?String(p.code||'').trim():null);
+  placePlanPointLabel(items,labels,pl,px,py,rad,size,parts);
+
  }}
  for(const item of tpContourFrame(m,v,W,H,spatial,depthIndex,labels,pl))items.push(item);
  for(const item of tpHcFrame(m,v,W,H,spatial,depthIndex,labels,pl))items.push(item);
@@ -21932,7 +21987,7 @@ function tpFrame(m,v,W,H,spatial,opt){const layoutPlot=tpPlot(W,H),pl=opt?.plot|
  const lb=tpLogoOn(H)?LOGO_BAND:0;if(lb)frame.push(logoItem(layoutPlot.x+layoutPlot.w,H-17));layout.legendRows.forEach((r,i)=>frame.push({...text(pl.x,H-42-lb-(layout.legendRows.length-1-i)*layout.lh,r.text,r.size,r.color),k:'legend'}));if($('tpLegend').checked&&H>=180){
  const scale=tpPdfMapScale(zmap,pl.x,H-27-lb);   // 1.394: barevná stupnice v legendě plánu i na obrazovce (dříve jen v PDF), samostatný pruh pod plánem se pak nezobrazuje
  frame.push(...scale);
- frame.push(text(pl.x+(scale.length?114:0),H-20-lb,(tpDeltaMapOn()&&!spatial?gmPreviewText(tpDeltaRainbow()?"ΔZ: duha od modré (minimum) po červenou (maximum)":"ΔZ: záporně modře · nula neutrálně · kladně červeně"):tpZmapData(m)?gmPreviewText(tpZRainbow()?"Mapa Z: nízko modře · vysoko červeně":"Mapa Z: nízko zeleně · vysoko hnědě"):gmPreviewText("Měření: zeleně · Reference: šedě")+(tpRefAlpha()<1&&$('tpShowp').checked?gmPreviewText(" (krytí ")+Math.round(100*tpRefAlpha())+' %)':''))+(spatial&&$('tpGrid').checked?gmPreviewText(" · Mřížka Z = ")+terrainFormat(m.min[2])+' m':'')+tpHcLegend(m)+(tpPtMarks(m).length?gmPreviewText(" · Upravené body: oranžově"):''),layout.ls,'#6b7280'));}
+ frame.push(text(pl.x+(scale.length?114:0),H-20-lb,(tpDeltaMapOn()&&!spatial?gmPreviewText(tpDeltaRainbow()?"ΔZ: duha od modré (minimum) po červenou (maximum)":"ΔZ: záporně modře · nula neutrálně · kladně červeně"):tpZmapData(m)?gmPreviewText(tpZRainbow()?"Mapa Z: nízko modře · vysoko červeně":"Mapa Z: nízko zeleně · vysoko hnědě"):gmPreviewText("Povrch měření: zeleně · Povrch reference: šedě")+(tpRefAlpha()<1&&$('tpShowp').checked?gmPreviewText(" (krytí ")+Math.round(100*tpRefAlpha())+' %)':''))+(spatial&&$('tpGrid').checked?gmPreviewText(" · Mřížka Z = ")+terrainFormat(m.min[2])+' m':'')+tpHcLegend(m)+(tpPtMarks(m).length?gmPreviewText(" · Upravené body: oranžově"):''),layout.ls,'#6b7280'));}
  if($('tpHeader').checked&&H>=180){   // hlavička jako v ZSS a Rovinnosti: vpravo nahoře měření a datum, vpravo dole autor
   const hdDate=gmDateText(new Date()),hdFiles=(TERRAIN.m.files||[]).map(f=>({n:f.name})),hdRight=layoutPlot.x+layoutPlot.w,hdFree=hdRight-16-pdfWidth(pdfTxt(String(frame[0]?.s||'')),15)-24,hdFit=t=>pdfWidth(pdfTxt(t),9)<=hdFree;
   let hdTxt=gmPreviewText("Měření: ")+(hdFiles.length?listName(hdFiles,70)+', ':'')+hdDate;
@@ -22292,7 +22347,7 @@ function tpPlanA3(m,head2,paper=PDF_PAPER_DEFAULT,autoOrientation=false,extent=n
 async function tpSavePDF(spatial=false,zone=false){if(!terrainAdmin()||!(zone&&!spatial?trExportState():tp3State())||tpEditing()||TPLAN.exporting||spatial&&(!tp3Active()||TP3.transition))return;TPLAN.exporting=true;tp3Ui();try{await tpDeltaExportReady();const m=tpScene();if(!m.points.length)return;const paper=spatial?PDF_PAPER_DEFAULT:planPdfPaper('tr');let sc;if(!spatial){
   const extent=!zone&&planPdfExtent('tpm','tpCanvas',tp3Active(),(W,H)=>[tpPlot(W,H),tpView(m,W,H,false)],'scale');
   sc=tpPlanA3(m,'',paper,true,extent);
- }else{trDraw();const original=TPLAN.scene,canvas=$('tp3canvas'),gl=TP3.gl?.gl;if(!original||!gl)throw Error(gmT("camera.error.pending"));const width=canvas.width,height=canvas.height,rgba=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,rgba);if(gl.isContextLost?.())throw Error(gmT("camera.error.context"));let bytes=new Uint8Array(width*height*3);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const from=((height-1-y)*width+x)*4,to=(y*width+x)*3;bytes[to]=rgba[from];bytes[to+1]=rgba[from+1];bytes[to+2]=rgba[from+2];}let deflated=false;if(typeof CompressionStream!=='undefined')try{bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());deflated=true;}catch{}const hex=[];for(let i=0;i<bytes.length;i+=16384)hex.push(Array.from(bytes.subarray(i,i+16384),v=>v.toString(16).padStart(2,'0')).join(''));sc={...original,image:{width,height,deflated,hex:hex.join('')},page:original.W>=original.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};}download(gmPlanFilename(trPlanExportBase(m),spatial,paper),pdfOf([sc]),false,'application/pdf');}catch(error){gmDiagnostic("export.terrain.PDF",error);toast(gmT("export.pdf.failed")+error.message);}finally{TPLAN.exporting=false;tp3Ui();}}
+ }else{trDraw();const scene=TPLAN.scene,canvas=$('tp3canvas'),gl=TP3.gl?.gl;if(!scene||!gl)throw Error(gmT("camera.error.pending"));const original=tpFrame(m,tpView(m,scene.W,scene.H,true),scene.W,scene.H,true,undefined,true);const width=canvas.width,height=canvas.height,rgba=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,rgba);if(gl.isContextLost?.())throw Error(gmT("camera.error.context"));let bytes=new Uint8Array(width*height*3);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const from=((height-1-y)*width+x)*4,to=(y*width+x)*3;bytes[to]=rgba[from];bytes[to+1]=rgba[from+1];bytes[to+2]=rgba[from+2];}let deflated=false;if(typeof CompressionStream!=='undefined')try{bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());deflated=true;}catch{}const hex=[];for(let i=0;i<bytes.length;i+=16384)hex.push(Array.from(bytes.subarray(i,i+16384),v=>v.toString(16).padStart(2,'0')).join(''));sc={...original,image:{width,height,deflated,hex:hex.join('')},page:original.W>=original.H?{W:1190.55,H:841.89}:{W:841.89,H:1190.55}};}download(gmPlanFilename(trPlanExportBase(m),spatial,paper),pdfOf([sc]),false,'application/pdf');}catch(error){gmDiagnostic("export.terrain.PDF",error);toast(gmT("export.pdf.failed")+error.message);}finally{TPLAN.exporting=false;tp3Ui();}}
 for(const id of ['tpShowm','tpShowp','tpPoints','tpEdges','tpOutline','tpGrid','tpNames','tpFill','tpSourceColors','tpContours','tpHContours','tpZero','tpAudit','tpParts','tpDomainShow','tpBreakShow','tpHeights','tpMarks','tpCodes','tpLegend','tpscale','tpVolumes','tpHeader','tpLogo'])$(id).onchange=()=>{if(!terrainCanView())return;if(id==='tpShowm'||id==='tpShowp'){tpVisibilityChanged();return;}if(id==='tpSourceColors'){TPLAN.cache=null;tpGpuRelease();}if(id==='tpPoints')$('tptip').hidden=true;if(['tpContours','tpZero'].includes(id)&&!tpDeltaOn()&&!tpDeltaLines())TR_DELTA_MAP.state=null;tpSourcesUI();tpSavePrefs();tpMeasureUI();trDrawRequest();};
 for(const key of ['m','p']){$('tr'+key+'BreakDraw').onclick=()=>tpBreakStart(key,null,tpTinToolTarget(key)?.id);$('tr'+key+'BreakLoad').onclick=()=>$('tr'+key+'BreakInput').click();$('tr'+key+'BreakCad').onchange=e=>{const f=PROJECT_CAD.tr[Number(e.target.value)];e.target.value='';if(f?.bytes)terrainBreakLoad(key,[{name:f.n,size:f.size,bytes:f.bytes}]);};$('tr'+key+'BreakInput').onchange=e=>{const files=Array.from(e.target.files||[]);e.target.value='';terrainBreakLoad(key,files);};$('tr'+key+'BreakOn').onchange=()=>{if(!terrainAdmin()||TERRAIN.busy)return;TERRAIN[key].model.breaks.enabled=$('tr'+key+'BreakOn').checked;trModelRefresh();terrainSave(key);};$('tr'+key+'BreakFiles').addEventListener('click',e=>{if(TERRAIN.busy||!terrainAdmin())return;const edit=e.target.closest('[data-break-edit]'),remove=e.target.closest('[data-break-remove]');if(edit)terrainBreakEdit(key,Number(edit.dataset.breakEdit));if(remove){TERRAIN[key].breakFiles.splice(Number(remove.dataset.breakRemove),1);trModelRefresh();terrainSave(key);}});$('tr'+key+'BreakFiles').addEventListener('change',e=>{if(TERRAIN.busy||!terrainAdmin())return;const i=Number(e.target.dataset.breakFileOn);if(Number.isInteger(i)&&TERRAIN[key].breakFiles[i]){TERRAIN[key].breakFiles[i].enabled=e.target.checked;trModelRefresh();terrainSave(key);}});$('tr'+key+'BreakList').addEventListener('click',e=>{if(TERRAIN.busy||!terrainAdmin())return;const edit=e.target.closest('[data-break-line]'),remove=e.target.closest('[data-break-delete]');if(edit)tpBreakStart(key,Number(edit.dataset.breakLine));if(remove){TERRAIN[key].model.breaks.lines.splice(Number(remove.dataset.breakDelete),1);trModelRefresh();terrainSave(key);}});$('tr'+key+'BreakList').addEventListener('change',e=>{if(!terrainAdmin()||TERRAIN.busy)return;const i=Number(e.target.dataset.breakOn);if(Number.isInteger(i)&&TERRAIN[key].model.breaks.lines[i]){TERRAIN[key].model.breaks.lines[i].enabled=e.target.checked;trModelRefresh();terrainSave(key);}});}
 for(const key of ['m','p'])$('tr'+key+'FlipSkipRemove').onclick=()=>trFlipSkipRemove(key);
@@ -22611,7 +22666,7 @@ function pvScene(W,H,opt){
     }
   }
   if(opt?.surveyPoints||$("pvpts").checked){
-    const rad=Math.max(3,4*fs),occ=labelGrid(32),size=9*fs;
+    const rad=Math.max(3,4*fs),occ=labelGrid(32),size=opt?.screen&&!opt.printPointLabels?planPointLabelSize(pvFont()):9*fs;
     for(const q of surveyPoints){
       if(spatial&&!Number.isFinite(q.z))continue;   /* 1.630: přidaný bod bez Z se v prostorovém pohledu nezobrazí */
       const p=project([q.y,q.x,q.z]);
@@ -22623,16 +22678,10 @@ function pvScene(W,H,opt){
     const cross=$("pvmk").checked;   /* 1.656: křížek lze vypnout, popisky zůstanou na stejném místě */
     for(const {q,px,py} of points){
       if(cross){ line(px-rad,py-rad,px+rad,py+rad,GC.pt,1.3*fs); line(px-rad,py+rad,px+rad,py-rad,GC.pt,1.3*fs); }
-      /* 1.630: číslo bodu, výška a kód v barvách vrstev DXF (GKNR_01_nazev, GKNR_02_vyska, GKNR_03_kod), oddělovač šedě */
-      const segs=[$("pvnm").checked&&q.id!==""?[String(q.id),PV_LABEL_C.id]:null,$("pvheight").checked&&Number.isFinite(q.z)?["Z "+pavHTxt(q.z),PV_LABEL_C.z]:null,$("pvcode").checked&&q.code?[String(q.code),PV_LABEL_C.code]:null].filter(Boolean);
-      if(!segs.length)continue;
-      const parts=segs.flatMap((g,k)=>k?[[" / ",GC.gray],g]:[g]).map(([s,c])=>({s,c,w:pdfWidth(pdfTxt(s),size)*1.04}));
-      const w=parts.reduce((a,t)=>a+t.w,0),h=size*1.25;
-      for(const [x,y] of [[px+rad+3,py-rad-h],[px-rad-w-3,py-rad-h],[px+rad+3,py+rad+2],[px-rad-w-3,py+rad+2]]){
-        const b={x,y,w,h};
-        if(x<pl.x||y<pl.y||x+w>pl.x+pl.w||y+h>pl.y+pl.h||occ.hit(b))continue;
-        occ.add(b); let tx=x; for(const t of parts){ items.push({t:"text",x:tx,y:y+h*.8,s:t.s,size,c:t.c,a:"start",halo:true}); tx+=t.w; } break;
-      }
+      const parts=planPointLabelParts($("pvnm").checked?q.id:null,
+        $("pvheight").checked&&Number.isFinite(q.z)?"Z "+pavHTxt(q.z):null,
+        $("pvcode").checked?q.code:null);
+      placePlanPointLabel(items,occ,pl,px,py,rad,size,parts);
     }
     if(opt&&opt.screen&&!spatial)pavEditMarks(items,project,rad,fs);   /* 1.630: značky úprav (Upravit) jen na obrazovce */
     const selected=opt&&opt.screen?PAV.pts[PAV_TBL.sel]:null;   // 1.627: označený bod (jen na obrazovce, ne v PDF a DXF)
@@ -23075,7 +23124,10 @@ function zgRows(){
 function zgPlanRows(){return zgRows();}
 function zgPointLabel(r){
   const q=r.point;
-  return [$("zapgnm").checked?String(q.id):"",$("zapgpile").checked&&zapPileName(r)?String(zapPileName(r)):"",$("zapgsec").checked&&!$("zapgsec").disabled&&r.sec?zapSecMark(r.sec):"",$("zapgheight").checked&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):""].filter(Boolean).join(" / ");
+  return planPointLabelParts($("zapgnm").checked?q.id:null,
+    $("zapgheight").checked&&Number.isFinite(q.z)?"Z "+gmDec(q.z.toFixed(3)):null,
+    null,$("zapgpile").checked?zapPileName(r):null,
+    $("zapgsec").checked&&!$("zapgsec").disabled&&r.sec?zapSecMark(r.sec):null);
 }
 // 1.719: projektové body (šedý křížek s názvem) – obdoba „PD bez piloty“ v ZSS pilot
 function zgProjectPoints(spatial){ if($("zapgref").disabled||!$("zapgref").checked)return []; return ZAPP.pts.filter(p=>Number.isFinite(p.y)&&Number.isFinite(p.x)&&(!spatial||Number.isFinite(p.z))); }
@@ -23356,10 +23408,9 @@ function zgScene(W,H,opt={}){
       }
     }
   }
-  if($("zapgnm").checked||$("zapgpile").checked||$("zapgsec").checked||$("zapgheight").checked)for(const o of vis){
-    if(!o.point||!near(o.px,o.py,0))continue;
-    const text=zgPointLabel(o.r);if(!text)continue;
-    const g=cd+3;place([{x:o.px+g,y:o.py-g,a:"start"},{x:o.px-g,y:o.py-g,a:"end"},{x:o.px+g,y:o.py+g+sz*.8,a:"start"},{x:o.px-g,y:o.py+g+sz*.8,a:"end"}],text,zgPointColor(o.r));
+  if($("zapgnm").checked||$("zapgpile").checked||$("zapgsec").checked||$("zapgheight").checked){
+    for(const o of vis)if(o.point&&near(o.px,o.py,0))
+      placePlanPointLabel(labels,occ,labelBounds,o.px,o.py,cd,exporting||opt.printPointLabels?sz:planPointLabelSize(zgFont()),zgPointLabel(o.r));
   }
   for(const o of refs){ const g=cd+3;place([{x:o.px+g,y:o.py-g,a:"start"},{x:o.px-g,y:o.py-g,a:"end"},{x:o.px+g,y:o.py+g+sz*.8,a:"start"},{x:o.px-g,y:o.py+g+sz*.8,a:"end"}],o.s,GC.gray); }
   const selected=opt.screen?ZAP_RES.rows[ZG.sel]?.point:null;
@@ -23414,7 +23465,8 @@ function zgPdfScene(paper=planPdfPaper("zap"),extent=null){
   finally{ ZG.view=keep.view; Object.assign(ZG3,{active:keep.active,yaw:keep.yaw,pitch:keep.pitch,roll:keep.roll,view:keep.sp}); }
 }
 function zgPdf3Scene(){
-  zgRender();const sc=ZG.scene;
+  zgRender();
+  const sc=zgScene(ZG.scene.W,ZG.scene.H,{screen:true,printPointLabels:true});
   return {...sc,items:sc.items.filter(i=>i.k!=="sel"),page:planPdfPage("A3",sc.W>=sc.H)};
 }
 function zgDeviationSegments(r,z,arrowScale=1){   // jako kgDeviationSegments: pata na líci → skutečná poloha bodu se šipkou
@@ -27455,7 +27507,7 @@ gmJobResume();
 "Nálezy: zobrazeno ": "Issues shown: ",
 "; souhrn obsahuje všechny nalezené chyby.": ". The summary lists all detected issues.",
 "ΔZ: záporně modře · nula neutrálně · kladně červeně": "ΔZ: negative in blue · zero in neutral · positive in red",
-"Měření: zeleně · Reference: šedě": "Survey: green · reference: grey",
+"Povrch měření: zeleně · Povrch reference: šedě": "Survey surface: green · reference surface: grey",
 " (krytí ": " (opacity ",
 " · Mřížka Z = ": " · Grid Z = ",
 " · Upravené body: oranžově": " · Edited points: orange",
