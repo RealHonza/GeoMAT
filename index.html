@@ -50,7 +50,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.806", APP_DATE="14. 12. 2026";
+<script>const APP_VERSION="1.811", APP_DATE="14. 12. 2026";
+// 1.808: ZSS SK – detekce falešných rohů podle změny směru.
+// 1.807: ZSS SK – odškrtnuté složky podle geometrie. Rovinnost – jednotné barvy, pevné statistické výšky a shodný výběr bodů pro export tabulek.
 // 1.806: Rovinnost – tlačítko Přidat má výšku pole pro zadání referenční výšky.
 // 1.805: Rovinnost – společná mapa a samostatné TIN všech výškových hladin.
 // 1.804: Rovinnost – statistické výšky bodů PD lze zvolit jako referenční hladiny.
@@ -2098,7 +2100,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
   <input type="file" id="zsskpfi" accept=".stx,.txt,.csv,.dxf" multiple hidden>
 </section>
 <section class="xzone zset" id="zsskszone" aria-labelledby="zsskSettingsTitle"><div class="zh"><span class="znum" title="3. Nastavení"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><h2 class="zt" id="zsskSettingsTitle">Nastavení</h2></div><div class="xzm"><div class="params" id="zsskparams">
-  <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption">Vyhodnocení</span><button type="button" class="wi io tr-settings-reset" id="zsskEvalDefaults" aria-label="Obnovit nastavení – Vyhodnocení" title="Obnoví dvousložkové odchylky, mezní odchylku 20 mm a okolí vrcholu 3,5 × mezní odchylka." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
+  <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption">Vyhodnocení</span><button type="button" class="wi io tr-settings-reset" id="zsskEvalDefaults" aria-label="Obnovit nastavení – Vyhodnocení" title="Obnoví výchozí nastavení vyhodnocení včetně zapnuté detekce falešných rohů s mezí 15°." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
     <div class="pf">
       <div class="fld"><label id="zsskDevModeLabel">Režim odchylky</label>
         <span class="rvseg rvsegs" id="zsskDevMode" role="radiogroup" aria-labelledby="zsskDevModeLabel" aria-describedby="zsskDevModeHint">
@@ -2109,8 +2111,16 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
       </div>
       <div class="fld"><label title="Mezní odchylka v milimetrech (výchozí 20 mm): každý vyhodnocený směr bodu s odchylkou do této hodnoty včetně je v tabulce i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky je buňka i červeně podbarvená (stejně jako odchylky od PD v ZSS pilot). Celé milimetry, povoleno 1 až 999 mm."><span>Mezní odchylka</span> <span class="inp"><input type="number" id="zssktol" value="20" step="1" min="1" max="999"><em>mm</em></span></label><small class="hp">do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % i podbarvení</small></div>
       <div class="fld"><label title="Okolí vrcholu jako násobek mezní odchylky (výchozí 3,5×, tj. 70 mm při 20 mm). Bod do této vzdálenosti od vrcholu výkresu se vyhodnotí jako roh nebo volný konec; stejná hodnota je i horní hranicí kolmé vzdálenosti v kroku 2. Povoleno 1 až 10, na desetiny."><span>Okolí vrcholu</span> <span class="inp"><input type="number" id="zsskk" value="3.5" step="0.5" min="1" max="10"><em>×</em></span></label><small class="hp" id="zsskkh" aria-live="polite"></small></div>
+      <div class="fld"><label><input type="checkbox" id="zsskSmooth" aria-describedby="zsskSmoothHelp" checked> Detekovat falešné rohy</label>
+        <small class="hp" id="zsskSmoothHelp">Plynulé napojení dvou hran se vyhodnotí jednou kolmou odchylkou.</small>
+      </div>
+      <div class="fld"><label><span>Maximální změna směru</span> <span class="inp"><input type="number" id="zsskSmoothAngle" value="15" min="5" max="45" step="1"><em>°</em></span></label></div>
       <div class="fld"><label><input type="checkbox" id="zsskGroup"> Seskupit blízké odchylky</label></div>
       <div class="fld"><label>Rozpětí skupiny <span class="inp"><input type="number" id="zsskGroupSpan" min="0.001" step="0.001" value="0.2" aria-describedby="zsskGroupHelp"><em>m</em></span></label><small class="hp" id="zsskGroupHelp">Vzdálenost podél stejné projektové hrany nebo oblouku. Použije se nejmenší odchylka.</small></div>
+      <div class="fld"><label><input type="checkbox" id="zsskHatch" aria-describedby="zsskHatchHelp"> Vyřadit podezřelé šrafy z výpočtu</label>
+        <small class="hp" id="zsskHatchHelp">Čáry, které vypadají jako šrafa (soustava rovnoběžných čar se stálým krokem), se do výpočtu odchylek neberou. Použijte, když je šrafa ve stejné hladině jako obrys. Výchozí stav je vypnuto.</small>
+        <small class="hp" id="zsskHatchStatus" role="status" aria-live="polite" hidden></small>
+      </div>
     </div>
   </details>
   <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption">Body a výstup</span><button type="button" class="wi io tr-settings-reset" id="zsskPtsDefaults" aria-label="Obnovit nastavení – Body a výstup" title="Obnovit výchozí nastavení – Body a výstup: formát PDF 2D A3, jen body s kódem ZSS, bez vlastních kódů, bez rozsahu názvů, CSV s desetinnou čárkou."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary><!-- 1.631: vlastní ↺ jako DMT (trPtsDefaults) -->
@@ -3379,6 +3389,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
  <li>V dvousložkovém režimu lze v tabulce samostatně odškrtnout jednotlivé odchylky. Odškrtnutá hodnota zůstane v tabulce přeškrtnutá a vynechá se v souhrnu, plánu i exportech.</li>
  <li>Mezní odchylka (výchozí 20 mm): každý vyhodnocený směr bodu s odchylkou do této hodnoty včetně je v tabulce, souhrnu i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky je buňka i červeně podbarvená. Zadává se v celých milimetrech, 1 až 999 mm.</li>
  <li>Okolí vrcholu (výchozí 3,5 × mezní odchylka, tj. 70 mm): bod do této vzdálenosti od vrcholu výkresu se vyhodnotí jako roh nebo volný konec; stejná vzdálenost je i horní hranicí kolmé vzdálenosti v kroku 2. Zadává se jako násobek mezní odchylky (1 až 10, na desetiny), výsledná vzdálenost v mm je uvedená pod polem.</li>
+ <li>Detekce falešných rohů je výchozí zapnutá. Změnu směru do 15° včetně u napojení dvou hran vyhodnotí jako plynulé pokračování a použije kolmou odchylku k nejbližší hraně. Mez lze nastavit od 5° do 45°. U oblouků se v napojení porovnává směr tečny.</li>
  <li>Výchozí: vyhodnotí se jen body s kódem nebo s předponou názvu <b>ZSS</b> (apriorní kód, ve skupině „Body a výstup“ zobrazený jako pilulka bez křížku); zaškrtnutím volby „Všechny body“ se použijí všechny body v souboru bez omezení kódů. Ve skupině „Body a výstup“ lze přidat až 20 vlastních kódů (písmena A–Z a číslice bez diakritiky, 1 až 8 znaků; <kbd>Enter</kbd> nebo tlačítko „Přidat“): body s takovým kódem nebo předponou názvu se použijí také. Dvacátý první kód přepíše nejstarší vložený, kód odeberete křížkem. Při zapnuté volbě „Všechny body“ se kódy nepoužívají. Body mimo výběr se nevyhodnocují, v tabulce ani plánu nejsou; počet vybraných bodů je uvedený pod volbou „Všechny body“ a pod rozsahem názvů.</li>
  <li>Rozsah názvů (Od, Do) zúží výběr podle názvu bodu, podrobně viz „Rozsah názvů měřených bodů“ níže. Volba „CSV s des. čárkou“ (výchozí zapnuto) určí desetinný oddělovač budoucích exportů CSV a kopírování do schránky.</li>
  <li>Po změně se hned přepočítají výsledky, filtr, souhrn i plán. Nastavení i zabalení sekce (šipka vpravo) se pamatují v prohlížeči. Výchozí hodnoty (tlačítko vpravo) vrátí 20 mm, 3,5×, jen kód ZSS a CSV s des. čárkou a smažou vlastní kódy i rozsah názvů; jsou zašedlé, když není co vracet. Reset modulu vrátí nastavení také. Tlačítko ↺ v záhlaví skupiny Vyhodnocení obnoví dvousložkové odchylky, mez 20 mm a okolí vrcholu 3,5×. Skupina Body a výstup má vlastní tlačítko ↺.</li></ul>
@@ -3434,8 +3445,8 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <h3>2. Typ roviny</h3>
 <p>Ruční zadání i výběr bodů PD jsou dostupné pro všechny typy rovin. Kliknutí na šipku pole otevře úplnou nabídku, další klik ji zavře; nabídka se podle textu zužuje až při psaní. V nabídce je nejprve ruční zadání, potom statistiky tam, kde dávají smysl, a jednotlivá čísla bodů.</p>
 <ul><li><b>Typ roviny</b>: tlačítka Vodorovná, Svislá a Obecná. Přepínat lze i šipkami na klávesnici.</li>
-<li><b>Vodorovná</b> se zadá jednou výškou Z. <b>Svislá</b> dvěma různými body (Y, X), <b>obecná</b> třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm).</li>
-<li><b>Projektované body (PD)</b> jsou volitelné; načítají se přetažením do modré sekce Projekt nebo kliknutím do jejího přerušovaného pole (nejvýš 20 souborů). Z PD lze v nabídce u pole vybrat bod, u vodorovné roviny také <b>min</b>, <b>max</b>, <b>průměr</b> nebo <b>medián</b> výšek PD. Zvolená statistika se přepočte při přidání nebo odebrání souboru PD.</li>
+<li><b>Vodorovná</b> se zadá jednou až deseti referenčními výškami Z. <b>Svislá</b> dvěma různými body (Y, X), <b>obecná</b> třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm).</li>
+<li><b>Projektované body (PD)</b> jsou volitelné; načítají se přetažením do modré sekce Projekt nebo kliknutím do jejího přerušovaného pole (nejvýš 20 souborů). Z PD lze v nabídce u pole vybrat bod, u vodorovné roviny také <b>min</b>, <b>max</b>, <b>průměr</b> nebo <b>medián</b> výšek PD. Vybraná statistická výška se uloží jako pevná hodnota. Pozdější změny PD ji neposunou.</li>
 <li>Do pole lze vložit (Ctrl+V) celý řádek „Y X Z“, i s názvem bodu na začátku; víc řádků se vloží do dalších bodů.</li>
 <li>Tlačítko se šipkou vpravo nahoře vrátí typ roviny na vodorovnou a smaže zadané body. Načtené soubory zůstanou.</li></ul>
 <h3>Projekt a DXF</h3>
@@ -3466,7 +3477,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
  <li><b>CSV</b> (sekce Export, zkratka <kbd>Shift</kbd>+<kbd>C</kbd>): uloží stejnou tabulku jako soubor CSV pro Excel (oddělovač středník, název podle načteného souboru s příponou _rovinnost.csv). V záhlaví je definice roviny a mezní odchylka, u každého bodu Y, X, Z, odchylka ΔZ / d a případně h ve zvolených jednotkách a přesnosti; svislá rovina přidává staničení s a obecná místní x′, y′; následuje vyhodnocení (do mezní odchylky / nad mezní odchylkou / nad 150 % mezní odchylky). Stejné sloupce má i kopírování do schránky.</li>
  <li><b>PDF 2D</b> (sekce Export, zkratka <kbd>Shift</kbd>+<kbd>P</kbd>): uloží celý 2D plán jako jednostránkové PDF ve formátu podle volby Formát PDF 2D (A4, A3, A2, A1 nebo A0, výchozí A3; na šířku nebo na výšku podle tvaru výkresu): půdorys vodorovné plochy nebo místní pohled na svislou či obecnou rovinu, s barvami podle ΔZ / d nebo h, popisky, mřížkou, legendou a volitelnou hlavičkou podle voleb plánu. Nezávisí na aktuálním přiblížení; velikost písma určuje posuvník Písmo v plánu. Stejné tlačítko je i v liště plánu.</li>
  <li><b>DXF 2D</b> (sekce Export): uloží 2D půdorys nebo místní pohled pro CAD podle typu roviny (pro skutečnou prostorovou polohu slouží samostatné DXF 3D): měřené body jako entity POINT v hladině GKNR_00_bod, s barvou podle vyhodnocení, odchylky ΔZ (ODCHYLKY_ok / ODCHYLKY_nad), názvy bodů (GKNR_01_nazev), nadpis, hlavičku a legendu v samostatných vrstvách. Texty mají velikost podle posuvníku Písmo.</li>
- <li><b>Protokol</b> (první tlačítko v sekci Export, zkratka <kbd>Shift</kbd>+<kbd>R</kbd>): otevře okno s údaji zakázky (číslo protokolu, akce, katastrální území, objednatel, přístroj…) a uloží jeden soubor PDF: úvodní strana A4, seznam odchylek bodů od roviny A4 a plán ve formátu PDF 2D z Nastavení. Seznam obsahuje všechny použité body (zaškrtnuté, bez automaticky vyřazených odlehlých) v původním pořadí bez ohledu na filtr tabulky; sloupce se řídí typem roviny (svislá přidává staničení s, obecná x′ a y′), v režimu latě přibude h a při více souborech měření číslo souboru. Odchylky nad mezní odchylkou jsou červeně. Plán je stejný jako z tlačítka PDF 2D a druhý řádek jeho nadpisu převezme vyplněnou akci. Údaje se průběžně ukládají v prohlížeči odděleně od protokolu ZSS pilot. Úvodní strana a záhlaví a zápatí stran A4 odpovídají šabloně Geodetický protokol GK (Excel). Volba Verze protokolu v Nastavení: Tmavá (výchozí; nadpis PROTOKOL v barvě loga s bílým textem, podnadpis modrý jako názvy bloků) nebo Světlá (nadpis a podnadpis na bílém podkladu).</li>
+ <li><b>Protokol</b> (první tlačítko v sekci Export, zkratka <kbd>Shift</kbd>+<kbd>R</kbd>): otevře okno s údaji zakázky (číslo protokolu, akce, katastrální území, objednatel, přístroj…) a uloží jeden soubor PDF: úvodní strana A4, seznam odchylek bodů od roviny A4 a plán ve formátu PDF 2D z Nastavení. Seznam obsahuje zaškrtnuté body z aktuálního výběru tabulky v jejím pořadí; sloupce se řídí typem roviny (svislá přidává staničení s, obecná x′ a y′), v režimu latě přibude h a při více souborech měření číslo souboru. Odchylky nad mezní odchylkou jsou červeně. Plán je stejný jako z tlačítka PDF 2D a druhý řádek jeho nadpisu převezme vyplněnou akci. Údaje se průběžně ukládají v prohlížeči odděleně od protokolu ZSS pilot. Úvodní strana a záhlaví a zápatí stran A4 odpovídají šabloně Geodetický protokol GK (Excel). Volba Verze protokolu v Nastavení: Tmavá (výchozí; nadpis PROTOKOL v barvě loga s bílým textem, podnadpis modrý jako názvy bloků) nebo Světlá (nadpis a podnadpis na bílém podkladu).</li>
  <li>Okno Protokol nabízí PDF, editovatelnou úvodní část v DOCX a popisové pole výkresu v DXF. Výsledky ve Wordu uložte samostatně přes Export → Data → DOCX.</li>
  <li>Tlačítko DOCX v sekci Export uloží výsledkovou přílohu protokolu jako editovatelný dokument DOCX.</li></ul>
 <p>CSV a kopírování do schránky mají společné záhlaví s verzí GeoMAT, typem roviny, jednotkami, přesností a rozsahem použitých bodů. Výběr bodových řádků respektuje filtr; kubatury, sklon / odklon a RMS používají všechny zaškrtnuté body, což je v záhlaví výslovně uvedeno. Původní souřadnice bodů se zachovávají.</p>
@@ -8382,17 +8393,29 @@ function zprtCoverBlocks(v,att,cell,row){
 /* Geodetický protokol GK. Only the description may continue on the next page. */
 const ZPRT_ATTACHMENTS={
   general:[],
-  zsssk:[["Tabulka odchylek ZSS SK","As-built deviation table"],["Půdorys odchylek ZSS SK","As-built deviation plan"]],
+  zsssk:[["Tabulka odchylek ZSS svislých konstrukcí","As-built deviation table of vertical structures"],["Půdorys odchylek ZSS svislých konstrukcí","As-built deviation plan of vertical structures"]],
   zap:[["Tabulka odchylek ZSS zápor","Soldier pile deviation table"],["Půdorys odchylek ZSS zápor","Soldier pile deviation plan"]],
-  pav:[["Seznam souřadnic bodů PaV","List of point coordinates"],["Polohopisný a výškopisný plán PaV","Topographic plan"]],
+  pav:[["Seznam souřadnic bodů","List of point coordinates"],["Polohopisný a výškopisný plán","Topographic plan"]],
   zss:[["Seznam souřadnic středů pilot","List of pile centre coordinates"],["Plán skutečného stavu pilot","As-built plan of piles"]],
   rv:[["Seznam odchylek bodů od roviny","List of point deviations from the plane"],["Plán odchylek od roviny","Plane deviation plan"]],
   tr:[["Výpočet kubatur","Volume calculation"],["Plán DMT","DTM plan"]]
 };
+/* 1.810: dřívější názvy příloh se zkratkami (ZSS SK, PaV) se zobrazují nově, i v už uložených protokolech */
+const ZPRT_ATTACHMENT_RENAMED={
+  "Tabulka odchylek ZSS SK":"Tabulka odchylek ZSS svislých konstrukcí",
+  "Půdorys odchylek ZSS SK":"Půdorys odchylek ZSS svislých konstrukcí",
+  "Tabulka odchylek svislých konstrukcí":"Tabulka odchylek ZSS svislých konstrukcí",
+  "Půdorys odchylek svislých konstrukcí":"Půdorys odchylek ZSS svislých konstrukcí",
+  "As-built deviation table":"As-built deviation table of vertical structures",
+  "As-built deviation plan":"As-built deviation plan of vertical structures",
+  "Seznam souřadnic bodů PaV":"Seznam souřadnic bodů",
+  "Polohopisný a výškopisný plán PaV":"Polohopisný a výškopisný plán"
+};
 function zprtAttachmentText(value,defaults=ZPRT_ATTACHMENTS[zprtMode]){
   if(typeof value!=="string")return defaults.map(pair=>zprtL(...pair)).join("\n");
   return value.split(/\r?\n/).map(name=>{
-    const pair=defaults.find(labels=>labels.includes(name));
+    const pair=defaults.find(labels=>labels.includes(name))||
+      ((renamed=>renamed&&defaults.find(labels=>labels.includes(renamed)))(ZPRT_ATTACHMENT_RENAMED[name]));
     return pair?zprtL(...pair):name;
   }).join("\n");
 }
@@ -11955,10 +11978,12 @@ wireDrop($("zsskprow"),zkpLoad);
 // 1.517: ZSS SK – Reset a „i“ (popis modulu) v horní liště, stejné chování jako v ZSS pilot a Rovinnosti
 /* ---------- 1.520: ZSS SK – vyhodnocení vůči DXF: krok 1 roh / volný konec, krok 2 kolmá vzdálenost ---------- */
 const ZSK_SORT={k:"",dir:1};
-const ZSK_EVAL={lim:20,k:3.5,single:false,group:false,groupSpan:.2,merge:0.001,minAngle:5,tol:0.0002};   // mezní odchylka [mm]; okolí vrcholu = k × mezní odchylka; sloučení vrcholů [m]; zlom menší než minAngle [°] není roh; tětiva oblouků [m]
+const ZSK_SD={lim:20,k:3.5,single:false,smooth:true,smoothAngle:15,group:false,groupSpan:.2,hatch:false};
+const ZSK_EVAL={...ZSK_SD,merge:0.001,minAngle:5,tol:0.0002};   // sloučení vrcholů a tolerance tětivy [m], původní minimální zlom [°]
 let ZSK_RES={stamp:null,rows:[],note:""};
 /* ---------- 1.523: ZSS SK – 3. Nastavení (mezní odchylka a okolí vrcholu); převzato z Nastavení Rovinnosti (pole, zabalení, Výchozí hodnoty) ---------- */
-var ZSK_SD={lim:20,k:3.5,single:false,group:false,groupSpan:.2}, ZSK_SK=GM_KEY("geomat.zsssk.set.v1"), zskFoldMode=0;
+var ZSK_SK=GM_KEY("geomat.zsssk.set.v1"), zskFoldMode=0;
+const zskSmoothAngle=value=>Math.min(45,Math.max(5,Math.round(value)));
 const zskTq=v=>Math.min(999,Math.max(1,Math.round(v))), zskKq=v=>Math.min(10,Math.max(1,Math.round(v*10)/10));
 // 1.524: skupina Body a výstup převzatá ze ZSS pilot (bez Způsobu zaměření): apriorní kód ZSS, vlastní kódy, rozsah názvů (GM_NAME_RANGES.zsk), CSV s des. čárkou
 // 1.535: hladiny DXF jako seznam s žárovkami. mode = výchozí stav nových hladin: "exclude" = rozsvícené (množina drží zhasnuté), "include" = zhasnuté (množina drží rozsvícené)
@@ -12196,8 +12221,80 @@ const zskLayerKey=gmLayerKey, zskLayerUsable=e=>gmLayerUsable("zsssk",e), zskLay
 const zskLayerCatalog=cad=>gmLayerCatalog("zsssk",cad), zskLayerReset=()=>gmLayerReset("zsssk"), zskLayerSetMode=mode=>gmLayerSetMode("zsssk",mode), zskLayerMatches=e=>gmLayerMatches("zsssk",e);
 const zskLayerRender=cad=>gmLayerRender("zsssk",cad), zskPlanModels=models=>gmLayerPlanModels("zsssk",models), zskLayerRefresh=()=>gmLayerRefresh("zsssk");
 function zskCalcCad(cad){
-  return cad.map(({file,geometry})=>({file,geometry:{...geometry,entities:(geometry.entities||[]).filter(e=>zskLayerUsable(e)&&zskLayerLit(zskLayerKey(file,e.layer)))}}))
+  const kept=cad.map(({file,geometry})=>({file,geometry:{...geometry,entities:(geometry.entities||[]).filter(e=>zskLayerUsable(e)&&zskLayerLit(zskLayerKey(file,e.layer)))}}))
     .filter(({geometry})=>geometry.entities.length);
+  return ZSK_EVAL.hatch?zskHatchFilter(kept):kept;
+}
+/* ---------- 1.809: ZSS SK – podezřelé šrafy (přepínač ve Vyhodnocení, výchozí vypnuto) ----------
+   Šrafa = soustava rovnoběžných čar se stálým krokem. Detekce je lokální (sousedé po buňkách), aby se
+   nemíchaly fáze vzdálených částí výkresu; vyřadí se jen čáry potvrzené rodinou aspoň 5 čar. */
+function zskHatchState(){ const w=window; return w.ZSK_HATCH||(w.ZSK_HATCH={stat:null}); }
+function zskHatchStatus(){
+  const el=$("zsskHatchStatus"); if(!el) return;
+  const st=zskHatchState().stat;
+  if(!ZSK_EVAL.hatch||!st){ el.hidden=true; el.textContent=""; return; }
+  el.hidden=false;
+  if(st.lines>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[st.lines,st.families]);
+  else gmSetText(el,"text","Podezřelé šrafy nenalezeny.");
+}
+function zskHatchSuspects(entities){
+  const S=[], R=Math.PI/180;
+  for(const e of entities){
+    if(!e||e.kind!=="line"||!e.points||e.points.length!==2) continue;
+    const p=e.points[0], q=e.points[1]; if(!p||!q) continue;
+    const x1=p[0],y1=p[1],x2=q[0],y2=q[1];
+    if(!(isFinite(x1)&&isFinite(y1)&&isFinite(x2)&&isFinite(y2))) continue;
+    const len=Math.hypot(x2-x1,y2-y1); if(!(len>1e-9)) continue;
+    let a=Math.atan2(y2-y1,x2-x1)/R; a=((a%180)+180)%180;
+    S.push({e,len,a,cx:(x1+x2)/2,cy:(y1+y2)/2,x1,y1,x2,y2,hit:0,step:0});
+  }
+  const none={drop:new Set(),lines:0,families:0};
+  if(S.length<10) return none;
+  const CELL=4, G=new Map();
+  for(let i=0;i<S.length;i++){ const s=S[i], k=Math.floor(s.cx/CELL)+","+Math.floor(s.cy/CELL); let b=G.get(k); if(!b) G.set(k,b=[]); b.push(i); }
+  for(let i=0;i<S.length;i++){
+    const s=S[i], c=Math.cos(s.a*R), sn=Math.sin(s.a*R), nx=-sn, ny=c;
+    const a1=s.x1*c+s.y1*sn, a2=s.x2*c+s.y2*sn, lo=Math.min(a1,a2), hi=Math.max(a1,a2);
+    const t0=(s.x1*nx+s.y1*ny+s.x2*nx+s.y2*ny)/2;
+    let pm=Infinity, mm=Infinity;
+    const ci=Math.floor(s.cx/CELL), cj=Math.floor(s.cy/CELL);
+    for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
+      const b=G.get((ci+dx)+","+(cj+dy)); if(!b) continue;
+      for(let bi=0;bi<b.length;bi++){
+        const j=b[bi]; if(j===i) continue; const r=S[j];
+        let da=Math.abs(r.a-s.a); if(da>90) da=180-da;
+        if(da>1.5) continue;
+        const t1=(r.x1*nx+r.y1*ny+r.x2*nx+r.y2*ny)/2, dt=t1-t0, ad=Math.abs(dt);
+        if(ad<0.02||ad>0.45) continue;
+        const b1=r.x1*c+r.y1*sn, b2=r.x2*c+r.y2*sn;
+        const ov=Math.min(hi,Math.max(b1,b2))-Math.max(lo,Math.min(b1,b2));
+        if(ov<0.30*Math.min(s.len,r.len)) continue;
+        if(dt>0){ if(ad<pm) pm=ad; } else { if(ad<mm) mm=ad; }
+      }
+    }
+    if(pm<Infinity&&mm<Infinity&&Math.abs(pm-mm)<=0.20*Math.min(pm,mm)){ s.hit=1; s.step=(pm+mm)/2; }
+  }
+  const F=new Map();
+  for(let i=0;i<S.length;i++){ const s=S[i]; if(!s.hit) continue;
+    const k=Math.round(s.a/2)*2+"|"+Math.round(s.step*1000/25)*25; let b=F.get(k); if(!b) F.set(k,b=[]); b.push(i); }
+  const drop=new Set(); let lines=0, families=0;
+  for(const b of F.values()){ if(b.length<5) continue; families++; for(const i of b){ drop.add(S[i].e); lines++; } }
+  return {drop,lines,families};
+}
+function zskHatchFilter(cad){
+  const st=zskHatchState();
+  let n=0, sx=0, sy=0;
+  for(const {geometry} of cad){ for(const e of geometry.entities||[]){ n++; const p=e.points&&e.points[0]; if(p){ sx+=p[0]; sy+=p[1]; } } }
+  const fp=cad.length+"|"+n+"|"+Math.round(sx*1000)+"|"+Math.round(sy*1000);   // otisk vstupu pro mezipaměť
+  if(st.fp===fp&&st.out){ if(!st.stat&&st.cacheStat) st.stat=st.cacheStat; return st.out; }
+  let lines=0, families=0;
+  const out=cad.map(({file,geometry})=>{
+    const ents=geometry.entities||[], res=zskHatchSuspects(ents);
+    lines+=res.lines; families+=res.families;
+    return {file,geometry:{...geometry,entities:res.drop.size?ents.filter(e=>!res.drop.has(e)):ents}};
+  });
+  st.fp=fp; st.out=out; st.stat=st.cacheStat={lines,families};
+  return out;
 }
 function zskPlanRedraw(){ try{ if(typeof kgState==="function"&&kgState()) kgRender(); }catch(e){} }
 function zskLayerChanged(){ zskSetApply(); if(ZSK_LAYERS.plan) zskPlanRedraw(); }
@@ -12214,12 +12311,17 @@ globalThis.GeoMATLanguage?.onChange(()=>gmLayerRefresh("zap"));
 const ZSK_FIXED=["ZSS"], ZSK_PT={all:false,codes:[],comma:true,version:0,source:null,selected:null,sv:-1,rv:-1};
 try{ const o=JSON.parse(localStorage.getItem(ZSK_SK)||"null"); if(o){ if(isFinite(o.t)) ZSK_EVAL.lim=zskTq(+o.t); if(isFinite(o.k)) ZSK_EVAL.k=zskKq(+o.k); if(o.f===1) zskFoldMode=1;
   ZSK_EVAL.single=o.single===true; ZSK_EVAL.group=o.group===true;
+  ZSK_EVAL.hatch=o.hatch===true;   // 1.809: ZSS SK – vyřazení podezřelých šraf z výpočtu (výchozí vypnuto)
+  ZSK_EVAL.smooth=o.smooth!==false;
+  if(Number.isFinite(o.smoothAngle)) ZSK_EVAL.smoothAngle=zskSmoothAngle(o.smoothAngle);
   if(Number.isFinite(o.groupSpan)&&o.groupSpan>=.001)ZSK_EVAL.groupSpan=o.groupSpan;
   planPdfPaperSet("zsk",o.paper);
   if(o.a===true) ZSK_PT.all=true; if(o.c===false) ZSK_PT.comma=false; gmNameRangeSet('zsk',o.nr);
   for(const [saved,set] of [[o.off,ZSK_OFF],[o.keep,ZSK_KEEP]]) if(Array.isArray(saved)) for(const key of saved) if(typeof key==='string') set.add(key);
-  if(Array.isArray(o.devOff))for(const entry of o.devOff){
-    if(Array.isArray(entry)&&typeof entry[0]==="string"&&[1,2,3].includes(entry[1]))ZSK_DEV_OFF.set(entry[0],entry[1]);
+  if(Array.isArray(o.devOffByGeometry))for(const entry of o.devOffByGeometry){
+    if(!Array.isArray(entry)||typeof entry[0]!=="string"||!Array.isArray(entry[1]))continue;
+    const keys=new Set(entry[1].filter(key=>typeof key==="string"&&key.length<=160));
+    if(keys.size)ZSK_DEV_OFF.set(entry[0],keys);
   }
   const layers=o.layers;
   const lm=["include","exclude"].includes(layers?.mode)?layers.mode:layers?.all===false?"include":"exclude";   // 1.535: dřívější „Všechny hladiny“ = vše rozsvícené
@@ -12257,12 +12359,17 @@ function zskCcAdd(){ if(ZSK_PT.all) return; const v=$("zsskccin").value.trim().t
   ZSK_PT.codes.push(v); const gone=ZSK_PT.codes.length>CC_MAX?ZSK_PT.codes.shift():"";
   $("zsskccin").value=""; zskCcMsg(gone?gmPreviewText("Seznam má nejvýš ⟦0⟧ kódů, nejstarší kód ⟦1⟧ byl přepsán.", [CC_MAX, gone]):"",gone?"warn":""); zskPtChanged(); }
 function zskPtResetVals(){ ZSK_PT.all=false; ZSK_PT.codes.length=0; ZSK_PT.comma=true; gmNameRangeSet('zsk',null); $("zsskccin").value=""; zskCcMsg(""); ZSK_PT.version++; ZSK_PT.selected=null; KGSEL=null; }
-function zskSetSave(){ try{ writeStorage(ZSK_SK,JSON.stringify({t:ZSK_EVAL.lim,k:ZSK_EVAL.k,single:ZSK_EVAL.single,group:ZSK_EVAL.group,groupSpan:ZSK_EVAL.groupSpan,paper:planPdfPaper("zsk"),f:zskFoldMode,a:ZSK_PT.all,cc:ZSK_PT.codes.slice(),nr:gmNameRangeValue('zsk'),c:ZSK_PT.comma,off:[...ZSK_OFF],keep:[...ZSK_KEEP],devOff:[...ZSK_DEV_OFF],layers:{mode:ZSK_LAYERS.mode,[ZSK_LAYERS.mode]:[...ZSK_LAYERS.choices[ZSK_LAYERS.mode]],pl:ZSK_LAYERS.plan}})); }catch(e){} }
+function zskSetSave(){ try{ writeStorage(ZSK_SK,JSON.stringify({t:ZSK_EVAL.lim,k:ZSK_EVAL.k,single:ZSK_EVAL.single,smooth:ZSK_EVAL.smooth,smoothAngle:ZSK_EVAL.smoothAngle,group:ZSK_EVAL.group,groupSpan:ZSK_EVAL.groupSpan,hatch:ZSK_EVAL.hatch,paper:planPdfPaper("zsk"),f:zskFoldMode,a:ZSK_PT.all,cc:ZSK_PT.codes.slice(),nr:gmNameRangeValue('zsk'),c:ZSK_PT.comma,off:[...ZSK_OFF],keep:[...ZSK_KEEP],devOffByGeometry:[...ZSK_DEV_OFF].map(([key,components])=>[key,[...components]]),layers:{mode:ZSK_LAYERS.mode,[ZSK_LAYERS.mode]:[...ZSK_LAYERS.choices[ZSK_LAYERS.mode]],pl:ZSK_LAYERS.plan}})); }catch(e){} }
 function zskSetUi(){ if(document.activeElement!==$("zssktol")) $("zssktol").value=String(ZSK_EVAL.lim); if(document.activeElement!==$("zsskk")) $("zsskk").value=String(ZSK_EVAL.k);
   gmSetText($("zsskkh"),"text","× mezní odchylka = ⟦0⟧ mm; platí i pro kolmou vzdálenost",[Math.round(ZSK_EVAL.k*ZSK_EVAL.lim)]);
+  $("zsskSmooth").checked=ZSK_EVAL.smooth;
+  $("zsskSmoothAngle").disabled=!ZSK_EVAL.smooth;
+  $("zsskSmoothAngle").value=String(ZSK_EVAL.smoothAngle);
   $("zsskGroup").checked=ZSK_EVAL.group;
   $("zsskGroupSpan").disabled=!ZSK_EVAL.group;
   $("zsskGroupSpan").value=String(ZSK_EVAL.groupSpan);
+  $("zsskHatch").checked=ZSK_EVAL.hatch;
+  zskHatchStatus();
   for(const input of $("zsskDevMode").querySelectorAll("input")) input.checked=(input.value==="single")===ZSK_EVAL.single;
   zskColumnUi();
   gmResetIdle($("zsskPtsDefaults"),zskPtDefault()&&planPdfPaper("zsk")===PDF_PAPER_DEFAULT,"Body a výstup už jsou na výchozích hodnotách, není co vracet.");
@@ -12281,7 +12388,14 @@ function zskColumnUi(){
   if(single&&ZSK_SORT.k==="d2"){ ZSK_SORT.k="d1"; }
 }
 function zskSetApply(){ ZSK_RES.stamp=null; zskSetUi(); zskSetSave(); zskResultsRender(); }
+$("zsskSmooth").addEventListener("change",e=>{ ZSK_EVAL.smooth=e.target.checked; zskSetApply(); });
+$("zsskSmoothAngle").addEventListener("change",e=>{
+  const value=gmDecimal(e.target.value);
+  ZSK_EVAL.smoothAngle=Number.isFinite(value)?zskSmoothAngle(value):ZSK_SD.smoothAngle;
+  zskSetApply();
+});
 $("zsskGroup").addEventListener("change",e=>{ZSK_EVAL.group=e.target.checked;zskSetApply();});
+$("zsskHatch").addEventListener("change",e=>{ZSK_EVAL.hatch=e.target.checked; if(!ZSK_EVAL.hatch) zskHatchState().stat=null; zskSetApply();});   // 1.809
 $("zsskGroupSpan").addEventListener("change",e=>{
   const v=e.target.valueAsNumber;
   if(Number.isFinite(v)&&v>=.001)ZSK_EVAL.groupSpan=v;
@@ -12339,6 +12453,14 @@ document.querySelector("#zssktw thead").addEventListener("click",e=>{ const b=e.
   zskResultsRender(); });
 $("zsskflt").addEventListener("change",()=>zskResultsRender());
 
+// Normalize small floating-point differences without tying a component to its DXF order.
+function zskDirectionKey(p,tangent){
+  return JSON.stringify([p.map(n=>Math.round(n*1e6)),tangent.map(n=>Math.round(n*1e8))]);
+}
+function zskEdgeKey(a,b){
+  const ends=[a,b].map(p=>p.map(n=>Math.round(n*1e6)).join(",")).sort();
+  return "edge:"+ends.join("|");
+}
 function zskGeometry(cad){
   const segs=[], ends=[], T=ZSK_EVAL.tol;
   const P2=p=>[p[0],p[1]], len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -12378,16 +12500,25 @@ function zskGeometry(cad){
   for(const q of ends){ const i=Math.floor(q.p[0]/M), j=Math.floor(q.p[1]/M); let v=null;
     for(let a=-1;a<=1&&!v;a++) for(let b=-1;b<=1&&!v;b++) for(const w of grid.get(key(i+a,j+b))||[]) if(len(w.p,q.p)<=M){ v=w; break; }
     if(!v){ v={p:q.p,dirs:[]}; verts.push(v); const k=key(i,j); (grid.get(k)||grid.set(k,[]).get(k)).push(v); }
-    if(!v.dirs.some(d=>d.d[0]*q.d[0]+d.d[1]*q.d[1]>Math.cos(Math.PI/360))) v.dirs.push({d:q.d,m:q.m});
+    if(!v.dirs.some(d=>d.d[0]*q.d[0]+d.d[1]*q.d[1]>Math.cos(Math.PI/360))) v.dirs.push({d:q.d,m:q.m,key:zskDirectionKey(q.p,q.d)});
   }
-  const cs=Math.cos((180-ZSK_EVAL.minAngle)*Math.PI/180), out=[];
+  const cs=Math.cos((180-ZSK_EVAL.minAngle)*Math.PI/180), out=[], smooth=[];
+  const smoothDot=ZSK_EVAL.smooth? -Math.cos(ZSK_EVAL.smoothAngle*Math.PI/180):null;
   for(const v of verts){
-    if(v.dirs.length===1){ const t=v.dirs[0].d; out.push({p:v.p,type:"end",e:[[-t[1],t[0]],t],lab:["⊥","∥"],m:[v.dirs[0].m],walls:1}); continue; }
+    if(v.dirs.length===1){ const t=v.dirs[0].d; out.push({p:v.p,type:"end",e:[[-t[1],t[0]],t],lab:["⊥","∥"],keys:["end-normal:"+v.dirs[0].key,"end-along:"+v.dirs[0].key],m:[v.dirs[0].m],walls:1}); continue; }
+    if(smoothDot!==null&&v.dirs.length===2){
+      const [a,b]=v.dirs.map(({d})=>d);
+      const dot=a[0]*b[0]+a[1]*b[1];
+      if(dot<=smoothDot+1e-12){
+        if(dot>=cs) smooth.push({p:v.p,turn:Math.acos(Math.max(-1,-dot))*180/Math.PI});
+        continue;
+      }
+    }
     let best=null;
     for(let i=0;i<v.dirs.length;i++) for(let j=i+1;j<v.dirs.length;j++){ const a=v.dirs[i].d,b=v.dirs[j].d, c=a[0]*b[0]+a[1]*b[1]; if(c<cs) continue; const s=Math.abs(c); if(!best||s<best.s) best={s,a:v.dirs[i],b:v.dirs[j],ang:Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI}; }
-    if(best) out.push({p:v.p,type:"corner",e:[[-best.a.d[1],best.a.d[0]],[-best.b.d[1],best.b.d[0]]],lab:["⊥A","⊥B"],m:[best.a.m,best.b.m],ang:best.ang,walls:v.dirs.length});
+    if(best) out.push({p:v.p,type:"corner",e:[[-best.a.d[1],best.a.d[0]],[-best.b.d[1],best.b.d[0]]],lab:["⊥A","⊥B"],keys:[best.a.key,best.b.key].map(key=>"corner:"+key),m:[best.a.m,best.b.m],ang:best.ang,walls:v.dirs.length});
   }
-  return {segs,verts:out};
+  return {segs,verts:out,smooth};
 }
 const ZAP_RES={rows:[],secs:[],off:ZAP_OFF,sort:"",dir:1};
 const ZAP_EPS=1e-8;
@@ -12919,10 +13050,19 @@ function zskEvaluate(pts,cad){
   const G=zskGeometry(cad), R=ZSK_EVAL.k*ZSK_EVAL.lim/1000, reach=R+1e-9, rows=pts.map(q=>({q,key:zskPointKey(q),type:"none",c:[null,null],m:[],v:null,dist:null}));
   // krok 1: přiřazení bodů k nejbližšímu vrcholu do R
   const vg=new Map(), K=(i,j)=>i+","+j;
-  G.verts.forEach(v=>{ const k=K(Math.floor(v.p[0]/R),Math.floor(v.p[1]/R)); (vg.get(k)||vg.set(k,[]).get(k)).push(v); });
+  for(const vertices of [G.verts,G.smooth]) for(const v of vertices){
+    const k=K(Math.floor(v.p[0]/R),Math.floor(v.p[1]/R));
+    (vg.get(k)||vg.set(k,[]).get(k)).push(v);
+  }
   const groups=new Map();
-  rows.forEach(r=>{ const y=r.q.y,x=r.q.x,i=Math.floor(y/R),j=Math.floor(x/R); let best=null,bd=Infinity;
-    for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const v of vg.get(K(i+a,j+b))||[]){ const d=Math.hypot(y-v.p[0],x-v.p[1]); if(d<=reach&&d<bd){ bd=d; best=v; } }
+  rows.forEach(r=>{ const y=r.q.y,x=r.q.x,i=Math.floor(y/R),j=Math.floor(x/R); let best=null,bd=Infinity,smoothDist=Infinity,smoothTurn=null;
+    for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const v of vg.get(K(i+a,j+b))||[]){
+      const d=Math.hypot(y-v.p[0],x-v.p[1]); if(d>reach)continue;
+      if(v.turn!=null){
+        if(d<smoothDist){ smoothDist=d; smoothTurn=v.turn; }
+      }else if(d<bd){ bd=d; best=v; }
+    }
+    if(smoothDist<bd)r.smoothTurn=smoothTurn;
     if(best){ (groups.get(best)||groups.set(best,[]).get(best)).push(r); r.cand=best; r.vd=bd; } });
   for(const [v,list] of groups){
     const eligible=list.filter(r=>!ZSK_OFF.has(r.key));
@@ -12936,7 +13076,7 @@ function zskEvaluate(pts,cad){
         }else{
           r.c=v.e.map((e,i)=>{
             const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];
-            return {mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};
+            return {mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e,selectionKey:v.keys[i]};
           });
         }
       }
@@ -12945,7 +13085,7 @@ function zskEvaluate(pts,cad){
     for(let i=0;i<2;i++){
       const e=v.e[i]; let pick=null,pv=Infinity;
       for(const r of eligible){const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];if(Math.abs(c)<pv){pv=Math.abs(c);pick={r,c};}}
-      if(pick){const {r,c}=pick;r.type=v.type;r.v=v;r.dist=r.vd;r.c[i]={mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};}
+      if(pick){const {r,c}=pick;r.type=v.type;r.v=v;r.dist=r.vd;r.c[i]={mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e,selectionKey:v.keys[i]};}
     }
   }
   // krok 2: kolmá vzdálenost k nejbližší hraně (pata jen na hraně), do R
@@ -12960,7 +13100,7 @@ function zskEvaluate(pts,cad){
         const ok=(t>=-1e-9||g.s)&&(t<=1+1e-9||g.e); t=Math.max(0,Math.min(1,t)); const fy=g.a[0]+t*dy,fx=g.a[1]+t*dx,d=Math.hypot(y-fy,x-fx); if(d<near) near=d; if(ok&&d<bd){ bd=d; best={g,fy,fx,t}; } };
       for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const g of sg.get(K(i+a,j+b))||[]) test(g);
       longs.forEach(test);
-      if(best&&bd<=reach){ r.type="perp"; r.m=[best.g.m]; r.c[0]={mm:bd*1000,vy:y-best.fy,vx:x-best.fx,lab:"⊥",normal:[best.g.a[1]-best.g.b[1],best.g.b[0]-best.g.a[0]].map(v=>v/Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]))}; r.dist=bd; r.edge=best.g.edge||best.g; r.station=best.g.station+best.t*Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]); }
+      if(best&&bd<=reach){ r.type="perp"; r.m=[best.g.m]; r.c[0]={mm:bd*1000,vy:y-best.fy,vx:x-best.fx,lab:"⊥",selectionKey:zskEdgeKey(best.g.a,best.g.b),normal:[best.g.a[1]-best.g.b[1],best.g.b[0]-best.g.a[0]].map(v=>v/Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]))}; r.dist=bd; r.edge=best.g.edge||best.g; r.station=best.g.station+best.t*Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]); }
       else{
         if(!G.segs.length) r.note="empty";
         else if(!r.cand&&near>reach) r.type="remote";
@@ -12974,15 +13114,17 @@ function zskEvaluate(pts,cad){
 function zskApplyDeviationSelection(rows){
   for(const r of rows){
     r.calculatedComponents??=r.c;
-    const mask=ZSK_EVAL.single?0:ZSK_DEV_OFF.get(r.key)||0;
-    r.c=mask?r.calculatedComponents.map((c,i)=>mask&(1<<i)?null:c):r.calculatedComponents;
+    const excluded=ZSK_EVAL.single?null:ZSK_DEV_OFF.get(r.key);
+    r.c=excluded?r.calculatedComponents.map(c=>excluded.has(c?.selectionKey)?null:c):r.calculatedComponents;
   }
 }
-function zskSetDeviationUsed(key,index,used){
-  const mask=ZSK_DEV_OFF.get(key)||0,bit=1<<index;
-  const next=used?mask&~bit:mask|bit;
-  if(next)ZSK_DEV_OFF.set(key,next);
-  else ZSK_DEV_OFF.delete(key);
+function zskSetDeviationUsed(pointKey,componentKey,used){
+  if(!componentKey)return;
+  const excluded=ZSK_DEV_OFF.get(pointKey)??new Set();
+  if(used)excluded.delete(componentKey);
+  else excluded.add(componentKey);
+  if(excluded.size)ZSK_DEV_OFF.set(pointKey,excluded);
+  else ZSK_DEV_OFF.delete(pointKey);
 }
 function zskGroupDuplicates(rows){
   const edges=new Map(),corners=new Map();
@@ -13061,7 +13203,8 @@ function zskResultsRender(){
   const note=r=>{ if(r.duplicateOf)return gmDeviationDuplicateNote(r.duplicateOf.q.id,r.duplicateOf.c.filter(Boolean).map(c=>c.mm));
     if(r.type==="corner") return gmPreviewText("vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°", [mmr(r.dist), gmDec(r.v.ang.toFixed(1))])+(!ZSK_EVAL.single&&r.v.walls>2?gmPreviewText(" · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°", [r.v.walls]):"");
     if(r.type==="end") return gmPreviewText("volný konec ve vzdálenosti ⟦0⟧ mm", [mmr(r.dist)]);
-    if(r.type==="perp"||r.type==="nolayers") return "";
+    if(r.type==="perp") return r.smoothTurn==null?"":gmPreviewText("Plynulé napojení – změna směru ⟦0⟧°",[gmDec(r.smoothTurn.toFixed(1))]);
+    if(r.type==="nolayers") return "";
     if(r.type==="remote") return gmPreviewText("Žádný prvek DXF v dosahu ⟦0⟧ mm.", [gmDec(R)]);
     if(r.note==="empty") return gmPreviewText("DXF neobsahuje žádnou použitelnou geometrii pro vyhodnocení.");
     return (r.note==="unused"?gmPreviewText(ZSK_EVAL.single?"u vrcholu byl použit bližší bod; ":"u vrcholu byl v obou směrech použit bližší bod; "):"")+gmPreviewText("pata kolmice neleží na žádném prvku DXF do ⟦0⟧ mm", [gmDec(R)]); };
@@ -13164,7 +13307,7 @@ $("zssktb").addEventListener("change",e=>{
   if(deviation){
     const [row,index]=deviation.dataset.zskDev.split(":").map(Number), r=ZSK_RES.rows[row];
     if(!ZSK_EVAL.single&&r?.calculatedComponents[index]&&zskUsed(r)){
-      zskSetDeviationUsed(r.key,index,deviation.checked);
+      zskSetDeviationUsed(r.key,r.calculatedComponents[index].selectionKey,deviation.checked);
       zskSetSave(); zskResultsRender();
     }
     return;
@@ -14916,9 +15059,6 @@ function rvDefRender(){
   $("rvdefh").textContent=gmPreviewText(RV_HINT[t])+(pd.length?gmPreviewText(" · body lze vybrat z PD, nebo zadat ručně"):"");
   box.innerHTML=RV.def[t].map((pt,i)=>{ const lab=fitted?gmPreviewText("Pomocný bod ")+(i+1):rvLab(t,i);
     // nabídka relevantních PD bodů (u výšky jen body se Z); vybraný souhlasí se zadanými hodnotami
-    const st=t==="h"?rvStats():null;
-    const statZ=RV_ST[pt.s]&&st?num(st[pt.s]):NaN;
-    if(Number.isFinite(statZ)&&rvDefParse("z",pt.z).v!==statZ){ pt.z=rvPtFmt(statZ); rvDefSave(); }   // zvolená statistika platí i po přidání / odebrání souboru PD: výška se přepočte
     const sv=t==="h"?"":rvSelVal(t,i);
     const sel=pd.length&&!fitted?gmPreviewText("<span class=\"rvpick\"><input type=\"text\" class=\"rvsel\" id=\"rvpdinput⟦0⟧\" data-i=\"⟦1⟧\" data-rv-typed=\"0\" value=\"⟦2⟧\" placeholder=\"ručně / název bodu\" autocomplete=\"off\" spellcheck=\"false\" role=\"combobox\" aria-autocomplete=\"list\" aria-haspopup=\"listbox\" aria-controls=\"rvpdmenu\" aria-expanded=\"false\" aria-label=\"⟦3⟧: název projektovaného bodu\" title=\"Otevření nabídne všechny body; psaní filtruje podle názvu. Potvrďte Enterem nebo opuštěním pole.\"><button type=\"button\" class=\"rvpick-toggle\" data-i=\"⟦4⟧\" tabindex=\"-1\" aria-label=\"⟦5⟧: nabídnout všechny body\" title=\"Nabídnout všechny body\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 6 4 4 4-4\"/></svg></button></span>", [i, i, esc(rvPointText(t,sv)), lab, i, lab]):"";
     if(t==="h")return `<div class="rvf rv-level-row"><label class="rvl" for="rvLevelInput">${lab}</label><span class="inp"><input id="rvLevelInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><em>m</em></span><button type="button" class="wi" id="rvLevelAdd">${gmPreviewText("Přidat")}</button>${sel}</div>`;
@@ -14929,9 +15069,8 @@ function rvDefRender(){
 $("rvpin").addEventListener("keydown",e=>{ if(e.target.dataset.c&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1&&!/[0-9+.,\-\u2212]/.test(e.key)) e.preventDefault(); });   // jen čísla
 // Ctrl+V: sdílené vkládání souřadnic. Řádek „Y X Z“ (oddělovač mezera, tabulátor nebo středník; desetinná čárka i tečka; volitelně název bodu na začátku)
 // se rozdělí do polí Y, X, Z řádku; vodorovná rovina vezme jen Z (3. hodnota, nebo jediná hodnota), svislá jen Y a X. Víc řádků schránky = další body.
-function rvRowSync(i){ const t=RV.plane, pt=RV.def[t][i], s=$("rvpin").querySelector(`input.rvsel[data-i="${i}"]`);
-  let v=rvSelVal(t,i); if(t==="h"&&pt.s&&v!==pt.s){ pt.s=""; rvDefSave(); v=rvSelVal(t,i); }   // ručně změněná výška už není statistikou
-  if(s){ s.value=t==="h"?"":rvPointText(t,v); s.dataset.rvTyped="0"; } }
+function rvRowSync(i){ const t=RV.plane, s=$("rvpin").querySelector(`input.rvsel[data-i="${i}"]`);
+  if(s){ s.value=t==="h"?"":rvPointText(t,rvSelVal(t,i)); s.dataset.rvTyped="0"; } }
 $("rvpin").addEventListener("paste",e=>{ const inp=e.target;
   const txt=(e.clipboardData||window.clipboardData)?.getData("text")||"";
   if(inp.id==="rvLevelInput"){
@@ -15040,7 +15179,7 @@ function rvpApply(files,restore){
   RVP.dup=dup.size; RVP.log=lg; rvLogRender();
   projectSaveText('rv',true,files);
   rvpRender(); rvDefRender(); }   // obnovení nabídky PD bodů v zadání roviny
-function rvpClear(){ if(RV.def&&RV.def.h[0].s){ RV.def.h[0].s=""; rvDefSave(); }   // bez PD zůstane výška jako ruční hodnota
+function rvpClear(){
   RVP.files=[]; RVP.pts=[]; RVP.bad=0;coordCheckRefresh('rv'); RVP.dup=0; RVP.log=[]; rvLogRender(); projectSaveText('rv',true,[]); rvpRender(); rvDefRender(); }
 function rvpLoad(list){return projectLoad('rv',list);}
 $("rvpb").onclick=()=>$("rvpfi").click();
@@ -15726,8 +15865,9 @@ function rvTolM(){ return rvT()/1000; }   // mezní odchylka v metrech
 function rvTolTxt(k){ if(!k||k===1) return fmtCz(rvTolNum())+" "+RV.set.u; const t=rvT()*k; return RV.set.u==="m"?fmtCz(String(+(t/1000).toFixed(4)))+" m":fmtCz(String(Math.round(t*10)/10))+" mm"; }   // k = násobek mezní odchylky (1,5 = 150 %)
 function rvDS(d){ const v=rvR1(d), pr=RV_PR[RV.set.p], t=RV.set.u==="m"?(Math.abs(v)/1000).toFixed(pr.m):Math.abs(v).toFixed(pr.mm); return (v>0?"+":v<0?"\u2212":d>0?"+":d<0?"\u2212":"")+fmtCz(t); }   // nula má znaménko podle přesné strany roviny: −0 těsně pod rovinou, +0 těsně nad
 function rvExact(d){ const s=d>0?"+":d<0?"\u2212":""; return s+fmtCz(RV.set.u==="m"?Math.abs(d).toFixed(5):(Math.abs(d)*1000).toFixed(2))+" "+RV.set.u; }   // přesná (nezaokrouhlená) ΔZ do tooltipu buňky   // ΔZ ve zvolených jednotkách (m na 0,0001; mm na 0,1)
-function rvOver(d){ return Math.abs(rvR1(d))>rvT()+1e-9; }   // nad mezní odchylkou (porovnání zaokrouhlených mm, aby hraniční hodnota vyhovovala i přes nepřesnost desetinných čísel)
-function rvHi(d){ return Math.abs(rvR1(d))>1.5*rvT()+1e-9; }   // nad 150 % mezní odchylky (jako ZSS: nad 150 % mezní odchylky je vybarvená i buňka)
+function rvOverLimit(roundedMm,limit){ return Math.abs(roundedMm)>limit+1e-9; }
+function rvOver(d){ return rvOverLimit(rvR1(d),rvT()); }   // nad mezní odchylkou (porovnání zaokrouhlených mm, aby hraniční hodnota vyhovovala i přes nepřesnost desetinných čísel)
+function rvHi(d){ return rvOverLimit(rvR1(d),1.5*rvT()); }   // nad 150 % mezní odchylky (jako ZSS: nad 150 % mezní odchylky je vybarvená i buňka)
 function rvCls(d){ return (rvOver(d)?"ov":"ok")+rvPN(d)+(rvHi(d)?" heat":""); }   // ok/ov × kladná/záporná (0 se bere jako kladná); nad 150 % mezní odchylky navíc červené podbarvení (td.heat jako v ZSS)
 // vyhodnocení podle režimu: odchylky od roviny (ΔZ, mezní odchylka) nebo rovinnost latí (h, mezní odchylka latě)
 const rvLM=()=>["h","v","o"].includes(RV.plane)&&RV.set.m==="lat";
@@ -15735,8 +15875,8 @@ const rvEv=r=>rvLM()?r.h:rvDeviation(r);   // hodnocená odchylka v m (u latě n
 function rvTL(){ return rvTq(RV.set.lt); }   // mezní odchylka latě v mm zaokrouhlená na zvolenou přesnost
 function rvTE(){ return rvLM()?rvTL():rvT(); }
 function rvStTd(r){ if(r.st==null) return '<td class="pz na">—</td>'; const t=r.st===0?gmPreviewText("do meze"):r.st===1?gmPreviewText("nad mezí – k odbourání"):gmPreviewText("nad mezí – k doplnění"); return `<td class="pz"><span class="tr-st ${r.st===0?"ok":"bad"}">${esc(t)}</span></td>`; }   // 1.360: sloupec Stav jako barevný štítek (jako DMT)
-const rvOvE=r=>{ const v=rvEv(r); return v!=null&&Math.abs(rvR1(v))>rvTE()+1e-9; };
-const rvHiE=r=>{ const v=rvEv(r); return v!=null&&Math.abs(rvR1(v))>1.5*rvTE()+1e-9; };
+const rvOvE=r=>{ const v=rvEv(r); return v!=null&&rvOverLimit(rvR1(v),rvTE()); };
+const rvHiE=r=>{ const v=rvEv(r); return v!=null&&rvOverLimit(rvR1(v),1.5*rvTE()); };
 function rvTolTxtE(k){ if(!rvLM()) return rvTolTxt(k); const t=rvTL()*(k||1); return RV.set.u==="m"?fmtCz(String(+(t/1000).toFixed(4)))+" m":fmtCz(String(Math.round(t*10)/10))+" mm"; }
 const RV_FLL={in:"jen do mezní odchylky latě",over:"jen nad mezní odchylkou latě",hi:"jen nad 150 % mezní odchylky latě",oup:"hrb nad mezní odchylkou (k odbourání)",odn:"prohlubeň nad mezní odchylkou (k doplnění)",ext:"jen největší hrb a prohlubeň"};
 const RV_LLEG=()=>RV.plane==="o"?rvGeneralLathNote():RV.plane==="v"?gmPreviewText("h = kolmá odchylka bodu od spojnice konců latě v jeho průmětu do pohledu s, Z. Kladné h = hrb před lať, záporné h = prohlubeň za lať. Lať ⟦0⟧ m, bod v prostřední třetině a v pásu ±⟦1⟧ m v pohledu. Do mezní odchylky latě včetně zeleně, nad ní červeně. „—“ = bez latě. d je informativní odchylka od zadané roviny. Odškrtnuté a vyřazené body nejsou konci latě.", [fmtCz(RV.set.L.toFixed(2)), fmtCz(RV.set.w.toFixed(2))]):gmPreviewText("Odškrtnutý bod se nezapočítá do souhrnu ani do kopírování a není koncem latě. h = Z bodu − výška latě v místě bodu (lať ⟦0⟧ m mezi dvěma zaměřenými body, bod v její prostřední třetině, nejvýš ±⟦1⟧ m od osy). Kladná = hrb, záporná = prohlubeň⟦2⟧. Do mezní odchylky latě včetně zeleně, nad ní červeně, nad 150 % i podbarvení. „—“ = bez latě. ΔZ je jen informativní. Tučně bod s největším hrbem a s největší prohlubní (podle h).", [fmtCz(RV.set.L.toFixed(2)), fmtCz(RV.set.w.toFixed(2)), RV.set.lv==="dn"?gmPreviewText(" (varianta jen prohlubeň: hrby se neberou)"):""]);
@@ -15846,7 +15986,8 @@ $("rvroff").onclick=()=>{ RV.off.clear(); rvOffSave(); RV.keep.clear(); rvKeepSa
 // kopírování do schránky: body podle filtru v zobrazeném pořadí, oddělovač tabulátor (vložení do Excelu)
 // tabulka pro kopírování i CSV: body podle filtru v zobrazeném pořadí; sep = oddělovač sloupců (tabulátor / středník)
 function rvCsvCommon(f){return [[gmPreviewText("GeoMAT_verze"),APP_VERSION],[gmPreviewText("Typ_roviny"),RV.plane==='o'?gmPreviewText("obecna"):RV.plane==='v'?gmPreviewText("svisla"):gmPreviewText("vodorovna")],[gmPreviewText("Souradnice"),gmPreviewText("Y, X, Z v metrech; orientace dle souřadnicových os")],[gmPreviewText("Jednotky_odchylek"),RV.set.u],[gmPreviewText("Presnost_mm"),f(RV_PR[RV.set.p].st,1)],[gmPreviewText("Vyhodnoceni"),rvLM()?gmPreviewText("rovinnost_lati"):gmPreviewText("odchylky_od_roviny")]].concat(/* 1.632: bez popisu filtru, pořadí a výběru kódů */rvGeneralProjection().ok?[]:[[gmPreviewText("Povrch_stav"),gmPreviewText("nejednoznacny")],[gmPreviewText("Povrch_upozorneni"),rvGeneralProjection().why]]);}
-function rvExpRows(sep){ if(RV.plane==="o")return rvGeneralExpRows(sep); if(RV.plane==="v") return rvWallExpRows(sep); if(RV.plane!=="h") return {n:0,t:""}; const cv=RV.view.filter(r=>r.use);
+function rvOutputRows(){return (RV.view||[]).filter(r=>r.use);}
+function rvExpRows(sep){ if(RV.plane==="o")return rvGeneralExpRows(sep); if(RV.plane==="v") return rvWallExpRows(sep); if(RV.plane!=="h") return {n:0,t:""}; const cv=rvOutputRows();
   const comma=RV.set.c!==false, f=(v,d)=>{ const s=v.toFixed(d); return comma?s.replace(".",","):s; };
   const coord=v=>{ const raw=String(v), t=/e/i.test(raw)||(raw.split(".")[1]||"").length>3?raw:v.toFixed(3); return comma?t.replace(".",","):t; };
   const q=v=>{ const s=gmCsvSafe(v); return (/["\r\n\t;]/.test(s)||s.includes(sep))?'"'+s.replace(/"/g,'""')+'"':s; };
@@ -15862,7 +16003,7 @@ function rvExpRows(sep){ if(RV.plane==="o")return rvGeneralExpRows(sep); if(RV.p
   cv.forEach(r=>rows.push([r.i,r.id,fp(r.y),fp(r.x),fp(r.z),...(multiLevel?[fp(r.refZ)]:[]),m?f(rvR1(r.d)/1000,pr.m):f(rvR1(r.d),pr.mm),(r.kept?gmPreviewText("odlehlý (vrácen), "):"")+(rvHi(r.d)?gmPreviewText("nad 150 % mezní odchylky"):rvOver(r.d)?gmPreviewText("nad mezní odchylkou"):gmPreviewText("do mezní odchylky")),r.code].concat(multi?[r.file]:[])));
   return {n:cv.length,t:rows.map(r=>r.map(q).join(sep)).join("\r\n")+"\r\n"}; }
 function rvWallExpRows(sep){
-  const cv=(RV.view||[]).filter(r=>r.use), frame=rvPlaneFrame(); if(!RV.defOk||!frame||!cv.length) return {n:0,t:""};
+  const cv=rvOutputRows(), frame=rvPlaneFrame(); if(!RV.defOk||!frame||!cv.length) return {n:0,t:""};
   const comma=RV.set.c!==false, pr=RV_PR[RV.set.p], m=RV.set.u==="m", u=m?"m":"mm", multi=RV.files.length>1, lat=rvLM(), S=RV.set;
   const f=(v,n)=>{const t=v.toFixed(n);return comma?t.replace(".",","):t;};
   const coord=v=>{const raw=String(v),t=/e/i.test(raw)||(raw.split(".")[1]||"").length>3?raw:v.toFixed(3);return comma?t.replace(".",","):t;};
@@ -15877,7 +16018,7 @@ function rvWallExpRows(sep){
   return {n:cv.length,t:rows.map(r=>r.map(q).join(sep)).join('\r\n')+'\r\n'};
 }
 function rvGeneralExpRows(sep){
-  const cv=(RV.view||[]).filter(r=>r.use),F=rvGeneralFrame();if(!RV.defOk||!F||!cv.length)return {n:0,t:''};
+  const cv=rvOutputRows(),F=rvGeneralFrame();if(!RV.defOk||!F||!cv.length)return {n:0,t:''};
   const comma=RV.set.c!==false,pr=RV_PR[RV.set.p],m=RV.set.u==='m',u=RV.set.u,lat=rvLM(),zMode=rvZMode(),key=zMode?'dZ':'d',S=RV.set,multi=RV.files.length>1;
   const f=(v,n)=>{const t=v.toFixed(n);return comma?t.replace('.',','):t;},coord=v=>{const raw=String(v),t=/e/i.test(raw)||(raw.split('.')[1]||'').length>3?raw:v.toFixed(3);return comma?t.replace('.',','):t;},dv=v=>f(m?rvR1(v)/1000:rvR1(v),m?pr.m:pr.mm),tol=mm=>f(m?mm/1000:mm,m?pr.m:pr.mm);
   const q=v=>{const t=gmCsvSafe(v);return /["\r\n\t;]/.test(t)||t.includes(sep)?'"'+t.replace(/"/g,'""')+'"':t;};
@@ -15897,7 +16038,7 @@ function rvVolCsv(zr,f,m,pr){ const R=rgVol(zr); if(!R.ok) return []; const t=rv
 const rvExportBase=()=>gmSurveyExportBase(RV.files[0]?.n,"rovinnost");
 function rvStxRows(){
   if(!["h","v","o"].includes(RV.plane)||!RV.defOk) return {n:0,changed:0,t:""};
-  const rows=(RV.view||[]).filter(r=>r.use), pr=RV_PR[RV.set.p]; let changed=0;
+  const rows=rvOutputRows(), pr=RV_PR[RV.set.p]; let changed=0;
   const coord=v=>{ const raw=String(v); return /e/i.test(raw)||(raw.split(".")[1]||"").length>3?raw:v.toFixed(3); };
   const lines=rows.map(r=>{ const id=stxName(r.id), code=r.code?stxName(r.code):"";
     if(id!==r.id||code!==(r.code||"")) changed++;
@@ -16889,18 +17030,32 @@ function gmRampColor(t,R){t=Math.min(1,Math.max(0,t));let i=1;while(i<R.length-1
 const rgCont=(v,tol)=>{ const t=Math.max(-1,Math.min(1,v/(2*tol))), S=[[-1,[29,78,216]],[-0.5,[147,197,253]],[0,[247,247,247]],[0.5,[252,165,165]],[1,[220,38,38]]];   // plynulá škála ±2× mezní odchylky: modrá (pod) – bílá (rovina) – červená (nad)
   let i=0; while(i<S.length-2&&t>S[i+1][0]) i++; const [a,ca]=S[i], [b,cb]=S[i+1], f=(t-a)/(b-a);
   return "#"+ca.map((q,k)=>Math.round(q+f*(cb[k]-q)).toString(16).padStart(2,"0")).join(""); };
-function rgMapCalc(mode=rgMapMode(),T=rgTin(),sharedExtent){ const tol=rvTE(), op=(parseFloat($("rgop").value)||100)/100;
-  const sig=T.sig+"|"+mode+"|"+tol+"|"+op+"|"+(sharedExtent??"");
+function rgMapClassIndex(valueMm,tol){
+  const rounded=rvR1(valueMm/1000);
+  if(rvOverLimit(rounded,1.5*tol))return rounded<0?0:5;
+  if(rvOverLimit(rounded,tol))return rounded<0?1:4;
+  return valueMm<0?2:3;
+}
+function rgMapClassCuts(tol,precision){
+  // rvR1 rounds absolute values to the selected precision after rounding to a millionth of a step.
+  const halfStep=(.5-.5e-6)*precision;
+  const boundary=limit=>Math.floor((limit+1e-9)/precision)*precision+halfStep;
+  const outer=boundary(1.5*tol),inner=boundary(tol);
+  return [-Infinity,-outer,-inner,0,inner,outer,Infinity];
+}
+function rgMapCalc(mode=rgMapMode(),T=rgTin(),sharedExtent){ const tol=rvTE(), precision=RV_PR[RV.set.p].st, op=(parseFloat($("rgop").value)||100)/100;
+  const sig=T.sig+"|"+mode+"|"+tol+"|"+precision+"|"+op+"|"+(sharedExtent??"");
   const cache=T.mapCache??=new Map(), saved=cache.get(mode);
   if(saved?.sig===sig)return saved;
   const cls=RG_MAPC.map(q=>({lo:q.lo*tol,hi:q.hi*tol,c:q.c,ly:q.ly,aci:q.aci,a:0}));
+  const cuts=rgMapClassCuts(tol,precision);
   let B=cls, extent=0;
   if(mode==="rainbow"){
     if(sharedExtent!==undefined)extent=sharedExtent;
     else for(const i of T.tri)extent=Math.max(extent,Math.abs(T.V[i]));
   }
   if(mode==="cont"){ B=[]; const st=tol/4; B.push({lo:-Infinity,hi:-2*tol}); for(let l=-2*tol;l<2*tol-1e-9;l+=st) B.push({lo:l,hi:l+st}); B.push({lo:2*tol,hi:Infinity});
-    B.forEach(b=>{ const m=isFinite(b.lo)&&isFinite(b.hi)?(b.lo+b.hi)/2:(isFinite(b.lo)?b.lo:b.hi), q=cls.find(c=>m>=c.lo&&m<c.hi)||cls[3]; b.c=rgCont(m,tol); b.ly=q.ly; b.aci=q.aci; }); }
+    B.forEach(b=>{ const m=isFinite(b.lo)&&isFinite(b.hi)?(b.lo+b.hi)/2:(isFinite(b.lo)?b.lo:b.hi), q=cls[rgMapClassIndex(m,tol)]; b.c=rgCont(m,tol); b.ly=q.ly; b.aci=q.aci; }); }
   if(mode==="rainbow"){
     const n=16, edge=i=>extent*(2*i/n-1);
     B=extent>0?Array.from({length:n},(_,i)=>({
@@ -16914,16 +17069,37 @@ function rgMapCalc(mode=rgMapMode(),T=rgTin(),sharedExtent){ const tol=rvTE(), o
   const clip=(P,l,ge)=>{ const out=[]; for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], ia=ge?a[2]>=l:a[2]<=l, ib=ge?b[2]>=l:b[2]<=l;
     if(ia) out.push(a); if(ia!==ib){ const f=(l-a[2])/(b[2]-a[2]); out.push([a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1]),l]); } } return out; };
   const area=P=>{ let s=0; for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length]; s+=a[0]*b[1]-b[0]*a[1]; } return Math.abs(s)/2; };
-  const put=(b,P,bc)=>{ if(P.length<3) return; const A=area(P.map(p=>[p[0]-Y[tri[0]],p[1]-X[tri[0]]])); if(!(A>0)) return; b.a+=A; if(bc) bc.a+=A; const R=[]; P.forEach(p=>R.push(p[0],p[1])); b.r.push(R); };
-  for(let k=0;k<tri.length;k+=3){ const P=[0,1,2].map(j=>[Y[tri[k+j]],X[tri[k+j]],V[tri[k+j]]]), vmin=Math.min(P[0][2],P[1][2],P[2][2]), vmax=Math.max(P[0][2],P[1][2],P[2][2]);
-    for(const b of B){
-      if(vmax===vmin){ if(vmin>=b.lo&&vmin<b.hi) put(b,P); continue; }
-      if(b.hi<=vmin||b.lo>=vmax) continue;
-      let Q=P; if(b.lo>vmin) Q=clip(Q,b.lo,true); if(b.hi<vmax&&Q.length) Q=clip(Q,b.hi,false); put(b,Q); } }
-  if(mode!=="cls"){   // plochy tříd podle mezní odchylky i pro barevné stupnice (legenda ukazuje součet)
-    for(let k=0;k<tri.length;k+=3){ const P=[0,1,2].map(j=>[Y[tri[k+j]],X[tri[k+j]],V[tri[k+j]]]), vmin=Math.min(P[0][2],P[1][2],P[2][2]), vmax=Math.max(P[0][2],P[1][2],P[2][2]);
-      for(const b of cls){ let Q=P; if(vmax===vmin){ if(!(vmin>=b.lo&&vmin<b.hi)) continue; } else { if(b.hi<=vmin||b.lo>=vmax) continue; if(b.lo>vmin) Q=clip(Q,b.lo,true); if(b.hi<vmax&&Q.length) Q=clip(Q,b.hi,false); }
-        if(Q.length>=3) b.a+=area(Q.map(p=>[p[0]-Y[tri[0]],p[1]-X[tri[0]]])); } } }
+  const areaFor=P=>area(P.map(p=>[p[0]-Y[tri[0]],p[1]-X[tri[0]]]));
+  const put=(b,P)=>{
+    if(P.length<3)return;
+    const A=areaFor(P);if(!(A>0))return;
+    b.a+=A;const rings=[];P.forEach(p=>rings.push(p[0],p[1]));b.r.push(rings);
+  };
+  const slice=(P,lo,hi,vmin,vmax)=>{
+    if(hi<=vmin||lo>=vmax)return [];
+    let Q=P;if(lo>vmin)Q=clip(Q,lo,true);if(hi<vmax&&Q.length)Q=clip(Q,hi,false);
+    return Q;
+  };
+  for(let k=0;k<tri.length;k+=3){
+    const P=[0,1,2].map(j=>[Y[tri[k+j]],X[tri[k+j]],V[tri[k+j]]]);
+    const vmin=Math.min(P[0][2],P[1][2],P[2][2]), vmax=Math.max(P[0][2],P[1][2],P[2][2]);
+    if(vmin===vmax){
+      const index=rgMapClassIndex(vmin,tol);
+      if(mode==="cls")put(cls[index],P);
+      else {
+        const band=B.find(b=>vmin>=b.lo&&vmin<b.hi);
+        if(band)put(band,P);
+        cls[index].a+=areaFor(P);
+      }
+      continue;
+    }
+    if(mode!=="cls")for(const b of B)put(b,slice(P,b.lo,b.hi,vmin,vmax));
+    for(let i=0;i<cls.length;i++){
+      const polygon=slice(P,cuts[i],cuts[i+1],vmin,vmax);
+      if(mode==="cls")put(cls[i],polygon);
+      else if(polygon.length>=3)cls[i].a+=areaFor(polygon);
+    }
+  }
   const result={sig,mode,B,cls,tol,extent,tot:cls.reduce((s,b)=>s+b.a,0)};
   cache.set(mode,result);return result; }
 function rgContours(T=rgTin(),sharedStep){ const tol=rvTE(), st=sharedStep??rgStep(T,tol), sig=T.sig+"|"+tol+"|"+st;
@@ -17361,7 +17537,7 @@ function rgDxfOf(mode="local"){   // rozvržení stejné jako v grafu (stejné p
   return projectCADAttachDXF(hd.join("\n")+"\n"+e.join("\n")+"\n0\nENDSEC\n0\nEOF\n",'rv',spatial);
 }
 /* Protokol PDF Rovinnosti (krok 2: úvodní strana A4 + plán ve formátu PDF 2D z Nastavení; společný základ s protokolem ZSS pilot) */
-/* krok 3: seznam odchylek bodů A4 – všechny použité body (zaškrtnuté, bez automaticky vyřazených odlehlých) v původním pořadí, nezávisle na filtru tabulky */
+/* Tabulka výsledků A4: stejný výběr a pořadí jako CSV, podle aktuálního filtru a řazení. */
 const rvPrtMulti=()=>(RV.files||[]).length>1, rvPrtFile=r=>(RV.files||[]).findIndex(f=>f.n===r.file)+1;   // číslo souboru měření (1, 2, …) jako ve štítcích v zóně Měření
 function rvPrtCols(){
   const lat=rvLM(), u=RV.set.u==="m"?"m":"mm", P=RV.plane, num=v=>zprtNum(Number(v)), st=v=>zprtNum(Math.abs(v)<0.0005?0:v);
@@ -17386,7 +17562,7 @@ function rvPrtHead(){   // jeden řádek pod nadpisem: rovina a mezní odchylka
 }
 function rvPrtNotes(n){
   const P=RV.plane, lat=rvLM(), u=RV.set.u==="m"?"m":"mm", t=rvTolTxtE(), en=zprtEn(), out=[];
-  out.push(en?"Number of points: "+n+". The list contains all points used in the evaluation (checked, excluding automatically rejected outliers) in their original order, regardless of the table filter.":"Počet bodů: "+n+". Seznam obsahuje všechny body použité ve vyhodnocení (zaškrtnuté, bez automaticky vyřazených odlehlých) v původním pořadí, bez ohledu na filtr tabulky.");
+  out.push(en?"Number of points: "+n+". The list contains checked points from the current table filter and follows the table sort order.":"Počet bodů: "+n+". Seznam obsahuje zaškrtnuté body z aktuálního výběru tabulky a respektuje její řazení.");
   if(rvMultiLevel()&&rvLevelFilter!==null)out.push(zprtL("Vybraná referenční výška: ","Selected reference height: ")+rvPtFmt(rvLevelFilter)+" m.");
   if(rvPrtMulti()) out.push((en?"Survey files: ":"Soubory měření: ")+RV.files.map((f,i)=>(i+1)+" = "+f.n).join("; ")+".");
   if(P==="h") out.push(en?"dZ – vertical deviation of the point from the horizontal plane (Z − plane height); + above the plane, − below.":"dZ – svislá odchylka bodu od vodorovné roviny (Z − výška roviny); + nad rovinou, − pod rovinou.");
@@ -17421,7 +17597,7 @@ function rvPrtTable(chunk,last,C,notes,makePage){
   return cv;
 }
 function rvPrtPages(makePage=zprtCanvas){
-  const list=(RV.rows||[]).filter(r=>r.use&&rvLevelMatch(r)), C=rvPrtCols(), notes=rvPrtNotes(list.length);
+  const list=rvOutputRows(), C=rvPrtCols(), notes=rvPrtNotes(list.length);
   const probe=zprtCanvas(595.28,841.89), TW=C.cols.reduce((a,c)=>a+c.w,0), nl=notes.reduce((a,t)=>a+zprtWrap(probe,t,8,false,TW).length,0);
   const TL=zprtTL(), top=TL.hy+8+18, per=Math.floor((TL.bot-top)/TL.rh), lastMax=Math.max(1,Math.min(per,Math.floor((TL.bot-top-16-nl*10.5)/TL.rh)));   // poslední strana: místo pro vysvětlivky nad zápatím (podle výšky řádku)
   const chunks=list.length?zprtChunks(list,per,lastMax):[[]];
@@ -17430,7 +17606,7 @@ function rvPrtPages(makePage=zprtCanvas){
 function rvPrtIssue(){   // 1.601: důvod, proč nejde uložit protokol Rovinnosti
   if(!RV.pts.length) return gmPreviewText("Nejprve načtěte měření.");
   if(!["h","v","o"].includes(RV.plane)||!RV.defOk) return gmPreviewText("Nejprve zadejte rovinu.");
-  return rgExportCan()?"":gmPreviewText("V aktuálním výběru není žádný zobrazený bod pro export. Změňte filtr nebo zapněte odškrtnuté a odlehlé body.");
+  return rvOutputRows().length&&rgExportCan()?"":gmPreviewText("V aktuálním výběru není žádný zobrazený bod pro export. Změňte filtr nebo zapněte odškrtnuté a odlehlé body.");
 }
 function rvPrtPdf(v){
   const pages=[...zprtCover(v,ZPRT_ATTACHMENTS.rv),...rvPrtPages()];
@@ -24730,6 +24906,10 @@ gmJobResume();
 }
 </script>
 <script type="application/json" id="gmLanguageDictionary">{
+  "Vyřadit podezřelé šrafy z výpočtu": "Exclude suspected hatches from the calculation",
+  "Čáry, které vypadají jako šrafa (soustava rovnoběžných čar se stálým krokem), se do výpočtu odchylek neberou. Použijte, když je šrafa ve stejné hladině jako obrys. Výchozí stav je vypnuto.": "Lines that look like a hatch (a set of parallel lines with a constant step) are not used in the deviation calculation. Use this when the hatch is on the same layer as the outline. The default state is off.",
+  "Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines in ⟦1⟧ families.",
+  "Podezřelé šrafy nenalezeny.": "No suspected hatches found.",
   "Popíše body výškovou odchylkou ΔZ ve zvolených jednotkách a přesnosti.": "Labels points with vertical deviation ΔZ in the selected units and precision.",
   "Barva a odstín značek podle ΔZ a mezní odchylky v ose Z.": "Marker colour and shade follow ΔZ and vertical tolerance.",
   "Odchylky v ose Z (ΔZ) jsou uvedeny v ⟦0⟧.": "Vertical deviations (ΔZ) are in ⟦0⟧.",
@@ -25235,7 +25415,7 @@ gmJobResume();
 "Zkratka Shift+R. Protokol (PDF): úvodní strana A4 s údaji zakázky, seznam souřadnic středů pilot A4 a plán ve formátu PDF 2D z Nastavení. Údaje se doplní v okně před uložením a průběžně se ukládají v prohlížeči.": "Shortcut Shift+R. Report (PDF): A4 cover page with job details, A4 list of pile centre coordinates and the plan in the 2D PDF paper size selected in Settings. Fill in the details in the window before saving; they are stored in the browser.",
 "(nabídka Data v sekci Export, zkratka": "(Data menu in the Export section, shortcut",
 "): otevře okno s údaji zakázky (číslo protokolu, akce, katastrální území, objednatel, přístroj…) a uloží jeden soubor PDF: úvodní strana A4, seznam souřadnic středů pilot A4 (Střed ZSS, Y, X, Z, dp; bez pilot, jejichž bod PD už má jiná pilota) a plán ve formátu PDF 2D z Nastavení, kde druhý řádek nadpisu převezme vyplněnou akci. Vyplněné údaje se průběžně ukládají v prohlížeči. Úvodní strana a záhlaví a zápatí stran A4 odpovídají šabloně Geodetický protokol GK (Excel). Volba Verze protokolu v Nastavení: Tmavá (výchozí; nadpis PROTOKOL v barvě loga s bílým textem, podnadpis modrý jako názvy bloků) nebo Světlá (nadpis a podnadpis na bílém podkladu).": "): opens a dialog with the job details (report number, project, cadastral area, client, instrument…) and saves one PDF file: an A4 cover page, an A4 list of pile centre coordinates (Pile centre, Y, X, Z, dp; without piles whose design point already belongs to another pile) and the plan in the 2D PDF paper size selected in Settings, where the second line of the title uses the filled-in project. The details are saved continuously in the browser. The cover page and the A4 page headers and footers follow the GK survey report template (Excel). Report version option in Settings: Dark (default; REPORT heading in the logo colour with white text, subheading in blue like the block titles) or Light (heading and subheading on a white background).",
-"): otevře okno s údaji zakázky (číslo protokolu, akce, katastrální území, objednatel, přístroj…) a uloží jeden soubor PDF: úvodní strana A4, seznam odchylek bodů od roviny A4 a plán ve formátu PDF 2D z Nastavení. Seznam obsahuje všechny použité body (zaškrtnuté, bez automaticky vyřazených odlehlých) v původním pořadí bez ohledu na filtr tabulky; sloupce se řídí typem roviny (svislá přidává staničení s, obecná x′ a y′), v režimu latě přibude h a při více souborech měření číslo souboru. Odchylky nad mezní odchylkou jsou červeně. Plán je stejný jako z tlačítka PDF 2D a druhý řádek jeho nadpisu převezme vyplněnou akci. Údaje se průběžně ukládají v prohlížeči odděleně od protokolu ZSS pilot. Úvodní strana a záhlaví a zápatí stran A4 odpovídají šabloně Geodetický protokol GK (Excel). Volba Verze protokolu v Nastavení: Tmavá (výchozí; nadpis PROTOKOL v barvě loga s bílým textem, podnadpis modrý jako názvy bloků) nebo Světlá (nadpis a podnadpis na bílém podkladu).": "): opens a dialog with the job details (report number, project, cadastral area, client, instrument…) and saves one PDF file: an A4 cover page, an A4 list of point deviations from the plane and the plan in the 2D PDF paper size selected in Settings. The list contains all used points (checked, excluding automatically rejected outliers) in their original order, regardless of the table filter; the columns depend on the plane type (vertical adds chainage s, general adds x′ and y′), straightedge mode adds h and several survey files add the file number. Deviations over tolerance are shown in red. The plan is the same as from the PDF button and the second line of its title uses the filled-in project. The details are saved continuously in the browser, separately from the ABS piles report. The cover page and the A4 page headers and footers follow the GK survey report template (Excel). Report version option in Settings: Dark (default; REPORT heading in the logo colour with white text, subheading in blue like the block titles) or Light (heading and subheading on a white background).",
+"): otevře okno s údaji zakázky (číslo protokolu, akce, katastrální území, objednatel, přístroj…) a uloží jeden soubor PDF: úvodní strana A4, seznam odchylek bodů od roviny A4 a plán ve formátu PDF 2D z Nastavení. Seznam obsahuje zaškrtnuté body z aktuálního výběru tabulky v jejím pořadí; sloupce se řídí typem roviny (svislá přidává staničení s, obecná x′ a y′), v režimu latě přibude h a při více souborech měření číslo souboru. Odchylky nad mezní odchylkou jsou červeně. Plán je stejný jako z tlačítka PDF 2D a druhý řádek jeho nadpisu převezme vyplněnou akci. Údaje se průběžně ukládají v prohlížeči odděleně od protokolu ZSS pilot. Úvodní strana a záhlaví a zápatí stran A4 odpovídají šabloně Geodetický protokol GK (Excel). Volba Verze protokolu v Nastavení: Tmavá (výchozí; nadpis PROTOKOL v barvě loga s bílým textem, podnadpis modrý jako názvy bloků) nebo Světlá (nadpis a podnadpis na bílém podkladu).": "): opens a dialog with the job details (report number, project, cadastral area, client, instrument…) and saves one PDF file: an A4 cover page, an A4 list of point deviations from the plane and the plan in the 2D PDF paper size selected in Settings. The list contains checked points from the current table filter and follows the table sort order; the columns depend on the plane type (vertical adds chainage s, general adds x′ and y′), straightedge mode adds h and several survey files add the file number. Deviations over tolerance are shown in red. The plan is the same as from the PDF button and the second line of its title uses the filled-in project. The details are saved continuously in the browser, separately from the ABS piles report. The cover page and the A4 page headers and footers follow the GK survey report template (Excel). Report version option in Settings: Dark (default; REPORT heading in the logo colour with white text, subheading in blue like the block titles) or Light (heading and subheading on a white background).",
 "Zavřít okno protokolu": "Close report window",
 "Zavřít (Esc)": "Close (Esc)",
 "Číslo protokolu": "Report number",
@@ -25932,7 +26112,7 @@ gmJobResume();
 "Rovinnost – co modul dělá": "About Flatness",
 "násobcích mezní odchylky": "tolerance multiples",
 "odlehlý": "outlier",
-"se zadá jednou výškou Z.": "is set by one Z elevation.",
+"se zadá jednou až deseti referenčními výškami Z.": "is set by one to ten reference elevations Z.",
 "dvěma různými body (Y, X),": "by two distinct (Y, X) points,",
 "obecná": "general",
 "Projektované body (PD)": "Design points",
@@ -26943,7 +27123,7 @@ gmJobResume();
 "2. Typ roviny": "2. Plane type",
 ": tlačítka Vodorovná, Svislá a Obecná. Přepínat lze i šipkami na klávesnici.": " uses the Horizontal, Vertical and General buttons. You can also switch with the arrow keys.",
 "třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm).": " is defined by three distinct, non-collinear points (Y, X, Z), with a tolerance of 1 mm.",
-"výšek PD. Zvolená statistika se přepočte při přidání nebo odebrání souboru PD.": " of design elevations. The statistic is recalculated when a design point file is added or removed.",
+"výšek PD. Vybraná statistická výška se uloží jako pevná hodnota. Pozdější změny PD ji neposunou.": " of design elevations. The selected statistical height is stored as a fixed value. Later changes to the design points do not change it.",
 "Mezní odchylka": "Tolerance",
 "kolmou odchylku d": "perpendicular deviation d",
 "Souhrn": "Summary",
@@ -29480,7 +29660,12 @@ gmJobResume();
 "Obnovit pokročilé nastavení": "Reset advanced settings",
 "Obnoví výchozí hodnoty všech voleb v Pokročilém nastavení.": "Restores the defaults of all options in Advanced settings.",
 "Obnovit nastavení – Vyhodnocení": "Reset evaluation settings",
-"Obnoví dvousložkové odchylky, mezní odchylku 20 mm a okolí vrcholu 3,5 × mezní odchylka.": "Restores two-component deviations, the 20 mm tolerance and a vertex range of 3.5 times the tolerance.",
+"Obnoví výchozí nastavení vyhodnocení včetně zapnuté detekce falešných rohů s mezí 15°.": "Restores the default evaluation settings, including false corner detection with a 15° limit.",
+"Detekovat falešné rohy": "Detect false corners",
+"Maximální změna směru": "Maximum change of direction",
+"Plynulé napojení dvou hran se vyhodnotí jednou kolmou odchylkou.": "A smooth join between two edges uses one perpendicular deviation.",
+"Plynulé napojení – změna směru ⟦0⟧°": "Smooth join – change of direction ⟦0⟧°",
+"Detekce falešných rohů je výchozí zapnutá. Změnu směru do 15° včetně u napojení dvou hran vyhodnotí jako plynulé pokračování a použije kolmou odchylku k nejbližší hraně. Mez lze nastavit od 5° do 45°. U oblouků se v napojení porovnává směr tečny.": "False corner detection is on by default. When two edges meet with a change of direction of 15° or less, the join is treated as smooth and the perpendicular deviation to the nearest edge is used. The limit can be set from 5° to 45°. For arcs, the tangent at the join is compared.",
 "Průměr pilot a odchylky od projektu už jsou na výchozích hodnotách, není co vracet.": "Pile diameter and design deviations are already at their defaults.",
 "Pokročilé nastavení už je na výchozích hodnotách, není co vracet.": "Advanced settings are already at their defaults.",
 "Vyhodnocení už je na výchozích hodnotách, není co vracet.": "Evaluation settings are already at their defaults.",
