@@ -50,7 +50,15 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.798", APP_DATE="12. 12. 2026";
+<script>const APP_VERSION="1.806", APP_DATE="14. 12. 2026";
+// 1.806: Rovinnost – tlačítko Přidat má výšku pole pro zadání referenční výšky.
+// 1.805: Rovinnost – společná mapa a samostatné TIN všech výškových hladin.
+// 1.804: Rovinnost – statistické výšky bodů PD lze zvolit jako referenční hladiny.
+// 1.803: Rovinnost – výšky se přidávají přímo v jediném řádku, se stejnými pilulkami jako u souborů.
+// 1.802: Rovinnost – až deset referenčních výšek vodorovné roviny.
+// 1.801: ZSS SK – samostatný výběr složek odchylky v tabulce.
+// 1.800: ZSS SK – jednosložková odchylka od vrcholu ke skutečnosti.
+// 1.799: čitelná orientace popisků katastrální mapy VFK/DXF v PaV.
 // 1.798: výškové sekce ZSS zápor z použitých bodů, samostatné umístění obecného rozpisu DXF a čárkování úseček v PDF.
 // 1.797: Shift+P spouští PDF 2D ze sekce Export s celým rozsahem i při otevřeném plánu.
 // 1.796: PDF 2D z plánu používá tiskové rozvržení jako export celého výkresu a zachovává aktuální výřez.
@@ -371,6 +379,13 @@ body.mrov :is(#gm,#tpm){display:none!important}body.mrov.split{padding-bottom:16
 .zone.emp{--zc:var(--pro);--zt:var(--prot);--zfg:var(--profg)}
 .rvrk{display:inline-flex;align-items:center;gap:5px}.rvrk input{width:72px}.rvrk:has(input:disabled),.rvrk:has(input:disabled)+.hp{opacity:.5}
 .rvol{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;font-size:11px;line-height:16px;background:color-mix(in srgb,var(--wrn) 18%,transparent);color:var(--wrn);font-weight:600}.rvol.kp{background:transparent;border:1px solid currentColor}
+#rvLevelPills{margin-top:8px}
+#rvplane .rvf.rv-level-row{--rv-height-control:calc(var(--h-fld) + 2px);flex-wrap:wrap}
+#rvplane .rv-level-row>.inp,#rvLevelAdd{box-sizing:border-box;height:var(--rv-height-control);min-height:0}
+#rvplane #rvLevelInput{width:7.5em;height:100%;min-height:0}
+#rvLevelAdd{padding-block:0}
+@media(pointer:coarse){#rvplane .rvf.rv-level-row{--rv-height-control:40px}}
+#rgLevelFilterLabel[hidden]{display:none}
 #rvrzone[hidden],#rvszone[hidden],#rvxzone[hidden],#rvtw[hidden]{display:none}#rvtw{max-height:60vh}
 #rvrzone .xzm{padding-right:19px}#rvfbar{flex:1;min-width:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 #rvfbar select{padding:3px;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:3px}
@@ -448,6 +463,8 @@ button.rv-dxf[hidden],#rvpdf3[hidden],#rgpdf3[hidden],#rgSurfaceLabel[hidden],#r
 .rv-dxf-label{white-space:nowrap}.rv-dxf-dim{display:inline}
 td.ok{color:var(--grn)}td.bad{color:var(--red)}
 .dv{display:inline-flex;align-items:center;gap:6px}
+#zssktw .zsk-dev-off .dv{color:var(--mut);text-decoration:line-through}
+#zssktw input[data-zsk-dev]{flex:none;margin:0}
 #zsslegend{color:var(--mut);margin:0 0 6px;font-size:12px}
 :is(#gm,#tpm){position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:10px;gap:8px}
 :is(#gm,#tpm)[hidden]{display:none}
@@ -2088,7 +2105,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
           <label><input type="radio" name="zsskDevMode" value="double" checked>Dvousložkové</label>
           <label><input type="radio" name="zsskDevMode" value="single">Jednosložkové</label>
         </span>
-        <small class="hp" id="zsskDevModeHint">Jednosložkové sloučí složky u volných konců. Na rohu se vždy zobrazí oba směry.</small>
+        <small class="hp" id="zsskDevModeHint">Jednosložkové zobrazí u rohu, koutu i volného konce jednu odchylku od projektového vrcholu k měřenému bodu. Mimo okolí vrcholu se nadále vyhodnocuje kolmá odchylka k hraně.</small>
       </div>
       <div class="fld"><label title="Mezní odchylka v milimetrech (výchozí 20 mm): každý vyhodnocený směr bodu s odchylkou do této hodnoty včetně je v tabulce i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky je buňka i červeně podbarvená (stejně jako odchylky od PD v ZSS pilot). Celé milimetry, povoleno 1 až 999 mm."><span>Mezní odchylka</span> <span class="inp"><input type="number" id="zssktol" value="20" step="1" min="1" max="999"><em>mm</em></span></label><small class="hp">do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % i podbarvení</small></div>
       <div class="fld"><label title="Okolí vrcholu jako násobek mezní odchylky (výchozí 3,5×, tj. 70 mm při 20 mm). Bod do této vzdálenosti od vrcholu výkresu se vyhodnotí jako roh nebo volný konec; stejná hodnota je i horní hranicí kolmé vzdálenosti v kroku 2. Povoleno 1 až 10, na desetiny."><span>Okolí vrcholu</span> <span class="inp"><input type="number" id="zsskk" value="3.5" step="0.5" min="1" max="10"><em>×</em></span></label><small class="hp" id="zsskkh" aria-live="polite"></small></div>
@@ -2854,12 +2871,17 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
       <label title="Svislá rovina: kolmá k horizontu (např. stěna, líc zdi)."><input type="radio" name="rvplane" value="v">Svislá</label>
       <label title="Obecná rovina: libovolně skloněná (např. šikmá plocha, rampa)."><input type="radio" name="rvplane" value="o">Obecná</label>
     </div></div>
-    <div class="zopt"><small class="hp" id="rvdefh" title="Rovinu zadáte vždy: vodorovnou jednou výškou (Z), kterou lze vzít i jako min, max, průměr nebo medián výšek načtených projektovaných bodů; svislou dvěma různými body (Y, X), obecnou třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm). Souřadnice v metrech, pořadí jako v souboru: Y, X, Z. Do kteréhokoli pole bodu lze vložit (Ctrl+V) celý řádek „Y X Z“ (oddělovač mezera, tabulátor nebo středník, případně s názvem bodu na začátku), rozdělí se do polí Y, X, Z; víc řádků se vloží do dalších bodů."></small></div>
+    <div class="zopt"><small class="hp" id="rvdefh" title="Rovinu zadáte vždy: vodorovnou až deseti výškami (Z), které lze zadat ručně nebo vybrat z projektovaných bodů; svislou dvěma různými body (Y, X), obecnou třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm). Souřadnice v metrech, pořadí jako v souboru: Y, X, Z. Do kteréhokoli pole bodu lze vložit (Ctrl+V) celý řádek „Y X Z“ (oddělovač mezera, tabulátor nebo středník, případně s názvem bodu na začátku), rozdělí se do polí Y, X, Z; víc řádků se vloží do dalších bodů."></small></div>
     <div id="rvmncontrols" hidden>
       <div class="zopt" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="hp">Určení roviny</span><div class="rvseg" role="radiogroup" aria-label="Určení obecné roviny"><label title="Obnoví původní tři ručně zadané body včetně kladné strany a předchozího posunu."><input type="radio" name="rvoMethod" value="points" checked>Třemi body</label><label title="Ortogonální MNČ: stejné váhy, minimalizace čtverců kolmých vzdáleností; vyrovná polohu i sklon."><input type="radio" name="rvoMethod" value="mn">MNČ</label></div><label style="display:inline-flex;align-items:center;gap:5px" title="PD: všechny body se známými Y, X, Z. Měření: všechny použité body, bez ohledu na filtr tabulky.">Zdroj MNČ <span class="rv-selectwrap"><select id="rvmnsource" style="width:auto;max-width:190px"><option value="pd">Body PD</option><option value="meas">Použité měřené body</option></select><span class="rv-select-arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></span></span></label></div>
       <small class="hp" id="rvmninfo" role="status" aria-live="polite"></small>
     </div>
+    <small class="hp" id="rvLevelHelp" hidden>U vodorovné roviny lze použít až 10 referenčních výšek. Bod se porovná s nejbližší výškou. Při shodné vzdálenosti rozhoduje pořadí zadání. Mapa a TIN zobrazí i všechny hladiny najednou. Pro kubatury vyberte jednu hladinu.</small>
     <div class="rvpin" id="rvpin"></div>
+    <div id="rvLevelControls" hidden>
+      <div id="rvLevelPills" class="fchips" hidden></div>
+      <small id="rvLevelMessage" class="hp" aria-live="polite"></small>
+    </div>
     <div id="rvvtools" hidden>
       <div class="rvv-panel">
         <div class="rvv-shiftrow"><label for="rvvoffset">Posun</label><span class="inp"><input id="rvvoffset" type="text" inputmode="decimal" autocomplete="off" value="0" aria-label="Vlastní kolmý posun roviny v milimetrech" title="Kladná hodnota posune rovinu doprava od směru 1 → 2 při pohledu shora, záporná doleva. Desetinná čárka i tečka. Změnu potvrďte Enterem nebo opuštěním pole."><em>mm</em></span></div>
@@ -2925,7 +2947,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
   <div class="fld"><button type="button" id="rvfoldb" class="wi io" aria-label="Zabalit všechna nastavení" aria-controls="rvparams" aria-expanded="true" title="Zabalit všechna nastavení"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" id="rvpdef" aria-label="Výchozí hodnoty" class="wi io" title="Vrátí nastavení (vyhodnocení Odchylky od roviny, jednotky mm, přesnost 1 mm, mezní odchylka 10 mm, odlišené odstíny + / −, CSV s des. čárkou a parametry latě: 2 m, rozpětí 1,6 m, pás ±0,1 m, mezní odchylka 2 mm, varianta ±) na výchozí hodnoty a přepočítá tabulku. Filtr bodů vrátí na Všechny body a smaže vlastní kódy i rozsah názvů. Načtené soubory, zadaná rovina a volby robustní filtrace zůstanou."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button></div>
 </div></div></section>
 <section class="xzone zexp" id="rvxzone" aria-labelledby="rvExportTitle"><div class="zh"><span class="znum" title="4. Export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg></span><h2 class="zt" id="rvExportTitle">Export</h2></div><div class="xacts" id="rvxl"><button class="wi xpri" id="rvprt" type="button" disabled title="Zkratka Shift+R. Protokol (PDF): úvodní strana A4 s údaji zakázky, seznam odchylek bodů od roviny A4 a plán ve formátu PDF 2D z Nastavení. Údaje se doplní v okně před uložením a průběžně se ukládají v prohlížeči odděleně od ZSS pilot."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Protokol</button><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="rvxmpdf" title="PDF plán: PDF 2D s celým půdorysem ve formátu z Nastavení nebo PDF 3D s aktuálním pohledem plánu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>PDF plán</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="rvxmpdf" role="menu" hidden><button class="wi" id="rvpdf" type="button" disabled title="Zkratka Shift+P. Uloží celý půdorys na jednu stránku PDF ve zvoleném formátu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>PDF 2D<small class="xsub" id="rvPdfPaperCaption">A3</small></button><button class="wi" id="rvpdf3" hidden disabled type="button" disabled title="Uloží aktuální prostorový pohled na jednu stránku PDF A3. Tlačítko je dostupné ve 3D. Zachová zvětšení odchylek nastavené v plánu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>PDF 3D<small class="xsub">aktuální pohled</small></button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="rvxmdxf" title="DXF: výkres pro CAD v půdorysu (DXF 2D) nebo se skutečnými výškami (DXF 3D)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg><span>DXF</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="rvxmdxf" role="menu" hidden><button class="wi rv-dxf" id="rvdxf" type="button" disabled title="Uloží výkres do DXF pro CAD: měřené body (křížky jako bodové prvky – blok KRIZEK), odchylky ΔZ a názvy bodů v samostatných vrstvách. Texty mají velikost podle posuvníku velikosti písma. Stejné tlačítko je i v liště plánu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><span class="rv-dxf-label">DXF<span class="rv-dxf-dim"> 2D</span></span></button><button class="wi rv-dxf rv-dxf-wall" id="rvdxf3" hidden disabled aria-label="DXF 3D JTSK" type="button" disabled title="Uloží DXF 3D JTSK: CAD X = −Y, CAD Y = −X, CAD Z = původní výška. Body a popisky ve skutečné poloze stěny."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><span class="rv-dxf-label">DXF<span class="rv-dxf-dim"> 3D</span></span></button></div></div><div class="xmenu"><button type="button" class="wi xmb" aria-haspopup="true" aria-expanded="false" aria-controls="rvxmdata" title="Data: textové soubory STX, CSV a výsledky DOCX."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><span>Data</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="rvxmdata" role="menu" hidden><button class="wi" id="rvstx" type="button" disabled title="Zkratka Shift+T. Uloží použité měřené body podle aktuálního filtru a řazení: název, Y, X, ΔZ místo Z a původní kód, je-li uveden. Y, X i ΔZ jsou vždy v metrech, odchylka podle zvolené přesnosti. Soubor má příponu _rovinnost.stx."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>STX</button><button class="wi" id="rvcsv" type="button" disabled title="Zkratka Shift+C. Uloží tabulku odchylek jako CSV pro Excel: výška roviny a mezní odchylka v záhlaví, pak zaškrtnuté body podle filtru v zobrazeném pořadí (Y, X, Z, ΔZ ve zvolených jednotkách a přesnosti, vyhodnocení vůči mezní odchylce, kód). Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení Rovinnosti (skupina Body a výstup)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg>CSV</button><button type="button" class="wi" id="rvdocx" disabled title="Uloží výsledkovou přílohu protokolu jako editovatelný DOCX."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg>DOCX</button></div></div></div></section>
-<section class="xzone rz" id="rvrzone" aria-labelledby="rvResultsTitle"><div class="rzh"><span class="znum" title="5. Výsledky"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg></span><h2 class="zt" id="rvResultsTitle">Výsledky</h2><div class="xzm"><div id="rvfbar" class="fbar"><label title="Filtr bodů: určuje, které body se zobrazí v tabulce a zkopírují do schránky. Podle mezní odchylky: do mezní odchylky (vyhovující), nad mezní odchylkou (nevyhovující, včetně nad 150 %), nad 150 % mezní odchylky a nevyhovující body nad rovinou (k odbourání) nebo pod rovinou (k doplnění). Podle polohy k rovině: nad, pod, v rovině, nejvyšší a nejnižší. Souhrn pod tabulkou platí vždy pro všechny zaškrtnuté body.">Filtr bodů <select id="rvflt"><option value="all">všechny body</option><optgroup label="Podle mezní odchylky"><option value="in">jen do mezní odchylky</option><option value="over">jen nad mezní odchylkou</option><option value="hi">jen nad 150 % mezní odchylky</option><option value="oup">nad mezní odchylkou nad rovinou (k odbourání)</option><option value="odn">nad mezní odchylkou pod rovinou (k doplnění)</option><option value="nol" hidden>jen bez latě</option></optgroup><optgroup label="Podle polohy k rovině"><option value="up">jen nad rovinou (ΔZ &gt; 0)</option><option value="dn">jen pod rovinou (ΔZ &lt; 0)</option><option value="eq">jen v rovině (ΔZ = 0)</option><option value="ext">jen nejvyšší a nejnižší</option></optgroup><optgroup label="Robustní filtrace"><option value="aut">jen odlehlé (automaticky vyřazené)</option></optgroup></select></label><span id="rvfcnt" class="fcnt" aria-live="polite"></span><span id="rvtsw" class="tsw"><input type="search" id="rvtsr" class="tsr" placeholder="Hledat v tabulce…" autocomplete="off" aria-label="Hledat v tabulce" title="Hledá v zobrazené tabulce bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání. Hledání se uplatní na body, které prošly filtrem."><span id="rvtsc" class="tsc" aria-live="polite"></span></span></div>
+<section class="xzone rz" id="rvrzone" aria-labelledby="rvResultsTitle"><div class="rzh"><span class="znum" title="5. Výsledky"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 10h18M3 14.9h18M9 10v9.5M15 10v9.5" stroke-width="1.5"/><path d="M3 6.5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V10H3z" fill="currentColor" fill-opacity=".22" stroke="none"/></svg></span><h2 class="zt" id="rvResultsTitle">Výsledky</h2><div class="xzm"><div id="rvfbar" class="fbar"><label title="Filtr bodů: určuje, které body se zobrazí v tabulce a zkopírují do schránky. Podle mezní odchylky: do mezní odchylky (vyhovující), nad mezní odchylkou (nevyhovující, včetně nad 150 %), nad 150 % mezní odchylky a nevyhovující body nad rovinou (k odbourání) nebo pod rovinou (k doplnění). Podle polohy k rovině: nad, pod, v rovině, nejvyšší a nejnižší. Souhrn pod tabulkou platí vždy pro všechny zaškrtnuté body.">Filtr bodů <select id="rvflt"><option value="all">všechny body</option><optgroup label="Podle mezní odchylky"><option value="in">jen do mezní odchylky</option><option value="over">jen nad mezní odchylkou</option><option value="hi">jen nad 150 % mezní odchylky</option><option value="oup">nad mezní odchylkou nad rovinou (k odbourání)</option><option value="odn">nad mezní odchylkou pod rovinou (k doplnění)</option><option value="nol" hidden>jen bez latě</option></optgroup><optgroup label="Podle polohy k rovině"><option value="up">jen nad rovinou (ΔZ &gt; 0)</option><option value="dn">jen pod rovinou (ΔZ &lt; 0)</option><option value="eq">jen v rovině (ΔZ = 0)</option><option value="ext">jen nejvyšší a nejnižší</option></optgroup><optgroup label="Robustní filtrace"><option value="aut">jen odlehlé (automaticky vyřazené)</option></optgroup></select></label><label id="rvLevelFilterLabel" hidden>Referenční výška <select id="rvLevelFilter"></select></label><span id="rvfcnt" class="fcnt" aria-live="polite"></span><span id="rvtsw" class="tsw"><input type="search" id="rvtsr" class="tsr" placeholder="Hledat v tabulce…" autocomplete="off" aria-label="Hledat v tabulce" title="Hledá v zobrazené tabulce bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání. Hledání se uplatní na body, které prošly filtrem."><span id="rvtsc" class="tsc" aria-live="polite"></span></span></div>
 <div id="rvxr" class="xr">
   <button class="wi io" id="rvroff" type="button" disabled aria-label="Obnovit výchozí výběr" title="Obnovit výchozí výběr: znovu zaškrtne všechny odškrtnuté body, nastaví filtr na „všechny body“, zruší řazení (původní pořadí) a hledání. Je aktivní, jen když je něco z toho jinak než výchozí."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
   <button class="wi io" id="rvcp" type="button" disabled aria-label="Kopírovat do schránky" title="Kopírovat do schránky: zkopíruje tabulku (body podle filtru a v zobrazeném pořadí), aby šla vložit přímo do Excelu nebo jiného programu. Desetinný oddělovač určuje volba „CSV s des. čárkou“ v Nastavení Rovinnosti (skupina Body a výstup)."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
@@ -2933,7 +2955,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
   <button class="wi io" id="rvgb" type="button" disabled aria-label="Zobrazit plán" title="Otevře plán bodů na celé obrazovce: půdorys měřených bodů obarvených podle odchylky od roviny (zeleně do mezní odchylky, červeně nad ní). Klik na bod označí jeho řádek v tabulce a naopak. Zkratka V přepíná zobrazení. PDF a DXF lze uložit i z plánu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#gmPlanIcon"/></svg></button>
 </div></div></div>
 <div class="rzb">
-<div class="tw" id="rvtw"><table><thead><tr><th data-k="i" title="Pořadí bodu v načteném měření."><input type="checkbox" id="rvusall" checked title="Zaškrtnout / odškrtnout všechny body najednou. Odškrtnutý bod zůstane v tabulce zašedlý, ale nezapočítá se do souhrnu ani do kopírování. Automaticky vyřazené odlehlé body zůstanou při zaškrtnutí všech vyřazené; do výpočtu je vrátíte zaškrtnutím jednotlivě."> #</th><th data-k="id" title="Název měřeného bodu.">Bod</th><th data-k="y" class="r" title="Souřadnice Y měřeného bodu [m].">Y</th><th data-k="x" class="r" title="Souřadnice X měřeného bodu [m].">X</th><th data-k="z" class="r" title="Výška Z měřeného bodu [m].">Z</th><th data-k="s" class="r rvvc" title="Staničení s [m] na tři desetinná místa (mm): vodorovná vzdálenost průmětu bodu po stopě svislé roviny od bodu 1 ve směru k bodu 2. Před bodem 1 záporné, za bodem 2 větší než délka základny.">s [m]</th><th data-k="xp" class="r rvoc" title="Místní x′ [m] ve směru bod 1 → 2. Zobrazení na milimetry; výpočet a řazení používají plnou přesnost.">x′ [m]</th><th data-k="yp" class="r rvoc" title="Místní y′ [m] v rovině, kolmo k x′. Ve výchozí orientaci má bod 3 kladné y′. Z kladné strany d jde +x′ k +y′ po směru hodinových ručiček.">y′ [m]</th><th data-k="d" class="r" title="Odchylka od zvolené vodorovné roviny: ΔZ = Z bodu − výška roviny, v milimetrech. Kladná = bod je nad rovinou, záporná = pod rovinou. Do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % mezní odchylky je buňka podbarvená červeně; kladné odchylky světlejším, záporné tmavším odstínem.">ΔZ [mm]</th><th data-k="h" class="r rvlc" title="Rovinnost latí: h = Z bodu − výška latě v místě bodu (lať mezi dvěma zaměřenými body, bod uprostřed). Ze všech poloh latě se ukáže ta s největší odchylkou. Kladná = hrb, záporná = prohlubeň. Do mezní odchylky latě včetně zeleně, nad ní červeně, nad 150 % i podbarvení; „—“ = bod bez latě (okraj plochy, řídké body). Tooltip buňky ukáže konce latě.">h [mm]</th><th data-k="code" title="Kód bodu ze souboru (5. sloupec), pokud je uveden.">Kód</th><th data-k="file" class="rvfc" title="Soubor, ze kterého bod pochází.">Soubor</th><th data-k="st" title="Stav bodu vůči mezní odchylce: do meze, nad mezí – k odbourání (bod je nad rovinou, před rovinou nebo hrb), nad mezí – k doplnění (pod rovinou, za rovinou nebo prohlubeň). Pomlčka = bez latě.">Stav</th><th class="fill" aria-hidden="true"></th></tr></thead><tbody id="rvtb"></tbody></table></div>
+<div class="tw" id="rvtw"><table><thead><tr><th data-k="i" title="Pořadí bodu v načteném měření."><input type="checkbox" id="rvusall" checked title="Zaškrtnout / odškrtnout všechny body najednou. Odškrtnutý bod zůstane v tabulce zašedlý, ale nezapočítá se do souhrnu ani do kopírování. Automaticky vyřazené odlehlé body zůstanou při zaškrtnutí všech vyřazené; do výpočtu je vrátíte zaškrtnutím jednotlivě."> #</th><th data-k="id" title="Název měřeného bodu.">Bod</th><th data-k="y" class="r" title="Souřadnice Y měřeného bodu [m].">Y</th><th data-k="x" class="r" title="Souřadnice X měřeného bodu [m].">X</th><th data-k="z" class="r" title="Výška Z měřeného bodu [m].">Z</th><th data-k="refZ" id="rvLevelHead" class="r" hidden>Referenční výška [m]</th><th data-k="s" class="r rvvc" title="Staničení s [m] na tři desetinná místa (mm): vodorovná vzdálenost průmětu bodu po stopě svislé roviny od bodu 1 ve směru k bodu 2. Před bodem 1 záporné, za bodem 2 větší než délka základny.">s [m]</th><th data-k="xp" class="r rvoc" title="Místní x′ [m] ve směru bod 1 → 2. Zobrazení na milimetry; výpočet a řazení používají plnou přesnost.">x′ [m]</th><th data-k="yp" class="r rvoc" title="Místní y′ [m] v rovině, kolmo k x′. Ve výchozí orientaci má bod 3 kladné y′. Z kladné strany d jde +x′ k +y′ po směru hodinových ručiček.">y′ [m]</th><th data-k="d" class="r" title="Odchylka od zvolené vodorovné roviny: ΔZ = Z bodu − výška roviny, v milimetrech. Kladná = bod je nad rovinou, záporná = pod rovinou. Do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % mezní odchylky je buňka podbarvená červeně; kladné odchylky světlejším, záporné tmavším odstínem.">ΔZ [mm]</th><th data-k="h" class="r rvlc" title="Rovinnost latí: h = Z bodu − výška latě v místě bodu (lať mezi dvěma zaměřenými body, bod uprostřed). Ze všech poloh latě se ukáže ta s největší odchylkou. Kladná = hrb, záporná = prohlubeň. Do mezní odchylky latě včetně zeleně, nad ní červeně, nad 150 % i podbarvení; „—“ = bod bez latě (okraj plochy, řídké body). Tooltip buňky ukáže konce latě.">h [mm]</th><th data-k="code" title="Kód bodu ze souboru (5. sloupec), pokud je uveden.">Kód</th><th data-k="file" class="rvfc" title="Soubor, ze kterého bod pochází.">Soubor</th><th data-k="st" title="Stav bodu vůči mezní odchylce: do meze, nad mezí – k odbourání (bod je nad rovinou, před rovinou nebo hrb), nad mezí – k doplnění (pod rovinou, za rovinou nebo prohlubeň). Pomlčka = bez latě.">Stav</th><th class="fill" aria-hidden="true"></th></tr></thead><tbody id="rvtb"></tbody></table></div>
 <div id="rvsum" aria-live="polite"></div>
 <details id="rvhist" class="rvhist" hidden><summary>Histogram odchylek <span id="rvhistcount" class="rvhist-count"></span></summary><div class="rvhist-body"><div id="rvhistmeta" class="rvhist-meta"></div><div id="rvhistplot" class="rvhist-plot"></div><p class="rvhist-note">Četnost měřených bodů, nikoli podíl plochy. Použité body po filtraci a ručním výběru; filtr zobrazení tabulky nemá vliv. Výška sloupce udává počet bodů v jeho intervalu. Plná svislá čára označuje nulu, přerušované hranice mezní odchylky.</p></div></details>
 <div id="rvNext" class="result-next" hidden><span role="status"></span><button type="button" class="wi"></button></div>
@@ -2968,7 +2990,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
     <label hidden title="Tři definiční body a přerušovaný trojúhelník roviny. Jsou zahrnuté do Celého výkresu; při vzdálených definičních bodech je lze skrýt."><input type="checkbox" id="rgref"> Rovina 1–2–3</label></span>
     <span class="gi"><label title="Popíše body názvem. Popisky se nepřekrývají: když není místo, popisek se vynechá (přiblížením se zobrazí další). Výchozí vypnuto."><input type="checkbox" id="rgnm"> Názvy</label><label title="Popíše body absolutní výškou Z v metrech na 3 desetinná místa (primárně pod značkou). Když není místo, popisek se vynechá (přiblížením se zobrazí další). V DXF hladina GKNR_02_vyska. Výchozí vypnuto."><input type="checkbox" id="rgzv"> Výšky</label><label title="Popíše body odchylkou ΔZ se znaménkem ve zvolených jednotkách a přesnosti (Nastavení). Když není místo, popisek se vynechá (přiblížením se zobrazí další). Výchozí zapnuto."><input type="checkbox" id="rgdz" checked> <span id="rgmetric">ΔZ</span></label></span>
     </div><div class="plan-opt-group"><span id="rgSurfaceLabel" class="gk" title="Plocha mezi body: mapa odchylek a vrstevnice z trojúhelníkové sítě (TIN) zaškrtnutých bodů">Plocha</span><span id="rgSurfaceControls" class="gi"><label title="Barevná mapa odchylek mezi body (lineární interpolace v trojúhelnících mezi zaškrtnutými body; odškrtnuté a odlehlé body se nepoužijí, v režimu latě jen body s latí). Třídy podle mezní odchylky (výchozí): zeleně do mezní odchylky (0 až + světlejší, − až 0 tmavší), oranžově nad mezní odchylkou a červeně nad 150 % (k odbourání), světle modře pod mezní odchylkou a tmavě modře pod 150 % (k doplnění). Plynulá škála: modrá – bílá – červená do ±2× mezní odchylky. Duha: symetrická škála kolem nuly podle odchylek v mapě. Legenda ukáže plochu tříd v m² a v %. Výchozí bez mapy."><select id="rgmp" aria-label="Mapa odchylek"><option value="cls">mapa: třídy</option><option value="cont">mapa: plynulá</option><option value="rainbow">mapa: duha</option><option value="off" selected>bez mapy</option></select></label><label title="Vrstevnice odchylek: čára 0 (rovina, u latě h = 0) tlustě, hranice ±mezní odchylky čárkovaně tmavě červeně, ostatní tence. Popisky ve směru čáry, kde je místo. Výchozí vypnuto."><input type="checkbox" id="rgct"> Vrstevnice</label><label title="Zobrazí trojúhelníkovou síť (TIN), ze které se mapa a vrstevnice počítají. Výchozí vypnuto."><input type="checkbox" id="rgtn"> TIN</label><label title="Doplní do legendy plánu, PDF a DXF kubatury vůči rovině (odbourání, doplnění, bilance, nad / pod mezní odchylkou) a vyrovnanou výšku. Počítá se vždy z lineárního TIN zaškrtnutých bodů, i bez zapnuté mapy. Jen s legendou. Výchozí zapnuto."><input type="checkbox" id="rgvl" checked> Kubatury</label><button id="rgSurfaceToggle" type="button" class="plan-details-toggle" aria-expanded="false" aria-controls="rgSurfaceDetails">Podrobnosti plochy <svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></span>
-    </div><div class="plan-opt-group" id="rgdrawing" data-plan-drawing="rg" data-grid="rggr" data-legend="rgll" data-header="rghd" data-logo="rglogo"></div></span><div id="rgSurfaceDetails" hidden="hidden" class="plan-surface-details" role="group" aria-label="Podrobnosti plochy"><label title="Krok vrstevnic. Auto: podle mezní odchylky asi 2–3 vrstevnice do mezní odchylky (mezní odchylka 5 mm → po 2 mm), ale vždy tak, aby přes celé rozpětí odchylek vyšlo zhruba 4 až 25 vrstevnic; vypočtený krok je v nabídce v závorce. Nabízejí se jen kroky, které k rozpětí odchylek dávají smysl (nejvýš 40 vrstevnic, aspoň 2 a ne jemnější než nastavená Přesnost); ostatní jsou zašedlé. Zvolený krok, který se k datům přestane hodit, se nahradí krokem auto (je to vidět v nabídce). Hranice ±mezní odchylka se kreslí vždy."><span class="plan-field-caption">Krok</span><select id="rgcs" aria-label="Krok vrstevnic"><option value="a" selected>krok auto</option><option value="0.5">po 0,5 mm</option><option value="1">po 1 mm</option><option value="2">po 2 mm</option><option value="5">po 5 mm</option><option value="10">po 10 mm</option><option value="20">po 20 mm</option><option value="50">po 50 mm</option><option value="100">po 100 mm</option><option value="200">po 200 mm</option><option value="500">po 500 mm</option></select></label><label title="Sytost barev mapy (průhlednost vůči bílému podkladu). Výchozí 60 %."><span class="plan-field-caption">Sytost</span><select id="rgop" aria-label="Sytost mapy"><option value="100">sytost 100 %</option><option value="80">80 %</option><option value="60" selected>60 %</option><option value="40">40 %</option><option value="25">25 %</option></select></label><label title="Vyhlazení plochy. Lineární TIN (výchozí): uvnitř trojúhelníku se odchylka dopočítá lineárně. Hladká plocha: každý trojúhelník se rozdělí na menší (2×, 4× nebo 8× na hraně, tj. 4, 16 nebo 64 dílčích) a výška se v nich dopočte hladkou kubickou plochou; sklon v každém bodě se určí z jeho sousedů. Mapa, vrstevnice, plochy tříd, údaj při najetí myší, PDF i DXF vycházejí ze stejné plochy. Výšky v zaměřených bodech zůstanou přesně zachované, plocha nepřestřelí za hodnoty vrcholů trojúhelníku (vrcholy a prohlubně zůstanou v zaměřených bodech). U velkých měření se stupeň automaticky sníží (nejvýš asi 80 000 dílčích trojúhelníků). Volba TIN ukazuje vždy původní síť z bodů."><span class="plan-field-caption">Vyhlazení</span><select id="rgsm" aria-label="Vyhlazení plochy"><option value="1" selected>lineární TIN</option><option value="2">hladká 2×</option><option value="4">hladká 4×</option><option value="8">hladká 8×</option></select></label><label title="Nejdelší hrana trojúhelníku v m. Delší trojúhelníky se vynechají, takže šachty, výřezy a vnitřní rohy zůstanou prázdné. Prázdné pole = auto, šedě vypsaná: větší z hodnot 2,5× typická vzdálenost bodů k nejbližšímu sousedovi a 1,3× delší hrana sítě – 90. percentil)."><span>Max. hrana</span> <input type="text" id="rgem" inputmode="decimal" placeholder="auto" style="width:5.2em" aria-label="Max. hrana trojúhelníku v m"> m</label></div></span>
+    </div><div class="plan-opt-group" id="rgLevelFilterLabel" hidden><label>Referenční výška <select id="rgLevelFilter"></select></label></div><div class="plan-opt-group" id="rgdrawing" data-plan-drawing="rg" data-grid="rggr" data-legend="rgll" data-header="rghd" data-logo="rglogo"></div></span><div id="rgSurfaceDetails" hidden="hidden" class="plan-surface-details" role="group" aria-label="Podrobnosti plochy"><label title="Krok vrstevnic. Auto: podle mezní odchylky asi 2–3 vrstevnice do mezní odchylky (mezní odchylka 5 mm → po 2 mm), ale vždy tak, aby přes celé rozpětí odchylek vyšlo zhruba 4 až 25 vrstevnic; vypočtený krok je v nabídce v závorce. Nabízejí se jen kroky, které k rozpětí odchylek dávají smysl (nejvýš 40 vrstevnic, aspoň 2 a ne jemnější než nastavená Přesnost); ostatní jsou zašedlé. Zvolený krok, který se k datům přestane hodit, se nahradí krokem auto (je to vidět v nabídce). Hranice ±mezní odchylka se kreslí vždy."><span class="plan-field-caption">Krok</span><select id="rgcs" aria-label="Krok vrstevnic"><option value="a" selected>krok auto</option><option value="0.5">po 0,5 mm</option><option value="1">po 1 mm</option><option value="2">po 2 mm</option><option value="5">po 5 mm</option><option value="10">po 10 mm</option><option value="20">po 20 mm</option><option value="50">po 50 mm</option><option value="100">po 100 mm</option><option value="200">po 200 mm</option><option value="500">po 500 mm</option></select></label><label title="Sytost barev mapy (průhlednost vůči bílému podkladu). Výchozí 60 %."><span class="plan-field-caption">Sytost</span><select id="rgop" aria-label="Sytost mapy"><option value="100">sytost 100 %</option><option value="80">80 %</option><option value="60" selected>60 %</option><option value="40">40 %</option><option value="25">25 %</option></select></label><label title="Vyhlazení plochy. Lineární TIN (výchozí): uvnitř trojúhelníku se odchylka dopočítá lineárně. Hladká plocha: každý trojúhelník se rozdělí na menší (2×, 4× nebo 8× na hraně, tj. 4, 16 nebo 64 dílčích) a výška se v nich dopočte hladkou kubickou plochou; sklon v každém bodě se určí z jeho sousedů. Mapa, vrstevnice, plochy tříd, údaj při najetí myší, PDF i DXF vycházejí ze stejné plochy. Výšky v zaměřených bodech zůstanou přesně zachované, plocha nepřestřelí za hodnoty vrcholů trojúhelníku (vrcholy a prohlubně zůstanou v zaměřených bodech). U velkých měření se stupeň automaticky sníží (nejvýš asi 80 000 dílčích trojúhelníků). Volba TIN ukazuje vždy původní síť z bodů."><span class="plan-field-caption">Vyhlazení</span><select id="rgsm" aria-label="Vyhlazení plochy"><option value="1" selected>lineární TIN</option><option value="2">hladká 2×</option><option value="4">hladká 4×</option><option value="8">hladká 8×</option></select></label><label title="Nejdelší hrana trojúhelníku v m. Delší trojúhelníky se vynechají, takže šachty, výřezy a vnitřní rohy zůstanou prázdné. Prázdné pole = auto, šedě vypsaná: větší z hodnot 2,5× typická vzdálenost bodů k nejbližšímu sousedovi a 1,3× delší hrana sítě – 90. percentil)."><span>Max. hrana</span> <input type="text" id="rgem" inputmode="decimal" placeholder="auto" style="width:5.2em" aria-label="Max. hrana trojúhelníku v m"> m</label></div></span>
     </div>
     </div></div>
   <div id="rgstage"><canvas id="rgMeasureOverlay" class="measure-overlay" aria-hidden="true"></canvas><canvas id="rgTinOverlay" class="measure-overlay" aria-hidden="true" hidden></canvas><canvas id="rgAddOverlay" class="measure-overlay" aria-hidden="true" hidden></canvas><div id="rgsvg" tabindex="0" role="region" aria-label="Plán – F: celý výkres, Home: výchozí 2D pohled, M: měření"></div>
@@ -3353,7 +3375,8 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Prostorový pohled otevřete kliknutím na navigační šipku u kostky, výběrem její boční stěny či rohu nebo tažením kostky. Výkres můžete natočit také tažením se stisknutou klávesou Shift. Tlačítko Půdorys nebo klávesa Home vrátí poslední 2D výřez. Zaměřené body a 3D DXF se vykreslují ve skutečných výškách. 2D DXF se v prostorovém pohledu zobrazí ve zvolené referenční výšce Z (výchozí 0 m).</p>
 <h3>3. Nastavení</h3>
  <ul><li>Režim odchylky (výchozí Dvousložkové): u rohu a volného konce se odchylka rozloží do dvou směrů (kolmo na stěnu A a B, nebo kolmo a podél stěny), každý s vlastní šipkou a hodnotou v mm.</li>
- <li>Jednosložkové sloučí složky u volných konců. Na rohu se vždy zobrazí oba směry.</li>
+ <li>Jednosložkové zobrazí u rohu, koutu i volného konce jednu odchylku od projektového vrcholu k měřenému bodu. Mimo okolí vrcholu se nadále vyhodnocuje kolmá odchylka k hraně.</li>
+ <li>V dvousložkovém režimu lze v tabulce samostatně odškrtnout jednotlivé odchylky. Odškrtnutá hodnota zůstane v tabulce přeškrtnutá a vynechá se v souhrnu, plánu i exportech.</li>
  <li>Mezní odchylka (výchozí 20 mm): každý vyhodnocený směr bodu s odchylkou do této hodnoty včetně je v tabulce, souhrnu i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky je buňka i červeně podbarvená. Zadává se v celých milimetrech, 1 až 999 mm.</li>
  <li>Okolí vrcholu (výchozí 3,5 × mezní odchylka, tj. 70 mm): bod do této vzdálenosti od vrcholu výkresu se vyhodnotí jako roh nebo volný konec; stejná vzdálenost je i horní hranicí kolmé vzdálenosti v kroku 2. Zadává se jako násobek mezní odchylky (1 až 10, na desetiny), výsledná vzdálenost v mm je uvedená pod polem.</li>
  <li>Výchozí: vyhodnotí se jen body s kódem nebo s předponou názvu <b>ZSS</b> (apriorní kód, ve skupině „Body a výstup“ zobrazený jako pilulka bez křížku); zaškrtnutím volby „Všechny body“ se použijí všechny body v souboru bez omezení kódů. Ve skupině „Body a výstup“ lze přidat až 20 vlastních kódů (písmena A–Z a číslice bez diakritiky, 1 až 8 znaků; <kbd>Enter</kbd> nebo tlačítko „Přidat“): body s takovým kódem nebo předponou názvu se použijí také. Dvacátý první kód přepíše nejstarší vložený, kód odeberete křížkem. Při zapnuté volbě „Všechny body“ se kódy nepoužívají. Body mimo výběr se nevyhodnocují, v tabulce ani plánu nejsou; počet vybraných bodů je uvedený pod volbou „Všechny body“ a pod rozsahem názvů.</li>
@@ -5736,6 +5759,9 @@ function projectCADRefresh(file){
   const {model}=state;
   let geometry=model.vfk&&!model.entities.length?null:projectReferenceGeometry(model.vfk?model:GeoMATDXF.convert(model,cfg),cfg);
   if(geometry&&state.km)geometry=pavKmClip(geometry,state.kmRect);
+  if(geometry&&(CAD_FILE_MODULE.get(file)==="pav"||PROJECT_CAD.pav.includes(file))&&pavKnFile(file)){
+    geometry=pavKnUprightLabels(geometry);
+  }
   state.geometry=geometry;state.status=geometry?'ready':'outside';state.error='';
  }catch(error){state.geometry=null;state.status='pending';state.error=error.message;}
 }
@@ -9884,7 +9910,7 @@ $("rvchips").addEventListener("click",e=>{ const b=e.target.closest("button[data
 wireDrop($("rvdrop"),rvLoad);
 
 /* ---------- ZSS SK: 1. Zaměřený skutečný stav (1.516: převzato z Rovinnosti / ZSS pilot – stejné limity, štítky, stavový řádek, log, IndexedDB) ---------- */
-const ZK={files:[],pts:[],bad:0,dup:null,log:[]}, ZSK_OFF=new Set(), ZSK_KEEP=new Set();
+const ZK={files:[],pts:[],bad:0,dup:null,log:[]}, ZSK_OFF=new Set(), ZSK_KEEP=new Set(), ZSK_DEV_OFF=new Map();
 const zskAutoOut=r=>r.type==="remote"&&!ZSK_KEEP.has(r.key);
 const zskUsed=r=>!ZSK_OFF.has(r.key)&&!zskAutoOut(r)&&!r.duplicateOf;
 const zskPointKey=q=>q.originalKey??JSON.stringify([q.file,q.line,q.id,q.y,q.x,q.z]);
@@ -9949,16 +9975,16 @@ function gmMeasurementData(files,restore){
 function zskApply(files,restore){
   Object.assign(ZK,gmMeasurementData(files,restore));
   const {pts}=ZK;
-  if(ZSK_OFF.size||ZSK_KEEP.size){
-    const keys=new Set(pts.map(zskPointKey).concat(KG_EDIT.data.add.map(q=>"manual:"+q.id))), size=ZSK_OFF.size+ZSK_KEEP.size;
-    for(const set of [ZSK_OFF,ZSK_KEEP]) for(const key of set) if(!keys.has(key)) set.delete(key);
-    if(ZSK_OFF.size+ZSK_KEEP.size!==size) zskSetSave();
+  if(ZSK_OFF.size||ZSK_KEEP.size||ZSK_DEV_OFF.size){
+    const keys=new Set(pts.map(zskPointKey).concat(KG_EDIT.data.add.map(q=>"manual:"+q.id))), size=ZSK_OFF.size+ZSK_KEEP.size+ZSK_DEV_OFF.size;
+    for(const selection of [ZSK_OFF,ZSK_KEEP,ZSK_DEV_OFF]) for(const key of selection.keys()) if(!keys.has(key)) selection.delete(key);
+    if(ZSK_OFF.size+ZSK_KEEP.size+ZSK_DEV_OFF.size!==size) zskSetSave();
   }
   coordCheckRefresh('zsssk');
   projectSaveText('zsssk',false,files);
   zskRender(); zskLogRender();
 }
-function zskClear(){ const {label,fix,add}=KG_EDIT.data,hadEdits=Object.keys(label).length||Object.keys(fix).length||add.length; KG_EDIT.data=kgEmptyEdits(); KG_EDIT.undo=[]; KG_EDIT.redo=[]; kgEditClose(); if(hadEdits)kgOptSave(); if(ZSK_OFF.size||ZSK_KEEP.size){ ZSK_OFF.clear(); ZSK_KEEP.clear(); zskSetSave(); } ZK.files=[]; ZK.pts=[]; ZK.bad=0; ZK.dup=null; ZK.log=[];coordCheckRefresh('zsssk'); zskLogRender(); projectSaveText('zsssk',false,[]); zskRender(); }
+function zskClear(){ const {label,fix,add}=KG_EDIT.data,hadEdits=Object.keys(label).length||Object.keys(fix).length||add.length; KG_EDIT.data=kgEmptyEdits(); KG_EDIT.undo=[]; KG_EDIT.redo=[]; kgEditClose(); if(hadEdits)kgOptSave(); if(ZSK_OFF.size||ZSK_KEEP.size||ZSK_DEV_OFF.size){ ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_DEV_OFF.clear(); zskSetSave(); } ZK.files=[]; ZK.pts=[]; ZK.bad=0; ZK.dup=null; ZK.log=[];coordCheckRefresh('zsssk'); zskLogRender(); projectSaveText('zsssk',false,[]); zskRender(); }
 async function zskLoad(list){const selectedFiles=Array.from(list||[]);const state=PROJECT_FILE_STATE.km,epoch=++state.loadEpoch;await state.ready;if(epoch!==state.loadEpoch)return;return readFiles(selectedFiles,(fs,report)=>{if(epoch!==state.loadEpoch)return; const cur=mergeFiles(ZK.files,fs,t=>parse(t).pts.length>0,PROJECT_FILE_SPEC.km.max,report); if(!cur||!gmBigPointsOk(cur,false))return false; zskApply(cur,false); },PROJECT_FILE_SPEC.km.max,()=>epoch===state.loadEpoch); }
 $("zsskbl").onclick=()=>$("zsskfi").click();
 $("zsskfi").onchange=e=>{ const files=Array.from(e.target.files||[]); e.target.value=""; if(files.length)return zskLoad(files); };
@@ -10888,6 +10914,27 @@ function pavKmOpt(file){
   if(vkFile(file.n)&&PAV_SET.km===false) return {key:"off",layers:[],scale:1,rect:null,rects:null};   /* 1.769: vypnutá volba = obecný podklad bez ořezu */
   const r=pavKmRect();   // obdélníky v souřadnicích DXF pro S-JTSK (CAD X = −Y, CAD Y = −X) i matematický systém (CAD X = X, CAD Y = Y), v metrech
   return {key:r?[r.y0,r.y1,r.x0,r.x1].map(v=>v.toFixed(3)).join(","):"all",layers:[],scale:PAV_KM_SCALE,rect:r,rects:r?[[-r.y1,-r.x1,-r.y0,-r.x0],[r.x0,r.y0,r.x1,r.y1]]:null};
+}
+function pavKnUprightLabels(geometry){
+  let changed=false;
+  const entities=geometry.entities.map(e=>{
+    if(e.kind!=="text")return e;
+    // V JTSK míří východ k −Y a sever k −X. Svislý text čteme směrem k severu.
+    const [uy,ux]=e.u, [vy,vx]=e.v;
+    const tolerance=Math.hypot(uy,ux)*1e-7;
+    const flipU=Math.abs(uy)<=tolerance?ux>0:uy>0;
+    const flipV=flipU!==(uy*vx-ux*vy<0);
+    if(!flipU&&!flipV)return e;
+    changed=true;
+    const label={...e,u:flipU?e.u.map(n=>-n):e.u,v:flipV?e.v.map(n=>-n):e.v};
+    // Zarovnaný nebo přizpůsobený TEXT čte DXF mezi dvěma body.
+    if(flipU&&e.alignPoint&&(e.alignH===3||e.alignH===5)){
+      label.p=e.alignPoint;
+      label.alignPoint=e.p;
+    }
+    return label;
+  });
+  return changed?{...geometry,entities,bounds:GeoMATDXF.bounds(entities),visibleBounds:GeoMATDXF.bounds(entities,true)}:geometry;
 }
 function pavKmClip(g,r){   // geometrie podkladu [Y, X, Z] → všechny vrstvy oříznuté na obdélník r
   const out=[], inside=p=>!r||(p[0]>=r.y0&&p[0]<=r.y1&&p[1]>=r.x0&&p[1]<=r.x1);
@@ -12171,6 +12218,9 @@ try{ const o=JSON.parse(localStorage.getItem(ZSK_SK)||"null"); if(o){ if(isFinit
   planPdfPaperSet("zsk",o.paper);
   if(o.a===true) ZSK_PT.all=true; if(o.c===false) ZSK_PT.comma=false; gmNameRangeSet('zsk',o.nr);
   for(const [saved,set] of [[o.off,ZSK_OFF],[o.keep,ZSK_KEEP]]) if(Array.isArray(saved)) for(const key of saved) if(typeof key==='string') set.add(key);
+  if(Array.isArray(o.devOff))for(const entry of o.devOff){
+    if(Array.isArray(entry)&&typeof entry[0]==="string"&&[1,2,3].includes(entry[1]))ZSK_DEV_OFF.set(entry[0],entry[1]);
+  }
   const layers=o.layers;
   const lm=["include","exclude"].includes(layers?.mode)?layers.mode:layers?.all===false?"include":"exclude";   // 1.535: dřívější „Všechny hladiny“ = vše rozsvícené
   ZSK_LAYERS.mode=lm; ZSK_LAYERS.plan=layers?.pl!==false;   // 1.558: nový klíč pl (výchozí zapnuto); dřívější plan:false byl jen výchozí stav, proto se nepřebírá
@@ -12207,7 +12257,7 @@ function zskCcAdd(){ if(ZSK_PT.all) return; const v=$("zsskccin").value.trim().t
   ZSK_PT.codes.push(v); const gone=ZSK_PT.codes.length>CC_MAX?ZSK_PT.codes.shift():"";
   $("zsskccin").value=""; zskCcMsg(gone?gmPreviewText("Seznam má nejvýš ⟦0⟧ kódů, nejstarší kód ⟦1⟧ byl přepsán.", [CC_MAX, gone]):"",gone?"warn":""); zskPtChanged(); }
 function zskPtResetVals(){ ZSK_PT.all=false; ZSK_PT.codes.length=0; ZSK_PT.comma=true; gmNameRangeSet('zsk',null); $("zsskccin").value=""; zskCcMsg(""); ZSK_PT.version++; ZSK_PT.selected=null; KGSEL=null; }
-function zskSetSave(){ try{ writeStorage(ZSK_SK,JSON.stringify({t:ZSK_EVAL.lim,k:ZSK_EVAL.k,single:ZSK_EVAL.single,group:ZSK_EVAL.group,groupSpan:ZSK_EVAL.groupSpan,paper:planPdfPaper("zsk"),f:zskFoldMode,a:ZSK_PT.all,cc:ZSK_PT.codes.slice(),nr:gmNameRangeValue('zsk'),c:ZSK_PT.comma,off:[...ZSK_OFF],keep:[...ZSK_KEEP],layers:{mode:ZSK_LAYERS.mode,[ZSK_LAYERS.mode]:[...ZSK_LAYERS.choices[ZSK_LAYERS.mode]],pl:ZSK_LAYERS.plan}})); }catch(e){} }
+function zskSetSave(){ try{ writeStorage(ZSK_SK,JSON.stringify({t:ZSK_EVAL.lim,k:ZSK_EVAL.k,single:ZSK_EVAL.single,group:ZSK_EVAL.group,groupSpan:ZSK_EVAL.groupSpan,paper:planPdfPaper("zsk"),f:zskFoldMode,a:ZSK_PT.all,cc:ZSK_PT.codes.slice(),nr:gmNameRangeValue('zsk'),c:ZSK_PT.comma,off:[...ZSK_OFF],keep:[...ZSK_KEEP],devOff:[...ZSK_DEV_OFF],layers:{mode:ZSK_LAYERS.mode,[ZSK_LAYERS.mode]:[...ZSK_LAYERS.choices[ZSK_LAYERS.mode]],pl:ZSK_LAYERS.plan}})); }catch(e){} }
 function zskSetUi(){ if(document.activeElement!==$("zssktol")) $("zssktol").value=String(ZSK_EVAL.lim); if(document.activeElement!==$("zsskk")) $("zsskk").value=String(ZSK_EVAL.k);
   gmSetText($("zsskkh"),"text","× mezní odchylka = ⟦0⟧ mm; platí i pro kolmou vzdálenost",[Math.round(ZSK_EVAL.k*ZSK_EVAL.lim)]);
   $("zsskGroup").checked=ZSK_EVAL.group;
@@ -12222,7 +12272,7 @@ function zskSetUi(){ if(document.activeElement!==$("zssktol")) $("zssktol").valu
   b.title=gmPreviewText(d?"Nastavení už je na výchozích hodnotách (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou), není co vracet.":"Vrátí nastavení (mezní odchylka 20 mm, okolí vrcholu 3,5 × mezní odchylka, jen body s kódem ZSS, CSV s des. čárkou) na výchozí hodnoty a přepočítá výsledky i plán. Smaže vlastní kódy i rozsah názvů. Načtené soubory, filtr, řazení a volby plánu zůstanou.");
   b.disabled=d;
 }
-function zskSingleColumns(){return ZSK_EVAL.single&&!ZSK_RES.rows.some(r=>r.type==="corner"&&r.c[1]);}
+function zskSingleColumns(){return ZSK_EVAL.single;}
 function zskColumnUi(){
   const single=zskSingleColumns();
   $("zsskDevHeadSingle").hidden=!single;
@@ -12262,7 +12312,7 @@ function zskApplyFold(){ const b=$("zsskfoldb"), folded=zskFoldMode===1;
   b.title=gmPreviewText(FOLD_T[zskFoldMode]); b.setAttribute("aria-label",b.title); b.setAttribute("aria-expanded",String(!folded)); }
 $("zsskfoldb").onclick=()=>{ zskFoldMode=zskFoldMode===0?1:0; zskApplyFold(); zskSetSave(); };
 $("zsskparams").querySelectorAll("details.grp>summary").forEach(sm=>sm.addEventListener("click",e=>{ if(zskFoldMode!==1) e.preventDefault(); }));
-function zskSetReset(){ planPdfPaperSet("zsk"); zskLayerReset(); ZSK_OFF.clear(); ZSK_KEEP.clear(); Object.assign(ZSK_EVAL,ZSK_SD); zskPtResetVals(); zskPtRender(); zskFoldMode=0; try{ removeStorage(ZSK_SK); }catch(e){} ZSK_RES.stamp=null; $("zssktol").value=String(ZSK_EVAL.lim); $("zsskk").value=String(ZSK_EVAL.k); zskSetUi(); zskApplyFold(); }   // Reset modulu
+function zskSetReset(){ planPdfPaperSet("zsk"); zskLayerReset(); ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_DEV_OFF.clear(); Object.assign(ZSK_EVAL,ZSK_SD); zskPtResetVals(); zskPtRender(); zskFoldMode=0; try{ removeStorage(ZSK_SK); }catch(e){} ZSK_RES.stamp=null; $("zssktol").value=String(ZSK_EVAL.lim); $("zsskk").value=String(ZSK_EVAL.k); zskSetUi(); zskApplyFold(); }   // Reset modulu
 $("zsskallp").addEventListener("change",()=>{ ZSK_PT.all=$("zsskallp").checked; zskCcMsg(""); zskPtChanged(); });
 $("zskPdfPaper").addEventListener("change",()=>{ zskSetUi(); zskSetSave(); });
 $("zsskcomma").addEventListener("change",()=>{ ZSK_PT.comma=$("zsskcomma").checked; zskSetUi(); zskSetSave(); });
@@ -12876,14 +12926,19 @@ function zskEvaluate(pts,cad){
     if(best){ (groups.get(best)||groups.set(best,[]).get(best)).push(r); r.cand=best; r.vd=bd; } });
   for(const [v,list] of groups){
     const eligible=list.filter(r=>!ZSK_OFF.has(r.key));
-    if(v.type==="corner"){
+    if(ZSK_EVAL.single||v.type==="corner"){
       const closest=(eligible.length?eligible:list).reduce((a,r)=>r.vd<a.vd?r:a);
       for(const r of ZSK_EVAL.group?list:[closest]){
         r.type=v.type; r.v=v; r.dist=r.vd;
-        r.c=v.e.map((e,i)=>{
-          const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];
-          return {mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};
-        });
+        if(ZSK_EVAL.single){
+          const vy=r.q.y-v.p[0], vx=r.q.x-v.p[1];
+          r.c=[{mm:r.vd*1000,vy,vx,lab:"Δ"}];
+        }else{
+          r.c=v.e.map((e,i)=>{
+            const c=(r.q.y-v.p[0])*e[0]+(r.q.x-v.p[1])*e[1];
+            return {mm:Math.abs(c)*1000,vy:c*e[0],vx:c*e[1],lab:v.lab[i],normal:e};
+          });
+        }
       }
       continue;
     }
@@ -12913,24 +12968,28 @@ function zskEvaluate(pts,cad){
       }
     }
   }
-  for(const r of rows){
-    if(r.v) r.m=r.v.m;
-    if(!ZSK_EVAL.single||!r.v||r.type==="corner") continue;
-    const [a,b]=r.c;
-    if(a&&b){
-      // For a free end the combined vector runs from the design endpoint to the measured point.
-      const vy=r.q.y-r.v.p[0], vx=r.q.x-r.v.p[1];
-      r.c=[{mm:Math.hypot(vy,vx)*1000,vy,vx,lab:"Δ"}];
-    }else r.c=[a||b];
-  }
+  for(const r of rows)if(r.v)r.m=r.v.m;
   return {rows,verts:G.verts.length,segs:G.segs.length};
+}
+function zskApplyDeviationSelection(rows){
+  for(const r of rows){
+    r.calculatedComponents??=r.c;
+    const mask=ZSK_EVAL.single?0:ZSK_DEV_OFF.get(r.key)||0;
+    r.c=mask?r.calculatedComponents.map((c,i)=>mask&(1<<i)?null:c):r.calculatedComponents;
+  }
+}
+function zskSetDeviationUsed(key,index,used){
+  const mask=ZSK_DEV_OFF.get(key)||0,bit=1<<index;
+  const next=used?mask&~bit:mask|bit;
+  if(next)ZSK_DEV_OFF.set(key,next);
+  else ZSK_DEV_OFF.delete(key);
 }
 function zskGroupDuplicates(rows){
   const edges=new Map(),corners=new Map();
   for(const r of rows){
     r.duplicateOf=null;
-    if(!ZSK_EVAL.group||!zskUsed(r))continue;
-    if(r.type==="corner"){
+    if(!ZSK_EVAL.group||!zskUsed(r)||!r.c.some(Boolean))continue;
+    if(r.type==="corner"||ZSK_EVAL.single&&r.type==="end"){
       if(!corners.has(r.v))corners.set(r.v,[]);
       corners.get(r.v).push(r);
     }else if(r.type==="perp"&&r.edge){
@@ -12982,6 +13041,7 @@ function zskResultsRender(){
     const index=selected==null?-1:ZSK_RES.rows.findIndex(r=>r.key===selected);
     KGSEL=index<0?null:index;
   }
+  zskApplyDeviationSelection(ZSK_RES.rows);
   zskGroupDuplicates(ZSK_RES.rows); zskColumnUi();
   zone.hidden=false; $("zssktw").hidden=false;
   const designNote=$("zsskNoLayers");
@@ -12990,16 +13050,21 @@ function zskResultsRender(){
   else gmResultNext("zsskNext");
   const lim=ZSK_EVAL.lim, R=+(ZSK_EVAL.k*lim).toFixed(1);
   const lab=l=>l==="∥"?gmPreviewText("podél"):l;
-  const cell=c=>c?`<td class="${zssPdClass(c.mm,lim)}${heat(c.mm,lim)}"><span class="dv">${zskArrow(c.vy,c.vx)}<b>${Math.round(c.mm)}</b><small>${esc(lab(c.lab))}</small></span></td>`:"<td>–</td>";
+  const cell=(r,index,rowIndex)=>{
+    const c=r.calculatedComponents[index]; if(!c)return "<td>–</td>";
+    const used=!!r.c[index];
+    const checkbox=ZSK_EVAL.single?"":`<input type="checkbox" data-zsk-dev="${rowIndex}:${index}" ${used?"checked":""} ${!zskUsed(r)?"disabled":""} aria-label="${esc(gmPreviewText("Použít odchylku ⟦0⟧ bodu ⟦1⟧",[index+1,r.q.id]))}" title="${esc(gmPreviewText("Použít tuto odchylku v souhrnu, plánu a výstupech."))}">`;
+    return `<td class="${used?zssPdClass(c.mm,lim)+heat(c.mm,lim):"zsk-dev-off"}"><span class="dv">${checkbox}${zskArrow(c.vy,c.vx)}<b>${Math.round(c.mm)}</b><small>${esc(lab(c.lab))}</small></span></td>`;
+  };
   const ent=r=>{ const u=[...new Set(r.m.map(m=>m.src+" · "+m.layer))]; return u.length?`<td title="${esc([...new Set(r.m.map(m=>m.file))].join(", "))}">${esc(u.join(" / "))}</td>`:"<td>–</td>"; };
   const mmr=v=>Math.round(v*1000);
   const note=r=>{ if(r.duplicateOf)return gmDeviationDuplicateNote(r.duplicateOf.q.id,r.duplicateOf.c.filter(Boolean).map(c=>c.mm));
-    if(r.type==="corner") return gmPreviewText("vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°", [mmr(r.dist), gmDec(r.v.ang.toFixed(1))])+(r.v.walls>2?gmPreviewText(" · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°", [r.v.walls]):"");
+    if(r.type==="corner") return gmPreviewText("vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°", [mmr(r.dist), gmDec(r.v.ang.toFixed(1))])+(!ZSK_EVAL.single&&r.v.walls>2?gmPreviewText(" · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°", [r.v.walls]):"");
     if(r.type==="end") return gmPreviewText("volný konec ve vzdálenosti ⟦0⟧ mm", [mmr(r.dist)]);
     if(r.type==="perp"||r.type==="nolayers") return "";
     if(r.type==="remote") return gmPreviewText("Žádný prvek DXF v dosahu ⟦0⟧ mm.", [gmDec(R)]);
     if(r.note==="empty") return gmPreviewText("DXF neobsahuje žádnou použitelnou geometrii pro vyhodnocení.");
-    return (r.note==="unused"?gmPreviewText("u vrcholu byl v obou směrech použit bližší bod; "):"")+gmPreviewText("pata kolmice neleží na žádném prvku DXF do ⟦0⟧ mm", [gmDec(R)]); };
+    return (r.note==="unused"?gmPreviewText(ZSK_EVAL.single?"u vrcholu byl použit bližší bod; ":"u vrcholu byl v obou směrech použit bližší bod; "):"")+gmPreviewText("pata kolmice neleží na žádném prvku DXF do ⟦0⟧ mm", [gmDec(R)]); };
   // Filtr a řazení tabulky. Souhrn zahrnuje všechny zaškrtnuté body.
   const flt=$("zsskflt"), FP=zskFilters(lim), all=ZSK_RES.rows.map((r,i)=>({r,i:i+1}));
   for(const o of flt.options){ if(o.dataset.l===undefined) o.dataset.l=globalThis.GeoMATLanguage?.original(o)??o.textContent; o.textContent=`${gmPreviewText(o.dataset.l.trim())} (${all.filter(x=>FP[o.value](x.r)).length})`; }
@@ -13012,7 +13077,7 @@ function zskResultsRender(){
   $("zsskfcnt").textContent=fv==="all"?"":gmPreviewText("Zobrazeno ⟦0⟧ z ⟦1⟧ ⟦2⟧", [vw.length, all.length, bodu(all.length)]);
   document.querySelectorAll("#zssktw thead th").forEach(th=>{ const b=th.querySelector("button.sb"); if(!b) return; const on=b.dataset.k===k;
     th.setAttribute("aria-sort",on?(dir>0?"ascending":"descending"):"none"); b.querySelector(".si").textContent=on?(dir>0?"▲":"▼"):""; });
-  const tb=$("zssktb"), focused=document.activeElement?.dataset.zskUse, single=zskSingleColumns(), columns=single?9:10;
+  const tb=$("zssktb"), focused=document.activeElement?.dataset.zskUse, focusedDeviation=document.activeElement?.dataset.zskDev, single=zskSingleColumns(), columns=single?9:10;
   const rs=ZSK_RES.rows.filter(zskUsed), autoCount=ZSK_RES.rows.filter(zskAutoOut).length;
   zskSyncChecks(ZSK_RES.rows,rs.length);
   if(KGSEL!==null&&!ZSK_RES.rows[KGSEL]) KGSEL=null;
@@ -13022,9 +13087,10 @@ function zskResultsRender(){
     const remote=r.type==="remote", kept=remote&&zskUsed(r);
     const tip=remote?gmPreviewText(kept?"Odlehlý bod ručně vrácený do výběru.":"Automaticky vyřazený odlehlý bod. Zaškrtnutím ho vrátíte do výběru."):"";
     const badge=(remote?`<span class="rvol${kept?" kp":""}" title="${esc(tip)}">${esc(gmPreviewText("odlehlý"))}</span>`:"")+(r.q.added?`<span class="rvol rvad" title="${esc(gmPreviewText("Ručně přidaný bod (Upravit → Přidat bod)"))}">${esc(gmPreviewText("přidaný"))}</span>`:"");
-    return `<tr data-zk="${i-1}" class="${cls}"><td class="hd"><input type="checkbox" data-zsk-use="${i-1}" ${excluded?"":"checked"} ${r.duplicateOf?"disabled":""} aria-label="${esc(gmPreviewText("Použít bod ⟦0⟧", [r.q.id]))}" title="${r.duplicateOf?esc(gmPreviewText("Automaticky vyřazená duplicita. Výběr změníte vypnutím seskupení nebo vyřazením použitého bodu.")):remote?esc(tip):checkTitle}"> ${i}</td><td><b>${esc(r.q.id)}</b>${badge}</td><td class="n">${zskCo(r.q.y)}</td><td class="n">${zskCo(r.q.x)}</td><td class="n">${zskCo(r.q.z)}</td><td>${remote?"-":esc(zskType(r))}</td>${cell(r.c[0])}${single?"":cell(r.c[1])}${ent(r)}<td>${esc(note(r))}</td></tr>`;
+    return `<tr data-zk="${i-1}" class="${cls}"><td class="hd"><input type="checkbox" data-zsk-use="${i-1}" ${excluded?"":"checked"} ${r.duplicateOf?"disabled":""} aria-label="${esc(gmPreviewText("Použít bod ⟦0⟧", [r.q.id]))}" title="${r.duplicateOf?esc(gmPreviewText("Automaticky vyřazená duplicita. Výběr změníte vypnutím seskupení nebo vyřazením použitého bodu.")):remote?esc(tip):checkTitle}"> ${i}</td><td><b>${esc(r.q.id)}</b>${badge}</td><td class="n">${zskCo(r.q.y)}</td><td class="n">${zskCo(r.q.x)}</td><td class="n">${zskCo(r.q.z)}</td><td>${remote?"-":esc(zskType(r))}</td>${cell(r,0,i-1)}${single?"":cell(r,1,i-1)}${ent(r)}<td>${esc(note(r))}</td></tr>`;
   }).join("");
   if(focused!==undefined) tb.querySelector(`input[data-zsk-use="${focused}"]`)?.focus({preventScroll:true});
+  if(focusedDeviation!==undefined) tb.querySelector(`input[data-zsk-dev="${focusedDeviation}"]`)?.focus({preventScroll:true});
   const cnt=t=>rs.filter(r=>r.type===t).length, comps=rs.flatMap(r=>r.c.filter(Boolean));
   const c=(cl,n,t,tt)=>`<span class="sc ${cl}" title="${tt}">${t} <b>${n}</b></span>`;
   let h=gmPreviewText("<span class=\"sl\">Body:</span>")+c("",cnt("corner"),gmPreviewText("roh"),gmPreviewText("Body vyhodnocené u rohu (vrcholu se dvěma stěnami) kolmo na obě stěny."))
@@ -13094,6 +13160,15 @@ $("zskUseAll").addEventListener("change",e=>{
   ZSK_RES.stamp=null; zskSetSave(); zskResultsRender();
 });
 $("zssktb").addEventListener("change",e=>{
+  const deviation=e.target.closest("input[data-zsk-dev]");
+  if(deviation){
+    const [row,index]=deviation.dataset.zskDev.split(":").map(Number), r=ZSK_RES.rows[row];
+    if(!ZSK_EVAL.single&&r?.calculatedComponents[index]&&zskUsed(r)){
+      zskSetDeviationUsed(r.key,index,deviation.checked);
+      zskSetSave(); zskResultsRender();
+    }
+    return;
+  }
   const input=e.target.closest("input[data-zsk-use]");
   const r=input&&ZSK_RES.rows[+input.dataset.zskUse];
   if(!r)return;
@@ -13105,8 +13180,8 @@ $("zssktb").addEventListener("change",e=>{
   }else ZSK_OFF.add(r.key);
   ZSK_RES.stamp=null; zskSetSave(); zskResultsRender();
 });
-function zskRoffUpd(){ $("zsskroff").disabled=!(ZSK_OFF.size||ZSK_KEEP.size||((ZSK_RES&&ZSK_RES.rows.length)&&($("zsskflt").value!=="all"||ZSK_SORT.k||$("zssktsr").value.trim()!==""))); }
-$("zsskroff").onclick=()=>{ ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_RES.stamp=null; zskSetSave(); $("zsskflt").value="all"; ZSK_SORT.k=""; ZSK_SORT.dir=1; $("zssktsr").value=""; $("zssktw").scrollTop=0; $("zssktw").scrollLeft=0; $("zsskstf").textContent=""; zskResultsRender(); };
+function zskRoffUpd(){ $("zsskroff").disabled=!(ZSK_OFF.size||ZSK_KEEP.size||ZSK_DEV_OFF.size||((ZSK_RES&&ZSK_RES.rows.length)&&($("zsskflt").value!=="all"||ZSK_SORT.k||$("zssktsr").value.trim()!==""))); }
+$("zsskroff").onclick=()=>{ ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_DEV_OFF.clear(); ZSK_RES.stamp=null; zskSetSave(); $("zsskflt").value="all"; ZSK_SORT.k=""; ZSK_SORT.dir=1; $("zssktsr").value=""; $("zssktw").scrollTop=0; $("zssktw").scrollLeft=0; $("zsskstf").textContent=""; zskResultsRender(); };
 function zskProtocolCan(){
   return ZSK_VW.length>0&&kgHasExport(false);
 }
@@ -13984,7 +14059,7 @@ function kgEditSubmit(){
   if(mode==="add"){kgAddCommit();return;}
   if(mode!=="fix"||!target)return;
   const {r,component}=target;
-  if(!ZSK_RES.rows.includes(r)){KG_EDIT.target=null;kgEditUi("Výsledky se změnily. Vyberte popisek znovu.");return;}
+  if(!ZSK_RES.rows.includes(r)||!r.c[component]){KG_EDIT.target=null;kgEditUi("Výsledky se změnily. Vyberte popisek znovu.");return;}
   const c=r.c[component],input=$("kgFixVal"),entered=gmDecimal(input.value);
   if(!Number.isFinite(entered)||entered<0){kgEditUi("Zadejte nezápornou odchylku v milimetrech.");return;}
   const mm=Math.round(entered);
@@ -14034,7 +14109,7 @@ function kgAddCheck(v,sel){
  if(KG_EDIT.data.add.some(a=>a!==sel&&Math.abs(a.y-v.y)<5e-4&&Math.abs(a.x-v.x)<5e-4)) return gmPreviewText("Ve stejné půdorysné poloze už bod je.");
  return "";
 }
-function kgAddForget(list){ let changed=false; for(const a of list){ const k=kgAddKey(a); for(const set of [ZSK_OFF,ZSK_KEEP]) if(set.delete(k)) changed=true; } if(changed) zskSetSave(); }
+function kgAddForget(list){ let changed=false; for(const a of list){ const k=kgAddKey(a); for(const set of [ZSK_OFF,ZSK_KEEP,ZSK_DEV_OFF]) if(set.delete(k)) changed=true; } if(changed) zskSetSave(); }
 function kgAddSelect(id,redraw=true){
  const a=id===null?null:KG_EDIT.data.add.find(q=>q.id===id)||null; KG_ADD.sel=a?a.id:null;
  for(const f of ["kgAddY","kgAddX","kgAddZ"]) gmNumericMark($(f),false);
@@ -14326,11 +14401,126 @@ document.querySelectorAll('input[name="rvplane"]').forEach(r=>r.addEventListener
 /* ---------- Rovinnost: 2. ROVINA – zadání, geometrie a kolmé posuny ---------- */
 const FK_RD=GM_KEY("geomat.rv.planeInput.v1");
 const RV_FLD={h:["z"],v:["y","x"],o:["y","x","z"]}, RV_LBL={y:"Y",x:"X",z:"Z"};
-const RV_HINT={h:"vodorovná: zadá se 1 výškou (Z)",v:"svislá: zadá se 2 různými body (Y, X)",o:"obecná: zadá se 3 body (Y, X, Z), ne v přímce"};
-RV.def={on:true,h:[{z:"",s:""}],v:[{y:"",x:""},{y:"",x:""}],o:[{y:"",x:"",z:""},{y:"",x:"",z:""},{y:"",x:"",z:""}]};
+const RV_HINT={h:"vodorovná: zadejte výšku (Z) a potvrďte Enterem nebo tlačítkem Přidat",v:"svislá: zadá se 2 různými body (Y, X)",o:"obecná: zadá se 3 body (Y, X, Z), ne v přímce"};
+RV.def={on:true,h:[{z:"",s:""}],hExtra:[],v:[{y:"",x:""},{y:"",x:""}],o:[{y:"",x:"",z:""},{y:"",x:"",z:""},{y:"",x:"",z:""}]};
 const rvLab=(t,i)=>t==="h"?gmPreviewText("Výška"):gmPreviewText("Bod ⟦0⟧", [i+1]);
 function rvDefDisplay(pt,c){ const v=rvDefParse(c,pt[c]).v; return pt._displayMM&&pt._displayMM[c]&&Number.isFinite(v)?fmtCz(v.toFixed(3)):pt[c]; }
 function rvDefExactTitle(pt,c){ return pt._displayMM&&pt._displayMM[c]?gmPreviewText("Přesná souřadnice pro výpočet: ")+pt[c]+gmPreviewText(" m. Pole zobrazuje souřadnici na milimetry."):""; }
+const RV_LEVEL_MAX=10;
+let rvLevelFilter=null;
+function rvHeightList(values,limit=RV_LEVEL_MAX){
+  const heights=new Set();
+  for(const z of values)if(Number.isFinite(z)&&Math.abs(z)<=Z_MAX){
+    heights.add(z);
+    if(heights.size===limit)break;
+  }
+  return [...heights];
+}
+function rvHeights(){
+  return rvHeightList([rvDefParse("z",RV.def.h[0].z).v,...RV.def.hExtra]);
+}
+function rvMultiLevel(){return RV.plane==="h"&&rvHeights().length>1;}
+function rvNearestHeight(z,heights){
+  let best=heights[0],distance=Math.abs(z-best);
+  for(let i=1;i<heights.length;i++){
+    const height=heights[i],next=Math.abs(z-height);
+    const epsilon=4*Number.EPSILON*Math.max(1,Math.abs(z),Math.abs(best),Math.abs(height));
+    if(next<distance-epsilon){best=height;distance=next;}
+  }
+  return best;
+}
+function rvLevelMatch(r){return RV.plane!=="h"||rvLevelFilter===null||r.refZ===rvLevelFilter;}
+function rvAllLevelSurfaces(){return rvMultiLevel()&&rvLevelFilter===null;}
+function rvLevelSurfaceReady(){return !rvAllLevelSurfaces();}
+function rvSurfaceReference(){return rvLevelFilter??rvHeights()[0];}
+function rvLevelGroups(rows){
+  const groups=new Map();
+  for(const r of rows){
+    if(!groups.has(r.refZ))groups.set(r.refZ,[]);
+    groups.get(r.refZ).push(r);
+  }
+  return groups.values();
+}
+function rvLevelUI(){
+  const on=RV.plane==="h",heights=on?rvHeights():[], multi=heights.length>1;
+  if(on&&(!multi||!heights.includes(rvLevelFilter)))rvLevelFilter=null;
+  $("rvLevelControls").hidden=$("rvLevelHelp").hidden=!on;
+  $("rvLevelHead").hidden=!multi;
+  if(!multi&&RV.sort?.k==="refZ")RV.sort.k="";
+  for(const [label,id] of [["rvLevelFilterLabel","rvLevelFilter"],["rgLevelFilterLabel","rgLevelFilter"]]){
+    $(label).hidden=!multi;
+    const sel=$(id);
+    sel.innerHTML='<option value="">'+esc(gmPreviewText("Všechny hladiny"))+'</option>'+heights.map(z=>'<option value="'+z+'">'+esc(rvPtFmt(z))+' m</option>').join("");
+    sel.value=multi&&rvLevelFilter!==null?String(rvLevelFilter):"";
+  }
+  if(!on)return;
+  const pills=$("rvLevelPills");
+  pills.hidden=!heights.length;
+  pills.innerHTML=heights.map(z=>{
+    const value=rvPtFmt(z)+" m",desc=esc(gmPreviewText("Odebrat výšku ⟦0⟧",[value]));
+    return '<span class="fp"><span>'+esc(value)+'</span><button type="button" data-rv-height="'+z+'" aria-label="'+desc+'" title="'+desc+'">×</button></span>';
+  }).join("");
+  const input=$("rvLevelInput"), add=$("rvLevelAdd");
+  if(input&&add)add.disabled=input.disabled=heights.length>=RV_LEVEL_MAX;
+}
+function rvSetHeightList(heights,primarySource={}){
+  const primary=RV.def.h[0];
+  const old=rvDefParse("z",primary.z).v;
+  if(heights[0]!==old)RV.def.h[0]={z:heights.length?String(heights[0]):"",s:"",...primarySource};
+  RV.def.hExtra=heights.slice(1);
+  rvDefSave();
+  rvDefRender();
+}
+function rvAddHeights(values,primarySource){
+  const current=rvHeights(), merged=rvHeightList([...current,...values],RV_LEVEL_MAX+1);
+  if(merged.length>RV_LEVEL_MAX){
+    $("rvLevelMessage").textContent=gmPreviewText("Lze použít nejvýše 10 různých referenčních výšek.");
+    return false;
+  }
+  if(merged.length===current.length){
+    $("rvLevelMessage").textContent=gmPreviewText("Všechny zadané výšky už jsou v seznamu.");
+    return false;
+  }
+  $("rvLevelMessage").textContent="";
+  rvSetHeightList(merged,primarySource);
+  return true;
+}
+function rvAddTypedHeight(){
+  const input=$("rvLevelInput"), raw=input.value.trim(), parsed=rvDefParse("z",raw);
+  if(!/^[+−-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw)||!Number.isFinite(parsed.v)){
+    $("rvLevelMessage").textContent=gmPreviewText("Zadejte platnou výšku v metrech.");
+    input.focus();return;
+  }
+  if(rvAddHeights([parsed.v])){
+    const next=$("rvLevelInput");
+    if(!next.disabled)next.focus();
+    else $("rvLevelPills").lastElementChild?.querySelector("button")?.focus();
+  }
+}
+$("rvpin").addEventListener("click",event=>{
+  if(event.target.closest("#rvLevelAdd"))rvAddTypedHeight();
+});
+$("rvpin").addEventListener("keydown",event=>{
+  if(event.target.id==="rvLevelInput"&&event.key==="Enter"&&!event.isComposing){
+    event.preventDefault();rvAddTypedHeight();
+  }
+});
+$("rvLevelPills").onclick=event=>{
+  const button=event.target.closest("[data-rv-height]");
+  if(!button)return;
+  $("rvLevelMessage").textContent="";
+  rvSetHeightList(rvHeights().filter(z=>z!==Number(button.dataset.rvHeight)));
+  $("rvLevelInput").focus();
+};
+for(const id of ["rvLevelFilter","rgLevelFilter"])$(id).onchange=event=>{
+  const input=event.target,next=input.value===""?null:Number(input.value);
+  const apply=()=>{rvLevelFilter=next;rvResRender();};
+  if(typeof rgTinClose==="function"&&!rgTinClose(false,apply)){
+    input.value=rvLevelFilter===null?"":String(rvLevelFilter);
+    return;
+  }
+  apply();
+};
 function rvDefSave(){ try{ writeStorage(FK_RD,JSON.stringify(RV.def)); }catch(e){} }
 // načtená PD body relevantní pro typ roviny: kde je nutná výška (vodorovná, obecná), jen body s výškou
 const rvPdSel=t=>RVP.pts.filter(q=>(t==="h"||t==="o")?q.z!=null:true);
@@ -14355,7 +14545,7 @@ function rvDefParse(c,str){ const t=String(str).trim(); if(t==="") return {v:nul
   const lim=c==="z"?Z_MAX:YX_MAX; if(Math.abs(v)>lim) return {v:NaN,err:gmPreviewText("mimo povolený rozsah (od −")+(c==="z"?"9 999,999":"9 999 999,999")+gmPreviewText(" do ")+(c==="z"?"9 999,999":"9 999 999,999")+" m)"};
   return {v,err:""}; }
 // výchozí stav levé části sekce 2: vodorovná rovina, všechna pole bodů prázdná (i u ostatních typů roviny)
-const rvIsDflt=()=>RV.plane==="h"&&["h","v","o"].every(t=>RV.def[t].every(pt=>RV_FLD[t].every(c=>String(pt[c]).trim()==="")));
+const rvIsDflt=()=>RV.plane==="h"&&!RV.def.hExtra.length&&["h","v","o"].every(t=>RV.def[t].every(pt=>RV_FLD[t].every(c=>String(pt[c]).trim()==="")));
 function rvDfltSync(){ const b=$("rvdflt"); if(!b) return; const d=rvIsDflt(); b.disabled=d;
   b.title=d?gmPreviewText("Rovina je ve výchozím stavu (vodorovná, žádné zadané body)."):gmPreviewText("Vrátí levou část sekce Typ roviny na výchozí hodnoty: typ roviny vodorovná a smazané zadané body všech typů roviny. Načtené soubory (PD i měření) zůstanou."); }
 // kontrola jednoznačnosti roviny: tolerance v metrech (souřadnice se zadávají na mm)
@@ -14528,7 +14718,13 @@ $('rvoreverse').onclick=rvReverseGeneral;
 
 function rvPlaneFrame(){
   if(RV.plane==="o")return rvGeneralFrame();
-  if(RV.plane==="h"){ const z=rvDefParse("z",RV.def.h[0].z).v; return Number.isFinite(z)?{kind:"h",z,at:q=>({u:q.y,v:q.x,d:q.z-z})}:null; }
+  if(RV.plane==="h"){
+    const heights=rvHeights();
+    return heights.length?{kind:"h",z:heights[0],at:q=>{
+      const refZ=rvNearestHeight(q.z,heights);
+      return {u:q.y,v:q.x,refZ,d:q.z-refZ};
+    }}:null;
+  }
   if(RV.plane!=="v") return null;
   const a=RV.def.v[0], b=RV.def.v[1], y=rvDefParse("y",a.y).v, x=rvDefParse("x",a.x).v,
     y2=rvDefParse("y",b.y).v, x2=rvDefParse("x",b.x).v;
@@ -14626,6 +14822,7 @@ function rvDefValidate(){
   inputs.forEach(inp=>{ const r=rvDefParse(inp.dataset.c,inp.value); inp.classList.toggle("bad",!!r.err); inp.title=r.err||rvDefExactTitle(RV.def[t][+inp.dataset.i],inp.dataset.c); });
   pts.forEach((pt,i)=>{ const row={}; let ok=true; flds.forEach(c=>{ const r=rvDefParse(c,pt[c]); if(r.v===null||!isFinite(r.v)) ok=false; row[c]=r.v; }); vals.push(row); full[i]=ok; if(!ok) complete=false; });
   const err=[], wrn=[], badRows=new Set();
+  if(t==="h")complete=rvHeights().length>0;
   if(t!=="h"){
     // vzdálenost bodů: u svislé roviny v půdorysu (Y, X), u obecné prostorová (Y, X, Z)
     const dist=(a,b)=>t==="v"?Math.hypot(a.y-b.y,a.x-b.x):Math.hypot(a.y-b.y,a.x-b.x,a.z-b.z);
@@ -14720,10 +14917,12 @@ function rvDefRender(){
   box.innerHTML=RV.def[t].map((pt,i)=>{ const lab=fitted?gmPreviewText("Pomocný bod ")+(i+1):rvLab(t,i);
     // nabídka relevantních PD bodů (u výšky jen body se Z); vybraný souhlasí se zadanými hodnotami
     const st=t==="h"?rvStats():null;
-    if(st&&RV_ST[pt.s]&&pt.z!==st[pt.s]){ pt.z=rvPtFmt(st[pt.s]); rvDefSave(); }   // zvolená statistika platí i po přidání / odebrání souboru PD: výška se přepočte
-    const sv=rvSelVal(t,i);
+    const statZ=RV_ST[pt.s]&&st?num(st[pt.s]):NaN;
+    if(Number.isFinite(statZ)&&rvDefParse("z",pt.z).v!==statZ){ pt.z=rvPtFmt(statZ); rvDefSave(); }   // zvolená statistika platí i po přidání / odebrání souboru PD: výška se přepočte
+    const sv=t==="h"?"":rvSelVal(t,i);
     const sel=pd.length&&!fitted?gmPreviewText("<span class=\"rvpick\"><input type=\"text\" class=\"rvsel\" id=\"rvpdinput⟦0⟧\" data-i=\"⟦1⟧\" data-rv-typed=\"0\" value=\"⟦2⟧\" placeholder=\"ručně / název bodu\" autocomplete=\"off\" spellcheck=\"false\" role=\"combobox\" aria-autocomplete=\"list\" aria-haspopup=\"listbox\" aria-controls=\"rvpdmenu\" aria-expanded=\"false\" aria-label=\"⟦3⟧: název projektovaného bodu\" title=\"Otevření nabídne všechny body; psaní filtruje podle názvu. Potvrďte Enterem nebo opuštěním pole.\"><button type=\"button\" class=\"rvpick-toggle\" data-i=\"⟦4⟧\" tabindex=\"-1\" aria-label=\"⟦5⟧: nabídnout všechny body\" title=\"Nabídnout všechny body\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m4 6 4 4 4-4\"/></svg></button></span>", [i, i, esc(rvPointText(t,sv)), lab, i, lab]):"";
-    return `<div class="rvf"><span class="rvl">${lab}</span>${sel}`+RV_FLD[t].map(c=>`<label>${RV_LBL[c]} <span class="inp"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" ${fitted?'readonly aria-readonly="true"':''} data-i="${i}" data-c="${c}" value="${esc(rvDefDisplay(pt,c))}" aria-label="${lab}, ${RV_LBL[c]} [m]"><em>m</em></span></label>`).join("")+(t==="v"&&i===0?gmPreviewText("<button type=\"button\" id=\"rvvswap\" class=\"rv-swap\" aria-label=\"Prohodit body 1 a 2\" title=\"Prohodí body 1 a 2, obrátí znaménka odchylek a směr staničení. Kladná strana je vpravo od 1 → 2 při pohledu shora.\">1 ⇄ 2</button>"):"")+(t==="h"?`<small class="hp rvsn">${RV_ST[sv]?`${gmPreviewText(RV_STL[sv])} z ${st.n} ${bodu(st.n)} PD`:""}</small>`:"")+`</div>`; }).join("");
+    if(t==="h")return `<div class="rvf rv-level-row"><label class="rvl" for="rvLevelInput">${lab}</label><span class="inp"><input id="rvLevelInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><em>m</em></span><button type="button" class="wi" id="rvLevelAdd">${gmPreviewText("Přidat")}</button>${sel}</div>`;
+    return `<div class="rvf"><span class="rvl">${lab}</span>${sel}`+RV_FLD[t].map(c=>`<label>${RV_LBL[c]} <span class="inp"><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" ${fitted?'readonly aria-readonly="true"':''} data-i="${i}" data-c="${c}" value="${esc(rvDefDisplay(pt,c))}" aria-label="${lab}, ${RV_LBL[c]} [m]"><em>m</em></span></label>`).join("")+(t==="v"&&i===0?gmPreviewText("<button type=\"button\" id=\"rvvswap\" class=\"rv-swap\" aria-label=\"Prohodit body 1 a 2\" title=\"Prohodí body 1 a 2, obrátí znaménka odchylek a směr staničení. Kladná strana je vpravo od 1 → 2 při pohledu shora.\">1 ⇄ 2</button>"):"")+`</div>`; }).join("");
   $("rvpin").querySelectorAll("input[data-c]").forEach(input=>gmNumericBind(input,{signed:true,auto:true,coordinates:true}));
   rvDefValidate();
 }
@@ -14732,10 +14931,18 @@ $("rvpin").addEventListener("keydown",e=>{ if(e.target.dataset.c&&!e.ctrlKey&&!e
 // se rozdělí do polí Y, X, Z řádku; vodorovná rovina vezme jen Z (3. hodnota, nebo jediná hodnota), svislá jen Y a X. Víc řádků schránky = další body.
 function rvRowSync(i){ const t=RV.plane, pt=RV.def[t][i], s=$("rvpin").querySelector(`input.rvsel[data-i="${i}"]`);
   let v=rvSelVal(t,i); if(t==="h"&&pt.s&&v!==pt.s){ pt.s=""; rvDefSave(); v=rvSelVal(t,i); }   // ručně změněná výška už není statistikou
-  if(s){ s.value=rvPointText(t,v); s.dataset.rvTyped="0"; }
-  const n=$("rvpin").querySelector(".rvsn"); if(n){ const st=rvStats(); n.textContent=t==="h"&&st&&RV_ST[v]?`${gmPreviewText(RV_STL[v])} z ${st.n} ${bodu(st.n)} PD`:""; } }
-$("rvpin").addEventListener("paste",e=>{ const inp=e.target; if(!inp.dataset||!inp.dataset.c||(RV.plane==='o'&&RV.def.oFit)) return;
+  if(s){ s.value=t==="h"?"":rvPointText(t,v); s.dataset.rvTyped="0"; } }
+$("rvpin").addEventListener("paste",e=>{ const inp=e.target;
   const txt=(e.clipboardData||window.clipboardData)?.getData("text")||"";
+  if(inp.id==="rvLevelInput"){
+    const fields=txt.trim().split(/[\s;]+/);
+    const coords=fields.length===4?fields.slice(1):fields;
+    if(coords.length===3&&coords.every(v=>Number.isFinite(gmDecimal(v)))){
+      e.preventDefault();inp.value=coords[2];
+    }
+    return;
+  }
+  if(!inp.dataset||!inp.dataset.c||(RV.plane==='o'&&RV.def.oFit))return;
   const lines=txt.replace(CTRL,"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   if(!lines.length) return;
   const toks=lines.map(l=>{ let p=l.split(/[\s;]+/).filter(Boolean); if(p.length>1&&!isFinite(num(p[0]))) p=p.slice(1); return p; });   // název bodu na začátku se vynechá
@@ -14765,11 +14972,17 @@ $("rvpin").addEventListener("change",e=>{ const i=e.target; if(!i.dataset||!i.da
 function rvApplyPoint(i,value){
   if(RV.plane==='o'&&RV.def.oFit)return;
   const t=RV.plane, sk=RV_ST[value]?value:"", q=(value===""||sk)?null:rvPdSel(t)[+value];   // "" = ručně (pozor: +"" je 0)
+  if(t==="h"){
+    const input=$("rvpdinput0");
+    if(input)input.value="";
+    const z=sk?rvDefParse("z",rvStats()?.[sk]??"").v:q?.z;
+    if(Number.isFinite(z))rvAddHeights([z],{s:sk,pid:q?.id||""});
+    const draft=$("rvLevelInput");
+    if(draft&&!draft.disabled)draft.focus();
+    return;
+  }
   RV.def[t][i].pid=q?q.id:""; delete RV.def[t][i]._displayMM;
-  if(t==="h") RV.def.h[i].s=sk;
-  if(sk){ const st=rvStats(); RV.def.h[i].z=st?rvPtFmt(st[sk]):"";   // statistika výšek PD
-    const f=$("rvpin").querySelector(`input[data-i="${i}"][data-c="z"]`); if(f){ f.value=RV.def.h[i].z; f.classList.remove("bad"); f.title=""; }
-    rvDefSave(); rvDefValidate(); rvRowSync(i); return; }
+
   // „ručně“ vybrané uživatelem: pole bodu se vymažou pro ruční zadání (při psaní se „ručně“ nastaví samo a nic nemaže)
   RV_FLD[t].forEach(c=>{ RV.def[t][i][c]=q?rvPtFmt(q[c]):"";
     const inp=$("rvpin").querySelector(`input[data-i="${i}"][data-c="${c}"]`);
@@ -14793,6 +15006,7 @@ try{ const o=JSON.parse(localStorage.getItem(FK_RD)||"null");
     const original=rvVerticalOriginal(o.vOriginal); if(original) RV.def.vOriginal=original;
     RV.def.oReverse=o.oReverse===true;const generalOriginal=rvGeneralOriginal(o.oOriginal);if(generalOriginal)RV.def.oOriginal=generalOriginal;
     const manual=rvMnManual(o.oManual),fitted=rvMnState(o.oFit);if(manual&&fitted&&rvGeneralFrame()){RV.def.oManual=manual;RV.def.oFit=fitted;}if(['pd','meas'].includes(o.oFitSource))RV.def.oFitSource=o.oFitSource;
+    RV.def.hExtra=rvHeightList(Array.isArray(o.hExtra)?o.hExtra:[],RV_LEVEL_MAX-1);
     const hs=Array.isArray(o.h)&&o.h[0]&&o.h[0].s; if(RV_ST[hs]) RV.def.h[0].s=hs; } }catch(e){}
 rvDefRender();
 
@@ -14840,7 +15054,7 @@ rvpRender();
 /* ---------- Rovinnost: 2. ROVINA – výchozí hodnoty levé části (typ roviny, zadání roviny); načtené soubory PD i měření zůstávají ---------- */
 $("rvdflt").onclick=()=>{
   delete RV.def.oFit;delete RV.def.oManual;delete RV.def.oFitSource;RV_MN_ERROR='';RV_MN_FAILED=null;delete RV.def.vOriginal;delete RV.def.oOriginal;delete RV.def.oReverse;RV_O0U=null;RV_GENERAL_PROJECTION_CACHE=null;
-  ["h","v","o"].forEach(t=>RV.def[t].forEach(pt=>RV_FLD[t].forEach(c=>pt[c]=""))); RV.def.h[0].s="";
+  ["h","v","o"].forEach(t=>RV.def[t].forEach(pt=>RV_FLD[t].forEach(c=>pt[c]=""))); RV.def.h[0].s=""; RV.def.hExtra=[]; rvLevelFilter=null; $("rvLevelMessage").textContent=""; if($("rvLevelInput"))$("rvLevelInput").value="";
   try{ removeStorage(FK_RD); removeStorage(FK_RP); }catch(e){}
   rvPlaneSet("h",false); rvDefRender();
   const r=document.querySelector('input[name="rvplane"][value="h"]'); if(r) r.focus({preventScroll:true});   // tlačítko je teď zakázané, fokus přejde na volbu typu roviny
@@ -14908,7 +15122,7 @@ function rvFixSave(){
  }catch(e){}
 }
 function rvFixPosition(q,frame,d,alongZ=false){
- const get=p=>alongZ?frame.at(p).dz:frame.at(p).d;
+ const get=frame.kind==="h"?p=>p.z-frame.at(q).refZ:p=>alongZ?frame.at(p).dz:frame.at(p).d;
  const d0=get(q),C=["y","x","z"];
  const g=alongZ||frame.kind==="h"?[0,0,1]:frame.kind==="v"?[frame.ex,-frame.ey,0]:frame.n;
  // Uložená poloha respektuje přesnost zdroje, nejméně však 1 mm.
@@ -15059,12 +15273,13 @@ function rvGeneralProjection(rows=RV.rows){const language=globalThis.GeoMATLangu
   const pts=rows.filter(r=>r.use!==false&&[...coords(r),r.d].every(Number.isFinite));let magnitude=1;
   for(const r of pts)magnitude=Math.max(magnitude,Math.abs(r.y),Math.abs(r.x),Math.abs(r.z));
   const eps=Math.max(1e-8,64*Number.EPSILON*magnitude),radius=2*eps,cells=new Map(),ids=new Set(),origin=pts.length?coords(pts[0]):[0,0];let conflicts=0;
+  const prefix=r=>RV.plane==="h"&&r.refZ!==undefined?r.refZ+"|":"";
   const remember=id=>{if(ids.size<8)ids.add(id);};
   for(const r of pts){const [u,v]=coords(r),i=Math.floor((u-origin[0])/radius),j=Math.floor((v-origin[1])/radius);
-    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const cell=cells.get((i+a)+','+(j+b));if(!cell)continue;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const cell=cells.get(prefix(r)+(i+a)+','+(j+b));if(!cell)continue;
       for(const q of cell.values())if(Math.hypot(u-q.u,v-q.v)<=radius){const low=Math.abs(r.d-q.min)>radius,high=Math.abs(r.d-q.max)>radius;if(low||high){conflicts++;if(low)remember(q.minId);if(high)remember(q.maxId);remember(r.id);}}
     }
-    const key=i+','+j;let cell=cells.get(key);if(!cell)cells.set(key,cell=new Map());
+    const key=prefix(r)+i+','+j;let cell=cells.get(key);if(!cell)cells.set(key,cell=new Map());
     const position=u+','+v,q=cell.get(position);if(q){if(r.d<q.min){q.min=r.d;q.minId=r.id;}if(r.d>q.max){q.max=r.d;q.maxId=r.id;}}else cell.set(position,{u,v,min:r.d,max:r.d,minId:r.id,maxId:r.id});
   }
   const axes=RV.plane==='o'?'x′, y′':RV.plane==='v'?'s, Z':'Y, X',value=RV.plane==='h'?'ΔZ':'d';
@@ -15116,9 +15331,12 @@ function rvRobGet(rows){
   if(!RV.set.rob){raw={out:new Map(),warn:"",log:[]};rvRobC={k:null,raw,r:raw};}
   else {
     const T=rvT(), cand=rvSurfaceRows(rows.filter(r=>!RV.off.has(r.key)));
-    const k=JSON.stringify([globalThis.GeoMATLanguage?.get?.(),RV.plane,RV.dataVersion||0,T,RV.set.rk,RV.set.u,RV.set.p,cand.map(r=>[r.key,r.y,r.x,r.z])]);
+    const k=JSON.stringify([globalThis.GeoMATLanguage?.get?.(),RV.plane,RV.dataVersion||0,T,RV.set.rk,RV.set.u,RV.set.p,cand.map(r=>[r.key,r.y,r.x,r.z,r.refZ])]);
     if(rvRobC.k!==k||!rvRobC.raw){
-    const raw=RV.plane==='o'&&!rvWallFilterRank(cand)?{out:new Map(),k:null,why:'',short:gmPreviewText("body v x′, y′ leží v přímce"),warn:gmPreviewText("Robustní filtrace obecné roviny potřebuje plošně rozmístěné body v x′, y′. Žádný bod automaticky nevyřazen."),log:[gmPreviewText("Robustní filtrace: body v x′, y′ netvoří plošnou síť.")]}:RV.plane==="v"&&!rvWallFilterRank(cand)?{out:new Map(),k:null,why:"",short:gmPreviewText("body v pohledu leží v přímce"),warn:gmPreviewText("Robustní filtrace stěny potřebuje plošně rozmístěné body v souřadnicích s, Z. Body leží v přímce nebo jsou pro vyrovnání plochy příliš úzce rozmístěné; automaticky nebyl vyřazen žádný bod."),log:[gmPreviewText("Robustní filtrace stěny: body v pohledu s, Z netvoří plošnou síť; žádný bod automaticky nevyřazen.")]}:rvRob(cand,T);
+    const raw=RV.plane==='o'&&!rvWallFilterRank(cand)?{out:new Map(),k:null,why:'',short:gmPreviewText("body v x′, y′ leží v přímce"),warn:gmPreviewText("Robustní filtrace obecné roviny potřebuje plošně rozmístěné body v x′, y′. Žádný bod automaticky nevyřazen."),log:[gmPreviewText("Robustní filtrace: body v x′, y′ netvoří plošnou síť.")]}:RV.plane==="v"&&!rvWallFilterRank(cand)?{out:new Map(),k:null,why:"",short:gmPreviewText("body v pohledu leží v přímce"),warn:gmPreviewText("Robustní filtrace stěny potřebuje plošně rozmístěné body v souřadnicích s, Z. Body leží v přímce nebo jsou pro vyrovnání plochy příliš úzce rozmístěné; automaticky nebyl vyřazen žádný bod."),log:[gmPreviewText("Robustní filtrace stěny: body v pohledu s, Z netvoří plošnou síť; žádný bod automaticky nevyřazen.")]}:rvMultiLevel()?(()=>{
+      const results=[...rvLevelGroups(cand)].map(group=>rvRob(group,T));
+      return {out:new Map(results.flatMap(r=>[...r.out])),k:RV.set.rk,why:"",short:"",warn:results.map(r=>r.warn).filter(Boolean).join(" "),log:results.flatMap(r=>r.log||[])};
+    })():rvRob(cand,T);
       rvRobC={k,raw,r:raw};
     }
     raw=rvRobC.raw;
@@ -15165,15 +15383,17 @@ function rvLatCalc(rows,sup){ const S=RV.set, L=S.L, Lm=Math.min(S.Lm,L), w=S.w,
     if(best){ const A=best.a, B=best.b; out.set(c.key,{h:dn&&best.h>0?0:best.h,hx:dn?0:Math.max(0,hx),hn:Math.min(0,hn),aid:A.id,bid:B.id,ay:A.y,ax:A.x,by:B.y,bx:B.x,d:best.d,n}); } });
   return out; }
 function rvLatGet(rows){ if(!rvGeneralProjection(rows).ok)return new Map();rows=rvSurfaceRows(rows); const S=RV.set, sup=rows.filter(r=>r.use&&isFinite(r.y)&&isFinite(r.x)&&isFinite(r.z));
-  const k=RV.plane+"|"+[S.L,S.Lm,S.w,S.lv].join("|")+"#"+rows.map(r=>r.key+":"+r.y+":"+r.x+":"+r.z+(r.use?"":"-")).join(";");
-  if(rvLatC.k!==k) rvLatC={k,r:rvLatCalc(rows,sup)};
+  const k=RV.plane+"|"+[S.L,S.Lm,S.w,S.lv].join("|")+"#"+rows.map(r=>r.key+":"+r.y+":"+r.x+":"+r.z+":"+r.refZ+(r.use?"":"-")).join(";");
+  if(rvLatC.k!==k)rvLatC={k,r:rvMultiLevel()
+    ?new Map([...rvLevelGroups(rows)].flatMap(group=>[...rvLatCalc(group,group.filter(r=>r.use&&Number.isFinite(r.z)))]))
+    :rvLatCalc(rows,sup)};
   return rvLatC.r; }
-function rvRoffUpd(){ $("rvroff").disabled=!(RV.rows.length&&(RV.rows.some(r=>RV.off.has(r.key)||r.kept)||$("rvflt").value!=="all"||RV.sort.k||$("rvtsr").value.trim()!=="")); }
+function rvRoffUpd(){ $("rvroff").disabled=!(RV.rows.length&&(RV.rows.some(r=>RV.off.has(r.key)||r.kept)||rvMultiLevel()&&rvLevelFilter!==null||$("rvflt").value!=="all"||RV.sort.k||$("rvtsr").value.trim()!=="")); }
 // souhrn kubatur pod souhrnem odchylek: odbourání / doplnění vůči rovině, nad mezní odchylkou, bilance, citlivost a vyrovnaná výška s tlačítkem Převzít (Vrátit)
 var RV_Z0U=null, RV_V0U=null, RG_VOL_READY=false;   // poslední převzetí vyrovnané výšky {from, to} (jen v této relaci)
 function rvVolSum(zr,sum,pc){ if(RV.plane==='o')return rvGeneralVolSum(sum,pc);if(RV.plane==="v") return rvWallVolSum(sum,pc); const R=rgVol(zr), tu=RV.set.u, tl=rvTolTxt();
   if(!R.ok){ const check=rvGeneralProjection();sum.insertAdjacentHTML("beforeend",gmPreviewText("<span class=\"vbr\"></span><span class=\"sl\">Kubatury: ⟦0⟧</span>", [esc(check.ok?gmPreviewText("z bodů nevznikla žádná plocha (potřeba aspoň 3 zaškrtnuté body, které nejsou v přímce; trojúhelníky delší než Max. hrana v Plánu se vynechají)."):check.why)])); return; }
-  const cur=String(RV.def.h[0].z).trim(), fz=fmtCz(R.z0r.toFixed(RV_PR[RV.set.p].m)), same=Math.abs(R.z0r-zr)<1e-9, und=RV_Z0U&&RV_Z0U.to===cur&&same;
+  const cur=String(RV.def.h[0].z).trim(), fz=fmtCz(R.z0r.toFixed(RV_PR[RV.set.p].m)), same=Math.abs(R.z0r-zr)<1e-9, und=!rvMultiLevel()&&RV_Z0U&&RV_Z0U.to===cur&&same;
   const lat=rvLM();
   sum.insertAdjacentHTML("beforeend",gmPreviewText("<span class=\"vbr\"></span><span class=\"sl\">Kubatury vůči rovině⟦0⟧ (lineární TIN, ⟦1⟧):</span>", [lat?gmPreviewText(" (z ΔZ, ne z h latě)"):"", rgM2(R.A)])
     +pc(gmPreviewText("odbourání"),rgM3(R.up),gmPreviewText("Objem nad rovinou (k odbourání), z lineárního TIN zaškrtnutých bodů; trojúhelníky přes rovinu se dělí přesně na čáře 0."),"")
@@ -15186,7 +15406,7 @@ function rvVolSum(zr,sum,pc){ if(RV.plane==='o')return rvGeneralVolSum(sum,pc);i
     +pc("Z",`${rvPtFmt(R.z0r)} m`,gmPreviewText("Přesná hodnota ⟦0⟧ m; proti zadané rovině ⟦1⟧ ⟦2⟧.", [fmtCz(R.z0.toFixed(5)), rvDS(R.z0r-zr), tu]),"")
     +(same?pc("",gmPreviewText("= zadaná rovina"),gmPreviewText("Zadaná rovina už je vyrovnaná (v rámci zvolené přesnosti)."),"ok"):pc(gmPreviewText("proti zadané"),`${rvDS(R.z0r-zr)} ${tu}`,gmPreviewText("Vyrovnaná výška minus zadaná výška roviny."),""))
     +pc(gmPreviewText("při ní"),gmPreviewText("odbourání ⟦0⟧, doplnění ⟦1⟧, zbytek ⟦2⟧", [rgM3(R.upB), rgM3(R.dnB), rgM3(R.balB,true)]),gmPreviewText("Kubatury při vyrovnané (zaokrouhlené) výšce; zbytek bilance vzniká jen zaokrouhlením výšky podle Přesnosti."),"")
-    +(same?"":gmPreviewText("<button type=\"button\" class=\"vbt\" data-z0=\"⟦0⟧\" title=\"Zapíše vyrovnanou výšku ⟦1⟧ m do pole výšky roviny (sekce Typ roviny). Původní výšku lze vrátit tlačítkem Vrátit.\">Převzít</button>", [esc(fz), esc(fz)]))
+    +(same||rvMultiLevel()?"":gmPreviewText("<button type=\"button\" class=\"vbt\" data-z0=\"⟦0⟧\" title=\"Zapíše vyrovnanou výšku ⟦1⟧ m do pole výšky roviny (sekce Typ roviny). Původní výšku lze vrátit tlačítkem Vrátit.\">Převzít</button>", [esc(fz), esc(fz)]))
     +(und?gmPreviewText("<button type=\"button\" class=\"vbt\" data-z0=\"⟦0⟧\" data-undo=\"1\" title=\"Vrátí výšku roviny na hodnotu před převzetím (⟦1⟧ m).\">Vrátit ⟦2⟧ m</button>", [esc(RV_Z0U.from), esc(RV_Z0U.from), esc(rvPtFmt(rvDefParse("z",RV_Z0U.from).v))]):""));
 }
 function rvWallVolSum(sum,pc){
@@ -15219,9 +15439,13 @@ function rvWallBalanceSet(undo){
   const from=JSON.parse(JSON.stringify(RV.def.v)), original=RV.def.vOriginal?JSON.parse(JSON.stringify(RV.def.vOriginal)):null;
   if(rvMoveVertical(R.z0r,gmPreviewText("na vyrovnanou bilanci"))){ RV_V0U={from,original,to:JSON.stringify(RV.def.v)}; rvResRender(); }
 }
-function rvZ0Set(v,undo){ const f=$("rvpin")&&$("rvpin").querySelector('input[data-i="0"][data-c="z"]'); if(!f||RV.plane!=="h") return;
-  const from=String(RV.def.h[0].z).trim(); f.value=v; f.dispatchEvent(new Event("input",{bubbles:true}));
-  RV_Z0U=undo?null:{from,to:String(v)}; rvResRender(); if(typeof rvPlanSync==="function") rvPlanSync(); }
+function rvZ0Set(v,undo){
+  if(RV.plane!=="h"||rvMultiLevel()||!Number.isFinite(rvDefParse("z",v).v))return;
+  const from=String(RV.def.h[0].z).trim();
+  RV.def.h[0]={z:String(v),s:""};
+  RV_Z0U=undo?null:{from,to:String(v)};
+  rvDefSave();rvDefRender();
+}
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#rvsum .vbt"); if(!b) return; if(b.dataset.obalance!==undefined)rvGeneralBalanceSet(b.dataset.obalance==='undo');else if(b.dataset.vbalance!==undefined) rvWallBalanceSet(b.dataset.vbalance==="undo"); else rvZ0Set(b.dataset.z0,!!b.dataset.undo); });
 // Orthogonal least-squares plane of actual XYZ, equal point weights; independent of reference plane and lath values.
 function rvTiltFit(rows){
@@ -15242,7 +15466,8 @@ function rvTiltFit(rows){
 var RV_TILT_CACHE=null;
 function rvTiltGet(){
  if(!['h','v','o'].includes(RV.plane))return {ok:false,n:0,why:'typ roviny není podporován'};
- let fit;if(RV_TILT_CACHE&&RV_TILT_CACHE.rows===RV.rows)fit=RV_TILT_CACHE.fit;else{fit=rvTiltFit(RV.rows||[]);RV_TILT_CACHE={rows:RV.rows,fit};}if(!fit.ok)return fit;
+ if(!rvLevelSurfaceReady())return {ok:false,n:0,why:"pro výpočet sklonu vyberte jednu referenční výšku"};
+ let fit;if(RV_TILT_CACHE&&RV_TILT_CACHE.rows===RV.rows&&RV_TILT_CACHE.level===rvLevelFilter)fit=RV_TILT_CACHE.fit;else{fit=rvTiltFit((RV.rows||[]).filter(rvLevelMatch));RV_TILT_CACHE={rows:RV.rows,level:rvLevelFilter,fit};}if(!fit.ok)return fit;
  let normal=fit.normal.slice();const deg=180/Math.PI;
  if(RV.plane==='o'){
   const f=rvGeneralFrame();if(!f)return {ok:false,n:fit.n,why:'není zadána platná obecná rovina'};
@@ -15349,6 +15574,8 @@ function rvPointSummary(rows){
 function rvResRender(){
   rvCodeRender();
   const box=$("rvrzone"); if(!box||!RV.def||!RV.sort) return;   // při startu se volá dřív, než je sekce připravená
+  rvLevelUI();
+  const multiLevel=rvMultiLevel();
   const frame=RV.defOk?rvPlaneFrame():null, vertical=RV.plane==="v", general=RV.plane==="o", zr=frame&&frame.kind==="h"?frame.z:null;
   rvDirectionSync(frame);rvFixMigrate(frame);rvRefreshDupes();
   rvVerticalUi();
@@ -15358,7 +15585,7 @@ function rvResRender(){
   box.hidden=$("rvszone").hidden=$("rvxzone").hidden=false;   // 1.687: Nastavení, Export a Výsledky jsou vidět i bez dat (tlačítka neaktivní s důvodem), stejně jako v ZSS pilot, DMT a PaV
   if(!show){ RV.rows=[]; RV.view=[]; rvHistogramClear(); for(const id of ["rvstx","rvcp","rvcsv","rvdocx"])$(id).disabled=true; $("rvtb").innerHTML=""; $("rvtw").hidden=true; $("rvsum").innerHTML=""; $("rvfcnt").textContent=""; $("rvstf").textContent="";
     if(noSurvey)gmResultEmpty("rvNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřené body.","#rvbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.");
-    else gmResultNext("rvNext","Nejprve zadejte rovinu.","Zadat rovinu",'#rvpin input[data-c]:not([readonly])',true);
+    else gmResultNext("rvNext","Nejprve zadejte rovinu.","Zadat rovinu",RV.plane==="h"?"#rvLevelInput":'#rvpin input[data-c]:not([readonly])',true);
     $("rvst").textContent=""; $("rvst").hidden=true; rvRoffUpd(); rvSearch(false); return; }
   if(noSurvey)gmResultEmpty("rvNext","Výsledky se zobrazí po načtení zaměřených bodů (STX, TXT nebo CSV) v sekci Zaměřené body.","#rvbl","Po načtení dat můžete výsledky zúžit Filtrem bodů (např. jen body nad mezní odchylkou) a v poli Hledat v tabulce najít bod podle názvu.");
   else gmResultNext("rvNext");
@@ -15421,18 +15648,23 @@ function rvResRender(){
     if(wl){ st.textContent=(st.textContent?st.textContent+" ":"")+"⚠ "+wl; st.className="stw warn"; } }
   if(!nu) sum.innerHTML=sum.innerHTML.slice(0,sum.innerHTML.indexOf("</span>")+7);
   // filtr: počty v závorce u voleb jako v ZSS pilot
-  for(const o of flt.options){ if(o.dataset.l===undefined) o.dataset.l=globalThis.GeoMATLanguage?.original(o)??o.textContent; o.textContent=`${gmPreviewText(o.dataset.l.trim())} (${rows.filter(RV_FP[o.value]).length})`; }
+  for(const o of flt.options){ if(o.dataset.l===undefined) o.dataset.l=globalThis.GeoMATLanguage?.original(o)??o.textContent; o.textContent=`${gmPreviewText(o.dataset.l.trim())} (${rows.filter(r=>rvLevelMatch(r)&&RV_FP[o.value](r)).length})`; }
   rows.forEach(r=>{ const v=rvEv(r); r.st=v==null?null:!rvOvE(r)?0:rvR1(v)>0?1:2; });   // 1.360: Stav bodu (0 do meze, 1 nad mezí – k odbourání, 2 nad mezí – k doplnění, null bez latě); stejné dělení jako filtry oup / odn
-  const fv=RV_FP[flt.value]?flt.value:"all", vw=rows.filter(RV_FP[fv]);
+  const fv=RV_FP[flt.value]?flt.value:"all", vw=rows.filter(r=>rvLevelMatch(r)&&RV_FP[fv](r));
   const {k,dir}=RV.sort;
   if(k) vw.sort((a,b)=>{ const u=k==="d"?rvDeviation(a):a[k], v=k==="d"?rvDeviation(b):b[k]; if(u==null||v==null) return ((u==null)-(v==null))||a.i-b.i;   // bez hodnoty (bod bez latě) vždy na konec
     return (typeof u==="number"?u-v:String(u).localeCompare(String(v),"cs",{numeric:true}))*dir||a.i-b.i; });
   RV.rows=rows; RV.view=vw;
   rvHistogramRefresh();
+  if(multiLevel&&!lat){
+    const summary=gmPreviewText("Odchylky od nejbližší referenční výšky");
+    const start=sum.querySelector(".sl");
+    if(start)start.textContent=summary+" ("+cnt+")";
+  }
   rvTiltSummary(sum);
-  if(nu&&RG_VOL_READY){ rvVolSum(vertical||general?0:zr,sum,pc); const tn=rvTinEditNote(); if(tn) sum.insertAdjacentHTML('beforeend','<span class="vbr"></span><span class="sl" id="rvTinNote" title="'+esc(gmPreviewText("Kubatury, plocha i plán jsou spočítané z ručně upravené sítě TIN (Plán → Upravit TIN)."))+'">'+esc(tn)+'</span>'); }   // při startu se souhrn vykreslí dřív, než je kód plochy připravený; kubatury se doplní na konci skriptu
-  $("rvfcnt").textContent=fv==="all"?"":gmPreviewText("Zobrazeno ⟦0⟧ z ⟦1⟧ ⟦2⟧ (filtr platí i pro kopírování)", [vw.length, n, bodu(n)]);
-  tb.innerHTML=vw.length?vw.map(r=>gmPreviewText("<tr data-rk=\"⟦0⟧\" class=\"⟦1⟧⟦2⟧⟦3⟧\"><td class=\"hd\"><input type=\"checkbox\" data-use=\"⟦4⟧\"⟦5⟧ aria-label=\"Použít bod ⟦6⟧\" title=\"⟦7⟧\"> ⟦8⟧</td><td>⟦9⟧⟦10⟧</td><td class=\"n\">⟦11⟧</td><td class=\"n\">⟦12⟧</td><td class=\"n\">⟦13⟧</td><td class=\"n rvvc\">⟦14⟧</td><td class=\"n rvoc\" title=\"⟦15⟧\">⟦16⟧</td><td class=\"n rvoc\" title=\"⟦17⟧\">⟦18⟧</td><td class=\"n⟦19⟧\" title=\"Přesně: ⟦20⟧\">⟦21⟧</td>⟦22⟧<td>⟦23⟧</td><td class=\"rvfc\">⟦24⟧</td><td class=\"fill\"></td></tr>", [esc(r.key), r.ext?"ext":"", r.use?"":" skip", RV.selk===r.key?" sel":"", esc(r.key), r.use?" checked":"", esc(r.id), r.auto?(r.kept?gmPreviewText("Odlehlý bod (⟦0⟧), vrácený do výpočtu. Odškrtnutím ho znovu vyřadíte.", [esc(r.auto)]):gmPreviewText("Automaticky vyřazený odlehlý bod (⟦0⟧). Zaškrtnutím ho vrátíte do výpočtu.", [esc(r.auto)])):gmPreviewText("Použít bod v souhrnu a kopírování. Odškrtnutý bod zůstane v tabulce zašedlý."), r.i, esc(r.id), (r.auto?gmPreviewText("<span class=\"rvol⟦0⟧\" title=\"⟦1⟧: ⟦2⟧, mez ⟦3⟧.\">odlehlý</span>", [r.kept?" kp":"", r.kept?gmPreviewText("Odlehlý bod vrácený do výpočtu"):gmPreviewText("Automaticky vyřazený odlehlý bod"), esc(r.auto), rvRobC.r&&rvRobC.r.k!=null?`${fmtCz(String(rvRobC.r.k))}${gmPreviewText("× mezní odchylky")} = ${rvTolTxt(rvRobC.r.k)}`:rvTolTxt(RV.set.rk)]):"")+(r.added?'<span class="rvol rvad" title="'+esc(gmPreviewText("Ručně přidaný bod (Upravit TIN → Přidat bod)"))+'">'+esc(gmPreviewText("přidaný"))+'</span>':""), rvPtFmt(r.y), rvPtFmt(r.x), rvPtFmt(r.z), vertical?rvStationFmt(r.s):"", general?gmPreviewText("Přesně: ")+fmtCz(String(r.xp))+' m':'', general?rvStationFmt(r.xp):"", general?gmPreviewText("Přesně: ")+fmtCz(String(r.yp))+' m':'', general?rvStationFmt(r.yp):"", lat?"":" "+rvCls(rvDeviation(r)), rvExact(rvDeviation(r)), rvDS(rvDeviation(r)), lat?rvLatTd(r):'<td class="rvlc"></td>', esc(r.code), esc(r.added?gmPreviewText("přidaný bod"):r.file)]).replace('<td class="fill"></td></tr>',rvStTd(r)+'<td class="fill"></td></tr>')).join("")
+  if(nu&&RG_VOL_READY&&rvLevelSurfaceReady()){ rvVolSum(vertical||general?0:rvSurfaceReference(),sum,pc); const tn=rvTinEditNote(); if(tn) sum.insertAdjacentHTML('beforeend','<span class="vbr"></span><span class="sl" id="rvTinNote" title="'+esc(gmPreviewText("Kubatury, plocha i plán jsou spočítané z ručně upravené sítě TIN (Plán → Upravit TIN)."))+'">'+esc(tn)+'</span>'); }   // při startu se souhrn vykreslí dřív, než je kód plochy připravený; kubatury se doplní na konci skriptu
+  $("rvfcnt").textContent=fv==="all"&&(!multiLevel||rvLevelFilter===null)?"":gmPreviewText("Zobrazeno ⟦0⟧ z ⟦1⟧ ⟦2⟧ (filtr platí i pro kopírování)", [vw.length, n, bodu(n)]);
+  tb.innerHTML=vw.length?vw.map(r=>gmPreviewText("<tr data-rk=\"⟦0⟧\" class=\"⟦1⟧⟦2⟧⟦3⟧\"><td class=\"hd\"><input type=\"checkbox\" data-use=\"⟦4⟧\"⟦5⟧ aria-label=\"Použít bod ⟦6⟧\" title=\"⟦7⟧\"> ⟦8⟧</td><td>⟦9⟧⟦10⟧</td><td class=\"n\">⟦11⟧</td><td class=\"n\">⟦12⟧</td><td class=\"n\">⟦13⟧</td><td class=\"n rvvc\">⟦14⟧</td><td class=\"n rvoc\" title=\"⟦15⟧\">⟦16⟧</td><td class=\"n rvoc\" title=\"⟦17⟧\">⟦18⟧</td><td class=\"n⟦19⟧\" title=\"Přesně: ⟦20⟧\">⟦21⟧</td>⟦22⟧<td>⟦23⟧</td><td class=\"rvfc\">⟦24⟧</td><td class=\"fill\"></td></tr>", [esc(r.key), r.ext?"ext":"", r.use?"":" skip", RV.selk===r.key?" sel":"", esc(r.key), r.use?" checked":"", esc(r.id), r.auto?(r.kept?gmPreviewText("Odlehlý bod (⟦0⟧), vrácený do výpočtu. Odškrtnutím ho znovu vyřadíte.", [esc(r.auto)]):gmPreviewText("Automaticky vyřazený odlehlý bod (⟦0⟧). Zaškrtnutím ho vrátíte do výpočtu.", [esc(r.auto)])):gmPreviewText("Použít bod v souhrnu a kopírování. Odškrtnutý bod zůstane v tabulce zašedlý."), r.i, esc(r.id), (r.auto?gmPreviewText("<span class=\"rvol⟦0⟧\" title=\"⟦1⟧: ⟦2⟧, mez ⟦3⟧.\">odlehlý</span>", [r.kept?" kp":"", r.kept?gmPreviewText("Odlehlý bod vrácený do výpočtu"):gmPreviewText("Automaticky vyřazený odlehlý bod"), esc(r.auto), rvRobC.r&&rvRobC.r.k!=null?`${fmtCz(String(rvRobC.r.k))}${gmPreviewText("× mezní odchylky")} = ${rvTolTxt(rvRobC.r.k)}`:rvTolTxt(RV.set.rk)]):"")+(r.added?'<span class="rvol rvad" title="'+esc(gmPreviewText("Ručně přidaný bod (Upravit TIN → Přidat bod)"))+'">'+esc(gmPreviewText("přidaný"))+'</span>':""), rvPtFmt(r.y), rvPtFmt(r.x), rvPtFmt(r.z), vertical?rvStationFmt(r.s):"", general?gmPreviewText("Přesně: ")+fmtCz(String(r.xp))+' m':'', general?rvStationFmt(r.xp):"", general?gmPreviewText("Přesně: ")+fmtCz(String(r.yp))+' m':'', general?rvStationFmt(r.yp):"", lat?"":" "+rvCls(rvDeviation(r)), rvExact(rvDeviation(r)), rvDS(rvDeviation(r)), lat?rvLatTd(r):'<td class="rvlc"></td>', esc(r.code), esc(r.added?gmPreviewText("přidaný bod"):r.file)]).replace('<td class="n rvvc">',(multiLevel?'<td class="n">'+esc(rvPtFmt(r.refZ))+'</td>':'')+'<td class="n rvvc">').replace('<td class="fill"></td></tr>',rvStTd(r)+'<td class="fill"></td></tr>')).join("")
     :gmPreviewText("<tr><td colspan=\"13\" style=\"color:var(--mut)\">Žádný bod nevyhovuje zvolenému filtru.</td></tr>");
   $("rvcp").disabled=$("rvdocx").disabled=$("rvcsv").disabled=$("rvstx").disabled=!vw.some(r=>r.use);
   document.querySelectorAll("#rvtw thead th").forEach(th=>{ const b=th.querySelector("button.sb"); if(!b) return; const on=b.dataset.k===k;
@@ -15610,7 +15842,7 @@ $("rvrob").addEventListener("change",()=>{ RV.set.rob=$("rvrob").checked; rvSetS
 $("rvrobk").addEventListener("change",()=>{ const t=$("rvrobk").value.trim(), v=gmDecimal(t); if(!gmNumericReady(["rvrobk"]))return;   // prázdné = auto; nečíselné = auto; mimo rozsah = 1 nebo 20
   RV.set.rk=t===""||!isFinite(v)?null:Math.min(20,Math.max(1,Math.round(v*10)/10)); $("rvrobk").value=RV.set.rk==null?"":fmtCz(String(RV.set.rk)); rvSetSave(); rvRobHint(); rvResRender(); });
 // obnovit výchozí výběr: znovu zapne odškrtnuté body, filtr „všechny body“, původní pořadí, bez hledání
-$("rvroff").onclick=()=>{ RV.off.clear(); rvOffSave(); RV.keep.clear(); rvKeepSave(); $("rvflt").value="all"; RV.sort.k=""; RV.sort.dir=1; $("rvtsr").value=""; $("rvtw").scrollTop=0; $("rvtw").scrollLeft=0; $("rvstf").textContent=""; rvResRender(); };
+$("rvroff").onclick=()=>{ RV.off.clear(); rvOffSave(); RV.keep.clear(); rvKeepSave(); rvLevelFilter=null; $("rvflt").value="all"; RV.sort.k=""; RV.sort.dir=1; $("rvtsr").value=""; $("rvtw").scrollTop=0; $("rvtw").scrollLeft=0; $("rvstf").textContent=""; rvResRender(); };
 // kopírování do schránky: body podle filtru v zobrazeném pořadí, oddělovač tabulátor (vložení do Excelu)
 // tabulka pro kopírování i CSV: body podle filtru v zobrazeném pořadí; sep = oddělovač sloupců (tabulátor / středník)
 function rvCsvCommon(f){return [[gmPreviewText("GeoMAT_verze"),APP_VERSION],[gmPreviewText("Typ_roviny"),RV.plane==='o'?gmPreviewText("obecna"):RV.plane==='v'?gmPreviewText("svisla"):gmPreviewText("vodorovna")],[gmPreviewText("Souradnice"),gmPreviewText("Y, X, Z v metrech; orientace dle souřadnicových os")],[gmPreviewText("Jednotky_odchylek"),RV.set.u],[gmPreviewText("Presnost_mm"),f(RV_PR[RV.set.p].st,1)],[gmPreviewText("Vyhodnoceni"),rvLM()?gmPreviewText("rovinnost_lati"):gmPreviewText("odchylky_od_roviny")]].concat(/* 1.632: bez popisu filtru, pořadí a výběru kódů */rvGeneralProjection().ok?[]:[[gmPreviewText("Povrch_stav"),gmPreviewText("nejednoznacny")],[gmPreviewText("Povrch_upozorneni"),rvGeneralProjection().why]]);}
@@ -15618,16 +15850,16 @@ function rvExpRows(sep){ if(RV.plane==="o")return rvGeneralExpRows(sep); if(RV.p
   const comma=RV.set.c!==false, f=(v,d)=>{ const s=v.toFixed(d); return comma?s.replace(".",","):s; };
   const coord=v=>{ const raw=String(v), t=/e/i.test(raw)||(raw.split(".")[1]||"").length>3?raw:v.toFixed(3); return comma?t.replace(".",","):t; };
   const q=v=>{ const s=gmCsvSafe(v); return (/["\r\n\t;]/.test(s)||s.includes(sep))?'"'+s.replace(/"/g,'""')+'"':s; };
-  const zr=rvDefParse("z",RV.def.h[0].z).v, multi=RV.files.length>1, m=RV.set.u==="m", pr=RV_PR[RV.set.p];
-  const fp=coord;   // souřadnice jako v tabulce: aspoň 3 desetinná místa, víc míst ze souboru se nezaokrouhlí (ΔZ z nich sedí)
+  const zr=rvSurfaceReference(), multiLevel=rvMultiLevel(), multi=RV.files.length>1, m=RV.set.u==="m", pr=RV_PR[RV.set.p];
+  const fp=coord, heightHeader=multiLevel?rvHeights().map(z=>[gmPreviewText("Referenční výška [m]"),fp(z)]):[[gmPreviewText("Rovina Z"),fp(zr)]];   // souřadnice jako v tabulce: aspoň 3 desetinná místa, víc míst ze souboru se nezaokrouhlí (ΔZ z nich sedí)
   const tv=rvTolNum(), tol=comma?tv.replace(".",","):tv;   // mezní odchylka s počtem desetinných míst podle přesnosti (stejně jako v poli Mezní odchylka)
   if(rvLM()){ const S=RV.set, tl=m?f(rvTL()/1000,pr.m):f(rvTL(),pr.mm), dv=v=>m?f(rvR1(v)/1000,pr.m):f(rvR1(v),pr.mm);   // rovinnost latí: parametry latě v záhlaví, u bodu h, konce latě a vyhodnocení podle mezní odchylky latě
-    const rl=rvCsvCommon(f).concat([[gmPreviewText("Rovina Z"),fp(zr)]]).concat(rvVolCsv(zr,f,m,pr)).concat(rvTiltCsv(f)).concat([[gmPreviewText("Rovinnost lati")]]).concat([[gmPreviewText("Delka_late_m"),f(S.L,2)],[gmPreviewText("Min_rozpeti_m"),f(Math.min(S.Lm,S.L),2)],[gmPreviewText("Pas_m"),f(S.w,2)],[gmPreviewText("Varianta"),S.lv==="dn"?gmPreviewText("jen prohlubeň"):gmPreviewText("± hrb i prohlubeň")],[m?gmPreviewText("Tolerance_late_m"):gmPreviewText("Tolerance_late_mm"),tl],
-      [gmPreviewText("Poradi"),gmPreviewText("Bod"),"Y","X","Z",m?"dZ_m":"dZ_mm",m?"h_m":"h_mm",gmPreviewText("Lat_A"),gmPreviewText("Lat_B"),gmPreviewText("Lat_delka_m"),gmPreviewText("Poloh_late"),gmPreviewText("Vyhodnoceni"),gmPreviewText("Kod")].concat(multi?[gmPreviewText("Soubor")]:[])]);
-    cv.forEach(r=>{ const q=r.lat; rl.push([r.i,r.id,fp(r.y),fp(r.x),fp(r.z),dv(r.d),q?dv(r.h):"",q?q.aid:"",q?q.bid:"",q?f(q.d,2):"",q?q.n:0,(r.kept?gmPreviewText("odlehlý (vrácen), "):"")+(!q?gmPreviewText("bez latě"):rvHiE(r)?gmPreviewText("nad 150 % mezní odchylky"):rvOvE(r)?gmPreviewText("nad mezní odchylkou"):gmPreviewText("do mezní odchylky")),r.code].concat(multi?[r.file]:[])); });
+    const rl=rvCsvCommon(f).concat(heightHeader).concat(rvVolCsv(zr,f,m,pr)).concat(rvTiltCsv(f)).concat([[gmPreviewText("Rovinnost lati")]]).concat([[gmPreviewText("Delka_late_m"),f(S.L,2)],[gmPreviewText("Min_rozpeti_m"),f(Math.min(S.Lm,S.L),2)],[gmPreviewText("Pas_m"),f(S.w,2)],[gmPreviewText("Varianta"),S.lv==="dn"?gmPreviewText("jen prohlubeň"):gmPreviewText("± hrb i prohlubeň")],[m?gmPreviewText("Tolerance_late_m"):gmPreviewText("Tolerance_late_mm"),tl],
+      [gmPreviewText("Poradi"),gmPreviewText("Bod"),"Y","X","Z",...(multiLevel?[gmPreviewText("Referenční výška [m]")]:[]),m?"dZ_m":"dZ_mm",m?"h_m":"h_mm",gmPreviewText("Lat_A"),gmPreviewText("Lat_B"),gmPreviewText("Lat_delka_m"),gmPreviewText("Poloh_late"),gmPreviewText("Vyhodnoceni"),gmPreviewText("Kod")].concat(multi?[gmPreviewText("Soubor")]:[])]);
+    cv.forEach(r=>{ const q=r.lat; rl.push([r.i,r.id,fp(r.y),fp(r.x),fp(r.z),...(multiLevel?[fp(r.refZ)]:[]),dv(r.d),q?dv(r.h):"",q?q.aid:"",q?q.bid:"",q?f(q.d,2):"",q?q.n:0,(r.kept?gmPreviewText("odlehlý (vrácen), "):"")+(!q?gmPreviewText("bez latě"):rvHiE(r)?gmPreviewText("nad 150 % mezní odchylky"):rvOvE(r)?gmPreviewText("nad mezní odchylkou"):gmPreviewText("do mezní odchylky")),r.code].concat(multi?[r.file]:[])); });
     return {n:cv.length,t:rl.map(r=>r.map(q).join(sep)).join("\r\n")+"\r\n"}; }
-  const rows=rvCsvCommon(f).concat([[gmPreviewText("Rovina Z"),fp(zr)],[m?"Tolerance_m":"Tolerance_mm",tol]]).concat(rvVolCsv(zr,f,m,pr)).concat(rvTiltCsv(f)).concat([[gmPreviewText("Poradi"),gmPreviewText("Bod"),"Y","X","Z",m?"dZ_m":"dZ_mm",gmPreviewText("Vyhodnoceni"),gmPreviewText("Kod")].concat(multi?[gmPreviewText("Soubor")]:[])]);   // sloupec dZ ve zvolených jednotkách a přesnosti
-  cv.forEach(r=>rows.push([r.i,r.id,fp(r.y),fp(r.x),fp(r.z),m?f(rvR1(r.d)/1000,pr.m):f(rvR1(r.d),pr.mm),(r.kept?gmPreviewText("odlehlý (vrácen), "):"")+(rvHi(r.d)?gmPreviewText("nad 150 % mezní odchylky"):rvOver(r.d)?gmPreviewText("nad mezní odchylkou"):gmPreviewText("do mezní odchylky")),r.code].concat(multi?[r.file]:[])));
+  const rows=rvCsvCommon(f).concat(heightHeader,[[m?"Tolerance_m":"Tolerance_mm",tol]]).concat(rvVolCsv(zr,f,m,pr)).concat(rvTiltCsv(f)).concat([[gmPreviewText("Poradi"),gmPreviewText("Bod"),"Y","X","Z",...(multiLevel?[gmPreviewText("Referenční výška [m]")]:[]),m?"dZ_m":"dZ_mm",gmPreviewText("Vyhodnoceni"),gmPreviewText("Kod")].concat(multi?[gmPreviewText("Soubor")]:[])]);   // sloupec dZ ve zvolených jednotkách a přesnosti
+  cv.forEach(r=>rows.push([r.i,r.id,fp(r.y),fp(r.x),fp(r.z),...(multiLevel?[fp(r.refZ)]:[]),m?f(rvR1(r.d)/1000,pr.m):f(rvR1(r.d),pr.mm),(r.kept?gmPreviewText("odlehlý (vrácen), "):"")+(rvHi(r.d)?gmPreviewText("nad 150 % mezní odchylky"):rvOver(r.d)?gmPreviewText("nad mezní odchylkou"):gmPreviewText("do mezní odchylky")),r.code].concat(multi?[r.file]:[])));
   return {n:cv.length,t:rows.map(r=>r.map(q).join(sep)).join("\r\n")+"\r\n"}; }
 function rvWallExpRows(sep){
   const cv=(RV.view||[]).filter(r=>r.use), frame=rvPlaneFrame(); if(!RV.defOk||!frame||!cv.length) return {n:0,t:""};
@@ -15714,18 +15946,52 @@ function rg3InternalFace(name){return RV.plane==="h"?({top:"front",bottom:"back"
 function rg3PhysicalFace(name){return RV.plane==="h"?({front:"top",back:"bottom",bottom:"front",top:"back",left:"left",right:"right"}[name]||name):name;}
 /* Geometry of the displayed wall: colours may use h, physical depth always uses d. */
 function rg3Surface(){
-  const input=[RV.plane,RV.set.m,RV.set.p,RV.set.u,RV.set.t,RV.set.lt,RV.set.lv,...["rgmp","rgct","rgcs","rgop","rgsm","rgtn","rgem"].map(id=>$(id).value+":"+$(id).checked)].join("|");
+  const input=[RV.plane,rvLevelFilter,rvTinSig(rvTinEdits()),RV.set.m,RV.set.p,RV.set.u,RV.set.t,RV.set.lt,RV.set.lv,...["rgmp","rgct","rgcs","rgop","rgsm","rgtn","rgem"].map(id=>$(id).value+":"+$(id).checked)].join("|");
   const cached=RG3.surfaceInput;if(cached&&cached.source===RV.rows&&cached.key===input)return cached.result;
   const done=result=>{RG3.surfaceInput={source:RV.rows,key:input,result};return result;};
   if(!rgMapOn())return done(null);
-  const T=rgTin(),D=rvLM()||rvZMode()?rgVolTin():T;if(!T.ok||!D.ok)return done(null);
-  const M=rgMapMode()!=="off"?rgMapCalc():null,C=rgCtOn()?rgContours():null;
-  const sig=[T.sig,D.sig,M?M.sig:"",C?C.sig:"",$("rgtn").checked].join("|");if(RG3.surface&&RG3.surface.sig===sig)return done(RG3.surface);
-  const mesh={sig,faces:[],tin:[],contours:[],labels:[],depth:new Map(),T,D};
-  const physical=(y,x)=>{const key=y+","+x;if(mesh.depth.has(key))return mesh.depth.get(key);const v=rgTinValueAt(D,y,x,true),p=v==null?null:{s:-y,z:-x,d:v/1000};mesh.depth.set(key,p);return p;};
-  if(M)for(const band of M.B)for(const R of band.r){const p=[];for(let i=0;i<R.length;i+=2)p.push(physical(R[i],R[i+1]));if(p.some(q=>!q))continue;for(let i=1;i+1<p.length;i++)mesh.faces.push({p:[p[0],p[i],p[i+1]],c:band.f});}
-  if($("rgtn").checked){const E=rgTinEdges(T);for(let q=0;q<E.length;q+=2){const a=E[q],b=E[q+1],A=physical(T.Y[a],T.X[a]),B=physical(T.Y[b],T.X[b]);if(A&&B)mesh.tin.push({p:[A,B],c:"#9aa1ab"});}}
-  if(C)for(const level of C.lv)for(const R of level.lines){const points=[];for(let i=0;i<R.length;i+=2)points.push(physical(R[i],R[i+1]));let distance=0;for(let i=1;i<points.length;i++)if(points[i-1]&&points[i]){const A=points[i-1],B=points[i],next=distance+Math.hypot(B.s-A.s,B.z-A.z,B.d-A.d);mesh.contours.push({p:[A,B],c:RG_CTC[level.kind],dash:level.kind==="t",kind:level.kind,dist:[distance,next]});distance=next;}if(level.lab)mesh.labels.push({points,level});}
+  const parts=rgSurfaceParts().filter(({D})=>D.ok);
+  if(!parts.length)return done(null);
+  const {mode,extent,step}=rgSurfaceOptions(parts), showTin=$("rgtn").checked, contour=rgCtOn();
+  const surfaces=parts.map(part=>({...part,M:mode==="off"?null:rgMapCalc(mode,part.T,extent),C:contour?rgContours(part.T,step):null}));
+  const sig=JSON.stringify([rvLevelFilter,showTin,surfaces.map(({T,D,M,C,refZ})=>[T.sig,D.sig,M?.sig,C?.sig,refZ])]);
+  if(RG3.surface?.sig===sig)return done(RG3.surface);
+  const mesh={sig,faces:[],tin:[],contours:[],labels:[]};
+  const datum=RV.plane==="h"?rvSurfaceReference():0;
+  for(const part of surfaces){
+    const {T,D,M,C,refZ}=part, offset=refZ===null?0:refZ-datum, depth=new Map();
+    const physical=(y,x)=>{
+      const key=y+","+x;
+      if(depth.has(key))return depth.get(key);
+      const v=rgTinValueAt(D,y,x,true),p=v==null?null:{s:-y,z:-x,d:offset+v/1000};
+      depth.set(key,p);
+      return p;
+    };
+    if(M)for(const band of M.B)for(const R of band.r){
+      const p=[];
+      for(let i=0;i<R.length;i+=2)p.push(physical(R[i],R[i+1]));
+      if(p.some(q=>!q))continue;
+      for(let i=1;i+1<p.length;i++)mesh.faces.push({p:[p[0],p[i],p[i+1]],c:band.f,part});
+    }
+    if(showTin){
+      const E=rgTinEdges(T);
+      for(let q=0;q<E.length;q+=2){
+        const a=E[q],b=E[q+1],A=physical(T.Y[a],T.X[a]),B=physical(T.Y[b],T.X[b]);
+        if(A&&B)mesh.tin.push({p:[A,B],c:"#9aa1ab"});
+      }
+    }
+    if(C)for(const level of C.lv)for(const R of level.lines){
+      const points=[];
+      for(let i=0;i<R.length;i+=2)points.push(physical(R[i],R[i+1]));
+      let distance=0;
+      for(let i=1;i<points.length;i++)if(points[i-1]&&points[i]){
+        const A=points[i-1],B=points[i],next=distance+Math.hypot(B.s-A.s,B.z-A.z,B.d-A.d);
+        mesh.contours.push({p:[A,B],c:RG_CTC[level.kind],dash:level.kind==="t",kind:level.kind,dist:[distance,next]});
+        distance=next;
+      }
+      if(level.lab)mesh.labels.push({points,level});
+    }
+  }
   let s0=Infinity,s1=-Infinity,z0=Infinity,z1=-Infinity,d0=Infinity,d1=-Infinity;
   for(const group of [mesh.faces,mesh.tin,mesh.contours])for(const e of group)for(const p of e.p){s0=Math.min(s0,p.s);s1=Math.max(s1,p.s);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z);d0=Math.min(d0,p.d);d1=Math.max(d1,p.d);}
   mesh.extents=[];if(s0<=s1)for(const s of [s0,s1])for(const z of [z0,z1])for(const d of [d0,d1])mesh.extents.push({s,z,d});
@@ -15781,7 +16047,7 @@ function rgGeneralFoot(r,frame,factor=1){
  const dz=r.d*factor/frame.n[2];
  return {...r,s:r.s+dz*frame.ey[2],z:r.z+dz*frame.ex[2],d:0};
 }
-function rg3DisplayPoint(r){return RV.plane==='o'?{...r,s:-r.yp,z:-r.xp,raw:r}:RV.plane==="h"?{...r,s:-r.y,z:-r.x,raw:r}:r;}
+function rg3DisplayPoint(r,datum=rvSurfaceReference()){return RV.plane==='o'?{...r,s:-r.yp,z:-r.xp,raw:r}:RV.plane==="h"?{...r,s:-r.y,z:-r.x,d:r.z-datum,raw:r}:r;}
 function rg3SelectedLath(m){
   if(!rvLM()||!RV.selk)return null;const r=m.rows.find(r=>r.key===RV.selk),q=r&&r.lat;if(!q)return null;
   const coords=p=>RV.plane==='o'?[p.yp,p.xp]:RV.plane==="h"?[p.y,p.x]:[p.s,p.z],find=(id,y,x)=>RV.rows.find(p=>{const c=coords(p);return p.use&&p.id===id&&Math.abs(c[0]-y)<1e-8&&Math.abs(c[1]-x)<1e-8;});
@@ -15794,14 +16060,15 @@ function rg3MapTip(mx,my,W,H){
   if(!best)return null;
   // Invert the orthographic camera at the visible surface depth.
   const pl=sc.pl,x=v.cx+(mx-pl.x-pl.w/2)/v.s,y=v.cy-(my-pl.y-pl.h/2)/v.s,{r:R,u:U,n:N}=rg3Axes(),s=m.cs+R[0]*x+U[0]*y+N[0]*best.depth,z=m.cz+R[1]*x+U[1]*y+N[1]*best.depth;
-  const value=rgTinValueAt(m.surface.T,-s,-z,true),d=rgTinValueAt(m.surface.D,-s,-z,true);if(value==null||d==null)return null;
-  const horizontal=RV.plane==="h",general=RV.plane==='o',metric=rvDeviationLabel(),coords=general?`x′ ${rvStationFmt(-z)} m, y′ ${rvStationFmt(-s)} m<br>${(()=>{const q=rvGeneralFrame().from(-z,-s,d/1000);return 'Y '+rvStationFmt(q.y)+', X '+rvStationFmt(q.x)+', Z '+rvStationFmt(q.z)+' m';})()}`:horizontal?`Y ${rvPtFmt(Number((-s).toFixed(3)))}, X ${rvPtFmt(Number((-z).toFixed(3)))}, Z ${rvPtFmt(Number((num(RV.def.h[0].z)+d/1000).toFixed(3)))} m`:`s ${rvStationFmt(s)} m, Z ${rvPtFmt(Number(z.toFixed(3)))} m`;
-  return `<span class="m">${general?gmPreviewText("Plocha obecné roviny"):horizontal?gmPreviewText("Vodorovná plocha"):gmPreviewText("Plocha stěny")}${m.surface.T.sm>1?gmPreviewText(" – vyhlazení ")+m.surface.T.sm+"×":gmPreviewText(" – lineární TIN")}</span><br>${coords}<br>${rvLM()?"h":metric}: ${rvDS(value/1000)} ${RV.set.u}`+(rvLM()?`<br>${metric}: ${rvDS(d/1000)} ${RV.set.u}`:"")+(rg3Factor>1?gmPreviewText("<br><span class=\"m\">Geometrie zvětšena ⟦0⟧×; hodnoty jsou skutečné.</span>", [rg3Factor]):"");
+  const {T,D,refZ}=m.surface.faces[best.faceIndex].part;
+  const value=rgTinValueAt(T,-s,-z,true),d=rgTinValueAt(D,-s,-z,true);if(value==null||d==null)return null;
+  const horizontal=RV.plane==="h",general=RV.plane==='o',metric=rvDeviationLabel(),coords=general?`x′ ${rvStationFmt(-z)} m, y′ ${rvStationFmt(-s)} m<br>${(()=>{const q=rvGeneralFrame().from(-z,-s,d/1000);return 'Y '+rvStationFmt(q.y)+', X '+rvStationFmt(q.x)+', Z '+rvStationFmt(q.z)+' m';})()}`:horizontal?`Y ${rvPtFmt(Number((-s).toFixed(3)))}, X ${rvPtFmt(Number((-z).toFixed(3)))}, Z ${rvPtFmt(Number((refZ+d/1000).toFixed(3)))} m`:`s ${rvStationFmt(s)} m, Z ${rvPtFmt(Number(z.toFixed(3)))} m`;
+  return `<span class="m">${general?gmPreviewText("Plocha obecné roviny"):horizontal?gmPreviewText("Vodorovná plocha"):gmPreviewText("Plocha stěny")}${T.sm>1?gmPreviewText(" – vyhlazení ")+T.sm+"×":gmPreviewText(" – lineární TIN")}</span><br>${coords}<br>${rvLM()?"h":metric}: ${rvDS(value/1000)} ${RV.set.u}`+(rvLM()?`<br>${metric}: ${rvDS(d/1000)} ${RV.set.u}`:"")+(rvMultiLevel()?' <br>'+gmPreviewText("Referenční výška")+' '+rvPtFmt(refZ)+' m':"")+(rg3Factor>1?gmPreviewText("<br><span class=\"m\">Geometrie zvětšena ⟦0⟧×; hodnoty jsou skutečné.</span>", [rg3Factor]):"");
 }
 
 function rg3Model(rows){
   const surface=rg3Surface(),key=RV.plane+"|"+rows.map(r=>r.key).join("|")+"|"+(surface?surface.sig:"")+"|"+$("rgref").checked; if(RG3.model&&RG3.model.source===RV.rows&&RG3.model.key===key) return RG3.model;
-  if(RV.plane!=="v")rows=rows.map(rg3DisplayPoint);
+  if(RV.plane!=="v"){const datum=RV.plane==="h"?rvSurfaceReference():0;rows=rows.map(r=>rg3DisplayPoint(r,datum));}
   const definitions=RV.plane==='o'?rgGeneralDefs().map(r=>rg3DisplayPoint({...r,d:0})):[];
   const frame=rvZMode()?rvGeneralFrame():null,feet=frame?rows.filter(r=>r.use).map(r=>rgGeneralFoot(r,frame)):[];
   let s0=Infinity,s1=-Infinity,z0=Infinity,z1=-Infinity,d0=0,d1=0,dMin=Infinity,dMax=-Infinity;
@@ -15824,7 +16091,7 @@ function rg3LegendData(W,H){
   if(!$("rgll").checked)return null;const fs=rgFs(W,H),key=[globalThis.GeoMATLanguage?.get?.(),RV.plane,W,H,fs,RV.set.m,RV.set.u,RV.set.p,RV.set.t,RV.set.lt,RV.set.lv,RV.set.L,RV.set.pn,...["rghd","rglogo","rgvl","rgmp","rgct","rgcs","rgop","rgsm","rgtn","rgem","rgus"].map(id=>$(id).value+":"+$(id).checked)].join("|");
   const tsig=rvTinSig(rvTinEdits()),c=RG3.legend;if(c&&c.source===RV.rows&&c.view===RV.view&&c.key===key&&c.tsig===tsig)return c.data;
   const width=Math.max(10,W-68),data=rgWallLegendData(planLegendSize(W,H)/11,width);   // 1.395: společná velikost legendy
-  if(RV.plane==="h")data.notes=rgWrapText((rvLM()?gmPreviewText("Lať ⟦0⟧ m: barvy a popisky h [⟦1⟧], + hrb, − prohlubeň; mezní odchylka ⟦2⟧. Prostorová poloha vždy ze skutečného ΔZ.", [fmtCz(RV.set.L.toFixed(2)), RV.set.u, rvTolTxtE()]):gmPreviewText("ΔZ [⟦0⟧]: + nad rovinou, − pod rovinou; mezní odchylka ⟦1⟧.", [RV.set.u, rvTolTxt()]))+gmPreviewText(" Referenční rovina Z = ⟦0⟧ m.", [rvPtFmt(num(RV.def.h[0].z))]),width,data.ls*.95*.56);
+  if(RV.plane==="h")data.notes=rgWrapText((rvMultiLevel()?(rvLevelFilter===null?gmPreviewText("Všechny referenční výšky"):gmPreviewText("Referenční výška")+" "+rvPtFmt(rvLevelFilter)+" m")+" · ":"")+(rvLM()?gmPreviewText("Lať ⟦0⟧ m: barvy a popisky h [⟦1⟧], + hrb, − prohlubeň; mezní odchylka ⟦2⟧. Prostorová poloha vždy ze skutečného ΔZ.", [fmtCz(RV.set.L.toFixed(2)), RV.set.u, rvTolTxtE()]):gmPreviewText("ΔZ [⟦0⟧]: + nad rovinou, − pod rovinou; mezní odchylka ⟦1⟧.", [RV.set.u, rvTolTxt()]))+gmPreviewText(" Referenční rovina Z = ⟦0⟧ m.", [rvPtFmt(num(RV.def.h[0].z))]),width,data.ls*.95*.56);
   if(RV.plane==='o')data.notes=rgWrapText((rvLM()?gmPreviewText("Lať ⟦0⟧ m: barvy a popisky h [⟦1⟧]; mezní odchylka ⟦2⟧. Prostorová poloha vždy ze skutečného d.", [fmtCz(RV.set.L.toFixed(2)), RV.set.u, rvTolTxtE()]):gmPreviewText("d [⟦0⟧]: + na kladné straně, − za rovinou; mezní odchylka ⟦1⟧.", [RV.set.u, rvTolTxt()]))+gmPreviewText(" Místní osy x′, y′ v referenční rovině; d kolmo od ní. Původní Y, X, Z se nemění."),width,data.ls*.95*.56);
   if(rvZMode())data.notes=rgWrapText(rgPlaneLegendNote(),width,data.ls*.95*.56);
   if(RV.plane==='o'&&RV.def.oFit)data.notes.push(...rgWrapText(rvMnTexts(true)[0],width,data.ls*.95*.56));
@@ -15833,7 +16100,8 @@ function rg3LegendData(W,H){
   if(height>Math.max(60,H-Math.max(105,Math.ceil(88*rgHs(W,H)))-120)){
     const compactWidth=Math.max(10,W-146),entries=[];
     for(const text of [gmPreviewText("Zkrácená legenda"),`${rvLM()?"h":rvDeviationLabel()} [${RV.set.u}] · mez. odch. ${rvTolTxtE()}`])for(const t of rgWrapText(text,compactWidth-14,data.ls*.56))entries.push({w:"txt",t});
-    if(rgMapMode()!=="off"&&rgTin().ok){const M=rgMapCalc(),tol=rvTE(),op=(parseFloat($("rgop").value)||100)/100;
+    const M=rgMapMode()!=="off"?rgSurfaceMapSummary(rgSurfaceParts(),rgMapMode()):null;
+    if(M){const tol=rvTE(),op=(parseFloat($("rgop").value)||100)/100;
       const groups=[[M.cls[0].a+M.cls[1].a,RG_MAPC[1].c,"< "+rgLv(-tol)],[M.cls[2].a+M.cls[3].a,RG_MAPC[3].c,rgLv(-tol)+gmPreviewText(" až ")+rgLv(tol)],[M.cls[4].a+M.cls[5].a,RG_MAPC[5].c,"> "+rgLv(tol)]];
       if(M.mode==="rainbow")entries.push(rgRainbowLegend(M));
       else for(const [area,c,t] of groups)if(area>1e-9)entries.push({w:"box",c:rgMix(c,op),t});
@@ -15869,7 +16137,7 @@ function rgSurfaceWarning(frame,pl,fs){
 }
 function rg3Scene(W,H,m,v,preview=false){
   const pl=rg3Plot(W,H),hs=rgHs(W,H),fs=rgFs(W,H),rad=Math.max(3,5*fs),items=[],frame=[],gridEntries=[],project=rg3Projector(m,v,W,H,pl),line=(a,b,c,sw=1)=>{const A=project(a),B=project(b);items.push({t:"line",x1:A.x,y1:A.y,x2:B.x,y2:B.y,depth1:A.depth,depth2:B.depth,c,sw});};
-  if($("rg3plane").checked){const P=m.corners.map(project);items.push({t:'poly',rs:[P.flatMap(p=>[p.x,p.y])],fill:'#e5e9ef'});for(let i=0;i<4;i++)line(m.corners[i],m.corners[(i+1)%4],'#9aa1ab');}
+  if($("rg3plane").checked&&rvLevelSurfaceReady()){const P=m.corners.map(project);items.push({t:'poly',rs:[P.flatMap(p=>[p.x,p.y])],fill:'#e5e9ef'});for(let i=0;i<4;i++)line(m.corners[i],m.corners[(i+1)%4],'#9aa1ab');}
   if($("rggr").checked){const step=Math.max(.001,niceStep(Math.max(m.s1-m.s0,m.z1-m.z0)/8)),entries=[];
    for(let k=Math.ceil(m.s0/step),n=0;k*step<=m.s1&&n++<100;k++){const v=k*step;line({s:v,z:m.z0,d:0},{s:v,z:m.z1,d:0},GC.grid,.7);entries.push({p:{s:v,z:m.z0,d:0},text:(RV.plane==='o'?'y′ ':RV.plane==='h'?'Y ':'s ')+gridCoordinate(RV.plane==='v'?v:-v,step)+' m'});}
    for(let k=Math.ceil(m.z0/step),n=0;k*step<=m.z1&&n++<100;k++){const v=k*step;line({s:m.s0,z:v,d:0},{s:m.s1,z:v,d:0},GC.grid,.7);entries.push({p:{s:m.s0,z:v,d:0},text:(RV.plane==='o'?'x′ ':RV.plane==='h'?'X ':'Z ')+gridCoordinate(RV.plane==='v'?v:-v,step)+' m'});}
@@ -15924,7 +16192,7 @@ function rg3Draw(sc,m,v){
     worldBatch("faces",gl.TRIANGLES);worldBatch("tin",gl.LINES,-1e-5);worldBatch("contours",gl.LINES,-2e-5);worldBatch("tolerance",gl.LINES,-2e-5,v.s);
   }
   projectCADDrawGL(sc,G,v);gl.uniform1f(G.world,0);gl.uniform1f(G.bias,0);gl.depthMask(false);
-  if($("rg3plane").checked){const P=m.corners.map(proj),C=color("#9aa1ab",.18),data=[];for(const i of [0,1,2,0,2,3])data.push(...vertex(P[i],C));batch(data,gl.TRIANGLES);}
+  if($("rg3plane").checked&&rvLevelSurfaceReady()){const P=m.corners.map(proj),C=color("#9aa1ab",.18),data=[];for(const i of [0,1,2,0,2,3])data.push(...vertex(P[i],C));batch(data,gl.TRIANGLES);}
   const lines=[];for(const i of sc.items){if(i.t!=="line"||i.c!==GC.grid&&i.c!=="#9aa1ab"&&i.k!=="general_normal"&&i.k!=="general_reference")continue;const c=color(i.c,.75);lines.push(...vertex({x:i.x1,y:i.y1,depth:i.depth1||0},c),...vertex({x:i.x2,y:i.y2,depth:i.depth2||0},c));}batch(lines,gl.LINES);
   gl.depthMask(true);
   gl.uniform1f(G.bias,-3e-5);
@@ -16109,7 +16377,9 @@ function rgPlaneUi(){
   ['rv','rg'].forEach(p=>{const supported=['h','v','o'].includes(RV.plane),b=$(p+'dxf');b.classList.toggle('rv-dxf-wall',supported);b.setAttribute('aria-label',RV.plane==='o'?gmPreviewText("DXF 2D – místní pohled na obecnou rovinu"):vertical?gmPreviewText("DXF 2D – pohled na stěnu"):gmPreviewText("DXF 2D – půdorys"));$(p+'dxf3').hidden=!supported;});
   $("rgm").classList.toggle("vwall",vertical); $("rgtitle").textContent=vertical?gmPreviewText("Pohled"):gmPreviewText("Plán"); $("rgtitlenum").title=vertical?gmPreviewText("6. Pohled"):gmPreviewText("6. Plán"); $("rgmetric").textContent=rvLM()?"h":vertical?"d":"ΔZ";
   ["rgSurfaceLabel","rgSurfaceControls"].forEach(id=>$(id).hidden=false);
-  ["rgmp","rgct","rgcs","rgop","rgsm","rgtn","rgvl","rgem"].forEach(id=>{ const e=$(id); e.disabled=false; });
+  ["rgmp","rgct","rgcs","rgop","rgsm","rgtn","rgem"].forEach(id=>$(id).disabled=false);
+  $("rgvl").disabled=rvAllLevelSurfaces();
+  $("rgSurfaceLabel").title=rvAllLevelSurfaces()?gmPreviewText("Samostatná síť pro každou referenční výšku. Pro kubatury vyberte jednu hladinu."):gmPreviewText("Plocha mezi body");
   const vol=$("rgvl").closest("label"); if(vol){ vol.hidden=false; if(vol.dataset.baseTitle===undefined) vol.dataset.baseTitle=globalThis.GeoMATLanguage?.original(vol,'title')??vol.title; vol.title=vertical?gmPreviewText("Doplní legendu pohledu o kubatury stěny a vyrovnaný kolmý posun. Vždy z d a lineárního TIN použitých bodů, bez vyhlazení."):gmPreviewText(vol.dataset.baseTitle); }
   ["rgdz","rgmk"].forEach(id=>{ const label=$(id).closest("label"); if(!label) return; if(label.dataset.wallTitle===undefined) label.dataset.wallTitle=globalThis.GeoMATLanguage?.original(label,'title')??label.title;
     const title=gmPreviewText(label.dataset.wallTitle);
@@ -16324,18 +16594,72 @@ const RG_MAPC=[   // třídy podle mezní odchylky (lo, hi = násobky mezní odc
   {lo:1.5,hi:Infinity,c:"#dc2626",ly:"MAPA_nad150",aci:1}];
 const RG_CS=[0.5,1,2,5,10,20,50,100,200,500];   // kroky vrstevnic v mm
 const RG_CTC={z:"#111827",t:"#7f1d1d",n:"#4b5563"};   // vrstevnice: 0 (rovina), ±mezní odchylka, ostatní
-let RGTIN=null, RGMAP=null, RGCT=null, RGTIN_SRC=null, RGTIN_OPT="";
+let RGTIN=null, RGTIN_SRC=null, RGTIN_OPT="", rgLevelMeshCache=null;
 const rgMapMode=()=>$("rgmp").value, rgCtOn=()=>["h","v","o"].includes(RV.plane)&&$("rgct").checked, rgMapOn=()=>["h","v","o"].includes(RV.plane)&&(rgMapMode()!=="off"||rgCtOn()||$("rgtn").checked);
 const rgEmIn=()=>{ const input=$("rgem"),t=String(input.value).trim(); if(t===""){input._gmEdge=null;return null;} const v=gmDecimal(t); if(Number.isFinite(v)&&v>0){input._gmEdge=v;return v;} return input._gmEdge??null; };   // ručně zadaná max. hrana v m (prázdné = auto)
 const rgMix=(h,op)=>{ const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)); return "#"+c.map(v=>Math.round(255-op*(255-v)).toString(16).padStart(2,"0")).join(""); };   // průhlednost předem smíchaná s bílou (stejná barva v SVG, PDF i legendě)
 const rgLv=l=>{ const u=RV.set.u, a=Math.abs(l), s=l>0?"+":l<0?"\u2212":""; return s+fmtCz(u==="m"?String(+(a/1000).toFixed(5)):String(+a.toFixed(2))); };   // úroveň v mm jako text ve zvolených jednotkách
 // The wall TIN shares the screen coordinates of its measured points (−s, −Z).
 // Both axes are reflected, so areas, distances and triangle orientation are preserved.
-function rgTinRows(){ const rows=(RV.rows||[]).filter(r=>r.use);if(!rvGeneralProjection().ok)return [];return ['v','o'].includes(RV.plane)?rows.map(r=>({...r,...rgPointCoords(r),_tinMagnitude:Math.max(Math.abs(r.y),Math.abs(r.x),Math.abs(r.z))})):rows; }
-function rgTin(){ const ed=rvTinEdits(), opt=RV.plane+"|"+rvLM()+"|"+rvZMode()+"|"+rgEmIn()+"|"+rgSmIn()+"|"+rvTinSig(ed);if(RGTIN&&RGTIN_SRC===RV.rows&&RGTIN_OPT===opt)return RGTIN;RGTIN_SRC=RV.rows;RGTIN_OPT=opt;const T=rgTinOf(rgTinRows(),rvEv,(RV.plane==="o"?"o":RV.plane==="v"?"v":"")+(rvLM()?"L":rvZMode()?"Z":"P"),rgEmIn(),rgSmIn(),RGTIN,ed);   // plocha pro mapu a vrstevnice (u latě z h, jen body s latí)
-  if(T!==RGTIN){ RGTIN=T; RGMAP=null; RGCT=null; } return T; }
+function rgTinRows(){ if(!rvLevelSurfaceReady())return [];const rows=(RV.rows||[]).filter(r=>r.use&&rvLevelMatch(r));if(!rvGeneralProjection(rows).ok)return [];return ['v','o'].includes(RV.plane)?rows.map(r=>({...r,...rgPointCoords(r),_tinMagnitude:Math.max(Math.abs(r.y),Math.abs(r.x),Math.abs(r.z))})):rows; }
+function rgTin(){ const ed=rvTinEdits(), opt=RV.plane+"|"+rvLevelFilter+"|"+rvLM()+"|"+rvZMode()+"|"+rgEmIn()+"|"+rgSmIn()+"|"+rvTinSig(ed);if(RGTIN&&RGTIN_SRC===RV.rows&&RGTIN_OPT===opt)return RGTIN;RGTIN_SRC=RV.rows;RGTIN_OPT=opt;const T=rgTinOf(rgTinRows(),rvEv,(RV.plane==="o"?"o":RV.plane==="v"?"v":"")+(rvLM()?"L":rvZMode()?"Z":"P"),rgEmIn(),rgSmIn(),RGTIN,ed);   // plocha pro mapu a vrstevnice (u latě z h, jen body s latí)
+  RGTIN=T; return T; }
 let RGVT=null, RGVOL=null, RGVT_SRC=null, RGVT_OPT="";
-function rgVolTin(){const ed=rvTinEdits(), opt=RV.plane+"|"+rgEmIn()+"|"+rvTinSig(ed);if(RGVT&&RGVT_SRC===RV.rows&&RGVT_OPT===opt)return RGVT;RGVT_SRC=RV.rows;RGVT_OPT=opt; RGVT=rgTinOf(rgTinRows(),r=>r.d,RV.plane==="o"?"oD":RV.plane==="v"?"vD":"D",rgEmIn(),1,RGVT,ed); return RGVT; }   // plocha pro kubatury: vždy ΔZ vůči rovině, vždy lineární TIN (bez vyhlazení), stejné body a stejná Max. hrana
+function rgVolTin(){const ed=rvTinEdits(), opt=RV.plane+"|"+rvLevelFilter+"|"+rgEmIn()+"|"+rvTinSig(ed);if(RGVT&&RGVT_SRC===RV.rows&&RGVT_OPT===opt)return RGVT;RGVT_SRC=RV.rows;RGVT_OPT=opt; RGVT=rgTinOf(rgTinRows(),r=>r.d,RV.plane==="o"?"oD":RV.plane==="v"?"vD":"D",rgEmIn(),1,RGVT,ed); return RGVT; }   // plocha pro kubatury: vždy ΔZ vůči rovině, vždy lineární TIN (bez vyhlazení), stejné body a stejná Max. hrana
+// Each level owns its vertices, triangles and interpolation. Display code only layers the results.
+function rgSurfaceParts(){
+  if(!rvAllLevelSurfaces()){
+    const T=rgTin();
+    return T.ok?[{T,D:rvLM()||rvZMode()?rgVolTin():T,refZ:RV.plane==="h"?rvSurfaceReference():null}]:[];
+  }
+  const ed=rvTinEdits(), edge=rgEmIn(), smooth=rgSmIn(), lat=rvLM(), key=[edge,smooth,lat,rvTinSig(ed)].join("|");
+  if(rgLevelMeshCache?.rows===RV.rows&&rgLevelMeshCache.key===key)return rgLevelMeshCache.parts;
+  const previous=new Map((rgLevelMeshCache?.parts||[]).map(part=>[part.refZ,part]));
+  const parts=[];
+  for(const rows of rvLevelGroups(RV.rows.filter(r=>r.use&&Number.isFinite(r.refZ)))){
+    if(!rvGeneralProjection(rows).ok)continue;
+    const refZ=rows[0].refZ, before=previous.get(refZ);
+    const T=rgTinOf(rows,rvEv,"H"+refZ+(lat?"L":"P"),edge,smooth,before?.T,ed);
+    if(!T.ok)continue;
+    const D=lat?rgTinOf(rows,r=>r.d,"H"+refZ+"D",edge,1,before?.D,ed):T;
+    parts.push({T,D,refZ});
+  }
+  parts.sort((a,b)=>a.refZ-b.refZ);
+  rgLevelMeshCache={rows:RV.rows,key,parts};
+  return parts;
+}
+function rgSurfaceRange(parts){
+  let min=Infinity,max=-Infinity;
+  for(const {T} of parts){
+    if(!T.valueRange){
+      let lo=Infinity,hi=-Infinity;
+      for(const i of T.tri){lo=Math.min(lo,T.V[i]);hi=Math.max(hi,T.V[i]);}
+      T.valueRange=[lo,hi];
+    }
+    min=Math.min(min,T.valueRange[0]);max=Math.max(max,T.valueRange[1]);
+  }
+  return min<=max?[min,max]:[];
+}
+function rgSurfaceOptions(parts,mode=rgMapMode()){
+  const range=rgSurfaceRange(parts), shared=rvAllLevelSurfaces();
+  return {mode,extent:shared&&mode==="rainbow"?Math.max(0,...range.map(Math.abs)):undefined,
+    step:shared&&rgCtOn()?rgStep({V:range},rvTE()):undefined};
+}
+function rgSurfaceMapSummary(parts,mode){
+  const {extent}=rgSurfaceOptions(parts,mode);
+  const maps=parts.map(({T})=>rgMapCalc(mode,T,extent)), first=maps[0];
+  if(!first||maps.length===1)return first;
+  const combine=key=>first[key].map((b,i)=>({...b,a:maps.reduce((sum,m)=>sum+m[key][i].a,0)}));
+  return {...first,B:combine("B"),cls:combine("cls"),tot:maps.reduce((sum,m)=>sum+m.tot,0)};
+}
+function rgSurfaceAt(y,x){
+  const parts=rgSurfaceParts();
+  for(let i=parts.length-1;i>=0;i--){
+    const part=parts[i],value=rgTinValueAt(part.T,y,x);
+    if(value!=null)return {part,value};
+  }
+  return null;
+}
 /* Přesný ořez sítě vnější hranicí a otvory (stejný postup a validace jako trDomainClip v modulu Terén).
    Vstup: vrcholy Y, X, V (původní body sítě) a zachované trojúhelníky tri s rodičovskými indexy ks. Trojúhelník zcela uvnitř zůstane beze změny,
    zcela vně zmizí, protnutý se rozdělí na díly; nové vrcholy na hranici se přidají za původní (indexy bodů se nemění) a hodnota V se v nich
@@ -16565,12 +16889,16 @@ function gmRampColor(t,R){t=Math.min(1,Math.max(0,t));let i=1;while(i<R.length-1
 const rgCont=(v,tol)=>{ const t=Math.max(-1,Math.min(1,v/(2*tol))), S=[[-1,[29,78,216]],[-0.5,[147,197,253]],[0,[247,247,247]],[0.5,[252,165,165]],[1,[220,38,38]]];   // plynulá škála ±2× mezní odchylky: modrá (pod) – bílá (rovina) – červená (nad)
   let i=0; while(i<S.length-2&&t>S[i+1][0]) i++; const [a,ca]=S[i], [b,cb]=S[i+1], f=(t-a)/(b-a);
   return "#"+ca.map((q,k)=>Math.round(q+f*(cb[k]-q)).toString(16).padStart(2,"0")).join(""); };
-function rgMapCalc(mode=rgMapMode()){ const T=rgTin(), tol=rvTE(), op=(parseFloat($("rgop").value)||100)/100;
-  const sig=T.sig+"|"+mode+"|"+tol+"|"+op;
-  if(RGMAP&&RGMAP.sig===sig) return RGMAP;
+function rgMapCalc(mode=rgMapMode(),T=rgTin(),sharedExtent){ const tol=rvTE(), op=(parseFloat($("rgop").value)||100)/100;
+  const sig=T.sig+"|"+mode+"|"+tol+"|"+op+"|"+(sharedExtent??"");
+  const cache=T.mapCache??=new Map(), saved=cache.get(mode);
+  if(saved?.sig===sig)return saved;
   const cls=RG_MAPC.map(q=>({lo:q.lo*tol,hi:q.hi*tol,c:q.c,ly:q.ly,aci:q.aci,a:0}));
   let B=cls, extent=0;
-  if(mode==="rainbow")for(const i of T.tri)extent=Math.max(extent,Math.abs(T.V[i]));
+  if(mode==="rainbow"){
+    if(sharedExtent!==undefined)extent=sharedExtent;
+    else for(const i of T.tri)extent=Math.max(extent,Math.abs(T.V[i]));
+  }
   if(mode==="cont"){ B=[]; const st=tol/4; B.push({lo:-Infinity,hi:-2*tol}); for(let l=-2*tol;l<2*tol-1e-9;l+=st) B.push({lo:l,hi:l+st}); B.push({lo:2*tol,hi:Infinity});
     B.forEach(b=>{ const m=isFinite(b.lo)&&isFinite(b.hi)?(b.lo+b.hi)/2:(isFinite(b.lo)?b.lo:b.hi), q=cls.find(c=>m>=c.lo&&m<c.hi)||cls[3]; b.c=rgCont(m,tol); b.ly=q.ly; b.aci=q.aci; }); }
   if(mode==="rainbow"){
@@ -16596,10 +16924,10 @@ function rgMapCalc(mode=rgMapMode()){ const T=rgTin(), tol=rvTE(), op=(parseFloa
     for(let k=0;k<tri.length;k+=3){ const P=[0,1,2].map(j=>[Y[tri[k+j]],X[tri[k+j]],V[tri[k+j]]]), vmin=Math.min(P[0][2],P[1][2],P[2][2]), vmax=Math.max(P[0][2],P[1][2],P[2][2]);
       for(const b of cls){ let Q=P; if(vmax===vmin){ if(!(vmin>=b.lo&&vmin<b.hi)) continue; } else { if(b.hi<=vmin||b.lo>=vmax) continue; if(b.lo>vmin) Q=clip(Q,b.lo,true); if(b.hi<vmax&&Q.length) Q=clip(Q,b.hi,false); }
         if(Q.length>=3) b.a+=area(Q.map(p=>[p[0]-Y[tri[0]],p[1]-X[tri[0]]])); } } }
-  RGMAP={sig,mode,B,cls,tol,extent,tot:cls.reduce((s,b)=>s+b.a,0)};
-  return RGMAP; }
-function rgContours(){ const T=rgTin(), tol=rvTE(), st=rgStep(T,tol), sig=T.sig+"|"+tol+"|"+st;
-  if(RGCT&&RGCT.sig===sig) return RGCT;
+  const result={sig,mode,B,cls,tol,extent,tot:cls.reduce((s,b)=>s+b.a,0)};
+  cache.set(mode,result);return result; }
+function rgContours(T=rgTin(),sharedStep){ const tol=rvTE(), st=sharedStep??rgStep(T,tol), sig=T.sig+"|"+tol+"|"+st;
+  if(T.contourCache?.sig===sig)return T.contourCache;
   const tri=T.tri, Y=T.Y, X=T.X, V=T.V, n=T.V.length; let mn=Infinity, mx=-Infinity;
   for(let k=0;k<tri.length;k++){ const v=V[tri[k]]; if(v<mn) mn=v; if(v>mx) mx=v; }
   const lv=[]; if(tri.length){ for(let l=Math.ceil(mn/st-1e-9)*st;l<=mx+1e-9;l+=st) lv.push(Math.round(l*1e6)/1e6);
@@ -16618,8 +16946,8 @@ function rgContours(){ const T=rgTin(), tol=rvTE(), st=rgStep(T,tol), sig=T.sig+
       const R=[]; P.forEach(p=>R.push(p[0],p[1])); { const a=sg[s][0], b=sg[s][1], h=sg[s].hi, c=(b[1]-a[1])*(h[1]-a[2])-(b[2]-a[2])*(h[0]-a[1]); R.up=c>0?1:c<0?-1:0; } lines.push(R); }   // 1.393: R.up = strana vyšší hodnoty vůči směru čáry (Y, X)
     const z=Math.abs(l)<1e-9, tl=Math.abs(Math.abs(l)-tol)<1e-9;
     out.push({l,kind:z?"z":tl?"t":"n",lab:z||tl||!many||Math.abs(Math.round(l/st))%2===0,lines}); });
-  RGCT={sig,st,lv:out}; return RGCT; }
-function rgTinAt(y,x){ return rgTinValueAt(rgTin(),y,x); }
+  return T.contourCache={sig,st,lv:out}; }
+function rgTinAt(y,x){return rgSurfaceAt(y,x)?.value??null;}
 // The 3D export tolerates coordinate round-off at mesh edges and ignores numerically flat slivers.
 // Ordinary cursor interpolation keeps its previous thresholds.
 function rgTinValueAt(T,y,x,stable=false){ if(!T.ok) return null;   // interpolovaná odchylka v mm v místě (y, x), mimo plochu null
@@ -16643,23 +16971,26 @@ function rgRainbowLegend(M){
   const limits=ticks.length===3?` · ±T = ${rgLv(-tol)} / ${rgLv(tol)}`:"";
   return {w:"grad",B,t:`${gmPreviewText("duha")} ${range}${limits}`,barWidth:88,ticks:ticks.map(v=>E>0?.5+Math.max(-1,Math.min(1,v/E))/2:.5)};
 }
-function rgLegMapEntries(dxf=false){ if(!$("rgll").checked) return []; const T=rgMapOn()?rgTin():{ok:false};
+function rgLegMapEntries(dxf=false){ if(!$("rgll").checked) return []; const parts=rgMapOn()?rgSurfaceParts():[], multi=rvAllLevelSurfaces();
   const out=[], u=RV.set.u, A=v=>fmtCz(v.toFixed(v<10?2:1))+" m\u00b2", P=(v,t)=>{ const p=t>0?v/t*100:0; return p>0&&p<1?"<1 %":Math.round(p)+" %"; };
   const lat=rvLM(), nm=lat?"h":RV.plane!=="h"?"d":"\u0394Z";
-  if(T.ok&&rgMapMode()!=="off"){ const M=rgMapCalc(dxf&&rgMapMode()==="rainbow"?"cls":rgMapMode());
+  if(rvMultiLevel())out.push({w:"txt",t:rvLevelFilter===null?gmPreviewText("Všechny referenční výšky"):gmPreviewText("Referenční výška")+" "+rvPtFmt(rvLevelFilter)+" m"});
+  if(parts.length&&rgMapMode()!=="off"){ const M=rgSurfaceMapSummary(parts,dxf&&!multi&&rgMapMode()==="rainbow"?"cls":rgMapMode());
     out.push({w:"txt",t:gmPreviewText("Mapa ⟦0⟧ [⟦1⟧]:", [nm, u])});
     if(M.mode==="cls"){ const tl=M.tol; M.B.forEach((b,i)=>{ if(!(b.a>1e-9)) return;
       const r=i===0?"< "+rgLv(-1.5*tl):i===5?"> "+rgLv(1.5*tl):rgLv(b.lo)+gmPreviewText(" až ")+rgLv(b.hi);
       out.push({w:"box",c:b.f,aci:b.aci,t:`${r}: ${A(b.a)} (${P(b.a,M.tot)})`}); }); }
     else { out.push(M.mode==="rainbow"?rgRainbowLegend(M):{w:"grad",B:M.B,t:`${rgLv(-2*M.tol)} … ${rgLv(2*M.tol)}`});
       const tin=M.cls.slice(2,4).reduce((s,b)=>s+b.a,0); out.push({w:"txt",t:gmPreviewText("do mezní odchylky ⟦0⟧ (⟦1⟧)", [A(tin), P(tin,M.tot)])}); }
-    out.push({w:"txt",t:gmPreviewText("celkem ⟦0⟧", [A(M.tot)])}); }
-  if(T.ok&&rgCtOn()){ const C=rgContours();
+    out.push({w:"txt",t:gmPreviewText(multi?"Plochy hladin celkem ⟦0⟧":"celkem ⟦0⟧", [A(M.tot)])}); }
+  if(parts.length&&rgCtOn()){
+    const {step}=rgSurfaceOptions(parts), contours=parts.map(({T})=>rgContours(T,step)), C=contours[0];
     out.push({w:"line",c:RG_CTC.z,sw:1.8,t:lat?gmPreviewText("vrstevnice 0"):gmPreviewText("0 = rovina")});
-    if(C.lv.some(q=>q.kind==="t")) out.push({w:"dash",c:RG_CTC.t,sw:1.4,t:gmPreviewText("±⟦0⟧ = mezní odchylka",[rgLv(rvTE()).replace("+","")])});
+    if(contours.some(c=>c.lv.some(q=>q.kind==="t"))) out.push({w:"dash",c:RG_CTC.t,sw:1.4,t:gmPreviewText("±⟦0⟧ = mezní odchylka",[rgLv(rvTE()).replace("+","")])});
     out.push({w:"line",c:RG_CTC.n,sw:0.7,t:gmPreviewText("vrstevnice po ⟦0⟧ ⟦1⟧", [rgLv(C.st).replace("+",""), u])}); }
-  if(T.ok&&T.sm>1&&(rgMapMode()!=="off"||rgCtOn())) out.push({w:"txt",t:gmPreviewText("plocha vyhlazená (⟦0⟧×)", [T.sm])});
-  if($("rgvl").checked&&["h","v","o"].includes(RV.plane)){ const zr=RV.plane!=="h"?0:rvDefParse("z",RV.def.h[0].z).v, R=zr!=null&&isFinite(zr)?rgVol(zr):null;   // kubatury vůči rovině (vždy z lineárního TIN)
+  const smoothing=[...new Set(parts.map(({T})=>T.sm))].sort((a,b)=>a-b);
+  if(smoothing.some(s=>s>1)&&(rgMapMode()!=="off"||rgCtOn()))out.push({w:"txt",t:gmPreviewText("plocha vyhlazená (⟦0⟧×)",[smoothing.join(" / ")])});
+  if(!multi&&$("rgvl").checked&&["h","v","o"].includes(RV.plane)){ const zr=RV.plane!=="h"?0:rvSurfaceReference(), R=zr!=null&&isFinite(zr)?rgVol(zr):null;   // kubatury vůči rovině (vždy z lineárního TIN)
     if(R&&R.ok){ const tl=rvTolTxt();
       out.push({w:"txt",kind:"volumes",t:gmPreviewText("Kubatury vůči rovině (lineární TIN, ⟦0⟧):", [rgM2(R.A)])},{w:"txt",t:gmPreviewText("odbourání ⟦0⟧", [rgM3(R.up)])},{w:"txt",t:gmPreviewText("doplnění ⟦0⟧", [rgM3(R.dn)])},{w:"txt",t:gmPreviewText("bilance ⟦0⟧", [rgM3(R.up-R.dn,true)])},
         {w:"txt",t:gmPreviewText("nad +⟦0⟧: ⟦1⟧", [tl, rgM3(R.upT)])},{w:"txt",t:gmPreviewText("pod −⟦0⟧: ⟦1⟧", [tl, rgM3(R.dnT)])},{w:"txt",t:RV.plane!=="h"?gmPreviewText("vyrovnaný posun ⟦0⟧ ⟦1⟧", [rvDS(R.z0r), RV.set.u]):gmPreviewText("vyrovnaná výška Z ⟦0⟧ m", [rvPtFmt(R.z0r)])}); } }
@@ -16688,17 +17019,24 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
     if(gon) it.push({t:"line",x1:pl.x,y1:py,x2:pl.x+pl.w,y2:py,c:GC.grid,sw:0.6});
     fr.push(planAxisLabel(pl,"X",py,gmDec((vertical?-x:x).toFixed(dec)),rax)); }
   // plocha z bodů (TIN): barevná mapa nad mřížkou, síť trojúhelníků a vrstevnice pod body; na obrazovce jen prvky ve výřezu
-  const mp=[], tnl=[], ctl=[], ctc=[]; const TIN=rgMapOn()?rgTin():null;
-  if(TIN&&TIN.ok){ const cull=!o.a3&&!o.dxf, out=(x0,y0,x1,y1)=>cull&&(x1<pl.x||x0>pl.x+pl.w||y1<pl.y||y0>pl.y+pl.h);
+  const surfaceItems=[],ctc=[],parts=rgMapOn()?rgSurfaceParts():[], multiSurface=rvAllLevelSurfaces();
+  const mapMode=rgMapMode(), {extent,step:contourStep}=rgSurfaceOptions(parts,o.dxf&&!multiSurface&&mapMode==="rainbow"?"cls":mapMode);
+  for(const part of parts){ const {T:TIN,refZ}=part; const cull=!o.a3&&!o.dxf, out=(x0,y0,x1,y1)=>cull&&(x1<pl.x||x0>pl.x+pl.w||y1<pl.y||y0>pl.y+pl.h);
     const scr=R=>{ const q=new Array(R.length); let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity; for(let i=0;i<R.length;i+=2){ const px=SX(R[i]), py=SY(R[i+1]); q[i]=px; q[i+1]=py; if(px<x0) x0=px; if(px>x1) x1=px; if(py<y0) y0=py; if(py>y1) y1=py; } return out(x0,y0,x1,y1)?null:q; };
-    if(rgMapMode()!=="off"){ const M=rgMapCalc(o.dxf&&rgMapMode()==="rainbow"?"cls":rgMapMode()); M.B.forEach(b=>{ const rs=[]; b.r.forEach(R=>{ const q=scr(R); if(q) rs.push(q); }); if(rs.length) mp.push({t:"poly",rs,fill:b.f,k:b.ly}); }); }
+    if(mapMode!=="off"){
+      const M=rgMapCalc(o.dxf&&!multiSurface&&mapMode==="rainbow"?"cls":mapMode,TIN,extent);
+      for(const b of M.B){
+        const rs=b.r.map(scr).filter(Boolean);
+        if(rs.length)surfaceItems.push({t:"poly",rs,fill:b.f,k:b.ly,surfacePart:part});
+      }
+    }
     if($("rgtn").checked){ const E=rgTinEdges(TIN), Y=TIN.Y, X=TIN.X;
       for(let q=0;q<E.length;q+=2){
         const a=E[q], b=E[q+1], x1=SX(Y[a]), y1=SY(X[a]), x2=SX(Y[b]), y2=SY(X[b]); if(out(Math.min(x1,x2),Math.min(y1,y2),Math.max(x1,x2),Math.max(y1,y2))) continue;
-        tnl.push({t:"line",x1,y1,x2,y2,c:"#9aa1ab",sw:0.5,k:"TIN"}); } }
-    if(rgCtOn()){ const C=rgContours(), zr=!vertical&&!general&&!rvLM()?rvDefParse("z",RV.def.h[0].z).v:null;
+        surfaceItems.push({t:"line",x1,y1,x2,y2,c:"#9aa1ab",sw:0.5,k:"TIN",surfacePart:part}); } }
+    if(rgCtOn()){ const C=rgContours(TIN,contourStep), zr=!vertical&&!general&&!rvLM()?refZ:null;
       C.lv.forEach(q=>{ const c=RG_CTC[q.kind], sw=(q.kind==="z"?1.8:q.kind==="t"?1.4:0.7)*Math.max(0.8,Math.min(1.4,fs)), ly=q.kind==="z"?"VRSTEVNICE_0":q.kind==="t"?"VRSTEVNICE_tol":"VRSTEVNICE";
-        q.lines.forEach(R=>{ const p=scr(R); if(!p) return; const it2={t:"pl",p,c,sw,k:ly,z:isFinite(zr)&&zr!=null?zr+q.l/1000:0}; if(q.kind==="t") it2.dash=[6*fs,3.5*fs]; ctl.push(it2); if(q.lab) ctc.push({p,q,up:-(R.up||0)}); /* obrazovka: x = −Y, y = X → orientace se zrcadlí */ }); }); } }
+        q.lines.forEach(R=>{ const p=scr(R); if(!p) return; const it2={t:"pl",p,c,sw,k:ly,z:isFinite(zr)&&zr!=null?zr+q.l/1000:0}; if(q.kind==="t") it2.dash=[6*fs,3.5*fs]; it2.surfacePart=part;surfaceItems.push(it2); if(q.lab) ctc.push({p,q,part,up:-(R.up||0)}); /* obrazovka: x = −Y, y = X → orientace se zrcadlí */ }); }); } }
   // body: podle filtru tabulky; nepoužité (odškrtnuté, odlehlé) jen s volbou „Odškrtnuté a odlehlé“
   const rad=5*fs, sel=(o.sel!==undefined?o.sel:null), screen=o.screen2d?rgPointPresentation(rows):null, markMargin=rad+2;
   const pts=rows.map(r=>{ const q=rgPointCoords(r); return {r,px:SX(q.y),py:SY(q.x),rad}; });
@@ -16716,7 +17054,7 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
    const p=screen?pts[row.i]:row;
    if(screen&&(p.px+markMargin<pl.x||p.px-markMargin>pl.x+pl.w||p.py+markMargin<pl.y||p.py-markMargin>pl.y+pl.h))continue;
    const items=mk(p,screen?row:null);
-   if(vertical||general||o.dxf3)for(const item of items)item.d=p.r.d;
+   if(vertical||general||o.dxf3)for(const item of items)item.d=RV.plane==="h"?p.r.z-rvSurfaceReference():p.r.d;
    marks.push(...items);
   }
   const sp=sel&&pts.find(p=>p.r.key===sel);
@@ -16754,7 +17092,7 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
         occupied.add(a);
         if(o.fixEdit&&k==="dz"){ const hot=o.fixHot===p.r.key,c=hot?'#2563eb':p.r.fix?'#7c3aed':'#94a3b8'; fixL.push({key:p.r.key,name:p.r.id,box:a});   // Opravit odchylky: rámeček jako v ZSS (fialový = opravený, modrý = pod kurzorem)
           labels.push({t:'pl',p:[x-1,y-1,x+w+1,y-1,x+w+1,y+hh+1,x-1,y+hh+1,x-1,y-1],c,sw:hot?1.6:1,dash:hot?null:[3,2]}); }
-        labels.push({t:"text",x:x+w/2,y:y+hh*0.78,s:t,size:sz,c:col,a:"middle",halo:true,k,...((vertical||o.dxf3)?{d:p.r.d}:{})}); return; } };
+        labels.push({t:"text",x:x+w/2,y:y+hh*0.78,s:t,size:sz,c:col,a:"middle",halo:true,k,...((vertical||o.dxf3)?{d:RV.plane==="h"?p.r.z-rvSurfaceReference():p.r.d}:{})}); return; } };
     const visible=p=>p.px>=pl.x&&p.px<=pl.x+pl.w&&p.py>=pl.y&&p.py<=pl.y+pl.h;
     const drawLabel=(p,style)=>{
       const r=p.r;
@@ -16777,10 +17115,14 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
         const t=o2.c.q.kind==="z"?"0":rgLv(o2.c.q.l), w=t.length*cs*0.56+4, nk=Math.max(1,Math.floor(o2.len/gap));
         for(let j=0;j<nk;j++){ const want=o2.len*(j+0.5)/nk; let i=1; while(i<o2.L.length-1&&o2.L[i]<want) i++;
           const x1=o2.p[2*i-2], y1=o2.p[2*i-1], x2=o2.p[2*i], y2=o2.p[2*i+1], sl=o2.L[i]-o2.L[i-1]||1, f=(want-o2.L[i-1])/sl, cx=x1+f*(x2-x1), cy=y1+f*(y2-y1);
+          if(multiSurface&&mapMode!=="off"){
+            const wy=v.cy-(cx-ccx)/s, wx=v.cx+(cy-ccy)/s;
+            if(parts.some(part=>part.refZ>o2.c.part.refZ&&rgTinValueAt(part.T,wy,wx)!=null))continue;
+          }
           let an=Math.atan2(y2-y1,x2-x1)*180/Math.PI; if(o2.c.up){ const ux=-o2.c.up*(y2-y1), uy=o2.c.up*(x2-x1); an=Math.atan2(ux,-uy)*180/Math.PI; } else { if(an>90) an-=180; if(an<-90) an+=180; }   // 1.393: hlava popisu k vyšší hodnotě, pata ve směru klesání
           const ra=an*Math.PI/180, bw=Math.abs(w*Math.cos(ra))+Math.abs(ch*Math.sin(ra)), bh=Math.abs(w*Math.sin(ra))+Math.abs(ch*Math.cos(ra)), a={x:cx-bw/2,y:cy-bh/2,w:bw,h:bh};
           if(a.x<pl.x||a.y<pl.y||a.x+bw>pl.x+pl.w||a.y+bh>pl.y+pl.h||hit(a)) continue; occupied.add(a);
-          labels.push({t:"text",x:cx-Math.sin(ra)*cs*0.35,y:cy+Math.cos(ra)*cs*0.35,s:t,size:cs,c:o2.c.q.kind==="t"?RG_CTC.t:RG_CTC.z,a:"middle",halo:true,rot:Math.abs(an)<0.5?0:an,k:"VRSTEVNICE_popis"}); } }); }
+          labels.push({t:"text",x:cx-Math.sin(ra)*cs*0.35,y:cy+Math.cos(ra)*cs*0.35,s:t,size:cs,c:o2.c.q.kind==="t"?RG_CTC.t:RG_CTC.z,a:"middle",halo:true,rot:Math.abs(an)<0.5?0:an,k:"VRSTEVNICE_popis",surfacePart:o2.c.part}); } }); }
   const legendData=$('rgll').checked?rg2LegendData(W,H,fs,layout.w,layout.y,o.dxf,!!o.a3):null;
   const rlogo=!o.dxf&&$("rglogo").checked, leg=legendData?rgWallLegendScene(W,H,fs,layout,legendData,rlogo?LOGO_BAND:0):[];
   if(rlogo) fr.push(logoItem(layout.x+layout.w,H-12-($("rghd").checked?12*rgHs(W,H):0)+4));   // logo firmy vpravo dole nad autorem
@@ -16796,7 +17138,7 @@ function rgScene(W,H,v,o){   // plán Rovinnosti jako scéna (jako buildScene v 
     fr.push({t:"text",x:hdLeft?layout.x:layout.x+layout.w,y:hdLeft?70*hs:16*hs,s:hdTxt,size:8.5*hs,c:GC.gray,a:hdLeft?"start":"end",k:"hlavicka"});
     fr.push({t:"text",x:W-16,y:H-5,s:gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,size:8*hs,c:GC.gray,a:"end",k:"hlavicka"}); }
   fr.push({t:"rect",x:pl.x,y:pl.y,w:pl.w,h:pl.h,c:GC.frame,sw:1});
-  rgSurfaceWarning(fr,pl,fs);return projectCADAdd2D({W,H,pl,items:it.concat(mp,tnl,ctl,(typeof RGTE!=='undefined'&&RGTE.open&&!o.dxf&&!o.a3)?[]:rgTinDomItems(SX,SY,fs),marks,labels),frame:fr.concat(o.dxf?[]:planScale(pl,s,o.fsFixed?fs:rgPct()/100,"rg"),leg),pts},'rv',v,o);   // mřížka pod mapou (v ploše ji mapa zakryje, souřadnice zůstanou na okraji)
+  rgSurfaceWarning(fr,pl,fs);return projectCADAdd2D({W,H,pl,items:it.concat(surfaceItems,(typeof RGTE!=='undefined'&&RGTE.open&&!o.dxf&&!o.a3)?[]:rgTinDomItems(SX,SY,fs),marks,labels),frame:fr.concat(o.dxf?[]:planScale(pl,s,o.fsFixed?fs:rgPct()/100,"rg"),leg),pts},'rv',v,o);   // mřížka pod mapou (v ploše ji mapa zakryje, souřadnice zůstanou na okraji)
 }
 const rgRequestRender=planFrame(()=>{ rgKeep(); rgRender(); },()=>!$("rgm").hidden&&document.body.classList.contains("mrov"));
 function rgSmHint(){ const T=RGTIN, e=$("rgsm"); if(!e) return; [...e.options].forEach(o=>{ const k=+o.value, red=T&&T.ok&&T.smw===k&&k>1&&T.sm<k;
@@ -16804,7 +17146,7 @@ function rgSmHint(){ const T=RGTIN, e=$("rgsm"); if(!e) return; [...e.options].f
 function rgEmHint(){ rgSmHint(); const T=RGTIN, e=$("rgem"); if(e) e.placeholder=T&&T.ea>0?"auto "+fmtCz(T.ea.toFixed(2)):"auto"; }
 function rgCsHint(){ const e=$("rgcs"); if(!e) return;   // nabídka kroku vrstevnic: popisky ve zvolených jednotkách, nevhodné kroky zašedlé, u auto vypočtený krok
   const u=RV.set.u, interval=v=>(u==="m"?fmtCz(String(+(v/1000).toFixed(4)))+" m":fmtCz(String(v))+" mm");
-  let I=null; try{ const T=rgTin(), tol=rvTE(); if(T&&T.V&&T.V.length&&isFinite(tol)&&tol>0) I=rgCsInfo(T,tol); }catch(x){}
+  let I=null; try{const V=rvAllLevelSurfaces()?rgSurfaceRange(rgSurfaceParts()):rgTin().V,tol=rvTE();if(V.length&&isFinite(tol)&&tol>0)I=rgCsInfo({V},tol);}catch(x){}
   [...e.options].forEach(o=>{ let t, dis=false;
     if(o.value==="a") t=gmPreviewText("krok auto")+(I?" ("+interval(I.auto)+")":"");
     else { const v=parseFloat(o.value), ok=!I||I.ok.some(q=>Math.abs(q-v)<1e-9); dis=!ok; t=gmPreviewText("po ")+interval(v)+(!ok&&o.selected?gmPreviewText(" – nehodí se, použito auto ")+interval(I.auto):""); }
@@ -16928,15 +17270,24 @@ function rgDxfOf(mode="local"){   // rozvržení stejné jako v grafu (stejné p
   const sc=rgScene(W,H,v,{fsFixed:rgPct()/100,dxf:true,dxf3:spatial}), ccx=sc.pl.x+sc.pl.w/2, ccy=sc.pl.y+sc.pl.h/2;
   const fx=px=>(px-ccx)/s-v.cy, fy=py=>-(v.cx+(py-ccy)/s);   // jako v grafu: x = -Y (Y doleva), y = -X (X dolů)
   const baseS=frame?frame.y*frame.ey+frame.x*frame.ex:0, baseN=frame?frame.y*frame.ex-frame.x*frame.ey:0;
-  const surface=spatial?(rvLM()||rvZMode()?rgVolTin():rgTin()):null, depthCache=new Map();
-  const depth=(px,py,item)=>{ if(general&&String(item.k||'').startsWith('ROVINA_'))return 0; if(!spatial||item.k==="leg"||item.k==="nadpis"||item.k==="hlavicka") return 0; if(Number.isFinite(item.d)) return item.d; const key=px+","+py; if(depthCache.has(key)) return depthCache.get(key); const v=rgTinValueAt(surface,-fx(px),-fy(py),true), d=v==null?0:v/1000; depthCache.set(key,d); return d; };
-  const zref=RV.plane==='h'&&spatial?rvDefParse("z",RV.def.h[0].z).v:0;
+  const multiSurface=rvAllLevelSurfaces(), zref=RV.plane==='h'&&spatial?rvSurfaceReference():0;
+  const surface=spatial&&!multiSurface?(rvLM()||rvZMode()?rgVolTin():rgTin()):null, depthCache=new Map();
+  const depth=(px,py,item)=>{
+    if(general&&String(item.k||'').startsWith('ROVINA_'))return 0;
+    if(!spatial||item.k==="leg"||item.k==="nadpis"||item.k==="hlavicka")return 0;
+    if(Number.isFinite(item.d))return item.d;
+    const part=item.surfacePart, tin=part?.D??surface;
+    const offset=part?.refZ==null?0:part.refZ-zref, key=offset+"|"+px+","+py;
+    if(depthCache.has(key))return depthCache.get(key);
+    const v=tin?rgTinValueAt(tin,-fx(px),-fy(py),true):null, d=offset+(v??0)/1000;
+    depthCache.set(key,d);return d;
+  };
   const world=(px,py,d)=>{ if(general){const q=frame.from(-fy(py),-fx(px),d);return [-q.y,-q.x,q.z];}if(!vertical)return [fx(px),fy(py),zref+d];const s=fx(px), z=fy(py); return [-frame.y-s*frame.ey-d*frame.ex,-frame.x-s*frame.ex+d*frame.ey,z]; };
   const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);};
   const generalOCS=general?(()=>{const U=[frame.ey[0],frame.ey[1],-frame.ey[2]],V=[frame.ex[0],frame.ex[1],-frame.ex[2]],N=unit(cross(U,V)),A=unit(cross(Math.abs(N[0])<1/64&&Math.abs(N[1])<1/64?[0,1,0]:[0,0,1],N)),B=cross(N,A);return {N,A,B,angle:Math.atan2(dot(U,B),dot(U,A))*180/Math.PI};})():null;
   const L={...DXF_SURVEY_LAYERS,ODCHYLKY_ok:3,ODCHYLKY_nad:1,NADPIS:7,HLAVICKA:8,LEGENDA:7};if(!rvGeneralProjection().ok)L.POVRCH_upozorneni=1;
   if(general)Object.assign(L,{ROVINA_definice:5,ROVINA_popis:5,ROVINA_souradnice:5});
-  RG_MAPC.forEach(q=>{ L[q.ly]=q.aci; }); Object.assign(L,{VRSTEVNICE:8,VRSTEVNICE_0:7,VRSTEVNICE_tol:1,VRSTEVNICE_popis:8,TIN:8});   // mapa odchylek (plochy tříd jako SOLID), vrstevnice ve skutečné výšce (rovina + ΔZ), síť trojúhelníků
+  RG_MAPC.forEach(q=>{ L[q.ly]=q.aci; }); if(multiSurface&&rgMapMode()==="rainbow")L.MAPA_duha=7; Object.assign(L,{VRSTEVNICE:8,VRSTEVNICE_0:7,VRSTEVNICE_tol:1,VRSTEVNICE_popis:8,TIN:8});   // mapa odchylek (plochy tříd jako SOLID), vrstevnice ve skutečné výšce (rovina + ΔZ), síť trojúhelníků
   const BAD=[RG_MC.x.ov.p,RG_MC.x.ov.n,RG_MC.o.ov.s];   // červené odstíny: popisky ΔZ / h nad mezní odchylkou (odlišené + / − i jednotný odstín)
   const ascii=dxfPlanText;
   const n4=v2=>v2.toFixed(4), e=[];
@@ -16956,7 +17307,11 @@ function rgDxfOf(mode="local"){   // rozvržení stejné jako v grafu (stejné p
   const all=sc.items.concat(sc.frame.filter(i=>i.k==="leg"||i.k==="hlavicka"||i.k==="nadpis"||i.k==="POVRCH_upozorneni"));
   for(let n=0;n<all.length;n++){ const i=all[n];
     const ly=layerOf(i); if(!ly) continue;
-    const fm=i.k==="leg", gg=(c,val)=>{ e.push(c+"\n"+val); if(c===8&&fm){ e.push("62\n"+(i.aci||aci[i.c]||7)); if(i.dash) e.push("6\nDASHED"); } };
+    const fm=i.k==="leg", gg=(c,val)=>{
+      e.push(c+"\n"+val);
+      if(c===8&&fm){e.push("62\n"+(i.aci||aci[i.c]||7));if(i.dash)e.push("6\nDASHED");}
+      if(c===8&&multiSurface&&i.t==="poly"&&(i.surfacePart||fm)&&/^#[0-9a-f]{6}$/i.test(i.fill))e.push("420\n"+parseInt(i.fill.slice(1),16));
+    };
     if(vertical||general||spatial){
       const ocs=(px,py,d)=>general?(()=>{const P=world(px,py,d);return [dot(P,generalOCS.A),dot(P,generalOCS.B),dot(P,generalOCS.N)];})():vertical?[baseS+fx(px),fy(py),baseN+d]:world(px,py,d);
       const emitP=(code,P)=>{gg(code,n4(P[0]));gg(code+10,n4(P[1]));gg(code+20,n4(P[2]));};
@@ -16991,6 +17346,7 @@ function rgDxfOf(mode="local"){   // rozvržení stejné jako v grafu (stejné p
   const names=Object.keys(L), hd=[];
   const h=(c,val)=>hd.push(c+"\n"+val);
   if(vertical){h(999,"GeoMAT "+APP_VERSION+"; vertical plane; units: metres");h(999,spatial?"3D JTSK: CAD X=-Y; CAD Y=-X; CAD Z=Z":"2D view: CAD X=s; CAD Y=Z; CAD Z=0");RV.def.v.forEach((p,i)=>h(999,"P"+(i+1)+" Y="+rvDefParse("y",p.y).v+" X="+rvDefParse("x",p.x).v));h(999,"positive d: right of P1 -> P2 in top view; s: from P1 to P2");h(999,rvLM()?"colours/contours: h from straightedge; 3D geometry: actual d (linear TIN)":"colours/contours: d; 3D geometry: selected d surface");}
+  if(rvMultiLevel())h(999,"Reference heights (m), in priority order: "+rvHeights().join(", ")+"; deviations use the nearest height.");
   if(spatial&&!vertical&&!general){h(999,"GeoMAT "+APP_VERSION+"; horizontal plane; units: metres");h(999,"3D JTSK: CAD X=-Y; CAD Y=-X; CAD Z=Z");h(999,"reference plane Z="+zref+" m; positive dZ: above reference plane");h(999,rvLM()?"colours/contours: h from straightedge; 3D geometry: actual dZ (linear TIN)":"colours/contours: dZ; 3D geometry: selected dZ surface");h(999,"actual measured POINT coordinates in GKNR_00_bod; display exaggeration and camera ignored");}
   if(general){h(999,'GeoMAT '+APP_VERSION+'; general reference plane; units: metres');const mn=RV.def.oFit;h(999,'reference_method: '+(mn?'orthogonal least squares (equal weights)':'three points'));if(mn){h(999,'fit_source: '+mn.source+'; fitted_points: '+mn.n+'; source_RMS_m: '+mn.rms);h(999,'source_changed_since_fit: '+rvMnChanged());}h(999,spatial?'3D JTSK: CAD X=-Y; CAD Y=-X; CAD Z=Z':'2D local view: CAD X=-y_prime; CAD Y=-x_prime; CAD Z=0');frame.points.forEach((p,i)=>h(999,'P'+(i+1)+' Y='+p[0]+' X='+p[1]+' Z='+p[2]));for(const [key,a] of [['origin_YXZ',frame.origin],['x_prime_basis_YXZ',frame.ex],['y_prime_basis_YXZ',frame.ey],['positive_d_normal_YXZ',frame.n]])h(999,key+'='+a.join(','));h(999,'Y,X,Z = origin + x_prime * ex + y_prime * ey + d * n; positive side reversed: '+frame.reverse);h(999,rvLM()?'colours/contours: h; 3D surface: actual d (linear TIN)':'colours/contours: d; 3D surface: selected d surface');h(999,spatial?'actual measured POINT coordinates in GKNR_00_bod; camera and display exaggeration ignored':'2D geometry: orthogonal projections in local view; original XYZ and local basis in these comments');}
   h(0,"SECTION"); h(2,"HEADER"); h(9,"$ACADVER"); h(1,"AC1009"); h(0,"ENDSEC");
@@ -17011,6 +17367,7 @@ function rvPrtCols(){
   const lat=rvLM(), u=RV.set.u==="m"?"m":"mm", P=RV.plane, num=v=>zprtNum(Number(v)), st=v=>zprtNum(Math.abs(v)<0.0005?0:v);
   const ev=r=>lat&&!r.lat?["bez latě","no straightedge",-1]:rvHiE(r)?["nad 150 % mez. odch.","over 150 % tol.",2]:rvOvE(r)?["nad mezní odchylkou","over tolerance",1]:["do mezní odchylky","within tolerance",0];
   const c=[{t:["Bod","Point"],w:70,a:"l",v:r=>r.id,b:true},...(rvPrtMulti()?[{t:["Soub.","File"],w:42,a:"r",v:r=>rvPrtFile(r)||"–"}]:[]),{t:["Y [m]","Y [m]"],w:78,a:"r",v:r=>num(r.y)},{t:["X [m]","X [m]"],w:82,a:"r",v:r=>num(r.x)},{t:["Z [m]","Z [m]"],w:58,a:"r",v:r=>num(r.z)}];
+  if(rvMultiLevel())c.push({t:["Ref. výška [m]","Ref. height [m]"],w:70,a:"r",v:r=>rvPtFmt(r.refZ)});
   if(P==="v") c.push({t:["s [m]","s [m]"],w:58,a:"r",v:r=>st(r.s)});
   if(P==="o") c.push({t:["x' [m]","x' [m]"],w:56,a:"r",v:r=>st(r.xp)},{t:["y' [m]","y' [m]"],w:56,a:"r",v:r=>st(r.yp)});
   c.push({t:[(rvDeviationLabel()==="ΔZ"?"dZ":"d")+" ["+u+"]",(rvDeviationLabel()==="ΔZ"?"dZ":"d")+" ["+u+"]"],w:56,a:"r",v:r=>rvDS(rvDeviation(r)),red:!lat});
@@ -17021,7 +17378,7 @@ function rvPrtCols(){
 }
 function rvPrtHead(){   // jeden řádek pod nadpisem: rovina a mezní odchylka
   const P=RV.plane, lat=rvLM(), pid=(a,i)=>a[i]&&a[i].pid?" ("+a[i].pid+")":"";
-  const pl=P==="h"?zprtL("Vodorovná rovina Z = ","Horizontal plane Z = ")+rvPtFmt(rvDefParse("z",RV.def.h[0].z).v)+" m"
+  const pl=P==="h"?(rvMultiLevel()?zprtL("Nejbližší referenční výška","Nearest reference height"):zprtL("Vodorovná rovina Z = ","Horizontal plane Z = ")+rvPtFmt(rvHeights()[0])+" m")
     :P==="v"?zprtL("Svislá rovina daná body 1","Vertical plane defined by points 1")+pid(RV.def.v,0)+zprtL(" a 2"," and 2")+pid(RV.def.v,1)
     :zprtL("Obecná rovina daná body 1","General plane defined by points 1")+pid(RV.def.o,0)+", 2"+pid(RV.def.o,1)+zprtL(" a 3"," and 3")+pid(RV.def.o,2);
   const tol=lat?zprtL("rovinnost latí ","straightedge flatness ")+fmtCz(RV.set.L.toFixed(2))+" m"+(RV.set.lv==="dn"?zprtL(" (jen prohlubeň)"," (hollows only)"):"")+zprtL(", mezní odchylka latě ±",", straightedge tolerance ±")+rvTolTxtE():zprtL("mezní odchylka ±","tolerance ±")+rvTolTxtE();
@@ -17030,6 +17387,7 @@ function rvPrtHead(){   // jeden řádek pod nadpisem: rovina a mezní odchylka
 function rvPrtNotes(n){
   const P=RV.plane, lat=rvLM(), u=RV.set.u==="m"?"m":"mm", t=rvTolTxtE(), en=zprtEn(), out=[];
   out.push(en?"Number of points: "+n+". The list contains all points used in the evaluation (checked, excluding automatically rejected outliers) in their original order, regardless of the table filter.":"Počet bodů: "+n+". Seznam obsahuje všechny body použité ve vyhodnocení (zaškrtnuté, bez automaticky vyřazených odlehlých) v původním pořadí, bez ohledu na filtr tabulky.");
+  if(rvMultiLevel()&&rvLevelFilter!==null)out.push(zprtL("Vybraná referenční výška: ","Selected reference height: ")+rvPtFmt(rvLevelFilter)+" m.");
   if(rvPrtMulti()) out.push((en?"Survey files: ":"Soubory měření: ")+RV.files.map((f,i)=>(i+1)+" = "+f.n).join("; ")+".");
   if(P==="h") out.push(en?"dZ – vertical deviation of the point from the horizontal plane (Z − plane height); + above the plane, − below.":"dZ – svislá odchylka bodu od vodorovné roviny (Z − výška roviny); + nad rovinou, − pod rovinou.");
   if(P==="v") out.push(en?"s – chainage from point 1 towards point 2; d – perpendicular deviation from the vertical plane; + to the right of 1 → 2 seen from above (in front of the plane), − to the left (behind).":"s – staničení od bodu 1 ve směru k bodu 2; d – kolmá odchylka od svislé roviny; + vpravo od směru 1 → 2 při pohledu shora (před rovinou), − vlevo (za rovinou).");
@@ -17063,7 +17421,7 @@ function rvPrtTable(chunk,last,C,notes,makePage){
   return cv;
 }
 function rvPrtPages(makePage=zprtCanvas){
-  const list=(RV.rows||[]).filter(r=>r.use), C=rvPrtCols(), notes=rvPrtNotes(list.length);
+  const list=(RV.rows||[]).filter(r=>r.use&&rvLevelMatch(r)), C=rvPrtCols(), notes=rvPrtNotes(list.length);
   const probe=zprtCanvas(595.28,841.89), TW=C.cols.reduce((a,c)=>a+c.w,0), nl=notes.reduce((a,t)=>a+zprtWrap(probe,t,8,false,TW).length,0);
   const TL=zprtTL(), top=TL.hy+8+18, per=Math.floor((TL.bot-top)/TL.rh), lastMax=Math.max(1,Math.min(per,Math.floor((TL.bot-top-16-nl*10.5)/TL.rh)));   // poslední strana: místo pro vysvětlivky nad zápatím (podle výšky řádku)
   const chunks=list.length?zprtChunks(list,per,lastMax):[[]];
@@ -17171,12 +17529,14 @@ if(window.ResizeObserver){ let rgSz=''; new ResizeObserver(()=>{ const b=$("rgsv
       +(r.auto&&!r.kept?gmPreviewText("<br><span class=\"bad\">Odlehlý bod, vyřazen:</span> <span class=\"m\">⟦0⟧</span>", [esc(r.auto)]):(r.auto&&r.kept?gmPreviewText("<br><span class=\"m\">Odlehlý bod vrácený do výpočtu</span>"):(!r.use?gmPreviewText("<br><span class=\"m\">Odškrtnutý bod (nezapočítá se)</span>"):"")))
       +(multi&&r.file?gmPreviewText("<br><span class=\"m\">Soubor: ⟦0⟧</span>", [esc(r.file)]):""); };
   const hideTip=()=>{ tip.hidden=true; if(!drag) box.style.cursor="grab"; };
-  const mapTip=(cx,cy)=>{ if(rg3Active()){const r=box.getBoundingClientRect();return rg3MapTip(cx-r.left,cy-r.top,box.clientWidth,box.clientHeight);} if(!RGV||!rgMapOn()) return null; const T=rgTin(); if(!T.ok) return null;   // mimo bod: interpolovaná odchylka z plochy (TIN) v místě kurzoru
+  const mapTip=(cx,cy)=>{ if(rg3Active()){const r=box.getBoundingClientRect();return rg3MapTip(cx-r.left,cy-r.top,box.clientWidth,box.clientHeight);} if(!RGV||!rgMapOn()) return null;   // mimo bod: interpolovaná odchylka z plochy (TIN) v místě kurzoru
     const r=box.getBoundingClientRect(), pl=rgPlot(box.clientWidth,box.clientHeight), mx=cx-r.left, my=cy-r.top;
     if(mx<pl.x||mx>pl.x+pl.w||my<pl.y||my>pl.y+pl.h) return null;
-    const wy=RGV.cy-(mx-pl.x-pl.w/2)/RGV.s, wx=RGV.cx+(my-pl.y-pl.h/2)/RGV.s, v=rgTinAt(wy,wx); if(v==null) return null;
+    const wy=RGV.cy-(mx-pl.x-pl.w/2)/RGV.s, wx=RGV.cx+(my-pl.y-pl.h/2)/RGV.s, hit=rgSurfaceAt(wy,wx); if(!hit)return null;
+    const {value:v,part:{T,refZ}}=hit;
     const vertical=RV.plane==="v", lat=rvLM(), u=RV.set.u, d=v/1000, a=Math.abs(rvR1(d)), tl=rvTE(), ov=a>tl+1e-9, hi=a>1.5*tl+1e-9, up=rvR1(d)>0;
     return `<span class="m">${T.sm>1?gmPreviewText("Hladká plocha (vyhlazení ")+T.sm+"×)":gmPreviewText("Plocha (lineární interpolace z bodů)")}</span><br>${RV.plane==='o'?"x′ "+rvStationFmt(wx)+", y′ "+rvStationFmt(wy):vertical?"s "+rvStationFmt(-wy)+", Z "+rvPtFmt(-wx):"Y "+fmtCz(wy.toFixed(3))+", X "+fmtCz(wx.toFixed(3))} m<br>${lat?"h":RV.plane!=="h"?"d":"ΔZ"}: <span class="${ov?"bad":"ok"}">${rvDS(d)} ${u}</span>`
+      +(rvMultiLevel()?"<br>"+gmPreviewText("Referenční výška")+" "+rvPtFmt(refZ)+" m":"")
       +`<br><span class="m">${ov?(hi?gmPreviewText("nad 150 % mezní odchylky"):gmPreviewText("nad mezní odchylkou"))+(lat?(up?gmPreviewText(" (hrb)"):gmPreviewText(" (prohlubeň)")):(up?gmPreviewText(", k odbourání"):gmPreviewText(", k doplnění"))):gmPreviewText("do mezní odchylky")}</span>`; };
   box.addEventListener("wheel",e=>{ e.preventDefault(); tip.hidden=true; if(rg3Active()){const r=box.getBoundingClientRect();rg3Zoom(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.25:1/1.25,box.clientWidth,box.clientHeight);return;} if(!RGV) return;
     const r=box.getBoundingClientRect(), pl=rgPlot(box.clientWidth,box.clientHeight), mx=e.clientX-r.left, my=e.clientY-r.top, cx=pl.x+pl.w/2, cy=pl.y+pl.h/2;
@@ -17303,7 +17663,7 @@ function rgTinUI(message){ if(message!==undefined) RGTE.msg=message; const panel
   for(const b of panel.querySelectorAll('[data-rg-tin-mode]')) b.setAttribute('aria-pressed',String(b.dataset.rgTinMode===RGTE.mode));
   $("rgTinHint").textContent=!rgTinIs2D()?gmPreviewText("Úpravy jsou dostupné jen ve 2D půdorysu (klávesa Home)."):RGTE.mode==='face'?gmPreviewText("Klikněte do trojúhelníku. Opakovaný klik ho vrátí."):RGTE.mode==='box'?gmPreviewText("Táhněte obdélník: smažou se trojúhelníky s těžištěm uvnitř; jsou-li už všechny smazané, obnoví se. Alt + tažení posouvá pohled."):gmPreviewText("Klikněte na hranu: smažou se oba přilehlé trojúhelníky, u okraje jeden. Opakovaný klik je vrátí.");
   const lath=rvLM()?gmPreviewText(" V režimu latě obsahuje síť mapy jen body s latí; kubatury se počítají ze sítě všech bodů a úpravy se v ní uplatní jen u stejných trojúhelníků a hran."):'';
-  const miss=T?T.edit.cutsMissing.length:0, fmiss=T?T.edit.flipsMissing.length:0; $("rgTinOrphan").hidden=!(miss||fmiss);
+  const miss=T?T.edit.cutsMissing.length:0, fmiss=T?T.edit.flipsMissing.length:0; $("rgTinOrphan").hidden=rvMultiLevel()||!(miss||fmiss);
   if(miss||fmiss) $("rgTinOrphanText").textContent=[miss?(miss===1?gmPreviewText("1 smazaný trojúhelník už v aktuální síti neexistuje"):miss+gmPreviewText(" smazaných trojúhelníků už v aktuální síti neexistuje")):'',fmiss?(fmiss===1?gmPreviewText("1 otočení hrany nelze v aktuální síti provést"):fmiss+gmPreviewText(" otočení hran nelze v aktuální síti provést")):''].filter(Boolean).join(gmPreviewText(" a "))+gmPreviewText(" (body se změnily nebo byly vyřazeny). Ostatní úpravy platí.");
   $("rgTinRestore").disabled=!d||!d.cuts.size; $("rgTinFlipReset").disabled=!d||!d.flips.length; $("rgTinUndo").disabled=pts?!RVADD.hist.length:!d||!d.hist.length; $("rgTinRedo").disabled=pts?!RVADD.fut.length:!d||!d.fut.length;
   for(const id of ["rgTinDiscard","rgTinApply"]){ $(id).disabled=!dirty; $(id).hidden=pts&&!dirty; }
@@ -17311,7 +17671,8 @@ function rgTinUI(message){ if(message!==undefined) RGTE.msg=message; const panel
   const derr=T&&T.edit.domainError?gmPreviewText("Ořez nelze provést: ")+T.edit.domainError+' ':'';
   if(pts){ rvAddUI(); return; }
   $("rgTinStatus").textContent=(!T?gmPreviewText("Síť není k dispozici – jsou potřeba alespoň 3 zaškrtnuté body."):derr+(RGTE.msg||''))+lath; }
-function rgTinOpen(){ if(RGTE.open) return; if(!["h","v","o"].includes(RV.plane)||!rgRows().length){ toast(gmPreviewText("Úpravy TIN jsou dostupné, až bude v plánu zobrazená síť bodů.")); return; }
+function rgTinOpen(){ if(RGTE.open) return;
+  if(!rvLevelSurfaceReady()){toast(gmPreviewText("Pro úpravy TIN vyberte jednu referenční výšku."));return;} if(!["h","v","o"].includes(RV.plane)||!rgRows().length){ toast(gmPreviewText("Úpravy TIN jsou dostupné, až bude v plánu zobrazená síť bodů.")); return; }
   if(planMeasureState("rv")?.on) planMeasureClear("rv"); if(rg3Active()) rg3Face(rg3Home());
   if(RGTE.tool==='pts')RGTE.tool='del';
   RGTE.open=true; const e=rvTinEdits(); RGTE.draft={plane:RV.plane,orig:new Set(e.cuts),cuts:new Set(e.cuts),origFlips:e.flips.map(f=>f.slice()),flips:e.flips.map(f=>f.slice()),origDomain:rgTinDomCopy(e.domain),domain:rgTinDomCopy(e.domain),hist:[],fut:[]};
@@ -17417,7 +17778,7 @@ planMeasureToggle=(original=>function(module){
   $("rgTinDiscard").addEventListener("click",()=>{ const d=RGTE.draft; if(!rgTinDirty(d)) return; rgTinPush(d); d.cuts=new Set(d.orig); d.flips=d.origFlips.map(f=>f.slice()); d.domain=rgTinDomCopy(d.origDomain); RGTE.ring=null; rgTinChanged(gmPreviewText("Neuložené úpravy zahozeny.")); });
   $("rgTinRestore").addEventListener("click",()=>{ const d=RGTE.draft; if(!d||!d.cuts.size) return; rgTinPush(d); d.cuts.clear(); rgTinChanged(gmPreviewText("Všechny smazané trojúhelníky obnoveny. Změny se uplatní po Použít úpravy.")); });
   $("rgTinFlipReset").addEventListener("click",()=>{ const d=RGTE.draft; if(!d||!d.flips.length) return; rgTinPush(d); d.flips=[]; rgTinChanged(gmPreviewText("Všechny hrany vráceny do původní polohy. Změny se uplatní po Použít úpravy.")); });
-  $("rgTinPrune").addEventListener("click",()=>{ const d=RGTE.draft, T=rgTinNet(); if(!d||!T) return; const miss=T.edit.cutsMissing, bad=new Set(T.edit.flipsMissing); if(!miss.length&&!bad.size) return;
+  $("rgTinPrune").addEventListener("click",()=>{ if(rvMultiLevel())return;const d=RGTE.draft, T=rgTinNet(); if(!d||!T) return; const miss=T.edit.cutsMissing, bad=new Set(T.edit.flipsMissing); if(!miss.length&&!bad.size) return;
     rgTinPush(d); miss.forEach(k=>d.cuts.delete(k)); d.flips=d.flips.filter((f,i)=>!bad.has(i)); rgTinChanged(gmPreviewText("Neplatné úpravy odebrány. Uloží se po Použít úpravy.")); });
   $("rgTinDomOuter").addEventListener("click",()=>rgTinDomStart('outer',null)); $("rgTinDomHole").addEventListener("click",()=>rgTinDomStart('hole',null));
   $("rgTinDomOn").addEventListener("change",e=>{ const d=RGTE.draft; if(!d) return; rgTinPush(d); d.domain.on=e.target.checked; rgTinChanged(e.target.checked?gmPreviewText("Ořez zapnut. Uplatní se po Použít úpravy."):gmPreviewText("Ořez vypnut. Hranice zůstávají uložené pro pozdější použití.")); });
@@ -17509,7 +17870,14 @@ function rvFixEdCommit(){
  const q=r.fix||r, orig=rvDeviation(r.fix||r), before=rvFixCopy(), m=RVFIX.map;
  if(rvR1(d)===rvR1(rvDeviation(r))){rvFixEdClose();return;}
  if(rvR1(d)===rvR1(orig)){ if(!m[s.key]){ rvFixEdClose(); rvFixUI(''); return; } delete m[s.key]; }
- else m[s.key]={...rvFixPosition(r,frame,d,rvZMode()),sig:rvFixSig(q)};
+ else {
+  const pos=rvFixPosition(r,frame,d,rvZMode());
+  if(rvMultiLevel()&&frame.at(pos).refZ!==r.refZ){
+    rvFixUI(gmPreviewText("Zadaná odchylka by bod přesunula na jinou referenční výšku."));
+    return;
+  }
+  m[s.key]={...pos,sig:rvFixSig(q)};
+ }
  rvFixEdClose(); rvFixChange(before,""); const nr=rvFixRow(s.key); rvFixUI(gmPreviewText("Odchylka ⟦0⟧: ⟦1⟧ → ⟦2⟧ ⟦3⟧.",[s.name,rvDS(orig),rvDS(nr?rvDeviation(nr):d),rvFixUnitTxt()]));   // po zaokrouhlení souřadnic se výsledná odchylka může o zaokrouhlení lišit od zadané
 }
 function rvFixLabelAt(x,y){ const b0=$('rgsvg').getBoundingClientRect(),mx=x-b0.left,my=y-b0.top;
@@ -17629,7 +17997,7 @@ function rvAddPick(cx,cy){
  const frame=RV.defOk?rvPlaneFrame():null; if(!frame){ rvAddUI(gmPreviewText("Přidat bod je dostupný, až budou v plánu zobrazené body s odchylkami od roviny.")); return true; }
  const [wy,wx]=V.toWorld(mx,my); let t=null; if(!rvLM()){ try{ t=rgTinAt(wy,wx); }catch(e){ t=null; } }
  const d=Number.isFinite(t)?t/1000:null, dd=d??0; let q;
- if(frame.kind==="h") q={y:wy,x:wx,z:d==null?null:frame.z+d};
+ if(frame.kind==="h") q={y:wy,x:wx,z:d==null?null:rvSurfaceReference()+d};
  else if(frame.kind==="v"){ const s=-wy; q={y:frame.y+s*frame.ey+dd*frame.ex,x:frame.x+s*frame.ex-dd*frame.ey,z:-wx}; }
  else q=frame.from(wx,wy,rvZMode()?dd*frame.n[2]:dd);
  rvAddSelect(null,false);
@@ -17673,7 +18041,7 @@ document.addEventListener("keydown",e=>{
   const i=keys.indexOf(RV.selk), n=i<0?(e.key==="ArrowDown"?0:keys.length-1):Math.min(keys.length-1,Math.max(0,i+(e.key==="ArrowDown"?1:-1)));
   rgSelect(keys[n],"key"); });
 // Reset modulu: zavře plán a vrátí jeho volby a poměr rozdělení na výchozí hodnoty
-function rgReset(){ rg3Release();RGTIN=RGMAP=RGCT=RGVT=RGVOL=null;RGTIN_SRC=RGVT_SRC=null;RGTIN_OPT=RGVT_OPT=""; $("rg3plane").checked=true;rg3Factor=1;RG3.surface=null;RG3.scene=null;RG3.visibility=null; RG3.yaw=RG3.pitch=RG3.roll=0;RG3.view=null;RG3.model=null; rgPend=false; rgSetView(0); RGV=null; RGZ=null; RGSIG=""; setRsp(50);
+function rgReset(){ rg3Release();RGTIN=RGVT=RGVOL=rgLevelMeshCache=null;RGTIN_SRC=RGVT_SRC=null;RGTIN_OPT=RGVT_OPT=""; $("rg3plane").checked=true;rg3Factor=1;RG3.surface=null;RG3.scene=null;RG3.visibility=null; RG3.yaw=RG3.pitch=RG3.roll=0;RG3.view=null;RG3.model=null; rgPend=false; rgSetView(0); RGV=null; RGZ=null; RGSIG=""; setRsp(50);
   $("rgref").checked=false;$("rgnm").checked=false; $("rgzv").checked=false; $("rgdz").checked=true; $("rgus").checked=false; $("rgll").checked=true; $("rggr").checked=true; $("rgscale").checked=true; $("rghd").checked=false; $("rglogo").checked=false; $("rgfs").value=100; $("rgmk").value="x"; $("rgmp").value="off"; $("rgct").checked=false; $("rgcs").value="a"; $("rgop").value="60"; $("rgsm").value="1"; $("rgtn").checked=false; $("rgvl").checked=true; $("rgem").value=""; rgOptSync();
   try{ [RGK,RSK,ROK].forEach(k=>removeStorage(k)); }catch(e){} }
 
@@ -17744,7 +18112,7 @@ function rvReset(){planMeasureClear("rv");gmLayerReset('rv');
   rvCodeReset();
   delete RV.def.oFit;delete RV.def.oManual;delete RV.def.oFitSource;RV_MN_ERROR='';RV_MN_FAILED=null;delete RV.def.vOriginal;delete RV.def.oOriginal;delete RV.def.oReverse;RV_O0U=null;RV_GENERAL_PROJECTION_CACHE=null;
   rgReset(); rvClear(); projectClear('rv');
-  ["h","v","o"].forEach(t=>RV.def[t].forEach(pt=>RV_FLD[t].forEach(c=>pt[c]=""))); RV.def.h[0].s="";
+  ["h","v","o"].forEach(t=>RV.def[t].forEach(pt=>RV_FLD[t].forEach(c=>pt[c]=""))); RV.def.h[0].s=""; RV.def.hExtra=[]; rvLevelFilter=null; $("rvLevelMessage").textContent=""; if($("rvLevelInput"))$("rvLevelInput").value="";
   RV.off.clear(); RV.sort.k=""; RV.sort.dir=1; $("rvflt").value="all"; $("rvtsr").value=""; $("rvstf").textContent=""; $("rvlogd").open=false;
   RV.set=Object.assign({u:"mm",t:RV_TD,p:"1",rob:true,rk:null,c:true,pn:true,m:"pl"},RV_LD); $("rvcomma").checked=true; $("rvpn").checked=true; rvLatUi(); RV.keep.clear(); rvKeepSave(); $("rvrob").checked=true; $("rvrobk").value=""; rvRobHint(); rvTolUpd(); rvUnitApply(); rvPrecApply();rvCodeRender();   // nastavení odchylek: výchozí jednotky mm, přesnost 1 mm, mezní odchylka 10 mm = 0,010 m
   try{ [FK_RD,FK_RP,FK_RVOFF,FK_RVS,FK_RVKEEP,FK_RVTIN,RVFIX_K,RVADD_K].forEach(k=>removeStorage(k)); }catch(e){}
@@ -18197,7 +18565,7 @@ function projectCADPlanInvalidate(module){
 function projectCADPlanModels(module,spatial=false){if(!CAD_PLAN_READY)return [];const state=CAD_PLAN[module];let list=state.models;if(module==='pav'){const km=pavKmGeoms(),kn=$('pvkn')?.checked!==false;list=list.filter(g=>km.has(g)?kn:state.show!==false);}else if(state.show===false)return [];   /* 1.660: PaV – KN mapa má vlastní volbu, Projekt DXF řídí ostatní podklady */
  const local=module==='rv'&&RV.plane!=='h';return (typeof gmLayerPlanModels==='function'?gmLayerPlanModels(module,list):list).filter(g=>g.type==='3d'||Number.isFinite(g.referenceZ)||!spatial&&!local);}
 function projectCADLocal(module,p){
- if(module!=='rv')return {s:-p[0],z:-p[1],d:p[2]};const f=rvPlaneFrame();if(!f)return null;const q=f.at({y:p[0],x:p[1],z:p[2]});return RV.plane==='h'?{s:-p[0],z:-p[1],d:q.d}:RV.plane==='v'?{s:q.u,z:q.v,d:q.d}:{s:-q.yp,z:-q.xp,d:q.d};
+ if(module!=='rv')return {s:-p[0],z:-p[1],d:p[2]};const f=rvPlaneFrame();if(!f)return null;const q=f.at({y:p[0],x:p[1],z:p[2]});return RV.plane==='h'?{s:-p[0],z:-p[1],d:p[2]-rvSurfaceReference()}:RV.plane==='v'?{s:q.u,z:q.v,d:q.d}:{s:-q.yp,z:-q.xp,d:q.d};
 }
 function projectCADPlanCorners(module,spatial=false){const out=[];for(const g of projectCADPlanModels(module,spatial)){const b=g.visibleBounds;if(!b)continue;for(const y of [b.min[0],b.max[0]])for(const x of [b.min[1],b.max[1]])for(const z of [b.min[2],b.max[2]]){const p=projectCADLocal(module,[y,x,z]);if(p)out.push(p);}}return out;}
 function projectCADExtendBounds(b,module,spatial=false){for(const p of projectCADPlanCorners(module,spatial)){b[0]=Math.min(b[0],-p.s);b[1]=Math.max(b[1],-p.s);b[2]=Math.min(b[2],-p.z);b[3]=Math.max(b[3],-p.z);}return b;}
@@ -18370,8 +18738,9 @@ function projectCADCompleteDXF(text,module,spatial,extra=null){
  let maxHandle=0;for(const list of canonical.values())for(const r of list)for(const [c,v] of r.tags)if(c===5||c===105){const n=parseInt(v,16);if(Number.isFinite(n))maxHandle=Math.max(maxHandle,n);}
  // Header values are tags attached to the SECTION record and are not graphical records.
  const surveyPoints=tables.get('LAYER')?.entries.some(r=>get(r,2,'').toUpperCase()==='GKNR_00_BOD');
+ const trueColour=module==='rv'&&canonical.get('ENTITIES').some(r=>r.tags.some(([c])=>c===420));
  const lines=CAD_R2000_TEMPLATE.replace(/\r/g,'').split('\n'),start=lines.findIndex((v,i)=>v==='HEADER'&&i>0&&Number(lines[i-1])===2),header=[];for(let i=start+1;i+1<lines.length;i+=2){const c=Number(lines[i]),v=lines[i+1];if(c===0&&v==='ENDSEC')break;header.push([c,v]);}
- for(let i=0;i<header.length;i++)if(header[i][0]===9){const key=header[i][1];if(key==='$HANDSEED')header[i+1]=[5,(maxHandle+1).toString(16).toUpperCase()];if(key==='$INSUNITS')header[i+1]=[70,'6'];if(surveyPoints&&key==='$PDMODE')header[i+1]=[70,'3'];if(surveyPoints&&key==='$PDSIZE')header[i+1]=[40,String(module==='pav'?PAV_SET.ps:.05)];if(key==='$EXTMIN'||key==='$EXTMAX'){const p=key==='$EXTMIN'?bounds.min:bounds.max;for(let k=0;k<3;k++)header[i+1+k]=[10+10*k,String(p[k])];}if(key==='$LIMMIN'||key==='$LIMMAX'){const p=key==='$LIMMIN'?bounds.min:bounds.max;header[i+1]=[10,String(p[0])];header[i+2]=[20,String(p[1])];}}
+ for(let i=0;i<header.length;i++)if(header[i][0]===9){const key=header[i][1];if(trueColour&&key==='$ACADVER')header[i+1]=[1,'AC1018'];if(key==='$HANDSEED')header[i+1]=[5,(maxHandle+1).toString(16).toUpperCase()];if(key==='$INSUNITS')header[i+1]=[70,'6'];if(surveyPoints&&key==='$PDMODE')header[i+1]=[70,'3'];if(surveyPoints&&key==='$PDSIZE')header[i+1]=[40,String(module==='pav'?PAV_SET.ps:.05)];if(key==='$EXTMIN'||key==='$EXTMAX'){const p=key==='$EXTMIN'?bounds.min:bounds.max;for(let k=0;k<3;k++)header[i+1+k]=[10+10*k,String(p[k])];}if(key==='$LIMMIN'||key==='$LIMMAX'){const p=key==='$LIMMIN'?bounds.min:bounds.max;header[i+1]=[10,String(p[0])];header[i+2]=[20,String(p[1])];}}
  put(0,'SECTION');put(2,'HEADER');for(const [c,v] of header)put(c,v);put(0,'ENDSEC');
  for(const name of ['CLASSES','TABLES','BLOCKS','ENTITIES','OBJECTS']){put(0,'SECTION');put(2,name);for(const r of canonical.get(name)||[]){put(0,r.type);for(const [c,v] of r.tags)put(c,v);}put(0,'ENDSEC');}put(0,'EOF');return projectCADNormalizeDXF(out.join('\n')+'\n',{},module==='pav');
 }
@@ -18430,7 +18799,7 @@ function projectCADAttachDXF(text,module,spatial=false,sheet=null){   /* 1.653: 
  // Add real owner handles and subclass markers to the existing R12 measurement entities.
  const blockNames=['*Model_Space','*Paper_Space',...blocks.filter(r=>r.type==='BLOCK').map(r=>get(r,2,''))],blockHandles=new Map(blockNames.map(name=>[name,handle()])),tableHandles=new Map();
  for(const type of tableData.keys())tableHandles.set(type,handle());tableHandles.set('BLOCK_RECORD',handle());if(!tableData.has('APPID')){tableData.set('APPID',[newRec('APPID',[tag(2,'ACAD'),tag(70,0)])]);tableHandles.set('APPID',handle());}
- const commonCodes=new Set([8,62,6,48,60,67,410,370]),subclasses={LINE:'AcDbLine',CIRCLE:'AcDbCircle',POINT:'AcDbPoint',SOLID:'AcDbTrace',TRACE:'AcDbTrace','3DFACE':'AcDbFace',INSERT:'AcDbBlockReference',ELLIPSE:'AcDbEllipse',SPLINE:'AcDbSpline',HATCH:'AcDbHatch'};
+ const commonCodes=new Set([8,62,6,48,60,67,410,370,420]),subclasses={LINE:'AcDbLine',CIRCLE:'AcDbCircle',POINT:'AcDbPoint',SOLID:'AcDbTrace',TRACE:'AcDbTrace','3DFACE':'AcDbFace',INSERT:'AcDbBlockReference',ELLIPSE:'AcDbEllipse',SPLINE:'AcDbSpline',HATCH:'AcDbHatch'};
  function modern(r,owner,parent=null,parent3d=false){
   const h=handle(),common=r.tags.filter(t=>commonCodes.has(t[0])),data=r.tags.filter(t=>![5,330,100].includes(t[0])&&!commonCodes.has(t[0]));if(!common.some(t=>t[0]===8))common.unshift(tag(8,'0'));
   const tags=[tag(5,h),tag(330,parent||owner),tag(100,'AcDbEntity'),...common];
@@ -21207,7 +21576,7 @@ function tpDrawGL(m,v,W,H){const G=tp3Ensure();if(!G)return false;const gl=G.gl,
  }gl.disable(gl.SCISSOR_TEST);return true;
 }
 /* Depth queries shared by surface plans: labels/picking follow the visible surface. */
-function gmPlanDepthIndex(faces,project,pl,cell){const index=new Map();for(const face of faces){const [a,b,c]=face.map(project),D=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);if(Math.abs(D)<1e-8)continue;const x0=Math.max(pl.x,Math.min(a.x,b.x,c.x)),x1=Math.min(pl.x+pl.w,Math.max(a.x,b.x,c.x)),y0=Math.max(pl.y,Math.min(a.y,b.y,c.y)),y1=Math.min(pl.y+pl.h,Math.max(a.y,b.y,c.y));if(x1<x0||y1<y0)continue;const t={a,b,c,D};for(let x=Math.floor(x0/cell);x<=Math.floor(x1/cell);x++)for(let y=Math.floor(y0/cell);y<=Math.floor(y1/cell);y++){const key=x+','+y,list=index.get(key);if(list)list.push(t);else index.set(key,[t]);}}return {index,cell};}
+function gmPlanDepthIndex(faces,project,pl,cell){const index=new Map();let faceIndex=-1;for(const face of faces){faceIndex++;const [a,b,c]=face.map(project),D=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);if(Math.abs(D)<1e-8)continue;const x0=Math.max(pl.x,Math.min(a.x,b.x,c.x)),x1=Math.min(pl.x+pl.w,Math.max(a.x,b.x,c.x)),y0=Math.max(pl.y,Math.min(a.y,b.y,c.y)),y1=Math.min(pl.y+pl.h,Math.max(a.y,b.y,c.y));if(x1<x0||y1<y0)continue;const t={a,b,c,D,faceIndex};for(let x=Math.floor(x0/cell);x<=Math.floor(x1/cell);x++)for(let y=Math.floor(y0/cell);y<=Math.floor(y1/cell);y++){const key=x+','+y,list=index.get(key);if(list)list.push(t);else index.set(key,[t]);}}return {index,cell};}
 function gmPlanDepthAt(I,x,y){let front=-Infinity;for(const {a,b,c,D} of I.index.get(Math.floor(x/I.cell)+','+Math.floor(y/I.cell))||[]){const wb=((x-a.x)*(c.y-a.y)-(c.x-a.x)*(y-a.y))/D,wc=((b.x-a.x)*(y-a.y)-(x-a.x)*(b.y-a.y))/D,wa=1-wb-wc;if(Math.min(wa,wb,wc)>=-1e-6)front=Math.max(front,wa*a.depth+wb*b.depth+wc*c.depth);}return front;}
 function tpDepthIndex(projected,pl,m,project){const vertices=new Map(projected.map(p=>[p.q.world,p])),delta=tpDeltaFillReady(),faces=delta?TR_DELTA_MAP.state.triangles.map(trDeltaWorlds):m.groups.filter(g=>!((g.alpha??1)<1)).flatMap(g=>g.model.kept.map(t=>t.f.map(i=>g.points[i].world))),cell=Math.max(6,Math.min(32,Math.sqrt(pl.w*pl.h/Math.max(1,faces.length))*2.5));return gmPlanDepthIndex(faces,delta?project:p=>vertices.get(p),pl,cell);}
 
@@ -24667,6 +25036,7 @@ gmJobResume();
 "vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°": "vertex at a distance of ⟦0⟧ mm, wall angle ⟦1⟧°",
 " · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°": " · ⟦0⟧ walls at the vertex, the pair closest to 90° is used",
 "volný konec ve vzdálenosti ⟦0⟧ mm": "free end at a distance of ⟦0⟧ mm",
+"u vrcholu byl použit bližší bod; ": "a closer point was used at the vertex; ",
 "u vrcholu byl v obou směrech použit bližší bod; ": "a closer point was used in both directions at the vertex; ",
 "pata kolmice neleží na žádném prvku DXF do ⟦0⟧ mm": "the foot of the perpendicular lies on no DXF element within ⟦0⟧ mm",
 "<span class=\"sl\">Body:</span>": "<span class=\"sl\">Points:</span>",
@@ -24949,7 +25319,25 @@ gmJobResume();
 "Seskupit blízké odchylky": "Group nearby deviations",
 "Rozpětí skupiny": "Group span",
 "Vzdálenost podél stejné projektové hrany nebo oblouku. Použije se nejmenší odchylka.": "Distance along the same design edge or curve. The smallest deviation is used.",
-"Jednosložkové sloučí složky u volných konců. Na rohu se vždy zobrazí oba směry.": "Single component combines deviations at free ends. Both directions are always displayed at corners.",
+"V dvousložkovém režimu lze v tabulce samostatně odškrtnout jednotlivé odchylky. Odškrtnutá hodnota zůstane v tabulce přeškrtnutá a vynechá se v souhrnu, plánu i exportech.": "In two-component mode, each deviation can be unchecked separately in the table. Unchecked values are shown struck through and are omitted from the summary, plan and exports.",
+"Zadaná odchylka by bod přesunula na jinou referenční výšku.": "This deviation would move the point to another reference height.",
+"Všechny referenční výšky": "All reference heights",
+"Referenční výška": "Reference height",
+"Referenční výška [m]": "Reference height [m]",
+"Všechny hladiny": "All reference heights",
+"Odebrat výšku ⟦0⟧": "Remove height ⟦0⟧",
+"Lze použít nejvýše 10 různých referenčních výšek.": "Use up to 10 distinct reference heights.",
+"Všechny zadané výšky už jsou v seznamu.": "The heights are already in the list.",
+"Zadejte platnou výšku v metrech.": "Enter a valid height in metres.",
+"Odchylky od nejbližší referenční výšky": "Deviations from the nearest reference height",
+"Samostatná síť pro každou referenční výšku. Pro kubatury vyberte jednu hladinu.": "Each reference height has a separate mesh. Select one height for volumes.",
+"Plochy hladin celkem ⟦0⟧": "Total area across reference heights: ⟦0⟧",
+"Pro úpravy TIN vyberte jednu referenční výšku.": "Select one reference height to edit the TIN.",
+"pro výpočet sklonu vyberte jednu referenční výšku": "select one reference height to calculate the slope",
+"U vodorovné roviny lze použít až 10 referenčních výšek. Bod se porovná s nejbližší výškou. Při shodné vzdálenosti rozhoduje pořadí zadání. Mapa a TIN zobrazí i všechny hladiny najednou. Pro kubatury vyberte jednu hladinu.": "For a horizontal plane, enter up to 10 reference heights. Points are compared with the nearest height. Ties use the first height entered. The map and TIN can show all reference heights together. Select one height for volumes.",
+"Použít odchylku ⟦0⟧ bodu ⟦1⟧": "Use deviation ⟦0⟧ for point ⟦1⟧",
+"Použít tuto odchylku v souhrnu, plánu a výstupech.": "Include this deviation in the summary, plan and exports.",
+"Jednosložkové zobrazí u rohu, koutu i volného konce jednu odchylku od projektového vrcholu k měřenému bodu. Mimo okolí vrcholu se nadále vyhodnocuje kolmá odchylka k hraně.": "Single-component mode shows one deviation from the design vertex to the measured point at inside and outside corners and free ends. Outside the vertex range, the deviation is still measured perpendicular to the edge.",
 "Duplicita · použit bod ⟦0⟧ (⟦1⟧ mm)": "Duplicate · point ⟦0⟧ used (⟦1⟧ mm)",
 "Automaticky vyřazená duplicita. Výběr změníte vypnutím seskupení nebo vyřazením použitého bodu.": "Automatically excluded duplicate. Change the selection by turning off grouping or excluding the selected point.",
 "Seskupit duplicitní odchylky u stejné zápory ve stejné výškové sekci. Ve výsledcích i exportech se použije nejmenší odchylka.": "Group duplicate deviations for the same soldier pile in the same elevation band. Results and exports use the smallest deviation.",
@@ -26465,7 +26853,7 @@ gmJobResume();
 "Typ roviny a volitelné projektované body (PD). Soubor PD sem můžete přetáhnout: sloupce název bodu, Y, X, [Z], [kód].": "Plane type and optional design points. Drop a design file here with columns point name, Y, X, [Z], [code].",
 "Vrátí levou část sekce Typ roviny na výchozí hodnoty: typ roviny vodorovná a smazané zadané body všech typů roviny. Načtené soubory (PD i měření) zůstanou.": "Reset the left side of the Plane type section to a horizontal plane and clear all plane definitions. Loaded design and survey files are retained.",
 "Obecná rovina: libovolně skloněná (např. šikmá plocha, rampa).": "General plane with any inclination, for example a ramp.",
-"Rovinu zadáte vždy: vodorovnou jednou výškou (Z), kterou lze vzít i jako min, max, průměr nebo medián výšek načtených projektovaných bodů; svislou dvěma různými body (Y, X), obecnou třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm). Souřadnice v metrech, pořadí jako v souboru: Y, X, Z. Do kteréhokoli pole bodu lze vložit (Ctrl+V) celý řádek „Y X Z“ (oddělovač mezera, tabulátor nebo středník, případně s názvem bodu na začátku), rozdělí se do polí Y, X, Z; víc řádků se vloží do dalších bodů.": "You always specify the plane: a horizontal one by one elevation (Z), which can also be taken as the min, max, mean or median of the loaded design point elevations; a vertical one by two different points (Y, X); a general one by three points (Y, X, Z) that are neither identical nor collinear (tolerance 1 mm). Coordinates in metres, order as in the file: Y, X, Z. Into any point field you can paste (Ctrl+V) a whole “Y X Z” line (separated by a space, tab or semicolon, optionally with the point name at the beginning); it is split into the Y, X, Z fields; several lines are pasted into the following points.",
+"Rovinu zadáte vždy: vodorovnou až deseti výškami (Z), které lze zadat ručně nebo vybrat z projektovaných bodů; svislou dvěma různými body (Y, X), obecnou třemi body (Y, X, Z), které nejsou shodné ani v přímce (tolerance 1 mm). Souřadnice v metrech, pořadí jako v souboru: Y, X, Z. Do kteréhokoli pole bodu lze vložit (Ctrl+V) celý řádek „Y X Z“ (oddělovač mezera, tabulátor nebo středník, případně s názvem bodu na začátku), rozdělí se do polí Y, X, Z; víc řádků se vloží do dalších bodů.": "You always specify the plane: a horizontal one by up to ten elevations (Z), entered manually or selected from the design points; a vertical one by two different points (Y, X); a general one by three points (Y, X, Z) that are neither identical nor collinear (tolerance 1 mm). Coordinates in metres, order as in the file: Y, X, Z. Into any point field you can paste (Ctrl+V) a whole “Y X Z” line (separated by a space, tab or semicolon, optionally with the point name at the beginning); it is split into the Y, X, Z fields; several lines are pasted into the following points.",
 "Obnoví původní tři ručně zadané body včetně kladné strany a předchozího posunu.": "Restore the three original manually entered points, including the positive side and previous offset.",
 "Ortogonální MNČ: stejné váhy, minimalizace čtverců kolmých vzdáleností; vyrovná polohu i sklon.": "Orthogonal least squares applies equal weights and minimizes the sum of squared perpendicular distances, fitting both position and inclination.",
 "PD: všechny body se známými Y, X, Z. Měření: všechny použité body, bez ohledu na filtr tabulky.": "Design uses all points with known Y, X and Z. Survey uses all included points regardless of the table filter.",
@@ -27988,7 +28376,7 @@ gmJobResume();
 "Zkopírováno do schránky: ⟦0⟧ ⟦1⟧ (vložte do Excelu).": "Copied ⟦0⟧ ⟦1⟧ to the clipboard for pasting into Excel.",
 "vodorovná": "horizontal",
 "svislá": "vertical",
-"vodorovná: zadá se 1 výškou (Z)": "horizontal: defined by 1 elevation (Z)",
+"vodorovná: zadejte výšku (Z) a potvrďte Enterem nebo tlačítkem Přidat": "Horizontal plane: enter a height (Z), then press Enter or Add.",
 "svislá: zadá se 2 různými body (Y, X)": "vertical: defined by 2 different points (Y, X)",
 "obecná: zadá se 3 body (Y, X, Z), ne v přímce": "general: defined by 3 points (Y, X, Z), not collinear",
 "nejnižší výška": "minimum elevation",
