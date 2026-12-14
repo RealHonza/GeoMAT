@@ -50,9 +50,10 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.817", APP_DATE="14. 12. 2026";
+<script>const APP_VERSION="1.818", APP_DATE="14. 12. 2026";
 // 1.816: Plán – tlačítka PDF a DXF jsou ve všech modulech v jedné řadě v záhlaví plánu; ZSS SK má stejnou nápovědu ke sbalení záhlaví jako ostatní moduly.
 // 1.817: Protokol – prázdné nepovinné údaje Investor, Bodové pole, Podklady, Metoda měření a Požadavky nechají prázdnou buňku hodnoty i názvu parametru.
+// 1.818: Okna – dlouhé názvy se v zakázce zalamují, názvy souborů se zkracují trojtečkou s celým názvem v bublině a tabulka klávesových zkratek se vejde na úzké displeje.
 // 1.815: Úvodní stránka – z karty PaV odstraněna věta o přístupu k modulu.
 // 1.814: ZSS SK – histogram odchylek od projektu pod souhrnem výsledků.
 // 1.808: ZSS SK – detekce falešných rohů podle změny směru.
@@ -322,7 +323,7 @@ button:hover{background:color-mix(in srgb,var(--ac) 12%,var(--card))}
 #gmJob.gm-job-over-report{z-index:61}
 #gmJob .card{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;max-width:760px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 #gmJob h2{margin:0;font-size:18px}
-#gmJob .zprt-note{margin:8px 0 12px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+#gmJob .zprt-note{margin:8px 0 12px;font-size:12.5px;line-height:1.45;color:var(--mut);overflow-wrap:anywhere}
 #gmJobSwitch{margin:8px 0 12px;padding:8px 10px;border-inline-start:3px solid var(--wrn);border-radius:4px;background:color-mix(in srgb,var(--wrn) 9%,var(--card));color:var(--fg);font-size:13px;font-weight:650;line-height:1.45}
 #gmJob .cad-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
 #gmJob .cad-modal-close{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;min-height:28px;padding:0;border:0;border-radius:3px;background:transparent;color:var(--mut);font:24px/1 Arial,sans-serif}
@@ -336,7 +337,7 @@ button:hover{background:color-mix(in srgb,var(--ac) 12%,var(--card))}
 #gmJobList li.gm-job-invalid{flex-wrap:wrap;row-gap:2px}
 #gmJobList li .gm-job-reason{flex:0 0 100%;color:var(--red);font-size:12px;overflow-wrap:anywhere}
 #gmJobList li+li{border-top:1px solid var(--bd)}
-#gmJobList .gm-job-n{min-width:0;overflow-wrap:anywhere}
+#gmJobList .gm-job-n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gmJobList .gm-job-s{flex:none;font-size:12px;color:var(--mut)}
 #gmJobList .gm-job-ok .gm-job-s{color:var(--grn)}
 #gmJobList .gm-job-changed .gm-job-s{color:var(--wrn)}
@@ -347,7 +348,7 @@ button:hover{background:color-mix(in srgb,var(--ac) 12%,var(--card))}
 #gmJob .gm-job-folder{display:flex;justify-content:flex-start;margin:8px 0 0}
 #gmJob .gm-job-folder button{display:inline-flex;align-items:center;gap:6px}
 #gmJob .gm-job-folder svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-#gmJobStatus{margin:12px 0;font-size:12.5px;line-height:1.45}
+#gmJobStatus{margin:12px 0;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
 #gmJobStatus.bad{color:var(--red)}
 #gmJobStatus.warn{color:var(--wrn)}
 /* Ovládání zakázky je odsazené od resetu, informace jsou mezi resetem a účtem. */
@@ -786,6 +787,8 @@ pre{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:
 :is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys .gk-grp th{background:var(--card);color:var(--ac);font-size:12.5px;font-weight:600;padding-top:10px}
 :is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td:first-child{width:1%;white-space:nowrap}
 :is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys tbody tr:last-child td{border-bottom:0}
+/* 1.818: na úzkých displejích se tabulka klávesových zkratek vejde do karty a klávesa se případně zalomí. */
+@media(max-width:420px){:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys{table-layout:fixed;font-size:12.5px}:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td{padding:4px 7px}:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td:first-child{width:34%;white-space:normal}}
 #zssInfo .info-title,#rvInfo .info-title,#zsskInfo .info-title,#pavInfo .info-title,#zapInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#zssInfo .app-favicon,#rvInfo .app-favicon,#zsskInfo .app-favicon,#pavInfo .app-favicon,#zapInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
 
 
@@ -24613,7 +24616,7 @@ function gmJobRender(){
  for(const e of job.entries){
   if(e.slot!==group){group=e.slot;const h=document.createElement('h3');gmSetText(h,'text',e.label);ul=document.createElement('ul');list.append(h,ul);}
   const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('span');li.className='gm-job-'+(e.status==='invalid'?'error gm-job-invalid':e.status);n.className='gm-job-n';n.textContent=e.n;
-  if(e.ref.enabled===false)n.title=gmPreviewText("Hrany z tohoto souboru byly při uložení vypnuté.");
+  if(e.ref.enabled===false)n.title=gmPreviewText("Hrany z tohoto souboru byly při uložení vypnuté.");else n.title=e.n;
   s.className='gm-job-s';gmSetText(s,'text',st[e.status]);li.append(n,s);
   if(e.reason){const reason=document.createElement('small');reason.className='gm-job-reason';reason.textContent=e.reason();li.append(reason);}
   ul.append(li);}
