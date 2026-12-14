@@ -50,7 +50,7 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.811", APP_DATE="14. 12. 2026";
+<script>const APP_VERSION="1.812", APP_DATE="14. 12. 2026";
 // 1.808: ZSS SK – detekce falešných rohů podle změny směru.
 // 1.807: ZSS SK – odškrtnuté složky podle geometrie. Rovinnost – jednotné barvy, pevné statistické výšky a shodný výběr bodů pro export tabulek.
 // 1.806: Rovinnost – tlačítko Přidat má výšku pole pro zadání referenční výšky.
@@ -12234,52 +12234,126 @@ function zskHatchStatus(){
   const st=zskHatchState().stat;
   if(!ZSK_EVAL.hatch||!st){ el.hidden=true; el.textContent=""; return; }
   el.hidden=false;
-  if(st.lines>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[st.lines,st.families]);
+  if(st.curves>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.",[st.lines,st.families,st.curves]);
+  else if(st.lines>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[st.lines,st.families]);
   else gmSetText(el,"text","Podezřelé šrafy nenalezeny.");
 }
 function zskHatchSuspects(entities){
-  const S=[], R=Math.PI/180;
+  const R=Math.PI/180, S=[], C=[], DX=typeof GeoMATDXF!=="undefined"?GeoMATDXF:null;
+  const add=(list,e,x1,y1,x2,y2)=>{
+    if(!(isFinite(x1)&&isFinite(y1)&&isFinite(x2)&&isFinite(y2))) return null;
+    const len=Math.hypot(x2-x1,y2-y1); if(!(len>1e-9)) return null;
+    let a=Math.atan2(y2-y1,x2-x1)/R; a=((a%180)+180)%180;
+    const s={e,len,a,cx:(x1+x2)/2,cy:(y1+y2)/2,x1,y1,x2,y2,layer:(e&&e.layer)||"0",hit:0,conf:0,step:0,fam:0};
+    list.push(s); return s;
+  };
   for(const e of entities){
     if(!e||e.kind!=="line"||!e.points||e.points.length!==2) continue;
     const p=e.points[0], q=e.points[1]; if(!p||!q) continue;
-    const x1=p[0],y1=p[1],x2=q[0],y2=q[1];
-    if(!(isFinite(x1)&&isFinite(y1)&&isFinite(x2)&&isFinite(y2))) continue;
-    const len=Math.hypot(x2-x1,y2-y1); if(!(len>1e-9)) continue;
-    let a=Math.atan2(y2-y1,x2-x1)/R; a=((a%180)+180)%180;
-    S.push({e,len,a,cx:(x1+x2)/2,cy:(y1+y2)/2,x1,y1,x2,y2,hit:0,step:0});
+    add(S,e,p[0],p[1],q[0],q[1]);
   }
-  const none={drop:new Set(),lines:0,families:0};
-  if(S.length<10) return none;
-  const CELL=4, G=new Map();
-  for(let i=0;i<S.length;i++){ const s=S[i], k=Math.floor(s.cx/CELL)+","+Math.floor(s.cy/CELL); let b=G.get(k); if(!b) G.set(k,b=[]); b.push(i); }
-  for(let i=0;i<S.length;i++){
-    const s=S[i], c=Math.cos(s.a*R), sn=Math.sin(s.a*R), nx=-sn, ny=c;
-    const a1=s.x1*c+s.y1*sn, a2=s.x2*c+s.y2*sn, lo=Math.min(a1,a2), hi=Math.max(a1,a2);
-    const t0=(s.x1*nx+s.y1*ny+s.x2*nx+s.y2*ny)/2;
-    let pm=Infinity, mm=Infinity;
-    const ci=Math.floor(s.cx/CELL), cj=Math.floor(s.cy/CELL);
-    for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
-      const b=G.get((ci+dx)+","+(cj+dy)); if(!b) continue;
-      for(let bi=0;bi<b.length;bi++){
-        const j=b[bi]; if(j===i) continue; const r=S[j];
-        let da=Math.abs(r.a-s.a); if(da>90) da=180-da;
-        if(da>1.5) continue;
-        const t1=(r.x1*nx+r.y1*ny+r.x2*nx+r.y2*ny)/2, dt=t1-t0, ad=Math.abs(dt);
-        if(ad<0.02||ad>0.45) continue;
-        const b1=r.x1*c+r.y1*sn, b2=r.x2*c+r.y2*sn;
-        const ov=Math.min(hi,Math.max(b1,b2))-Math.max(lo,Math.min(b1,b2));
-        if(ov<0.30*Math.min(s.len,r.len)) continue;
-        if(dt>0){ if(ad<pm) pm=ad; } else { if(ad<mm) mm=ad; }
-      }
+  /* 1.812: tatáž detekce i pro křivky – šrafy kreslené oblouky nebo splajny se rozloží na tětivy.
+     Dlouhé oblouky a splajny (> 3 m) se nehodnotí, aby se nevyřazovala skutečná geometrie. */
+  const own=new Map();
+  const addChord=(e,x1,y1,x2,y2)=>{
+    const s=add(C,e,x1,y1,x2,y2); if(!s) return;
+    s.owner=e; let o=own.get(e); if(!o) own.set(e,o={tot:0,hit:0,cnt:0,fam:new Set()});
+    o.tot+=s.len;
+  };
+  if(DX&&DX.curveAt&&DX.splineAt) for(const e of entities){
+    if(!e) continue;
+    try{
+    if(e.kind==="curve"){
+      const u=e.u, v=e.v;
+      if(!u||!v||!isFinite(e.start)||!isFinite(e.sweep)||!e.sweep) continue;
+      const r=Math.max(Math.hypot(u[0]||0,u[1]||0),Math.hypot(v[0]||0,v[1]||0)); if(!(r>1e-9)) continue;
+      const L=Math.abs(e.sweep)*r; if(L>3) continue;
+      const n=Math.max(1,Math.min(600,Math.ceil(L/0.10))), pts=[];
+      for(let i=0;i<=n;i++){ const p=DX.curveAt(e,e.start+e.sweep*i/n); if(!p) { pts.length=0; break; } pts.push(p); }
+      for(let i=0;i+1<pts.length;i++) addChord(e,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
+      continue;
     }
-    if(pm<Infinity&&mm<Infinity&&Math.abs(pm-mm)<=0.20*Math.min(pm,mm)){ s.hit=1; s.step=(pm+mm)/2; }
+    if(e.kind==="spline"){
+      if(!e.knots||!e.control||!isFinite(e.degree)) continue;
+      const kn=[...new Set(e.knots.slice(e.degree,e.control.length+1))]; if(kn.length<2) continue;
+      const pts=[];
+      for(let k=1;k<kn.length;k++) for(let i=(k>1?1:0);i<=8;i++){ const p=DX.splineAt(e,kn[k-1]+(kn[k]-kn[k-1])*i/8); if(!p){ pts.length=0; break; } pts.push(p); }
+      let L=0; for(let i=0;i+1<pts.length;i++) L+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
+      if(L>3) continue;
+      for(let i=0;i+1<pts.length;i++) addChord(e,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);
+    }
+    }catch(err){}
   }
-  const F=new Map();
-  for(let i=0;i<S.length;i++){ const s=S[i]; if(!s.hit) continue;
-    const k=Math.round(s.a/2)*2+"|"+Math.round(s.step*1000/25)*25; let b=F.get(k); if(!b) F.set(k,b=[]); b.push(i); }
-  const drop=new Set(); let lines=0, families=0;
-  for(const b of F.values()){ if(b.length<5) continue; families++; for(const i of b){ drop.add(S[i].e); lines++; } }
-  return {drop,lines,families};
+  if(S.length<10&&C.length<10) return {drop:new Set(),lines:0,families:0,curves:0};
+  // rodina = aspoň 5 rovnoběžných čar se stálým krokem; potvrzuje se jen v sousedství (buňky 4 m)
+  const scan=(list)=>{
+    if(list.length<10) return 0;
+    const CELL=4, G=new Map();
+    for(let i=0;i<list.length;i++){ const s=list[i], k=Math.floor(s.cx/CELL)+","+Math.floor(s.cy/CELL); let b=G.get(k); if(!b) G.set(k,b=[]); b.push(i); }
+    for(let i=0;i<list.length;i++){
+      const s=list[i], c=Math.cos(s.a*R), sn=Math.sin(s.a*R), nx=-sn, ny=c;
+      const a1=s.x1*c+s.y1*sn, a2=s.x2*c+s.y2*sn, lo=Math.min(a1,a2), hi=Math.max(a1,a2);
+      const t0=(s.x1*nx+s.y1*ny+s.x2*nx+s.y2*ny)/2;
+      let pm=Infinity, mm=Infinity;
+      const ci=Math.floor(s.cx/CELL), cj=Math.floor(s.cy/CELL);
+      for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
+        const b=G.get((ci+dx)+","+(cj+dy)); if(!b) continue;
+        for(let bi=0;bi<b.length;bi++){
+          const j=b[bi]; if(j===i) continue; const r=list[j];
+          let da=Math.abs(r.a-s.a); if(da>90) da=180-da;
+          if(da>1.5) continue;
+          const t1=(r.x1*nx+r.y1*ny+r.x2*nx+r.y2*ny)/2, dt=t1-t0, ad=Math.abs(dt);
+          if(ad<0.02||ad>0.45) continue;
+          const b1=r.x1*c+r.y1*sn, b2=r.x2*c+r.y2*sn;
+          const ov=Math.min(hi,Math.max(b1,b2))-Math.max(lo,Math.min(b1,b2));
+          if(ov<0.30*Math.min(s.len,r.len)) continue;
+          if(dt>0){ if(ad<pm) pm=ad; } else { if(ad<mm) mm=ad; }
+        }
+      }
+      if(pm<Infinity&&mm<Infinity&&Math.abs(pm-mm)<=0.20*Math.min(pm,mm)){ s.hit=1; s.step=(pm+mm)/2; }
+    }
+    const F=new Map();
+    for(let i=0;i<list.length;i++){ const s=list[i]; if(!s.hit) continue;
+      const k=Math.round(s.a/2)*2+"|"+Math.round(s.step*1000/25)*25; let b=F.get(k); if(!b) F.set(k,b=[]); b.push(i); }
+    let fam=0;
+    for(const [k,b] of F){ if(b.length<5) continue; fam++; for(const i of b){ list[i].conf=1; list[i].fam=k; } }
+    return fam;
+  };
+  const drop=new Set(); let lines=0, families=scan(S), curves=0;
+  if(C.length) scan(C);
+  for(const s of S) if(s.conf&&!drop.has(s.e)){ drop.add(s.e); lines++; }
+  // 1.812: druhý průchod – krátké zbytky šraf v okolí potvrzených čar (jen stejná hladina, do 0,3 m)
+  const conf=S.filter(s=>s.conf);
+  if(conf.length&&lines){
+    const SC=0.5, GP=new Map(), segs=[];
+    for(const s of conf){ const n=Math.max(1,Math.ceil(s.len/0.3));
+      for(let i=0;i<=n;i++){ const t=i/n, x=s.x1+(s.x2-s.x1)*t, y=s.y1+(s.y2-s.y1)*t;
+        const k=Math.floor(x/SC)+","+Math.floor(y/SC); let b=GP.get(k); if(!b) GP.set(k,b=[]);
+        b.push({x,y,a:s.a,step:s.step,layer:s.layer}); } }
+    for(const s of S){
+      if(s.conf||s.len>0.08) continue;
+      const ci=Math.floor(s.cx/SC), cj=Math.floor(s.cy/SC);
+      let near=false;
+      for(let dx=-1;dx<=1&&!near;dx++) for(let dy=-1;dy<=1&&!near;dy++){
+        const b=GP.get((ci+dx)+","+(cj+dy)); if(!b) continue;
+        for(const q of b){
+          if(q.layer!==s.layer||!(q.step>0)||s.len>0.5*q.step) continue;
+          let da=Math.abs(q.a-s.a); if(da>90) da=180-da;
+          if(da>3) continue;
+          if(Math.hypot(q.x-s.cx,q.y-s.cy)>0.3) continue;
+          near=true; break;
+        }
+      }
+      if(near&&!drop.has(s.e)){ drop.add(s.e); lines++; }
+    }
+  }
+  // vyřazení křivky: aspoň 3 tětivy a aspoň 60 % jejich délky potvrzeno jako šrafa
+  for(const s of C){ if(!s.owner||!s.conf) continue; const o=own.get(s.owner); if(!o) continue;
+    o.hit+=s.len; o.cnt++; if(s.fam) o.fam.add(s.fam); }
+  const famCurve=new Set();
+  for(const [e,o] of own){ if(o.cnt<3||o.hit<0.6*o.tot) continue; drop.add(e); curves++; for(const k of o.fam) famCurve.add(k); }
+  families+=famCurve.size;
+  return {drop,lines,families,curves};
 }
 function zskHatchFilter(cad){
   const st=zskHatchState();
@@ -12287,13 +12361,13 @@ function zskHatchFilter(cad){
   for(const {geometry} of cad){ for(const e of geometry.entities||[]){ n++; const p=e.points&&e.points[0]; if(p){ sx+=p[0]; sy+=p[1]; } } }
   const fp=cad.length+"|"+n+"|"+Math.round(sx*1000)+"|"+Math.round(sy*1000);   // otisk vstupu pro mezipaměť
   if(st.fp===fp&&st.out){ if(!st.stat&&st.cacheStat) st.stat=st.cacheStat; return st.out; }
-  let lines=0, families=0;
+  let lines=0, families=0, curves=0;
   const out=cad.map(({file,geometry})=>{
     const ents=geometry.entities||[], res=zskHatchSuspects(ents);
-    lines+=res.lines; families+=res.families;
+    lines+=res.lines; families+=res.families; curves+=res.curves;
     return {file,geometry:{...geometry,entities:res.drop.size?ents.filter(e=>!res.drop.has(e)):ents}};
   });
-  st.fp=fp; st.out=out; st.stat=st.cacheStat={lines,families};
+  st.fp=fp; st.out=out; st.stat=st.cacheStat={lines,families,curves};
   return out;
 }
 function zskPlanRedraw(){ try{ if(typeof kgState==="function"&&kgState()) kgRender(); }catch(e){} }
@@ -24910,6 +24984,7 @@ gmJobResume();
   "Čáry, které vypadají jako šrafa (soustava rovnoběžných čar se stálým krokem), se do výpočtu odchylek neberou. Použijte, když je šrafa ve stejné hladině jako obrys. Výchozí stav je vypnuto.": "Lines that look like a hatch (a set of parallel lines with a constant step) are not used in the deviation calculation. Use this when the hatch is on the same layer as the outline. The default state is off.",
   "Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines in ⟦1⟧ families.",
   "Podezřelé šrafy nenalezeny.": "No suspected hatches found.",
+  "Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines and ⟦2⟧ hatch curves in ⟦1⟧ families.",
   "Popíše body výškovou odchylkou ΔZ ve zvolených jednotkách a přesnosti.": "Labels points with vertical deviation ΔZ in the selected units and precision.",
   "Barva a odstín značek podle ΔZ a mezní odchylky v ose Z.": "Marker colour and shade follow ΔZ and vertical tolerance.",
   "Odchylky v ose Z (ΔZ) jsou uvedeny v ⟦0⟧.": "Vertical deviations (ΔZ) are in ⟦0⟧.",
