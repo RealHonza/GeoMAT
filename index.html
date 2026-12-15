@@ -50,7 +50,10 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.820", APP_DATE="14. 12. 2026";
+<script>const APP_VERSION="1.823", APP_DATE="15. 12. 2026";
+// 1.823: ZSS SK – ruční výběr referenční hrany v plánu.
+// 1.822: ZSS SK – doložený roh má přednost před blízkým koncem čáry uvnitř téže šrafy.
+// 1.821: ZSS SK – ochrana hranic plných šraf a místní detekce čar výplně.
 // 1.820: Plán – popisky měřených bodů ve všech modulech mají 9 px při 100 %.
 // 1.819: Plán – společné barvy popisků a styl měřených bodů podle PaV.
 // 1.816: Plán – tlačítka PDF a DXF jsou ve všech modulech v jedné řadě v záhlaví plánu; ZSS SK má stejnou nápovědu ke sbalení záhlaví jako ostatní moduly.
@@ -2124,7 +2127,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
       <div class="fld"><label><input type="checkbox" id="zsskGroup"> Seskupit blízké odchylky</label></div>
       <div class="fld"><label>Rozpětí skupiny <span class="inp"><input type="number" id="zsskGroupSpan" min="0.001" step="0.001" value="0.2" aria-describedby="zsskGroupHelp"><em>m</em></span></label><small class="hp" id="zsskGroupHelp">Vzdálenost podél stejné projektové hrany nebo oblouku. Použije se nejmenší odchylka.</small></div>
       <div class="fld"><label><input type="checkbox" id="zsskHatch" aria-describedby="zsskHatchHelp"> Vyřadit podezřelé šrafy z výpočtu</label>
-        <small class="hp" id="zsskHatchHelp">Čáry, které vypadají jako šrafa (soustava rovnoběžných čar se stálým krokem), se do výpočtu odchylek neberou. Použijte, když je šrafa ve stejné hladině jako obrys. Výchozí stav je vypnuto.</small>
+        <small class="hp" id="zsskHatchHelp">Z výpočtu vyřadí opakující se čáry šraf. U rozpoznané plné šrafy chrání čáry na obrysu a vzor hledá uvnitř výplně ve stejné hladině. Při vzdálenosti do 30 mm má doložený roh přednost před volným koncem uvnitř téže výplně. Výchozí stav je vypnuto.</small>
         <small class="hp" id="zsskHatchStatus" role="status" aria-live="polite" hidden></small>
       </div>
     </div>
@@ -2195,9 +2198,10 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
     </div><div class="plan-side">
     <div class="plan-opt-group plan-tools" role="group" aria-labelledby="kgToolsTitle"><span class="gk" id="kgToolsTitle">Nástroje</span><span class="gi">
     <button type="button" class="wi measure-toggle" id="kgMeasure" aria-pressed="false" aria-controls="kgMeasurePanel" title="Měření mezi body (M). Vyberte A a B kliknutím nebo podle názvu. Escape měření vypne."><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="m3 15 12-12 6 6-12 12zM7 11l3 3m1-7 3 3m1-7 3 3"></path></svg><span data-gm-text="Nástroj Měření">Měření</span></button>
-    <div class="xmenu" id="kgEditMenu"><button type="button" class="wi measure-toggle xmb" id="kgEditBtn" aria-haspopup="true" aria-expanded="false" aria-controls="kgEditPop" title="Upravit: nabídka úprav 2D plánu – Přesunout popisky, Opravit odchylky a Přidat bod."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg><span>Upravit</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="kgEditPop" role="menu" hidden>
+    <div class="xmenu" id="kgEditMenu"><button type="button" class="wi measure-toggle xmb" id="kgEditBtn" aria-haspopup="true" aria-expanded="false" aria-controls="kgEditPop" title="Upravit 2D plán ZSS SK"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg><span>Upravit</span><svg class="ic xchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="xpop" id="kgEditPop" role="menu" hidden>
     <button type="button" role="menuitem" class="wi measure-toggle tin-toggle" id="kgLabelEdit" aria-pressed="false" aria-controls="kgLabelPanel"><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8.5 5v9"></path><path d="m14 14 6 6m0-4.5V20h-4.5"></path></svg>Přesunout popisky</button>
     <button type="button" role="menuitem" class="wi measure-toggle tin-toggle" id="kgFixEdit" aria-pressed="false" aria-controls="kgFixPanel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg>Opravit odchylky</button>
+    <button type="button" role="menuitem" class="wi measure-toggle tin-toggle" id="kgRefEdit" aria-pressed="false" aria-controls="kgEditPanel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M8 16l8-10m-5 0h5v5"></path></svg>Změnit referenční hranu</button>
     <button type="button" role="menuitem" class="wi measure-toggle tin-toggle" id="kgAddEdit" aria-pressed="false" aria-controls="kgAddPanel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Přidat bod</button>
     </div></div>
     </span></div>
@@ -2222,6 +2226,15 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
     <label id="kgEditNumber"><span id="kgEditPoint"></span> <input type="text" inputmode="numeric" id="kgFixVal" aria-label="Nová odchylka v mm" autocomplete="off"> mm</label>
     <button type="submit" class="wi">Použít</button>
   </form>
+  <div id="kgRefControls" hidden>
+    <div class="tin-ptform">
+      <label>Hrana DXF <select id="kgRefChoice" aria-label="Hrana DXF" style="max-width:min(100%,22rem)"></select></label>
+      <button type="button" class="wi" id="kgRefNext">Další směr</button>
+      <button type="button" class="wi" id="kgRefApply">Použít hranu</button>
+      <button type="button" class="wi" id="kgRefAuto">Vrátit automatický výběr</button>
+    </div>
+    <p class="hp" id="kgRefDetails" aria-live="polite"></p>
+  </div>
   <div class="tin-foot"><p class="hp" id="kgEditStatus" role="status" aria-live="polite"></p>
     <span class="tin-acts"><button type="button" class="wi" id="kgEditUndo" title="Vrátit poslední krok (Ctrl+Z)">Zpět</button><button type="button" class="wi" id="kgEditRedo" title="Znovu provést krok (Ctrl+Y)">Znovu</button><button type="button" class="wi" id="kgEditReset"></button></span>
   </div>
@@ -5361,6 +5374,26 @@ function cadDXFEngine(root){
   }return count?b:null;
  }
  function polylineProblems(report){const details=Object.keys(report.invalid).filter(k=>/^(?:LW)?POLYLINE/.test(k)).slice(0,3);return details.length?' '+details.join(' '):'';}
+ function solidHatchLoops(e){
+  if(integer(e,70,0)!==1)return null;
+  const count=integer(e,91,0),tags=e.tags;
+  if(count<1||count>256||(count>1&&integer(e,75,0)!==0))return null;
+  const frame=axes(e),z=num(e,30,0),loops=[];
+  let i=tags.findIndex(([c])=>c===91)+1;
+  const read=c=>{if(tags[i]?.[0]!==c)throw Error('Neúplný obrys šrafy.');const n=Number(tags[i++][1]);if(!Number.isFinite(n))throw Error('Neplatný obrys šrafy.');return n;};
+  for(let k=0;k<count;k++){
+   if(!(read(92)&2)||read(72)!==0||read(73)!==1)return null;
+   const n=read(93);
+   if(!Number.isInteger(n)||n<3||n>4096)return null;
+   const loop=[];
+   for(let j=0;j<n;j++)loop.push(ocs(frame,[read(10),read(20),z]));
+   const references=read(97);
+   if(!Number.isInteger(references)||references<0||references>tags.length-i)return null;
+   for(let j=0;j<references;j++)if(tags[i++]?.[0]!==330)return null;
+   loops.push(loop);
+  }
+  return loops;
+ }
  function parse(text,opt){const K=opt&&opt.scale>0?opt.scale:1;   /* 1.660: K = měřítko textů a bloků nejvyšší úrovně (KN mapa 1:1000 → 1:200) */
   if(typeof text!=='string'||text.includes('\u0000'))fail('Soubor není platné textové DXF.');const lines=text.replace(CTRL,'').replace(/^\uFEFF/,'').split(/\r\n|\n|\r/);while(lines.length&&lines[lines.length-1].trim()==='')lines.pop();if(lines.length%2)fail('Neúplná dvojice skupina/hodnota na konci DXF.');if(lines.length/2>LIMIT.pairs)fail('DXF je příliš rozsáhlé (limit '+LIMIT.pairs+' dvojic skupin).');
   const tags=[];for(let i=0;i<lines.length;i+=2){const code=lines[i].trim();if(!/^\d+$/.test(code)||Number(code)>1071)fail('Neplatný kód DXF na řádku '+(i+1)+'.');const n=Number(code);tags.push(n===0?[n,lines[i+1],i+1]:[n,lines[i+1]]);}
@@ -5372,7 +5405,7 @@ function cadDXFEngine(root){
   const layers=new Map([['0',{name:'0',flags:0,color:7,linetype:'CONTINUOUS',visible:true}]]),styles=new Map(),linetypes=[];
   for(const e of records(sections.get('TABLES')||[])){if(e.type==='LAYER'){try{const name=textValue(get(e,2,'0')).trim(),flags=integer(e,70,0),color=integer(e,62,7);layers.set(name.toUpperCase(),{name,flags,color,linetype:get(e,6,'CONTINUOUS').trim(),plot:integer(e,290,1)!==0,visible:color>=0&&!(flags&1)});}catch(err){note('invalid','LAYER: '+err.message);}}else if(e.type==='STYLE'){try{styles.set(textValue(get(e,2,'STANDARD')).trim().toUpperCase(),{height:num(e,40,0),width:num(e,41,1),name:textValue(get(e,2,'STANDARD')).trim(),font:get(e,3,''),oblique:num(e,50,0)});}catch(err){note('invalid','STYLE: '+err.message);}}else if(e.type==='LTYPE'){const complex=e.tags.some(t=>t[0]===74&&Number(t[1])!==0);linetypes.push({name:get(e,2,'').trim(),description:textValue(get(e,3,'')),pattern:e.tags.filter(t=>t[0]===49).map(t=>Number(t[1])),complex});if(complex)note('warnings','Složený typ čáry '+get(e,2,'')+' obsahuje texty nebo tvary; podklad používá souvislou čáru');}}
   const blocks=new Map(),br=records(sections.get('BLOCKS')||[]);for(let i=0;i<br.length;i++){if(br[i].type!=='BLOCK')continue;const b=br[i],body=[];while(i+1<br.length&&br[i+1].type!=='ENDBLK')body.push(br[++i]);if(i+1>=br.length)fail('Neukončená definice bloku.');i++;const name=textValue(get(b,2,get(b,3,''))).trim();if(!name)fail('Blok nemá název.');if(blocks.has(name.toUpperCase())){note('warnings','Duplicitní blok '+name+'; použita první definice');continue;}let origin;try{origin=xyz(b);}catch{origin=[0,0,0];note('warnings','Chybějící základní bod bloku '+name+'; použita nula');}blocks.set(name.toUpperCase(),{name,base:origin,flags:integer(b,70,0),entities:sequences(body)});}
-  const entities=[];let explicitZ=false;
+  const entities=[],hatchRegions=[];let explicitZ=false;
   const emit=(e,M,ctx,object)=>{if(entities.length>=LIMIT.primitives){const error=Error('Rozvinutí DXF překročilo '+LIMIT.primitives+' geometrických prvků.');error.limit=true;throw error;}const sourceLayer=textValue(get(e,8,'0')).trim()||'0',chosen=sourceLayer==='0'&&ctx.layer?ctx.layer:sourceLayer,layer=layers.get(chosen.toUpperCase())||{name:chosen,visible:true,color:7,linetype:'CONTINUOUS'},visible=ctx.visible&&layer.visible&&integer(e,60,0)!==1;
    const out={...object,layer:layer.name,visible,source:e.type,handle:get(e,5,''),linetype:get(e,6,'BYLAYER').trim(),color:integer(e,62,256),lineScale:num(e,48,1),trueColor:has(e,420)?integer(e,420):null};
    if(object.points)out.points=object.points.map(p=>point(M,p));if(object.p)out.p=point(M,object.p);if(object.alignPoint)out.alignPoint=point(M,object.alignPoint);if(object.c)out.c=point(M,object.c);for(const k of ['u','v','thickness'])if(object[k])out[k]=vector(M,object[k]);if(object.control)out.control=object.control.map(p=>point(M,p));if(object.widthBasis)out.widthBasis=object.widthBasis.map(p=>vector(M,p));
@@ -5393,6 +5426,15 @@ function cadDXFEngine(root){
     if(e.tags.some(t=>((t[0]>=30&&t[0]<=38)||t[0]===39)))explicitZ=true;
     if(['SEQEND','ENDBLK'].includes(e.type))continue;
     const make=(o)=>emit(e,M,ctx,o),a=()=>axes(e),thick=()=>{const t=num(e,39,0);return t?{thickness:a().N.map(v=>v*t)}:{};};
+    if(e.type==='HATCH'){
+     const loops=solidHatchLoops(e);
+     if(!loops){note('unsupported',e.type);continue;}
+     const source=textValue(get(e,8,'0')).trim()||'0',name=source==='0'&&ctx.layer?ctx.layer:source;
+     const layer=layers.get(name.toUpperCase());
+     if(ctx.visible&&layer?.visible!==false&&integer(e,60,0)!==1)
+       hatchRegions.push({layer:layer?.name||name,loops:loops.map(loop=>loop.map(p=>point(M,p)))});
+     continue;
+    }
     if(e.type==='LINE'){make({kind:'line',points:[xyz(e),xyz(e,11)],...thick()});continue;}
     if(e.type==='POINT'){make({kind:'point',p:xyz(e),...thick()});continue;}
     if(['CIRCLE','ARC','ELLIPSE'].includes(e.type)){
@@ -5440,12 +5482,12 @@ function cadDXFEngine(root){
    }catch(err){if(err.limit)throw err;entities.length=first;note('invalid',invalidEntity(e,ctx,err));}
   }}
   walk(sequences(records(sections.get('ENTITIES'))||[]));const simpleTypes=new Set();for(const e of entities){const name=(e.linetype.toUpperCase()==='BYLAYER'?(layers.get(e.layer.toUpperCase())?.linetype||'CONTINUOUS'):e.linetype).toUpperCase();if(!['CONTINUOUS','BYLAYER','BYBLOCK'].includes(name))simpleTypes.add(name);}for(const name of simpleTypes)note('warnings','Typ čáry '+name+' se v podkladu i exportu zjednodušuje na souvislou čáru');if(!entities.length)fail('DXF neobsahuje žádnou podporovanou geometrii v modelovém prostoru.'+polylineProblems(report));const box=bounds(entities),visibleBox=bounds(entities,true),tol=Math.max(1e-12,...box.min.map((v,i)=>Math.max(Math.abs(v),Math.abs(box.max[i]))*Number.EPSILON*64)),nonzeroZ=Math.abs(box.min[2])>tol||Math.abs(box.max[2])>tol;
-  return {schema:1,version:head('$ACADVER',1,''),unitCode:Number.isInteger(unitCode)?unitCode:0,codePage:head('$DWGCODEPAGE',3,''),entities,layers:[...layers.values()],linetypes,styles:[...styles.values()],report,bounds:box,visibleBounds:visibleBox,explicitZ,nonzeroZ,suggestedType:nonzeroZ?'3d':'2d'};
+  return {schema:1,version:head('$ACADVER',1,''),unitCode:Number.isInteger(unitCode)?unitCode:0,codePage:head('$DWGCODEPAGE',3,''),entities,hatchRegions,layers:[...layers.values()],linetypes,styles:[...styles.values()],report,bounds:box,visibleBounds:visibleBox,explicitZ,nonzeroZ,suggestedType:nonzeroZ?'3d':'2d'};
  }
  const units={0:null,1:[.0254,'palce'],2:[.3048,'stopy'],3:[1609.344,'míle'],4:[.001,'mm'],5:[.01,'cm'],6:[1,'m'],7:[1000,'km'],8:[2.54e-8,'mikropalce'],9:[.0000254,'mils'],10:[.9144,'yardy'],11:[1e-10,'Å'],12:[1e-9,'nm'],13:[1e-6,'µm'],14:[.1,'dm'],15:[10,'dam'],16:[100,'hm'],17:[1e9,'Gm'],18:[149597870700,'AU'],19:[9460730472580800,'světelné roky'],20:[30856775814913673,'parseky'],21:[1200/3937,'US stopy'],22:[100/3937,'US palce'],23:[3600/3937,'US yardy'],24:[6336000/3937,'US míle']};
  function settings(model,cfg){if(!cfg||!['auto','m','mm','cm','dm','ft','in'].includes(cfg.unit)||!['neg_yx','pos_yx','neg_xy','pos_xy'].includes(cfg.mapping)||!['2d','3d'].includes(cfg.type))fail('Potvrďte jednotky, souřadnice a typ podkladu.');const u=cfg.unit==='auto'?units[model.unitCode]:({m:[1,'m'],mm:[.001,'mm'],cm:[.01,'cm'],dm:[.1,'dm'],ft:[.3048,'stopy'],in:[.0254,'palce']})[cfg.unit];if(!u)fail('DXF neuvádí známé jednotky; vyberte je ručně.');if(cfg.type==='2d'&&model.nonzeroZ)fail('Výkres obsahuje nenulové výšky. Zachovejte jeho prostorové souřadnice.');return {factor:u[0],unitLabel:u[1]};}
  function convert(model,cfg){const {factor,unitLabel}=settings(model,cfg),negative=cfg.mapping.startsWith('neg'),swap=cfg.mapping.endsWith('yx'),sign=negative?-1:1,conv=p=>[sign*p[swap?0:1]*factor,sign*p[swap?1:0]*factor,cfg.type==='2d'?0:p[2]*factor];
-  const entities=model.entities.map(e=>{const q={...e};for(const k of ['p','c','u','v','alignPoint','thickness'])if(e[k])q[k]=conv(e[k]);for(const k of ['points','control'])if(e[k])q[k]=e[k].map(conv);if(e.widthBasis)q.widthBasis=e.widthBasis.map(p=>conv(p).map(v=>v/factor));if(e.widths)q.widths=e.widths.map(v=>v*factor);if(e.boxWidth)q.boxWidth=e.boxWidth*factor;return q;});const b=bounds(entities),max=[9999999.999,9999999.999,9999.999];if(b.min.some((v,i)=>Math.abs(v)>max[i]||Math.abs(b.max[i])>max[i]))fail('Souřadnice po převodu překračují rozsah GeoMATu. Zkontrolujte jednotky a souřadnicovou konvenci.');return {schema:1,entities,bounds:b,visibleBounds:bounds(entities,true),type:cfg.type,factor,unitLabel,mapping:cfg.mapping,layers:model.layers,linetypes:model.linetypes,styles:model.styles,report:model.report};
+  const entities=model.entities.map(e=>{const q={...e};for(const k of ['p','c','u','v','alignPoint','thickness'])if(e[k])q[k]=conv(e[k]);for(const k of ['points','control'])if(e[k])q[k]=e[k].map(conv);if(e.widthBasis)q.widthBasis=e.widthBasis.map(p=>conv(p).map(v=>v/factor));if(e.widths)q.widths=e.widths.map(v=>v*factor);if(e.boxWidth)q.boxWidth=e.boxWidth*factor;return q;});const b=bounds(entities),max=[9999999.999,9999999.999,9999.999];if(b.min.some((v,i)=>Math.abs(v)>max[i]||Math.abs(b.max[i])>max[i]))fail('Souřadnice po převodu překračují rozsah GeoMATu. Zkontrolujte jednotky a souřadnicovou konvenci.');return {schema:1,entities,hatchRegions:(model.hatchRegions||[]).map(h=>({...h,loops:h.loops.map(loop=>loop.map(conv))})),bounds:b,visibleBounds:bounds(entities,true),type:cfg.type,factor,unitLabel,mapping:cfg.mapping,layers:model.layers,linetypes:model.linetypes,styles:model.styles,report:model.report};
  }
  /* 1.658: předvýběr katastrální mapy ještě před rozborem (velké DXF): v sekci ENTITIES ponechá jen prvky ve vybraných vrstvách,
     jejichž obalový obdélník se dotýká některého z obdélníků opt.rects [x0,y0,x1,y1] v souřadnicích DXF (bez obdélníků jen podle vrstev).
@@ -5726,7 +5768,7 @@ function projectReferenceGeometry(geometry,cfg){
  const z=cfg.zOffset||0;if(geometry.type==='3d'&&z===0)return geometry;
  const move=p=>[p[0],p[1],p[2]+z],entities=geometry.entities.map(e=>{const q={...e};for(const k of ['p','c','alignPoint'])if(e[k])q[k]=move(e[k]);for(const k of ['points','control'])if(e[k])q[k]=e[k].map(move);return q;}),bounds=GeoMATDXF.bounds(entities);
  if(bounds.min.some((v,i)=>!Number.isFinite(v)||Math.abs(v)>(i===2?Z_MAX:YX_MAX)||Math.abs(bounds.max[i])>(i===2?Z_MAX:YX_MAX)))throw Error('Souřadnice po referenčním posunu jsou mimo rozsah GeoMATu.');
- return {...geometry,entities,zOffset:z,...(geometry.type==='2d'?{referenceZ:z}:{}),bounds,visibleBounds:GeoMATDXF.bounds(entities,true)};
+ return {...geometry,entities,hatchRegions:geometry.hatchRegions?.map(h=>({...h,loops:h.loops.map(loop=>loop.map(move))})),zOffset:z,...(geometry.type==='2d'?{referenceZ:z}:{}),bounds,visibleBounds:GeoMATDXF.bounds(entities,true)};
 }
 function projectCADBytes(file){const record=projectCADRecord(file);if(!record)throw Error(gmT("import.dxf.invalid"));return new Uint8Array(record.bytes);}
 async function projectCADRunParser(bytes,localized=true,km=null){   /* 1.658: km = předvýběr katastrální mapy (vrstvy, obdélníky) */
@@ -9964,7 +10006,7 @@ const ZK={files:[],pts:[],bad:0,dup:null,log:[]}, ZSK_OFF=new Set(), ZSK_KEEP=ne
 const zskAutoOut=r=>r.type==="remote"&&!ZSK_KEEP.has(r.key);
 const zskUsed=r=>!ZSK_OFF.has(r.key)&&!zskAutoOut(r)&&!r.duplicateOf;
 const zskPointKey=q=>q.originalKey??JSON.stringify([q.file,q.line,q.id,q.y,q.x,q.z]);
-const kgEmptyEdits=()=>({label:{},fix:{},add:[]});
+const kgEmptyEdits=()=>({label:{},fix:{},reference:{},add:[]});
 const KG_EDIT={data:kgEmptyEdits(),mode:null,undo:[],redo:[],preview:null,target:null,hover:null,lastClick:null};
 // 1.554: výška Z je u ručně přidaného bodu nepovinná (z = null) jako v ZSS pilot
 function kgEditCoords(q){return q&&[q.y,q.x].every(Number.isFinite)&&(q.z===null||Number.isFinite(q.z))&&!rangeWhy(q.y,q.x,q.z);}
@@ -9976,6 +10018,12 @@ function kgEditRead(data){
   const clean=kgEmptyEdits();
   for(const [key,p] of Object.entries(data?.label||{}))if(key.startsWith("[")&&Number.isFinite(p?.x)&&Number.isFinite(p?.y))clean.label[key]={x:p.x,y:p.y};
   for(const [key,p] of Object.entries(data?.fix||{}))if((key.startsWith("[")||key.startsWith("manual:"))&&kgEditCoords(p))clean.fix[key]=kgRoundPosition(p.y,p.x,p.z);
+  for(const [key,slots] of Object.entries(data?.reference||{})){
+    if(!key.startsWith("[")&&!key.startsWith("manual:")||!slots||typeof slots!=="object")continue;
+    const valid=Object.entries(slots).filter(([slot,edge])=>(slot==="s"||/^d:.{1,160}$/.test(slot))&&
+      typeof edge==="string"&&edge.length<=2048&&edge.startsWith("["));
+    if(valid.length)clean.reference[key]=Object.fromEntries(valid);
+  }
   if(Array.isArray(data?.add))clean.add=data.add.filter(q=>kgEditCoords(q)&&typeof q.id==="string"&&/^(ZSSN|N)[1-9]\d*$/.test(q.id)).map(q=>({id:q.id,y:q.y,x:q.x,z:Number.isFinite(q.z)?q.z:null}));
   return clean;
 }
@@ -10034,7 +10082,7 @@ function zskApply(files,restore){
   projectSaveText('zsssk',false,files);
   zskRender(); zskLogRender();
 }
-function zskClear(){ const {label,fix,add}=KG_EDIT.data,hadEdits=Object.keys(label).length||Object.keys(fix).length||add.length; KG_EDIT.data=kgEmptyEdits(); KG_EDIT.undo=[]; KG_EDIT.redo=[]; kgEditClose(); if(hadEdits)kgOptSave(); if(ZSK_OFF.size||ZSK_KEEP.size||ZSK_DEV_OFF.size){ ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_DEV_OFF.clear(); zskSetSave(); } ZK.files=[]; ZK.pts=[]; ZK.bad=0; ZK.dup=null; ZK.log=[];coordCheckRefresh('zsssk'); zskLogRender(); projectSaveText('zsssk',false,[]); zskRender(); }
+function zskClear(){ const {label,fix,reference,add}=KG_EDIT.data,hadEdits=Object.keys(label).length||Object.keys(fix).length||Object.keys(reference).length||add.length; KG_EDIT.data=kgEmptyEdits(); KG_EDIT.undo=[]; KG_EDIT.redo=[]; kgEditClose(); if(hadEdits)kgOptSave(); if(ZSK_OFF.size||ZSK_KEEP.size||ZSK_DEV_OFF.size){ ZSK_OFF.clear(); ZSK_KEEP.clear(); ZSK_DEV_OFF.clear(); zskSetSave(); } ZK.files=[]; ZK.pts=[]; ZK.bad=0; ZK.dup=null; ZK.log=[];coordCheckRefresh('zsssk'); zskLogRender(); projectSaveText('zsssk',false,[]); zskRender(); }
 async function zskLoad(list){const selectedFiles=Array.from(list||[]);const state=PROJECT_FILE_STATE.km,epoch=++state.loadEpoch;await state.ready;if(epoch!==state.loadEpoch)return;return readFiles(selectedFiles,(fs,report)=>{if(epoch!==state.loadEpoch)return; const cur=mergeFiles(ZK.files,fs,t=>parse(t).pts.length>0,PROJECT_FILE_SPEC.km.max,report); if(!cur||!gmBigPointsOk(cur,false))return false; zskApply(cur,false); },PROJECT_FILE_SPEC.km.max,()=>epoch===state.loadEpoch); }
 $("zsskbl").onclick=()=>$("zsskfi").click();
 $("zsskfi").onchange=e=>{ const files=Array.from(e.target.files||[]); e.target.value=""; if(files.length)return zskLoad(files); };
@@ -12251,7 +12299,7 @@ const zskLayerRender=cad=>gmLayerRender("zsssk",cad), zskPlanModels=models=>gmLa
 function zskCalcCad(cad){
   const kept=cad.map(({file,geometry})=>({file,geometry:{...geometry,entities:(geometry.entities||[]).filter(e=>zskLayerUsable(e)&&zskLayerLit(zskLayerKey(file,e.layer)))}}))
     .filter(({geometry})=>geometry.entities.length);
-  return ZSK_EVAL.hatch?zskHatchFilter(kept):kept;
+  return ZSK_EVAL.hatch?zskHatchFilter(kept,cad):kept;
 }
 /* ---------- 1.809: ZSS SK – podezřelé šrafy (přepínač ve Vyhodnocení, výchozí vypnuto) ----------
    Šrafa = soustava rovnoběžných čar se stálým krokem. Detekce je lokální (sousedé po buňkách), aby se
@@ -12266,7 +12314,7 @@ function zskHatchStatus(){
   else if(st.lines>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[st.lines,st.families]);
   else gmSetText(el,"text","Podezřelé šrafy nenalezeny.");
 }
-function zskHatchSuspects(entities){
+function zskHatchSuspects(entities,withinFill=false){
   const R=Math.PI/180, S=[], C=[], DX=typeof GeoMATDXF!=="undefined"?GeoMATDXF:null;
   const add=(list,e,x1,y1,x2,y2)=>{
     if(!(isFinite(x1)&&isFinite(y1)&&isFinite(x2)&&isFinite(y2))) return null;
@@ -12312,17 +12360,17 @@ function zskHatchSuspects(entities){
     }
     }catch(err){}
   }
-  if(S.length<10&&C.length<10) return {drop:new Set(),lines:0,families:0,curves:0};
+  if(S.length<(withinFill?5:10)&&C.length<10) return {drop:new Set(),lines:0,families:0,curves:0};
   // rodina = aspoň 5 rovnoběžných čar se stálým krokem; potvrzuje se jen v sousedství (buňky 4 m)
   const scan=(list)=>{
-    if(list.length<10) return 0;
+    if(list.length<(withinFill?5:10)) return 0;
     const CELL=4, G=new Map();
     for(let i=0;i<list.length;i++){ const s=list[i], k=Math.floor(s.cx/CELL)+","+Math.floor(s.cy/CELL); let b=G.get(k); if(!b) G.set(k,b=[]); b.push(i); }
     for(let i=0;i<list.length;i++){
       const s=list[i], c=Math.cos(s.a*R), sn=Math.sin(s.a*R), nx=-sn, ny=c;
       const a1=s.x1*c+s.y1*sn, a2=s.x2*c+s.y2*sn, lo=Math.min(a1,a2), hi=Math.max(a1,a2);
       const t0=(s.x1*nx+s.y1*ny+s.x2*nx+s.y2*ny)/2;
-      let pm=Infinity, mm=Infinity;
+      let pm=Infinity, mm=Infinity, plus=-1,minus=-1;
       const ci=Math.floor(s.cx/CELL), cj=Math.floor(s.cy/CELL);
       for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
         const b=G.get((ci+dx)+","+(cj+dy)); if(!b) continue;
@@ -12335,10 +12383,62 @@ function zskHatchSuspects(entities){
           const b1=r.x1*c+r.y1*sn, b2=r.x2*c+r.y2*sn;
           const ov=Math.min(hi,Math.max(b1,b2))-Math.max(lo,Math.min(b1,b2));
           if(ov<0.30*Math.min(s.len,r.len)) continue;
-          if(dt>0){ if(ad<pm) pm=ad; } else { if(ad<mm) mm=ad; }
+          if(dt>0){ if(ad<pm){pm=ad;plus=j;} } else { if(ad<mm){mm=ad;minus=j;} }
         }
       }
-      if(pm<Infinity&&mm<Infinity&&Math.abs(pm-mm)<=0.20*Math.min(pm,mm)){ s.hit=1; s.step=(pm+mm)/2; }
+      if(pm<Infinity&&mm<Infinity&&Math.abs(pm-mm)<=0.20*Math.min(pm,mm)){ s.hit=1; s.step=(pm+mm)/2; if(withinFill)s.neighbors=[minus,plus]; }
+    }
+    if(withinFill){
+      // A chain must span at least five distinct transverse offsets. Repeated pieces
+      // along the same pattern line cannot confirm a family on their own.
+      const linked=new Map();
+      for(let i=0;i<list.length;i++){
+        const s=list[i];
+        for(const j of s.neighbors||[]){
+          const step=list[j].step;
+          if(step>0&&Math.abs(step-s.step)>.2*Math.min(step,s.step))continue;
+          if(!linked.has(i))linked.set(i,[]);
+          if(!linked.has(j))linked.set(j,[]);
+          linked.get(i).push(j);linked.get(j).push(i);
+        }
+      }
+      const seen=new Set();let families=0;
+      for(const [i] of linked){
+        if(seen.has(i))continue;
+        const stack=[i],family=[];seen.add(i);
+        while(stack.length){
+          const j=stack.pop();family.push(list[j]);
+          for(const k of linked.get(j))if(!seen.has(k)){seen.add(k);stack.push(k);}
+        }
+        if(family.length<5)continue;
+        const base=family.find(s=>s.step>0),angle=base.a*R,nx=-Math.sin(angle),ny=Math.cos(angle);
+        const offsets=family.map(s=>(s.cx-base.cx)*nx+(s.cy-base.cy)*ny).sort((a,b)=>a-b);
+        let positions=1,last=offsets[0];
+        for(const d of offsets)if(d-last>=.65*base.step){positions++;last=d;}
+        if(positions<5)continue;
+        for(const s of family){s.conf=1;s.step||=base.step;}
+        families++;
+      }
+      // Dashed patterns can have gaps along the row. Confirm their locally
+      // supported triples against other rows of the same pattern in this fill.
+      const bins=new Map();
+      for(const row of list){
+        if(!row.hit)continue;
+        const key=Math.round(row.a/2)+"|"+Math.round(row.step/.025);
+        if(!bins.has(key))bins.set(key,[]);
+        bins.get(key).push(row);
+      }
+      for(const bucket of bins.values()){
+        if(bucket.length<5||bucket.every(s=>s.conf))continue;
+        const base=bucket[0],nx=-Math.sin(base.a*R),ny=Math.cos(base.a*R);
+        const offsets=bucket.map(s=>(s.cx-base.cx)*nx+(s.cy-base.cy)*ny).sort((a,b)=>a-b);
+        let positions=1,last=offsets[0];
+        for(const offset of offsets)if(offset-last>=.65*base.step){positions++;last=offset;}
+        if(positions<5)continue;
+        for(const row of bucket)row.conf=1;
+        families++;
+      }
+      return families;
     }
     const F=new Map();
     for(let i=0;i<list.length;i++){ const s=list[i]; if(!s.hit) continue;
@@ -12365,10 +12465,13 @@ function zskHatchSuspects(entities){
       for(let dx=-1;dx<=1&&!near;dx++) for(let dy=-1;dy<=1&&!near;dy++){
         const b=GP.get((ci+dx)+","+(cj+dy)); if(!b) continue;
         for(const q of b){
-          if(q.layer!==s.layer||!(q.step>0)||s.len>0.5*q.step) continue;
+          if(q.layer!==s.layer||!(q.step>0)||!withinFill&&s.len>0.5*q.step) continue;
           let da=Math.abs(q.a-s.a); if(da>90) da=180-da;
-          if(da>3) continue;
-          if(Math.hypot(q.x-s.cx,q.y-s.cy)>0.3) continue;
+          if(da>(withinFill?1.5:3)||Math.hypot(q.x-s.cx,q.y-s.cy)>0.3) continue;
+          if(withinFill){
+            const dy=s.cx-q.x,dx=s.cy-q.y,offset=-Math.sin(q.a*R)*dy+Math.cos(q.a*R)*dx;
+            if(Math.abs(offset-Math.round(offset/q.step)*q.step)>Math.max(.002,.12*q.step))continue;
+          }
           near=true; break;
         }
       }
@@ -12383,19 +12486,100 @@ function zskHatchSuspects(entities){
   families+=famCurve.size;
   return {drop,lines,families,curves};
 }
-function zskHatchFilter(cad){
-  const st=zskHatchState();
-  let n=0, sx=0, sy=0;
-  for(const {geometry} of cad){ for(const e of geometry.entities||[]){ n++; const p=e.points&&e.points[0]; if(p){ sx+=p[0]; sy+=p[1]; } } }
-  const fp=cad.length+"|"+n+"|"+Math.round(sx*1000)+"|"+Math.round(sy*1000);   // otisk vstupu pro mezipaměť
-  if(st.fp===fp&&st.out){ if(!st.stat&&st.cacheStat) st.stat=st.cacheStat; return st.out; }
-  let lines=0, families=0, curves=0;
+function zskHatchRegionCandidates(regions,entities){
+  const outside=[],groups=new Map(),layers=new Map(),protectedLines=new Set(),outlineRegions=new Map(),cell=4,tol=.003;
+  const cellKey=(y,x)=>Math.floor(y/cell)+","+Math.floor(x/cell);
+  for(const hatch of regions){
+    const edges=[];let ymin=Infinity,xmin=Infinity,ymax=-Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity;
+    for(const loop of hatch.loops)for(let i=0;i<loop.length;i++){
+      const a=loop[i],b=loop[(i+1)%loop.length],dy=b[0]-a[0],dx=b[1]-a[1],length=Math.hypot(dy,dx);
+      ymin=Math.min(ymin,a[0]);ymax=Math.max(ymax,a[0]);xmin=Math.min(xmin,a[1]);xmax=Math.max(xmax,a[1]);
+      zmin=Math.min(zmin,a[2]);zmax=Math.max(zmax,a[2]);
+      if(length>1e-9)edges.push({a,b,length,uy:dy/length,ux:dx/length});
+    }
+    if(edges.length<3||ymax-ymin<tol||xmax-xmin<tol||zmax-zmin>tol)continue;
+    const region={edges,ymin,ymax,xmin,xmax,zmin,layer:hatch.layer};
+    const key=hatch.layer.toUpperCase();let index=layers.get(key);
+    if(!index)layers.set(key,index={cells:new Map(),wide:[]});
+    const iy=Math.floor((ymin-tol)/cell), jy=Math.floor((ymax+tol)/cell);
+    const ix=Math.floor((xmin-tol)/cell), jx=Math.floor((xmax+tol)/cell);
+    if((jy-iy+1)*(jx-ix+1)>4096){index.wide.push(region);continue;}
+    for(let y=iy;y<=jy;y++)for(let x=ix;x<=jx;x++){
+      const k=y+","+x;let list=index.cells.get(k);if(!list)index.cells.set(k,list=[]);list.push(region);
+    }
+  }
+  for(const e of entities){
+    const index=layers.get((e.layer||"0").toUpperCase());
+    if(!index||e.kind!=="line"||e.points?.length!==2){outside.push(e);continue;}
+    const [p,q]=e.points,dy=q[0]-p[0],dx=q[1]-p[1],length=Math.hypot(dy,dx);
+    if(length<1e-9){outside.push(e);continue;}
+    const y=(p[0]+q[0])/2,x=(p[1]+q[1])/2;
+    let selected=null,ambiguous=false;
+    const outlines=new Set();let protectedLine=false;
+    for(const region of [...(index.cells.get(cellKey(y,x))||[]),...index.wide]){
+      if(y<region.ymin-tol||y>region.ymax+tol||x<region.xmin-tol||x>region.xmax+tol||
+        Math.abs(p[2]-region.zmin)>tol||Math.abs(q[2]-region.zmin)>tol)continue;
+      let inside=false,crosses=false,onOutline=false;
+      for(const {a,b,length:edgeLength,uy,ux} of region.edges){
+        const py=p[0]-a[0],px=p[1]-a[1],qy=q[0]-a[0],qx=q[1]-a[1];
+        const d0=py*ux-px*uy,d1=qy*ux-qx*uy;
+        if(Math.max(Math.abs(d0),Math.abs(d1))<=tol){
+          const u=py*uy+px*ux,v=qy*uy+qx*ux;
+          const shared=Math.min(edgeLength,Math.max(u,v))-Math.max(0,Math.min(u,v));
+          if(shared>=Math.min(length*.5,.05)){
+            onOutline=true;
+            // Keep only outlines which support the whole measured DXF edge for corner priority.
+            if(Math.min(u,v)>=-tol&&Math.max(u,v)<=edgeLength+tol)outlines.add(region);
+          }
+        }
+        if((a[1]>x)!==(b[1]>x)&&y<a[0]+(x-a[1])*(b[0]-a[0])/(b[1]-a[1]))inside=!inside;
+        if(!crosses&&(d0<0)!==(d1<0)){
+          const t=d0/(d0-d1);
+          if(t*length>tol&&(1-t)*length>tol){
+            const u=(py+t*dy)*uy+(px+t*dx)*ux;
+            if(u>=-tol&&u<=edgeLength+tol)crosses=true;
+          }
+        }
+      }
+      if(onOutline){protectedLine=true;continue;}
+      if(inside&&!crosses&&[p,q].every(v=>v[0]>=region.ymin-tol&&v[0]<=region.ymax+tol&&v[1]>=region.xmin-tol&&v[1]<=region.xmax+tol)){
+        if(selected)ambiguous=true;
+        else selected=region;
+      }
+    }
+    if(protectedLine){protectedLines.add(e);if(outlines.size)outlineRegions.set(e,outlines);}
+    else if(selected&&!ambiguous){if(!groups.has(selected))groups.set(selected,[]);groups.get(selected).push(e);}
+    else outside.push(e);
+  }
+  return {outside,groups,protectedLines,outlineRegions};
+}
+const ZSK_HATCH_CACHE=new WeakMap();
+function zskHatchFilter(cad,original=cad){
+  let lines=0,families=0,curves=0;
+  const sources=new Map(original.map(({file,geometry})=>[file,geometry]));
   const out=cad.map(({file,geometry})=>{
-    const ents=geometry.entities||[], res=zskHatchSuspects(ents);
-    lines+=res.lines; families+=res.families; curves+=res.curves;
-    return {file,geometry:{...geometry,entities:res.drop.size?ents.filter(e=>!res.drop.has(e)):ents}};
+    const ents=geometry.entities||[],source=sources.get(file);
+    const layers=new Set(ents.map(e=>e.layer||"0")),key=JSON.stringify([...layers].sort());
+    let saved=ZSK_HATCH_CACHE.get(source);
+    if(!saved||saved.key!==key){
+      const regions=(geometry.hatchRegions||[]).filter(h=>layers.has(h.layer));
+      const {outside,groups,outlineRegions}=zskHatchRegionCandidates(regions,ents);
+      const interiorRegions=new Map();
+      const res=zskHatchSuspects(outside);
+      for(const [region,group] of groups){
+        const local=zskHatchSuspects(group,true);
+        for(const line of group)if(!local.drop.has(line))interiorRegions.set(line,region);
+        for(const line of local.drop)res.drop.add(line);
+        res.lines+=local.lines;res.families+=local.families;
+      }
+      saved={key,res,outlineRegions,interiorRegions};ZSK_HATCH_CACHE.set(source,saved);
+    }
+    const {res}=saved;
+    lines+=res.lines;families+=res.families;curves+=res.curves;
+    return {file,geometry:{...geometry,entities:res.drop.size?ents.filter(e=>!res.drop.has(e)):ents,
+      outlineHatches:saved.outlineRegions,interiorHatches:saved.interiorRegions}};
   });
-  st.fp=fp; st.out=out; st.stat=st.cacheStat={lines,families,curves};
+  zskHatchState().stat={lines,families,curves};
   return out;
 }
 function zskPlanRedraw(){ try{ if(typeof kgState==="function"&&kgState()) kgRender(); }catch(e){} }
@@ -12577,11 +12761,20 @@ function zskGeometry(cad){
     }
     return c;
   };
-  const end=(p,d,m)=>{ const u=unit(d); if(u) ends.push({p:P2(p),d:u,m}); };
+  const end=(p,d,m,outlineHatches,interiorHatch)=>{ const u=unit(d); if(u) ends.push({p:P2(p),d:u,m,outlineHatches,interiorHatch}); };
   for(const {file,geometry} of cad) for(const e of geometry.entities||[]){
     if(!zskLayerUsable(e)) continue;
     const m={src:e.source||e.kind,layer:e.layer||"0",file:file.n};
-    if(e.kind==="line"){ const c=chain(e.points,m,false,false); if(!c) continue; for(let i=0;i<c.length-1;i++){ end(c[i],[c[i+1][0]-c[i][0],c[i+1][1]-c[i][1]],m); end(c[i+1],[c[i][0]-c[i+1][0],c[i][1]-c[i+1][1]],m); } continue; }
+    if(e.kind==="line"){
+      const c=chain(e.points,m,false,false); if(!c) continue;
+      const outline=ZSK_EVAL.hatch?geometry.outlineHatches?.get(e):null;
+      const inside=ZSK_EVAL.hatch?geometry.interiorHatches?.get(e):null;
+      for(let i=0;i<c.length-1;i++){
+        end(c[i],[c[i+1][0]-c[i][0],c[i+1][1]-c[i][1]],m,outline,inside);
+        end(c[i+1],[c[i][0]-c[i+1][0],c[i][1]-c[i+1][1]],m,outline,inside);
+      }
+      continue;
+    }
     if(e.kind==="face"){ const p=["SOLID","TRACE"].includes(e.source)?[e.points[0],e.points[1],e.points[3],e.points[2]]:e.points;
       for(let i=0;i<p.length;i++){ if(e.source==="3DFACE"&&(e.edges&(1<<i))) continue; const a=P2(p[i]),b=P2(p[(i+1)%p.length]); if(len(a,b)<1e-9) continue; chain([a,b],m,false,false); end(a,[b[0]-a[0],b[1]-a[1]],m); end(b,[a[0]-b[0],a[1]-b[1]],m); } continue; }
     if(e.kind==="curve"){ const r=Math.max(Math.hypot(e.u[0],e.u[1]),Math.hypot(e.v[0],e.v[1])); if(!(r>1e-9)||!(e.sweep>0)) continue;
@@ -12602,12 +12795,14 @@ function zskGeometry(cad){
   for(const q of ends){ const i=Math.floor(q.p[0]/M), j=Math.floor(q.p[1]/M); let v=null;
     for(let a=-1;a<=1&&!v;a++) for(let b=-1;b<=1&&!v;b++) for(const w of grid.get(key(i+a,j+b))||[]) if(len(w.p,q.p)<=M){ v=w; break; }
     if(!v){ v={p:q.p,dirs:[]}; verts.push(v); const k=key(i,j); (grid.get(k)||grid.set(k,[]).get(k)).push(v); }
-    if(!v.dirs.some(d=>d.d[0]*q.d[0]+d.d[1]*q.d[1]>Math.cos(Math.PI/360))) v.dirs.push({d:q.d,m:q.m,key:zskDirectionKey(q.p,q.d)});
+    const direction=v.dirs.find(d=>d.d[0]*q.d[0]+d.d[1]*q.d[1]>Math.cos(Math.PI/360));
+    if(!direction) v.dirs.push({d:q.d,m:q.m,key:zskDirectionKey(q.p,q.d),outlineHatches:q.outlineHatches,interiorHatch:q.interiorHatch});
+    else if(direction.interiorHatch!==q.interiorHatch)direction.interiorHatch=null;
   }
   const cs=Math.cos((180-ZSK_EVAL.minAngle)*Math.PI/180), out=[], smooth=[];
   const smoothDot=ZSK_EVAL.smooth? -Math.cos(ZSK_EVAL.smoothAngle*Math.PI/180):null;
   for(const v of verts){
-    if(v.dirs.length===1){ const t=v.dirs[0].d; out.push({p:v.p,type:"end",e:[[-t[1],t[0]],t],lab:["⊥","∥"],keys:["end-normal:"+v.dirs[0].key,"end-along:"+v.dirs[0].key],m:[v.dirs[0].m],walls:1}); continue; }
+    if(v.dirs.length===1){ const t=v.dirs[0].d; out.push({p:v.p,type:"end",e:[[-t[1],t[0]],t],lab:["⊥","∥"],keys:["end-normal:"+v.dirs[0].key,"end-along:"+v.dirs[0].key],m:[v.dirs[0].m],walls:1,interiorHatch:v.dirs[0].interiorHatch}); continue; }
     if(smoothDot!==null&&v.dirs.length===2){
       const [a,b]=v.dirs.map(({d})=>d);
       const dot=a[0]*b[0]+a[1]*b[1];
@@ -12618,7 +12813,10 @@ function zskGeometry(cad){
     }
     let best=null;
     for(let i=0;i<v.dirs.length;i++) for(let j=i+1;j<v.dirs.length;j++){ const a=v.dirs[i].d,b=v.dirs[j].d, c=a[0]*b[0]+a[1]*b[1]; if(c<cs) continue; const s=Math.abs(c); if(!best||s<best.s) best={s,a:v.dirs[i],b:v.dirs[j],ang:Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI}; }
-    if(best) out.push({p:v.p,type:"corner",e:[[-best.a.d[1],best.a.d[0]],[-best.b.d[1],best.b.d[0]]],lab:["⊥A","⊥B"],keys:[best.a.key,best.b.key].map(key=>"corner:"+key),m:[best.a.m,best.b.m],ang:best.ang,walls:v.dirs.length});
+    if(best){
+      const outlineHatches=best.a.outlineHatches&&best.b.outlineHatches?[best.a.outlineHatches,best.b.outlineHatches]:null;
+      out.push({p:v.p,type:"corner",e:[[-best.a.d[1],best.a.d[0]],[-best.b.d[1],best.b.d[0]]],lab:["⊥A","⊥B"],keys:[best.a.key,best.b.key].map(key=>"corner:"+key),m:[best.a.m,best.b.m],ang:best.ang,walls:v.dirs.length,outlineHatches});
+    }
   }
   return {segs,verts:out,smooth};
 }
@@ -13168,7 +13366,91 @@ $("zapResultBody").onchange=event=>{
 };
 zapResultsSchedule();
 
-function zskEvaluate(pts,cad){
+function zskHatchSharesCorner(a,b,p){
+  if(a===b)return true;
+  if(a.layer!==b.layer||Math.abs(a.zmin-b.zmin)>.003)return false;
+  const tol=.003;
+  const incident=region=>region.edges.filter(({a,length,uy,ux})=>{
+    const y=p[0]-a[0],x=p[1]-a[1],t=y*uy+x*ux;
+    return t>=-tol&&t<=length+tol&&Math.abs(y*ux-x*uy)<=tol;
+  });
+  // Some CAD exports triangulate a fill. Only join pieces that share an
+  // edge at this corner. Contact at a single point is insufficient.
+  const sides=incident(b);
+  for(const {a:start,length,uy,ux} of incident(a))for(const e of sides){
+    const y0=e.a[0]-start[0],x0=e.a[1]-start[1],y1=e.b[0]-start[0],x1=e.b[1]-start[1];
+    if(Math.max(Math.abs(y0*ux-x0*uy),Math.abs(y1*ux-x1*uy))>tol)continue;
+    const t0=y0*uy+x0*ux,t1=y1*uy+x1*ux;
+    if(Math.min(length,Math.max(t0,t1))-Math.max(0,Math.min(t0,t1))>=.005)return true;
+  }
+  return false;
+}
+function zskReferenceKey(seg){
+  return JSON.stringify([seg.m.file,seg.m.layer,zskEdgeKey(seg.a,seg.b)]);
+}
+function zskReferenceSlot(c,single=ZSK_EVAL.single){
+  return !c?null:single?"s":c.referenceSlot??(c.selectionKey?"d:"+c.selectionKey:null);
+}
+function zskReferenceComponent(q,seg,reach){
+  const dy=seg.b[0]-seg.a[0], dx=seg.b[1]-seg.a[1], length=Math.hypot(dy,dx);
+  if(length<=1e-12)return null;
+  let t=((q.y-seg.a[0])*dy+(q.x-seg.a[1])*dx)/(length*length);
+  if(t < -1e-9||t > 1+1e-9)return null;
+  t=Math.max(0,Math.min(1,t));
+  const vy=q.y-(seg.a[0]+t*dy),vx=q.x-(seg.a[1]+t*dx),distance=Math.hypot(vy,vx);
+  if(distance>reach)return null;
+  return {mm:distance*1000,vy,vx,lab:"⊥",normal:[-dx/length,dy/length],reference:seg};
+}
+function zskSameReference(q,c,choice){
+  if(!c?.normal||c.lab==="∥")return false;
+  const [ny,nx]=c.normal,[sy,sx]=choice.normal;
+  // Compare supporting lines, including duplicate DXF segments on different layers.
+  if(Math.abs(ny*sx-nx*sy)>1e-8)return false;
+  const [y,x]=choice.reference.a;
+  return Math.abs((q.y-c.vy-y)*sy+(q.x-c.vx-x)*sx)<=ZSK_EVAL.merge+1e-9;
+}
+function zskSiblingReference(row,index,choice){
+  const conflicts=components=>components.some((c,i)=>i!==index&&zskSameReference(row.q,c,choice));
+  return conflicts(row.calculatedComponents??row.c)||
+    !!row.automaticComponents&&conflicts(row.automaticComponents);
+}
+function zskApplyReferences(rows,segs,references,reach){
+  if(!references||!Object.keys(references).length)return;
+  const wanted=new Set(),matches=new Map();
+  for(const slots of Object.values(references))for(const edge of Object.values(slots))wanted.add(edge);
+  for(const seg of segs){
+    const key=zskReferenceKey(seg);
+    if(wanted.has(key))matches.set(key,seg);
+  }
+  for(const row of rows){
+    const slots=references[row.key];if(!slots)continue;
+    const active=Object.keys(slots).filter(slot=>ZSK_EVAL.single?slot==="s":slot.startsWith("d:"));
+    if(!active.length)continue;
+    const applied=[],sources=row.c.map((c,i)=>c?(row.m[i]||row.m[0]):null);
+    const oldPerpendicularSlots=active.filter(slot=>slot.startsWith("d:edge:"));
+    const automatic=row.c;
+    row.c=automatic.map((c,i)=>{
+      if(!c)return c;
+      let slot=zskReferenceSlot(c);
+      // A standalone perpendicular has one component even if its automatic edge changes.
+      if(row.type==="perp"&&!Object.hasOwn(slots,slot)&&oldPerpendicularSlots.length===1){
+        [slot]=oldPerpendicularSlots;
+      }
+      const seg=Object.hasOwn(slots,slot)&&matches.get(slots[slot]);
+      const choice=seg&&zskReferenceComponent(row.q,seg,reach);
+      if(!choice||zskSiblingReference(row,i,choice)||
+        applied.some(c=>zskSameReference(row.q,c,choice)))return slot===zskReferenceSlot(c)?c:{...c,referenceSlot:slot};
+      const result={...choice,selectionKey:c.selectionKey,automaticLab:c.lab,referenceSlot:slot};
+      applied.push(result);sources[i]=seg.m;
+      return result;
+    });
+    if(applied.length){
+      row.manualReference=true;row.m=sources.filter(Boolean);row.automaticComponents=automatic;
+    }
+    if(active.length>applied.length)row.missingReference=true;
+  }
+}
+function zskEvaluate(pts,cad,references=null){
   const G=zskGeometry(cad), R=ZSK_EVAL.k*ZSK_EVAL.lim/1000, reach=R+1e-9, rows=pts.map(q=>({q,key:zskPointKey(q),type:"none",c:[null,null],m:[],v:null,dist:null}));
   // krok 1: přiřazení bodů k nejbližšímu vrcholu do R
   const vg=new Map(), K=(i,j)=>i+","+j;
@@ -13183,6 +13465,20 @@ function zskEvaluate(pts,cad){
       if(v.turn!=null){
         if(d<smoothDist){ smoothDist=d; smoothTurn=v.turn; }
       }else if(d<bd){ bd=d; best=v; }
+    }
+    if(best?.type==="end"&&best.interiorHatch){
+      const end=best;
+      let corner=null,cornerDist=reach;
+      for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const v of vg.get(K(i+a,j+b))||[]){
+        if(v.type!=="corner"||!v.outlineHatches||
+          Math.hypot(v.p[0]-end.p[0],v.p[1]-end.p[1])>.030000001)continue;
+        const d=Math.hypot(y-v.p[0],x-v.p[1]);
+        if(d>reach||corner&&d>=cornerDist)continue;
+        const sameFill=v.outlineHatches.every(regions=>
+          regions.has(end.interiorHatch)||[...regions].some(region=>zskHatchSharesCorner(region,end.interiorHatch,v.p)));
+        if(sameFill){corner=v;cornerDist=d;}
+      }
+      if(corner){best=corner;bd=cornerDist;}
     }
     if(smoothDist<bd)r.smoothTurn=smoothTurn;
     if(best){ (groups.get(best)||groups.set(best,[]).get(best)).push(r); r.cand=best; r.vd=bd; } });
@@ -13222,7 +13518,7 @@ function zskEvaluate(pts,cad){
         const ok=(t>=-1e-9||g.s)&&(t<=1+1e-9||g.e); t=Math.max(0,Math.min(1,t)); const fy=g.a[0]+t*dy,fx=g.a[1]+t*dx,d=Math.hypot(y-fy,x-fx); if(d<near) near=d; if(ok&&d<bd){ bd=d; best={g,fy,fx,t}; } };
       for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const g of sg.get(K(i+a,j+b))||[]) test(g);
       longs.forEach(test);
-      if(best&&bd<=reach){ r.type="perp"; r.m=[best.g.m]; r.c[0]={mm:bd*1000,vy:y-best.fy,vx:x-best.fx,lab:"⊥",selectionKey:zskEdgeKey(best.g.a,best.g.b),normal:[best.g.a[1]-best.g.b[1],best.g.b[0]-best.g.a[0]].map(v=>v/Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]))}; r.dist=bd; r.edge=best.g.edge||best.g; r.station=best.g.station+best.t*Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]); }
+      if(best&&bd<=reach){ r.type="perp"; r.m=[best.g.m]; r.c[0]={mm:bd*1000,vy:y-best.fy,vx:x-best.fx,lab:"⊥",selectionKey:zskEdgeKey(best.g.a,best.g.b),normal:[best.g.a[1]-best.g.b[1],best.g.b[0]-best.g.a[0]].map(v=>v/Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]))}; r.dist=bd; r.autoReference=best.g; r.edge=best.g.edge||best.g; r.station=best.g.station+best.t*Math.hypot(best.g.b[0]-best.g.a[0],best.g.b[1]-best.g.a[1]); }
       else{
         if(!G.segs.length) r.note="empty";
         else if(!r.cand&&near>reach) r.type="remote";
@@ -13231,7 +13527,8 @@ function zskEvaluate(pts,cad){
     }
   }
   for(const r of rows)if(r.v)r.m=r.v.m;
-  return {rows,verts:G.verts.length,segs:G.segs.length};
+  zskApplyReferences(rows,G.segs,references,reach);
+  return {rows,verts:G.verts.length,segs:G.segs.length,referenceSegments:G.segs};
 }
 function zskApplyDeviationSelection(rows){
   for(const r of rows){
@@ -13252,7 +13549,7 @@ function zskGroupDuplicates(rows){
   const edges=new Map(),corners=new Map();
   for(const r of rows){
     r.duplicateOf=null;
-    if(!ZSK_EVAL.group||!zskUsed(r)||!r.c.some(Boolean))continue;
+    if(!ZSK_EVAL.group||r.manualReference||!zskUsed(r)||!r.c.some(Boolean))continue;
     if(r.type==="corner"||ZSK_EVAL.single&&r.type==="end"){
       if(!corners.has(r.v))corners.set(r.v,[]);
       corners.get(r.v).push(r);
@@ -13318,7 +13615,7 @@ function zskResultsRender(){
     else gmResultNext("zsskNext","Pro vyhodnocení načtěte alespoň jeden projektový výkres DXF.","Načíst projekt","#zsskpb");
     $("zssksum").innerHTML=""; zskHistogramClear(); ZSK_RES={stamp:null,rows:[]}; ZSK_VW=[]; ZSK_VWN=0; zskSyncChecks([],0); zskDataExportSync(); zskSearch(false); try{ kgPlanSync(); }catch(e){} return; }
   const sel=zskPts(), stamp=[sel,...cad.map(q=>q.geometry)];
-  if(!(ZSK_RES.stamp&&ZSK_RES.stamp.length===stamp.length&&ZSK_RES.stamp.every((p,i)=>p===stamp[i]))){ const t0=performance.now(), selected=ZSK_RES.rows[KGSEL]?.key; ZSK_RES=canCompare?zskEvaluate(sel,zskCalcCad(cad)):{rows:sel.map(q=>({q,key:zskPointKey(q),type:"nolayers",c:[],m:[]}))}; ZSK_RES.stamp=stamp; ZSK_RES.ms=performance.now()-t0;
+  if(!(ZSK_RES.stamp&&ZSK_RES.stamp.length===stamp.length&&ZSK_RES.stamp.every((p,i)=>p===stamp[i]))){ const t0=performance.now(), selected=ZSK_RES.rows[KGSEL]?.key; ZSK_RES=canCompare?zskEvaluate(sel,zskCalcCad(cad),KG_EDIT.data.reference):{rows:sel.map(q=>({q,key:zskPointKey(q),type:"nolayers",c:[],m:[]}))}; ZSK_RES.stamp=stamp; ZSK_RES.ms=performance.now()-t0;
     const index=selected==null?-1:ZSK_RES.rows.findIndex(r=>r.key===selected);
     KGSEL=index<0?null:index;
   }
@@ -13327,6 +13624,7 @@ function zskResultsRender(){
   zone.hidden=false; $("zssktw").hidden=false;
   const designNote=$("zsskNoLayers");
   designNote.hidden=true;
+  if(!canCompare){for(const r of ZSK_RES.rows)r.missingReference=Object.keys(KG_EDIT.data.reference[r.key]||{}).some(slot=>ZSK_EVAL.single?slot==="s":slot.startsWith("d:"));}
   if(!canCompare)gmResultNext("zsskNext","Pro výpočet nezbývá žádná použitelná hladina. Zobrazují se zaměřené body bez vyhodnocení odchylek.","Nastavit hladiny DXF","#zsskLayerSearch",true);
   else gmResultNext("zsskNext");
   const lim=ZSK_EVAL.lim, R=+(ZSK_EVAL.k*lim).toFixed(1);
@@ -13339,7 +13637,11 @@ function zskResultsRender(){
   };
   const ent=r=>{ const u=[...new Set(r.m.map(m=>m.src+" · "+m.layer))]; return u.length?`<td title="${esc([...new Set(r.m.map(m=>m.file))].join(", "))}">${esc(u.join(" / "))}</td>`:"<td>–</td>"; };
   const mmr=v=>Math.round(v*1000);
-  const note=r=>{ if(r.duplicateOf)return gmDeviationDuplicateNote(r.duplicateOf.q.id,r.duplicateOf.c.filter(Boolean).map(c=>c.mm));
+  const note=r=>{ if(r.manualReference||r.missingReference){
+      return [r.manualReference?gmPreviewText("Ručně zvolená reference"):"",
+        r.missingReference?gmPreviewText("Uložená hrana není dostupná. Použit automatický výběr příslušné odchylky."):""].filter(Boolean).join(" · ");
+    }
+    if(r.duplicateOf)return gmDeviationDuplicateNote(r.duplicateOf.q.id,r.duplicateOf.c.filter(Boolean).map(c=>c.mm));
     if(r.type==="corner") return gmPreviewText("vrchol ve vzdálenosti ⟦0⟧ mm, úhel stěn ⟦1⟧°", [mmr(r.dist), gmDec(r.v.ang.toFixed(1))])+(!ZSK_EVAL.single&&r.v.walls>2?gmPreviewText(" · ve vrcholu ⟦0⟧ stěn, použita dvojice nejblíže 90°", [r.v.walls]):"");
     if(r.type==="end") return gmPreviewText("volný konec ve vzdálenosti ⟦0⟧ mm", [mmr(r.dist)]);
     if(r.type==="perp") return r.smoothTurn==null?"":gmPreviewText("Plynulé napojení – změna směru ⟦0⟧°",[gmDec(r.smoothTurn.toFixed(1))]);
@@ -13962,7 +14264,7 @@ function kgScene(W,H,v,exporting=false,cropPlot){
       const ux=-c.vy/d, uy=c.vx/d, ax0=SX(r.q.y-c.vy), ay0=SY(r.q.x-c.vx), tx=ax0+ux*AL, ty=ay0+uy*AL;
       const first=it.length;
       arrow(it,ax0,ay0,tx,ty,cl,sw);
-      deviationHits.push({i,x1:ax0,y1:ay0,x2:tx,y2:ty});
+      deviationHits.push({i,component,x1:ax0,y1:ay0,x2:tx,y2:ty});
       for(let k=first;k<it.length;k++){
         const {x1,y1,x2,y2}=it[k], steps=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/(2*arrowClearance)));
         for(let j=0;j<=steps;j++){
@@ -14013,7 +14315,7 @@ function kgScene(W,H,v,exporting=false,cropPlot){
   const sz=exporting?6.5*kgPct()/100:9*fs, tasks=[];
   if($("kgdv").checked) for(const o of vis)for(const a of o.av){
     const text=kgDeviationLabel(a.c.mm), g=exporting?3*kgPct()/100:4*fs+2;
-    const edit={r:o.r,i:o.i,component:a.component,key:JSON.stringify([o.r.key,a.c.lab]),
+    const edit={r:o.r,i:o.i,component:a.component,key:JSON.stringify([o.r.key,a.c.automaticLab??a.c.lab]),
       arrow:{ax0:a.ax0??a.tx,ay0:a.ay0??a.ty,tx:a.tx,ty:a.ty}};
     const hx=a.ux>0.35?"start":a.ux<-0.35?"end":"middle", nx=-a.uy, ny=a.ux;
     const cands=a.zero?[
@@ -14067,9 +14369,26 @@ function kgScene(W,H,v,exporting=false,cropPlot){
     if(hd) fr.push({t:"text",x:pl.x,y:Math.max(H-14-kgLogoBand(),sepY+13*ls),s:gmPreviewText("Šipka: od projektu ke skutečnosti (délka orientační), u ní odchylka v mm · JTSK [m]: Y doleva (západ), X dolů (jih)"),size:8.5*ls,c:GC.gray,a:"start",k:"hlavicka"}); }
   if(hd) fr.push({t:"text",x:W-16,y:H-14,s:gmPreviewText("Autor: Jan Bartůněk · GeoMAT verze ")+APP_VERSION,size:8*hs,c:GC.gray,a:"end",k:"hlavicka"});
   if($("kglogo").checked) fr.push(logoItem(W-18,H-(hd?20:8)));
-  const out=projectCADAdd2D({W,H,pl,items:it,frame:fr},'zsssk',v,{a3:exporting}); out.pts=pts; out.editLabels=editLabels; out.deviationHits=deviationHits; out.deviationBottom=scaleTop; return out;
+  const out=projectCADAdd2D({W,H,pl,items:it,frame:fr},'zsssk',v,{a3:exporting});
+  out.project=p=>[SX(p[0]),SY(p[1])];
+  if(!exporting&&KG_EDIT.mode==="reference"){
+    const target=kgRefTarget();
+    if(target){
+      const draw=(seg,color)=>{const [x1,y1]=out.project(seg.a),[x2,y2]=out.project(seg.b);
+        out.items.push({t:"line",x1,y1,x2,y2,c:"#fff",sw:5},{t:"line",x1,y1,x2,y2,c:color,sw:2.6});};
+      for(const edge of target.current)draw(edge,"#b45309");
+      const selected=target.choices[target.index];
+      if(selected){
+        draw(selected.seg,"#2563eb");
+        const q=target.r.q,c=selected.value,[ax,ay]=out.project([q.y-c.vy,q.x-c.vx]),[bx,by]=out.project([q.y,q.x]);
+        arrow(out.items,ax,ay,bx,by,"#2563eb",1.9);
+        out.items.push({t:"circ",x:ax,y:ay,r:3,c:"#2563eb",fill:"#fff",sw:1});
+      }
+    }
+  }
+  out.pts=pts; out.editLabels=editLabels; out.deviationHits=deviationHits; out.deviationBottom=scaleTop; return out;
 }
-function kgRender(){ kgRender0(); try{ kgAddDraw(); kgAddUI(); }catch(e){ if(typeof gmDiagnostic==="function") gmDiagnostic("zsssk.add.overlay",e); } }
+function kgRender(){ kgRender0(); try{ kgAddDraw(); kgAddUI(); if(KG_EDIT.mode==="reference")kgRefUi(); }catch(e){ if(typeof gmDiagnostic==="function") gmDiagnostic("zsssk.add.overlay",e); } }
 let kgDrawnSize="";
 function kgRender0(){
   projectCADPlanUI('zsssk');
@@ -14270,6 +14589,7 @@ if(window.ResizeObserver) new ResizeObserver(()=>{
   h.addEventListener("dblclick",()=>{ setKsp(50); saveKsp(); kgRequestRender(); }); }
 const KG_EDIT_MODES={
   label:{button:"kgLabelEdit",title:"Přesunout popisky",reset:"Obnovit automatické polohy",hint:"Přetáhněte popisek odchylky. Dvojklik vrátí jeho automatickou polohu."},
+  reference:{button:"kgRefEdit",title:"Změnit referenční hranu",reset:"Vrátit všechny automatické reference",hint:"Klikněte na šipku nebo její popisek. Vyberte jinou hranu DXF a potvrďte náhled."},
   fix:{button:"kgFixEdit",title:"Opravit odchylky",reset:"Vrátit všechny opravy",hint:"Dvojklikem na popisek zadejte novou odchylku v milimetrech. Hodnota i opravené souřadnice se zaokrouhlí na celé milimetry."},
   add:{button:"kgAddEdit",title:"Přidat bod",reset:"Odebrat přidané body",hint:""}   // 1.555: Přidat bod má vlastní panel kgAddPanel (nápověda kgAddHint)
 };
@@ -14285,10 +14605,12 @@ function kgEditUi(message,params=[]){
   $("kgEditReset").disabled=!Object.keys(data[mode]).length;
   $("kgEditReset").textContent=gmPreviewText(cfg.reset);
   $("kgEditNumber").hidden=mode!=="fix";
-  $("kgEditForm").hidden=mode==="label"||mode==="fix"&&!target;
+  $("kgEditForm").hidden=mode!=="fix"||!target;
+  $("kgRefControls").hidden=mode!=="reference"||!kgRefTarget();
+  if(mode==="reference")kgRefUi();
 }
 function kgEditClose(){
-  KG_EDIT.mode=null; KG_EDIT.target=null; KG_EDIT.preview=null; KG_EDIT.hover=null; KG_EDIT.lastClick=null;
+  KG_EDIT.mode=null; KG_EDIT.refTarget=null; KG_EDIT.target=null; KG_EDIT.preview=null; KG_EDIT.hover=null; KG_EDIT.lastClick=null;
   $("kgEditPanel").hidden=true; $("kgAddPanel").hidden=true; KG_ADD.sel=null; KG_ADD.msg=""; kgAddDraw();
   for(const {button} of Object.values(KG_EDIT_MODES))$(button).setAttribute("aria-pressed","false");
 }
@@ -14302,18 +14624,23 @@ function kgEditOpen(mode){
   $(mode==="add"?"kgAddPanel":"kgEditPanel").hidden=false;
   if(mode==="add"){ tipHideKg(); kgAddSelect(null,false); }
   else $("kgdv").checked=true;
+  if(mode==="reference"){
+    const project=$("kgproject");
+    if(!project.disabled&&!project.checked){project.checked=true;project.dispatchEvent(new Event("change"));}
+  }
   kgEditUi(); kg3ReturnToPlan();
   if(mode==="add")$("kgAddY").focus({preventScroll:true});
   else $("kgEditClose").focus({preventScroll:true});
 }
 var KG_ADD={sel:null,msg:""}; const KG_ADD_MAX=500;   // 1.555: výběr a hlášení panelu Přidat bod (body jsou v KG_EDIT.data.add)
 function kgEditApply(data,message){
-  const changedPoints=KG_EDIT.data.fix!==data.fix||KG_EDIT.data.add!==data.add;
+  const changedPoints=KG_EDIT.data.fix!==data.fix||KG_EDIT.data.add!==data.add,changedReferences=KG_EDIT.data.reference!==data.reference;
   KG_EDIT.data=data;
-  KG_EDIT.target=null;
+  KG_EDIT.target=null; KG_EDIT.refTarget=null;
   if(KGV)kgKeep();
   kgOptSave();
   if(changedPoints){ZSK_PT.selected=null;ZSK_RES.stamp=null;zskRender();zskLogRender();}   // 1.555: počet přidaných bodů v logu jako v ZSS pilot
+  else if(changedReferences){ZSK_RES.stamp=null;zskResultsRender();}
   else kgRender();
   kgEditUi(message);
 }
@@ -14337,7 +14664,8 @@ function kgEditReset(){
   if(mode!=="add"){kgEditCommit({...data,[mode]:{}});return;}
   const fix=Object.fromEntries(Object.entries(data.fix).filter(([key])=>!key.startsWith("manual:")));
   const label=Object.fromEntries(Object.entries(data.label).filter(([key])=>!key.startsWith('["manual:')));
-  kgEditCommit({label,fix,add:[]},()=>gmPreviewText("Všechny přidané body odebrány."));
+  const reference=Object.fromEntries(Object.entries(data.reference).filter(([key])=>!key.startsWith("manual:")));
+  kgEditCommit({...data,label,fix,reference,add:[]},()=>gmPreviewText("Všechny přidané body odebrány."));
   kgAddForget(data.add);
 }
 function kgEditSubmit(){
@@ -14432,7 +14760,8 @@ function kgAddDel(id){
  const label=Object.fromEntries(Object.entries(data.label).filter(([key])=>!key.startsWith(prefix)));
  if(KG_ADD.sel===id) kgAddSelect(null,false);
  kgAddForget([a]);
- kgEditCommit({label,fix,add:data.add.filter(q=>q!==a)},()=>gmPreviewText("Přidaný bod ⟦0⟧ odebrán.",[id]));
+ const reference={...data.reference}; delete reference[k];
+ kgEditCommit({...data,label,fix,reference,add:data.add.filter(q=>q!==a)},()=>gmPreviewText("Přidaný bod ⟦0⟧ odebrán.",[id]));
 }
 function kgAddUI(msg){
  if(msg!==undefined) KG_ADD.msg=msg;   // text nebo funkce (funkce se po přepnutí jazyka vyhodnotí znovu)
@@ -14497,22 +14826,124 @@ function kgEditLabelAt(x,y){
   }
   return null;
 }
-function kgDeviationAt(x,y){
+function kgDeviationHit(x,y){
   const scene=KG2SC;
   if(!scene)return null;
   const [px,py]=kgCanvasPoint(x,y),{pl}=scene;
   if(px<pl.x||px>pl.x+pl.w||py<pl.y||py>=scene.deviationBottom)return null;
   const label=kgEditLabelAt(x,y);
-  if(label)return label.i;
+  if(label)return label;
   let best=null, distance=7;
-  for(const {i,x1,y1,x2,y2} of scene.deviationHits){
+  for(const hit of scene.deviationHits){
+    const {x1,y1,x2,y2}=hit;
     const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;
     const t=len2?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/len2)):0;
     const d=Math.hypot(px-x1-t*dx,py-y1-t*dy);
-    if(d<distance){best=i;distance=d;}
+    if(d<distance){best=hit;distance=d;}
   }
   return best;
 }
+function kgDeviationAt(x,y){return kgDeviationHit(x,y)?.i??null;}
+function kgRefTarget(){
+  const target=KG_EDIT.refTarget;
+  return target&&ZSK_RES.rows.includes(target.r)&&target.r.c[target.component]&&zskUsed(target.r)?target:null;
+}
+function kgReferenceChoices(r,component,segs,reach){
+  const c=r.c[component], length=Math.hypot(c.vy,c.vx);
+  const direction=length>1e-9?[c.vy/length,c.vx/length]:c.normal;
+  const current=c.reference?[c.reference]:r.autoReference?[r.autoReference]:[];
+  if(!current.length&&r.v){
+    for(const seg of segs){
+      const [a,b]=[seg.a,seg.b],p=r.v.p;
+      if(Math.min(Math.hypot(a[0]-p[0],a[1]-p[1]),Math.hypot(b[0]-p[0],b[1]-p[1]))>ZSK_EVAL.merge+1e-9)continue;
+      if(!r.m.some(m=>m.file===seg.m.file&&m.layer===seg.m.layer))continue;
+      const dy=b[0]-a[0],dx=b[1]-a[1],n=Math.hypot(dy,dx);
+      const normals=c.normal?[c.lab==="∥"?[-c.normal[1],c.normal[0]]:c.normal]:r.v.e;
+      if(n&&normals.some(normal=>Math.abs((-dx*normal[0]+dy*normal[1])/n)>.999))current.push(seg);
+    }
+  }
+  const known=new Set(current.map(zskReferenceKey)),choices=[];
+  for(const seg of segs){
+    const value=zskReferenceComponent(r.q,seg,reach);
+    if(!value||zskSiblingReference(r,component,value))continue;
+    const key=zskReferenceKey(seg);if(known.has(key))continue;known.add(key);
+    const dot=direction?Math.abs(value.normal[0]*direction[0]+value.normal[1]*direction[1]):0;
+    const otherDirection=dot<=Math.cos(Math.PI/12)+1e-12;
+    choices.push({seg,key,value,otherDirection});
+  }
+  choices.sort((a,b)=>Number(b.otherDirection)-Number(a.otherDirection)||a.value.mm-b.value.mm);
+  return {current,choices};
+}
+function kgRefUi(){
+  const target=kgRefTarget(), panel=$("kgRefControls"), select=$("kgRefChoice");
+  panel.hidden=!target;
+  if(!target){select.replaceChildren();return;}
+  if(select.dataset.target!==String(target.version)||select.options.length!==target.choices.length+1){
+    const options=[new Option(gmPreviewText("Vyberte hranu DXF"),"-1")];
+    target.choices.forEach(({seg,value},i)=>{
+      const angle=Math.atan2(seg.b[1]-seg.a[1],seg.b[0]-seg.a[0])*180/Math.PI;
+      const heading=(angle+360)%180;
+      options.push(new Option(seg.m.layer+" · "+gmDec(heading.toFixed(1))+"° · "+gmDec(value.mm.toFixed(1))+" mm",String(i)));
+    });
+    select.replaceChildren(...options);select.dataset.target=String(target.version);
+  }
+  select.value=String(target.index);
+  $("kgRefApply").disabled=target.index<0;
+  $("kgRefNext").disabled=!target.choices.some(c=>c.otherDirection);
+  const slot=zskReferenceSlot(target.r.c[target.component]);
+  $("kgRefAuto").disabled=!Object.hasOwn(KG_EDIT.data.reference[target.r.key]||{},slot);
+  const c=target.r.c[target.component], selected=target.choices[target.index];
+  $("kgRefDetails").textContent=selected?
+    gmPreviewText("Bod ⟦0⟧ · ⟦1⟧ mm → ⟦2⟧ mm · ⟦3⟧",[target.r.q.id,gmDec(c.mm.toFixed(1)),gmDec(selected.value.mm.toFixed(1)),selected.seg.m.file]):
+    gmPreviewText("Bod ⟦0⟧ · aktuální odchylka ⟦1⟧ mm",[target.r.q.id,gmDec(c.mm.toFixed(1))]);
+}
+let kgRefVersion=0;
+function kgRefPick(x,y){
+  const target=kgRefTarget(),scene=KG2SC,hit=kgDeviationHit(x,y);
+  const differentArrow=hit&&(ZSK_RES.rows[hit.i]!==target?.r||hit.component!==target?.component);
+  if(target&&scene?.project&&!differentArrow){
+    const [px,py]=kgCanvasPoint(x,y),{pl}=scene;
+    if(px>=pl.x&&px<=pl.x+pl.w&&py>=pl.y&&py<scene.deviationBottom){
+      let nearest=-1,distance=8;
+      target.choices.forEach(({seg},i)=>{
+        const [ax,ay]=scene.project(seg.a),[bx,by]=scene.project(seg.b),dx=bx-ax,dy=by-ay,n=dx*dx+dy*dy;
+        const t=n?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/n)):0;
+        const d=Math.hypot(px-ax-t*dx,py-ay-t*dy);
+        if(d<distance){nearest=i;distance=d;}
+      });
+      if(nearest>=0){target.index=nearest;kgEditUi();kgRender();return;}
+    }
+  }
+  const r=hit&&ZSK_RES.rows[hit.i],component=hit?.component;
+  if(!r?.c[component]||!zskUsed(r))return;
+  const {current,choices}=kgReferenceChoices(r,component,ZSK_RES.referenceSegments||[],ZSK_EVAL.k*ZSK_EVAL.lim/1000+1e-9);
+  KG_EDIT.refTarget={r,component,current,choices,index:choices.findIndex(c=>c.otherDirection),version:++kgRefVersion};
+  kgEditUi(!choices.length?"V dosahu není jiná použitelná hrana DXF.":KG_EDIT.refTarget.index<0?
+    "Žádná další hrana se neliší směrem alespoň o 15°. Jinou hranu lze vybrat přímo.":undefined);
+  kgRender();
+}
+function kgRefCommit(automatic=false){
+  const target=kgRefTarget();if(!target)return;
+  const data=KG_EDIT.data,key=target.r.key, slots={...data.reference[key]};
+  const slot=zskReferenceSlot(target.r.c[target.component]),chosen=target.choices[target.index];
+  if(automatic){
+    if(!Object.hasOwn(slots,slot))return;
+    delete slots[slot];
+  }else if(slot&&chosen)slots[slot]=chosen.key;
+  else return;
+  const reference={...data.reference};
+  if(Object.keys(slots).length)reference[key]=slots;else delete reference[key];
+  kgEditCommit({...data,reference},automatic?"Obnoven automatický výběr hrany.":"Ručně zvolená reference");
+}
+$("kgRefChoice").onchange=e=>{const target=kgRefTarget();if(target){target.index=Number(e.target.value);kgRender();}};
+$("kgRefNext").onclick=()=>{
+  const target=kgRefTarget();if(!target)return;
+  const next=target.choices.findIndex((c,i)=>i>target.index&&c.otherDirection);
+  target.index=next<0?target.choices.findIndex(c=>c.otherDirection):next;
+  kgRender();
+};
+$("kgRefApply").onclick=()=>kgRefCommit();
+$("kgRefAuto").onclick=()=>kgRefCommit(true);
 for(const [mode,{button}] of Object.entries(KG_EDIT_MODES))$(button).onclick=()=>kgEditOpen(mode);
 $("kgEditClose").onclick=()=>{kgEditClose();kgRender();$("kgEditBtn").focus({preventScroll:true});};
 $("kgEditForm").onsubmit=e=>{e.preventDefault();kgEditSubmit();};
@@ -14583,6 +15014,7 @@ $("kgsvg").addEventListener("dblclick",e=>{
       if(key!==KG_EDIT.hover){KG_EDIT.hover=key;kgRequestRender();}
       return;
     }
+    if(KG_EDIT.mode==="reference"){box.style.cursor="crosshair";tip.hidden=true;return;}
     { const r=box.getBoundingClientRect(), t=planCanvasTitleAt(KG2SC,e.clientX-r.left,e.clientY-r.top); if(box.title!==t) box.title=t; }
     const p=hitAt(e.clientX,e.clientY); if(!p){ hideTip(); if(!KG_EDIT.mode&&kgDeviationAt(e.clientX,e.clientY)!==null)box.style.cursor="pointer"; return; }
     box.style.cursor="pointer"; tip.innerHTML=tipHtml(p); tip.hidden=false;
@@ -14618,6 +15050,7 @@ $("kgsvg").addEventListener("dblclick",e=>{
     if(planMeasurePick("zsssk",e.clientX,e.clientY))return;
     if(KG_EDIT.mode){
       if(KG_EDIT.mode==="add")kgAddPick(e.clientX,e.clientY);
+      if(KG_EDIT.mode==="reference")kgRefPick(e.clientX,e.clientY);
       return;
     }
     const selected=hitAt(e.clientX,e.clientY)?.i??kgDeviationAt(e.clientX,e.clientY);
@@ -25076,7 +25509,7 @@ gmJobResume();
 </script>
 <script type="application/json" id="gmLanguageDictionary">{
   "Vyřadit podezřelé šrafy z výpočtu": "Exclude suspected hatches from the calculation",
-  "Čáry, které vypadají jako šrafa (soustava rovnoběžných čar se stálým krokem), se do výpočtu odchylek neberou. Použijte, když je šrafa ve stejné hladině jako obrys. Výchozí stav je vypnuto.": "Lines that look like a hatch (a set of parallel lines with a constant step) are not used in the deviation calculation. Use this when the hatch is on the same layer as the outline. The default state is off.",
+  "Z výpočtu vyřadí opakující se čáry šraf. U rozpoznané plné šrafy chrání čáry na obrysu a vzor hledá uvnitř výplně ve stejné hladině. Při vzdálenosti do 30 mm má doložený roh přednost před volným koncem uvnitř téže výplně. Výchozí stav je vypnuto.": "Excludes repeating hatch lines. For recognised solid fills, protects outline lines and checks patterns within the fill on the same layer. A verified corner takes precedence over a free end within the same fill if they are within 30 mm of each other. Off by default.",
   "Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines in ⟦1⟧ families.",
   "Podezřelé šrafy nenalezeny.": "No suspected hatches found.",
   "Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines and ⟦2⟧ hatch curves in ⟦1⟧ families.",
@@ -29340,6 +29773,22 @@ gmJobResume();
 "Vrátí hodnotu změřeného středu": "Restores the value of the measured centre",
 "Storno": "Cancel",
 "Vrátí všem pilotám změřené odchylky": "Restores the measured deviations of all piles",
+"Upravit 2D plán ZSS SK": "Edit the ZSS SK 2D plan",
+"Změnit referenční hranu": "Change reference edge",
+"Hrana DXF": "DXF edge",
+"Další směr": "Next direction",
+"Použít hranu": "Use edge",
+"Vrátit automatický výběr": "Restore automatic selection",
+"Vrátit všechny automatické reference": "Restore all automatic references",
+"Klikněte na šipku nebo její popisek. Vyberte jinou hranu DXF a potvrďte náhled.": "Click an arrow or its label. Choose a different DXF edge and confirm the preview.",
+"Vyberte hranu DXF": "Choose a DXF edge",
+"Bod ⟦0⟧ · ⟦1⟧ mm → ⟦2⟧ mm · ⟦3⟧": "Point ⟦0⟧ · ⟦1⟧ mm → ⟦2⟧ mm · ⟦3⟧",
+"Bod ⟦0⟧ · aktuální odchylka ⟦1⟧ mm": "Point ⟦0⟧ · current deviation ⟦1⟧ mm",
+"Ručně zvolená reference": "Manually selected reference",
+"Uložená hrana není dostupná. Použit automatický výběr příslušné odchylky.": "The saved edge is unavailable. The affected deviation uses automatic selection.",
+"Žádná další hrana se neliší směrem alespoň o 15°. Jinou hranu lze vybrat přímo.": "No other edge differs by at least 15°. You can still select a different edge directly.",
+"V dosahu není jiná použitelná hrana DXF.": "There is no other usable DXF edge within reach.",
+"Obnoven automatický výběr hrany.": "Automatic edge selection restored.",
 "Vrátit všechny opravy": "Undo all corrections",
 "Volba Opravit odchylky v nabídce Upravit ve skupině Nástroje plánu slouží k opravě špatně změřeného středu piloty. Dvojklikem na popisek odchylky otevřete zadání nové hodnoty (jen celé číslo v mm). Střed se posune po směru šipky k bodu PD na zadanou vzdálenost; přepočítají se souřadnice Y a X středu, ΔY, ΔX a Δp, šipka a barva podle mezní odchylky. Výška Z a ΔZ se nemění. Opravený popisek je v režimu úprav orámovaný fialově. Tlačítko Vrátit měřenou v okně zadání vrátí změřený střed (stejně pomůže zadat původní hodnotu), Zpět a Znovu (Ctrl+Z, Ctrl+Y) vrací jednotlivé kroky, Vrátit všechny opravy zruší všechny úpravy a vymaže je Reset. Oprava se ukládá v prohlížeči a platí v tabulce, plánu, PDF, DXF i uložených souborech. U piloty se změřenou odchylkou 0 mm opravu zadat nelze, protože směr posunu středu není určen. Oprava je vázaná na složení bodů piloty: po vyřazení nebo vrácení bodu se přestane uplatňovat a platí znovu vypočtený střed. Opravu je vhodné použít až poté, co nelze špatný bod vyřadit v tabulce a střed nechat znovu spočítat.": "The Correct deviations option in the Edit menu of the plan Tools group is used to correct a wrongly measured pile centre. Double-click a deviation label to enter a new value (whole number in mm only). The centre moves along the arrow towards the PD point to the entered distance; the Y and X centre coordinates, ΔY, ΔX and Δp, the arrow and the colour according to the tolerance are recalculated. Height Z and ΔZ do not change. A corrected label has a purple frame in editing mode. Restore measured in the input restores the measured centre (entering the original value does the same), Undo and Redo (Ctrl+Z, Ctrl+Y) revert individual steps, Undo all corrections removes all of them and Reset clears them. For a pile with a measured deviation of 0 mm a correction cannot be entered because the direction of the centre shift is not defined. A correction is bound to the set of points of the pile: after excluding or restoring a point it no longer applies and the recalculated centre is used. The correction is stored in the browser and applies to the table, plan, PDF, DXF and saved files. Use it only when the wrong point cannot be excluded in the table and the centre recalculated.",
 "Odchylka ⟦0⟧: vrácena změřená hodnota.": "Deviation ⟦0⟧: measured value restored.",
