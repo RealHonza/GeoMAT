@@ -50,7 +50,10 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.823", APP_DATE="15. 12. 2026";
+<script>const APP_VERSION="1.826", APP_DATE="16. 12. 2026";
+// 1.826: DMT – karty Nastavení mají stejné okraje vlevo, vpravo, nahoře i dole jako v ostatních modulech.
+// 1.825: Přepínače v kartách Nastavení všech modulů (ZSS SK, Rovinnost, DMT, ZSS pilot) se na užším displeji zúží a nevyčnívají z karty. ZSS SK – Nastavení ve dvou sloupcích mezi 701 a 1200 px jako ZSS zápor.
+// 1.824: Hlavní lišta na úzkém displeji ve dvou řádcích (moduly ve třech sloupcích) bez vodorovného posunu. ZSS zápor – Nastavení ve dvou sloupcích pod 1200 px, přepínače výškových sekcí se vejdou do karty. Vlastní kód – pole se v úzké kartě zúží.
 // 1.823: ZSS SK – ruční výběr referenční hrany v plánu.
 // 1.822: ZSS SK – doložený roh má přednost před blízkým koncem čáry uvnitř téže šrafy.
 // 1.821: ZSS SK – ochrana hranic plných šraf a místní detekce čar výplně.
@@ -1220,7 +1223,7 @@ body.mterrain #zsstw{max-height:none}
 @media(max-width:560px){#trTitle{width:auto;padding:8px 12px}#trTagline{flex:1 1 100%}}
 
 .tr-volume .pf{align-items:flex-end}#trModelParams .tr-volume .rvpick input.rvsel{width:100%;padding-right:25px;text-align:left}#trModelParams .tr-volume .rvpick{--ac:var(--zc);width:194px;max-width:100%}.tr-volume input[readonly]{color:var(--mut);background:var(--bg)}.tr-volume-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px 16px;margin:8px 0}.tr-volume-results div{min-width:0}.tr-volume-results dt{font-size:12px;color:var(--muted,#6b7280)}.tr-volume-results dd{margin:3px 0 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tr-volume-results div:nth-child(3) dd{color:var(--zc)}
-#trModelZone .xzm{padding-top:8px;padding-bottom:8px;padding-right:19px}.tr-model-body{flex-direction:column;container-type:inline-size}
+#trModelZone .xzm{padding-top:8px;padding-bottom:8px;padding-right:19px}#trModelZone>.xzm.tr-model-body{padding:0}/* 1.826: karty Nastavení DMT mají vpravo, nahoře i dole stejné okraje jako vlevo a jako v ostatních modulech */.tr-model-body{flex-direction:column;container-type:inline-size}
 #trModelParams{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:100%}
 .tr-results-note{margin:6px 0 0}@container(max-width:480px){.tr-settings-row{flex-direction:column-reverse;gap:0}.tr-settings-all{align-self:flex-end}} .tr-settings-row{display:flex;align-items:flex-start;gap:10px;width:100%;min-width:0}.tr-settings-row>#trModelParams{flex:1;min-width:0;margin:10px 0}.tr-settings-all{flex:none;margin:10px 0 0;display:flex;flex-direction:row;gap:6px} #trModelParams>.tr-settings-side{display:grid;gap:10px;min-width:0}
 #trModelParams .grp{min-width:0}
@@ -1866,6 +1869,15 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 @media (max-width:640px){#mods{--mods-gap:8px}}
 #mods button.gm-brand{align-self:stretch;box-sizing:border-box;margin:0 calc(-1*var(--mods-gap)) 0 -14px;padding:0 var(--mods-gap) 0 14px;border-radius:7px 0 0 7px;display:inline-flex;align-items:center}
 #mods button.gm-brand:focus-visible{outline-offset:-2px}
+/* 1.824: úzký displej – hlavní lišta ve dvou řádcích: GeoMAT a tlačítka vpravo nahoře, moduly pod nimi ve třech stejně širokých sloupcích; stránka se už neposouvá do strany */
+@media (max-width:640px){#mods{row-gap:8px;padding-bottom:8px}#mods .gm-seg{order:1;flex:1 1 100%;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-block:0}#mods .gm-seg button.mod{justify-content:center;height:auto;min-height:36px;padding:3px 6px;white-space:normal;line-height:1.15;text-align:center;margin-left:0!important;border-radius:4px!important}#mods .gm-seg{box-sizing:border-box;padding-right:14px}#mods button.gm-brand{align-self:stretch;border-radius:7px 0 4px 0}}
+@media (max-width:380px){#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button,#mods :is(#gmAuthAdmin,#gmAuthUser){width:32px!important}#mods .gm-seg button.mod{font-size:13px}}
+/* 1.824 (1.825 i ZSS SK): ZSS zápor a ZSS SK – Nastavení ve dvou sloupcích už pod 1200 px, aby se přepínače Rozdělení a Barvy odchylek vešly do karty Výškové sekce */
+@media (min-width:701px) and (max-width:1200px){:is(#zsskparams,#zapparams)>.pg:not(.adv){flex:1 1 calc((100% - 28px) / 2)}}
+/* 1.825: přepínače (.rvseg) v kartách Nastavení všech modulů se pod 1200 px smí zúžit a zalomit text, aby nevyčnívaly z karty (dříve jen ZSS zápor) */
+@media (max-width:1200px){#gmApp .zset .rvseg{max-width:100%}#gmApp .zset .rvseg>label{flex:0 1 auto;min-width:0;white-space:normal;text-align:center}}
+/* 1.824: Vlastní kód – pole se v úzké kartě zúží, aby tlačítko Přidat nevyčnívalo (ZSS zápor, ZSS SK a ostatní moduly) */
+#gmApp .zset .ccrow>span{min-width:0}#gmApp .zset .ccrow>span>input{flex:0 1 auto;min-width:64px}
 /* 1.373: doplněné chybějící animace gg62–gg71 (Rovinnost, DMT) a Výstupy přejdou do Protokolu */
 @keyframes gg62{0%{opacity:0;transform:scale(.2)}66%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1)}90%{opacity:1;transform:scale(1)}94%{opacity:0;transform:scale(.2)}100%{opacity:0;transform:scale(.2)}}
 @keyframes gg63{0%{opacity:0;transform:scale(.2)}72%{opacity:0;transform:scale(.2)}76%{opacity:1;transform:scale(1)}90%{opacity:1;transform:scale(1)}94%{opacity:0;transform:scale(.2)}100%{opacity:0;transform:scale(.2)}}
