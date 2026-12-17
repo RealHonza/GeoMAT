@@ -50,7 +50,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.842", APP_DATE="17. 12. 2026";
+<script>const APP_VERSION="1.843", APP_DATE="17. 12. 2026";
+// 1.843: Hlavní lišta na úzkém displeji – moduly pevně ve dvou řádcích: ZSS pilot, ZSS SK, ZSS zápor nahoře, Rovinnost, DMT, PaV dole.
 // 1.842: PaV / VFK – katastrální mapa z VFK kreslí mapové značky ČÚZK (bodové pole, druhy pozemků, budovy, stožáry, vodstvo, most …; geometrie podle výměnných DXF ČÚZK, přiřazení podle číselníku typů prvků) z bloků OP, DPM, OB a OBBP a odkazové čáry popisu (blok SBM) včetně šipek k parcelním číslům. Značky se zmenšují stejně jako texty (0,2 → 1:200), natočení a velikost podle VFK. Zakázky uložené dříve zůstávají platné. Nápověda CZ + EN.
 // 1.841: PaV – liniová kresba navazuje čísla bodů jen uvnitř jednoho souboru měření (soubory za sebou v pořadí načtení; ručně přidaný bod patří k souboru bodu s předchozím, jinak následujícím číslem), takže dva soubory číslované od 1 už linie nezruší. Plán má vedle Písma posuvník Značky (25–300 %) pro velikost křížků měřených bodů ve 2D, 3D a PDF; čára křížku se u menších značek úměrně ztenčí. Legenda plánu a PDF ukazuje i vrstvy liniové kresby a bodové značky ve výkresu. Nápověda k bodům OO opravena podle skutečného chování (OO linii O nepřerušují a do mezery 5 bodů se nepočítají). Nápověda CZ + EN.
 // 1.840: PaV – volba Exportovat názvy bodů pro tisk (tisková hladina GKNR_01_nazev_TISK v DXF) je apriorně zapnutá; Výchozí hodnoty ji zapnou.
@@ -1879,6 +1880,8 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 #mods button.gm-brand:focus-visible{outline-offset:-2px}
 /* 1.824: úzký displej – hlavní lišta ve dvou řádcích: GeoMAT a tlačítka vpravo nahoře, moduly pod nimi ve třech stejně širokých sloupcích; stránka se už neposouvá do strany */
 @media (max-width:640px){#mods{row-gap:8px;padding-bottom:8px}#mods .gm-seg{order:1;flex:1 1 100%;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-block:0}#mods .gm-seg button.mod{justify-content:center;height:auto;min-height:36px;padding:3px 6px;white-space:normal;line-height:1.15;text-align:center;margin-left:0!important;border-radius:4px!important}#mods .gm-seg{box-sizing:border-box;padding-right:14px}#mods button.gm-brand{align-self:stretch;border-radius:7px 0 4px 0}}
+/* 1.843: úzký displej – moduly pevně ve dvou řádcích po třech: nahoře ZSS pilot, ZSS SK, ZSS zápor, dole Rovinnost, DMT, PaV (i když některý modul chybí, skupiny se nepromíchají) */
+@media (max-width:640px){#mods .gm-seg{grid-auto-flow:row dense}#mods .gm-seg button.mod:is([data-mod=zss],[data-mod=zsssk],[data-mod=zap]){grid-row:1}#mods .gm-seg button.mod:is([data-mod=rov],[data-mod=terrain],[data-mod=pav]){grid-row:2}#mods .gm-seg [data-mod=zss],#mods .gm-seg [data-mod=rov]{grid-column:1}#mods .gm-seg [data-mod=zsssk],#mods .gm-seg [data-mod=terrain]{grid-column:2}#mods .gm-seg [data-mod=zap],#mods .gm-seg [data-mod=pav]{grid-column:3}}
 @media (max-width:380px){#mods :is(#gmHomeHeadTools,#zssHeadTools,#rvHeadTools,#trHeadTools,#zsskHeadTools,#pavHeadTools,#zapHeadTools) button,#mods :is(#gmAuthAdmin,#gmAuthUser){width:32px!important}#mods .gm-seg button.mod{font-size:13px}}
 /* 1.824 (1.825 i ZSS SK): ZSS zápor a ZSS SK – Nastavení ve dvou sloupcích už pod 1200 px, aby se přepínače Rozdělení a Barvy odchylek vešly do karty Výškové sekce */
 @media (min-width:701px) and (max-width:1200px){:is(#zsskparams,#zapparams)>.pg:not(.adv){flex:1 1 calc((100% - 28px) / 2)}}
