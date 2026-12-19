@@ -55,7 +55,11 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.884", APP_DATE="19. 12. 2026";
+<script>const APP_VERSION="1.888", APP_DATE="19. 12. 2026";
+// 1.888: ZSS SK a ZSS zápor – hlášení o šrafách při jedné rodině píší „v 1 rodině“ (EN „in 1 family“) místo „v 1 rodinách“.
+// 1.887: PaV – zvýraznění kódů podle pravidel kresby.
+// 1.886: PaV – rok zakázky v nevyplněných údajích popisového pole DXF.
+// 1.885: PaV – značky E, HYN, HUP, kružnice a skupinová legenda, úplný nebo výběrový výstup DXF.
 // 1.884: ZSS zápor – Nastavení → Vyhodnocení: přepínač „Vyřadit podezřelé šrafy z výpočtu“ (výchozí vypnuto, detekce zskHatchFilter ze ZSS SK nad rozsvícenými hladinami, vlastní stav ZAP_HATCH, stat ZSS SK se nemění); bez bodů PD a ručního líce nabídne pod tabulkou Výsledků od 100 čar šraf tlačítko „Vyřadit šrafy“. Nápověda doplněna (CZ i EN).
 // 1.883: Angličtina – exportované soubory mají v EN anglické názvy: přípona modulu (abs_piles, abs_vertical, abs_soldier_piles, flatness, dtm, topo), DMT modely (_survey_model, _difference_model, _shifted_reference_…_common_area), řezy DTM_/section_, zakázky .geomat (ABS_piles_…, Flatness_…, DTM_…, Topo_…, Report_…, job). Čeština beze změny; rozpiska a hladiny DXF zůstávají česky (rozhodnutí Jana). Protokol a popisové pole už anglicky byly. EN nápověda Rovinnost/PaV/DMT uvádí nové přípony.
 // 1.882: Pravidla vývoje – bod 6 nově vyžaduje před dodáním i GeoMATLanguage.audit({deep:true}) v EN, dodržení glosáře CS → EN (komentář před slovníkem) a kontrolu skriptem audit-grafika/skripty/kontrola_jazyku.py (0 chyb). EN: zbylé „project“ → „design“ v ZSS SK (reset, úvod nápovědy) a „MEASUREMENT MODEL“ → „SURVEY MODEL“ v DMT podle glosáře – našel je nový skript.
@@ -2726,6 +2730,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
     <div class="fld"><div class="rvunr"><span title="Počet desetinných míst souřadnic Y, X a Z: v tabulce, ve schránce, v CSV, STX a DOCX; u výšek také v popisech plánu, PDF 2D i 3D a DXF.">Přesnost souřadnic</span><div class="rvseg rvsegs" role="radiogroup" aria-label="Přesnost souřadnic" style="--zc:var(--ac);--zfg:var(--acfg)"><label title="Centimetry: souřadnice na dvě desetinná místa, např. 300,00. Výchozí volba."><input type="radio" name="pavprec" value="cm" checked>cm</label><label title="Milimetry: souřadnice na tři desetinná místa, např. 300,000."><input type="radio" name="pavprec" value="mm">mm</label></div></div></div>
     <div class="fld"><label title="Výška popisů (číslo bodu, výška, kód) v exportech DXF 2D a 3D v metrech. Povoleno 0,001 až 5 m, s přesností na milimetry."><span>Výška textu v DXF</span> <span class="inp"><input type="number" id="pavtexth" value="0.05" step="0.001" min="0.001" max="5" inputmode="decimal" autocomplete="off" aria-describedby="pavTexthHelp"><em>m</em></span></label><small class="hp" id="pavTexthHelp">výchozí 0,05 m, platí pro všechny tři vrstvy popisů</small></div>
     <div class="fld"><label title="Velikost křížku zaměřeného bodu v exportech DXF 2D a 3D v metrech. Povoleno 0,001 až 5 m, s přesností na milimetry."><span>Velikost křížku v DXF</span> <span class="inp"><input type="number" id="pavpointsize" value="0.05" step="0.001" min="0.001" max="5" inputmode="decimal" autocomplete="off" aria-describedby="pavPointSizeHelp"><em>m</em></span></label><small class="hp" id="pavPointSizeHelp">výchozí 0,05 m</small></div>
+    <div class="fld"><label for="pavLegendMode" title="Úplná legenda v DXF obsahuje všechny hladiny kódovníku a oba texty vrstevnic. Výběr nemění zaměřenou kresbu."><span>Legenda DXF</span> <select id="pavLegendMode"><option value="used">Použité prvky</option><option value="full">Úplná legenda</option></select></label></div>
     <div class="fld"><label title="Přidá názvy bodů do samostatné hladiny GKNR_01_nazev_TISK v DXF 2D i 3D. Popisky se automaticky rozmisťují kolem bodů, aby se navzájem co nejméně překrývaly. Vzdálené popisky mají světle šedou čárkovanou spojnici v hladině GKNR_01_nazev_TISK_spojnice. Funguje i při vypnuté volbě Názvy. Vyžaduje zapnutou volbu Body."><input type="checkbox" id="pavDxfPrintNames" checked> Exportovat názvy bodů pro tisk</label></div>
     <div class="fld"><label title="Výška názvů bodů v tiskové hladině DXF. Povoleno 0,001 až 5 m, s přesností na milimetry."><span>Výška textu pro tisk v DXF</span> <span class="inp"><input type="number" id="pavDxfPrintHeight" value="0.25" step="0.001" min="0.001" max="5" inputmode="decimal" autocomplete="off" aria-describedby="pavDxfPrintHeightHelp"><em>m</em></span></label><small class="hp" id="pavDxfPrintHeightHelp">výchozí 0,25 m</small></div>
     <div class="fld"><label title="Zapnuto (výchozí): kódy ani předpony názvů neomezují body; rozsah názvů se uplatňuje samostatně. Vypnuto: použijí se jen body s kódem přesně shodným s některým vlastním kódem nebo s názvem začínajícím tímto kódem. Velikost písmen nerozhoduje."><input type="checkbox" id="pavallp" checked> Všechny body</label><small class="hp" id="pavAllpHint" aria-live="polite">Zapnuto = všechny body bez omezení kódů.</small></div>
@@ -2770,45 +2775,46 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
     <span id="pavKodCount" role="status"></span>
   </div>
   <div id="pavKodScroll"><table id="pavKodTab"><thead><tr><th style="text-align:left"><input type="checkbox" id="pavLineAll" checked aria-label="Generovat liniovou kresbu všech hladin" title="Generovat liniovou kresbu všech hladin"> Hladina</th><th style="text-align:left">Kód</th></tr></thead><tbody>
-<tr><td>GKNR_00_bod</td><td>T, R, DNO, OO</td></tr>
+<tr><td>GKNR_00_bod</td><td><span data-pav-code>T</span>, <span data-pav-code>R</span>, <span data-pav-code>DNO</span>, <span data-pav-code>OO</span></td></tr>
 <tr><td>GKNR_01_nazev</td><td>–</td></tr>
 <tr><td>GKNR_01_nazev_TISK</td><td>–</td></tr>
 <tr><td>GKNR_01_nazev_TISK_spojnice</td><td>–</td></tr>
 <tr><td>GKNR_02_vyska</td><td>–</td></tr>
 <tr><td>GKNR_03_kod</td><td>–</td></tr>
-<tr><td>GKNR_asfalt</td><td>A</td></tr>
-<tr><td>GKNR_beton</td><td>B</td></tr>
-<tr><td>GKNR_bouda</td><td><span class="pav-generated-code">BOU</span> <span>(bouda)</span></td></tr>
-<tr><td>GKNR_budova</td><td>D, D_BV</td></tr>
-<tr><td>GKNR_budova_nad</td><td>DNAD (převis, přístřešek)</td></tr>
-<tr><td>GKNR_cesta</td><td><span class="pav-generated-code">C</span> <span>(cesta)</span></td></tr>
-<tr><td>GKNR_dlazba</td><td>DL, <span class="pav-generated-code">DLS</span> <span>(slepecká dlažba)</span></td></tr>
-<tr><td>GKNR_drobne_prvky</td><td><span class="pav-generated-code">HRI</span> <span>(hřiště)</span></td></tr>
-<tr><td>GKNR_IS_elektro</td><td>E: elektrická skříň; EL: elektrický kabel</td></tr>
-<tr><td>GKNR_IS_kanalizace</td><td><span class="pav-generated-code">SK</span>: šachta kulatá (poklop); <span class="pav-generated-code">SH</span>: šachta hranatá (poklop); <span class="pav-generated-code">VP</span>: vpusť; POKL: poklop; <span class="pav-generated-code">SVO</span>: svod dešťové vody ze střechy; KAN: vrch kanalizačního potrubí</td></tr>
-<tr><td>GKNR_IS_kanalizace_D</td><td><span class="pav-generated-code">SKD</span>: šachta kulatá (dešťová kanalizace); <span class="pav-generated-code">SHD</span>: šachta hranatá (dešťová kanalizace)</td></tr>
-<tr><td>GKNR_IS_kanalizace_S</td><td><span class="pav-generated-code">SKS</span>: šachta kulatá (splašková kanalizace); <span class="pav-generated-code">SHS</span>: šachta hranatá (splašková kanalizace)</td></tr>
-<tr><td>GKNR_IS_plyn</td><td>HUP: hlavní uzávěr plynu; <span class="pav-generated-code">SP</span>: šoupě plyn</td></tr>
-<tr><td>GKNR_IS_verejne_osvetleni</td><td><span class="pav-generated-code">VO</span></td></tr>
-<tr><td>GKNR_IS_vodovod</td><td>HUV: hlavní uzávěr vodovodu; <span class="pav-generated-code">HYP</span>: hydrant podzemní; HYN: hydrant nadzemní; <span class="pav-generated-code">SV</span>: šoupě voda; <span class="pav-generated-code">SKV</span>: vodoměrná šachta; VOD: vrch vodovodního potrubí</td></tr>
-<tr><td>GKNR_koleje</td><td><span class="pav-generated-code">KOL</span> <span>(kolej)</span></td></tr>
-<tr><td>GKNR_kovove_prvky</td><td><span class="pav-generated-code">KOS</span> (koš), <span class="pav-generated-code">SL</span> (sloup), <span class="pav-generated-code">ZAS</span> (zastávka), <span class="pav-generated-code">BB</span> (billboard)</td></tr>
-<tr><td>GKNR_kovove_prvky</td><td><span class="pav-generated-code">ZN</span></td></tr>
-<tr><td>GKNR_krovi</td><td>KR (křoví jedním bodem, blok), KRO (křoví obvodem, čára), ZH, ZAH (záhon)</td></tr>
+<tr><td>GKNR_asfalt</td><td><span data-pav-code>A</span></td></tr>
+<tr><td>GKNR_beton</td><td><span data-pav-code>B</span></td></tr>
+<tr><td>GKNR_bouda</td><td><span data-pav-code>BOU</span> <span>(bouda)</span></td></tr>
+<tr><td>GKNR_budova</td><td><span data-pav-code>D</span>, <span data-pav-code>D_BV</span></td></tr>
+<tr><td>GKNR_budova_nad</td><td><span data-pav-code>DNAD</span> (převis, přístřešek)</td></tr>
+<tr><td>GKNR_cesta</td><td><span data-pav-code>C</span> <span>(cesta)</span></td></tr>
+<tr><td>GKNR_dlazba</td><td><span data-pav-code>DL</span>, <span data-pav-code>DLS</span> <span>(slepecká dlažba)</span></td></tr>
+<tr><td>GKNR_drobne_prvky</td><td><span data-pav-code>HRI</span> <span>(hřiště)</span></td></tr>
+<tr><td>GKNR_IS_elektro</td><td><span data-pav-code>E</span>: elektrická skříň; <span data-pav-code>EL</span>: elektrický kabel</td></tr>
+<tr><td>GKNR_IS_kanalizace</td><td><span data-pav-code>SK</span>: šachta kulatá (poklop); <span data-pav-code>SH</span>: šachta hranatá (poklop); <span data-pav-code>VP</span>: vpusť; <span data-pav-code>POKL</span>: poklop; <span data-pav-code>SVO</span>: svod dešťové vody ze střechy; <span data-pav-code>KAN</span>: vrch kanalizačního potrubí</td></tr>
+<tr><td>GKNR_IS_kanalizace_D</td><td><span data-pav-code>SKD</span>: šachta kulatá (dešťová kanalizace); <span data-pav-code>SHD</span>: šachta hranatá (dešťová kanalizace)</td></tr>
+<tr><td>GKNR_IS_kanalizace_S</td><td><span data-pav-code>SKS</span>: šachta kulatá (splašková kanalizace); <span data-pav-code>SHS</span>: šachta hranatá (splašková kanalizace)</td></tr>
+<tr><td>GKNR_IS_plyn</td><td><span data-pav-code>HUP</span>: hlavní uzávěr plynu; <span data-pav-code>SP</span>: šoupě plyn</td></tr>
+<tr><td>GKNR_IS_verejne_osvetleni</td><td><span data-pav-code>VO</span></td></tr>
+<tr><td>GKNR_IS_vodovod</td><td><span data-pav-code>HUV</span>: hlavní uzávěr vodovodu; <span data-pav-code>HYP</span>: hydrant podzemní; <span data-pav-code>HYN</span>: hydrant nadzemní; <span data-pav-code>SV</span>: šoupě voda; <span data-pav-code>SKV</span>: vodoměrná šachta; <span data-pav-code>VOD</span>: vrch vodovodního potrubí</td></tr>
+<tr><td>GKNR_koleje</td><td><span data-pav-code>KOL</span> <span>(kolej)</span></td></tr>
+<tr><td>GKNR_kovove_prvky</td><td><span data-pav-code>KOS</span> (koš), <span data-pav-code>SL</span> (sloup), <span data-pav-code>ZAS</span> (zastávka), <span data-pav-code>BB</span> (billboard)</td></tr>
+<tr><td>GKNR_kovove_prvky</td><td><span data-pav-code>ZN</span></td></tr>
+<tr><td>GKNR_krovi</td><td><span data-pav-code>KR</span> (křoví jedním bodem, blok), <span data-pav-code>KRO</span> (křoví obvodem, čára), <span data-pav-code>ZH</span>, <span data-pav-code>ZAH</span> (záhon)</td></tr>
 <tr><td>GKNR_legenda</td><td>–</td></tr>
-<tr><td>GKNR_obrubnik</td><td>O, SN (snížený nájezd u obruby)</td></tr>
-<tr><td>GKNR_plot</td><td>PL, PL_RZ</td></tr>
+<tr><td>GKNR_obrubnik</td><td><span data-pav-code>O</span>, <span data-pav-code>SN</span> (snížený nájezd u obruby)</td></tr>
+<tr><td>GKNR_plot</td><td><span data-pav-code>PL</span>, <span data-pav-code>PL_RZ</span></td></tr>
 <tr><td>GKNR_popisky</td><td>–</td></tr>
-<tr><td>GKNR_schody</td><td>SCH</td></tr>
-<tr><td>GKNR_strom</td><td><span class="pav-generated-code">ST</span></td></tr>
-<tr><td>GKNR_terenni_hrana</td><td>DH, HH, DHH</td></tr>
-<tr><td>GKNR_vjezd</td><td>VJ</td></tr>
-<tr><td>GKNR_zed</td><td>ZD, PRI (prefabrikovaná rozvodná skříň)</td></tr>
-<tr><td>GKNR_zlab</td><td>ZL</td></tr>
+<tr><td>GKNR_schody</td><td><span data-pav-code>SCH</span></td></tr>
+<tr><td>GKNR_strom</td><td><span data-pav-code>ST</span></td></tr>
+<tr><td>GKNR_terenni_hrana</td><td><span data-pav-code>DH</span>, <span data-pav-code>HH</span>, <span data-pav-code>DHH</span></td></tr>
+<tr><td>GKNR_vjezd</td><td><span data-pav-code>VJ</span></td></tr>
+<tr><td>GKNR_zed</td><td><span data-pav-code>ZD</span>, <span data-pav-code>PRI</span> (prefabrikovaná rozvodná skříň)</td></tr>
+<tr><td>GKNR_zlab</td><td><span data-pav-code>ZL</span></td></tr>
 </tbody></table></div></div></div>
 </details>
   <div id="pavKodHelp" popover role="region" aria-label="Nápověda ke kódovníku">
   <ul>
+  <li>Zeleně jsou označené kódy, ze kterých GeoMAT umí automaticky vytvořit čáru nebo bodovou značku. Barva nezávisí na zapnutí hladiny ani na načteném měření.</li>
   <li>Číslo na konci kódu (O2, DH2): vrstva podle kódu bez čísla, do čáry se spojují body se stejným celým kódem (O2 je samostatná čára).</li>
   <li>Podtržítko (PL_RZ, D_BV): základní kód je část před podtržítkem (PL, D).</li>
   <li>Kódy T, R (vrch roury bez rozlišení sítě), DNO (výškový bod na dně) a OO (měření šířky obrubníku): body s výškou, kreslí se jen do vrstev GKNR_00 až GKNR_03.</li>
@@ -2818,7 +2824,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
   <li>OO (zadní hrana obruby) nepřeruší linii O ani její číselnou variantu. Je-li zapnutá detekce šířky, dva neduplicitní body OO po sobě označí změnu u průmětu druhého bodu. Ostatní body OO upřesňují šířku a výšku v daném úseku.</li>
   <li>DLS (slepecká dlažba) se kreslí do GKNR_dlazba. Linie DLS a DL se vzájemně nespojují ani nepřichytávají.</li>
   <li>Liniové kódy (D, D_BV, DNAD, BOU, ZD, PRI, PL, PL_RZ, O, SN, A, DL, DLS, B, VJ, C, KOL, HRI, SCH, ZL, DH, HH, DHH, KRO, ZH, ZAH a EL): body se spojí do čáry ve vrstvě podle tabulky. Pravidla spojování jsou u přepínače Liniové prvky ve skupině Liniová kresba.</li>
-  <li>Automatické bodové značky: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO a HYP. Značky se vkládají v pevné orientaci. Stejné značky do nastavených mezí v poloze i výšce (výchozí 0,04 m) se vloží jen jednou.</li>
+  <li>Automatické bodové značky: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO, HYP, HYN, HUP a E. Značky se vkládají v pevné orientaci. Stejné značky do nastavených mezí v poloze i výšce (výchozí 0,04 m) se vloží jen jednou.</li>
   <li>KOS (koš), ZAS (zastávka) a BB (billboard): značka sloupku ve vrstvě GKNR_kovove_prvky a vpravo od ní textový popisek koš, zastávka nebo billboard.</li>
   <li>Bodová značka s 2 na konci kódu (ST2, VO2): alespoň dva blízké body se stejným kódem vytvoří jednu značku. Ze 2 bodů vznikne v průměru poloh, ze 3 a více bodů ve středu proložené kružnice. Výška je průměr výšek bodů. Vzdálenost bodů stejného prvku se nastavuje ve skupině Bodové značky.</li>
   <li>Mimo kódovník zůstávají vrstevnice, rozpiska, rámeček, katastrální mapa, ADJUST, 0 a Defpoints.</li>
@@ -10266,12 +10272,19 @@ function zprtTabBounds(){
   if(!bounds||![bounds.min[0],bounds.min[1],bounds.max[0],bounds.max[1]].every(Number.isFinite))return null;
   return {east:bounds.max[0],south:bounds.min[1]};
 }
-function zprtTabValues(v){   // 1.595: nevyplněný údaj se do pole zapíše jako XXX
+function zprtTabValues(v,mode){   // 1.595: nevyplněný údaj se do pole zapíše jako XXX
   const c=s=>{const t=String(s??"").replace(/[\x00-\x1f]+/g," ").replace(/\s+/g," ").trim().slice(0,250);return t==="-"?"":t;},x=s=>s||ZPRT_TAB_NONE;
   const two=s=>{const p=String(s??"").split(/\s*;\s*|\n/).map(c).filter(Boolean);return [p[0]||"",p.slice(1).join("; ")];};
   const [m1,m2]=two(v.meril),[z1,z2]=two(v.zprac),akce=c(v.akce),usek=c(v.usek),both=!!(akce&&usek);
-  return {obj:x(c(v.obj)),ku:x(c(v.ku)),nazev:x(c(v.nazev)),meril:x(m1),meril_2:m2,zprac:x(z1),zprac_2:z2,zamereno:x(c(v.zamereno)),datum:x(c(v.datum)),
+  const values={obj:x(c(v.obj)),ku:x(c(v.ku)),nazev:x(c(v.nazev)),meril:x(m1),meril_2:m2,zprac:x(z1),zprac_2:z2,zamereno:x(c(v.zamereno)),datum:x(c(v.datum)),
     zakazka:x(c(v.zakazka)),sys:x(c(v.sys)),vys:x(c(v.vys)),akce:both?"":x(akce||usek),akce_1:both?akce:"",usek_2:both?usek:""};
+  if(mode==="pav"){
+    const yearOf=t=>t.match(/(?:^|[^0-9])((?:19|20)\d{2})$/)?.[1];
+    const year=yearOf(values.zakazka)||yearOf(values.zamereno)||yearOf(values.datum)||new Date().getFullYear();
+    if(values.zakazka===ZPRT_TAB_NONE)values.zakazka="390XXX/"+year;
+    for(const k of ["zamereno","datum"])if(values[k]===ZPRT_TAB_NONE)values[k]="XX.XX."+year;
+  }
+  return values;
 }
 /* 1.595: dlouhé texty – šířka buňky [m], počet řádků, výška a rozestup řádků při zalomení (ROMANS ve vzoru 1:200); text delší než buňka se zalomí do 2 řádků, případně zúží šířkovým faktorem (min. 0,5) */
 const ZPRT_TAB_NONE="XXX";
@@ -10289,9 +10302,9 @@ function zprtTabFit(key,text,h){   // → [{s,h,f,dy}] řádky s výškou, ší�
   const c=F.c||0;   // c: posun ke středu řádku tabulky
   return [{s:best.a,h:F.h,f:fac(best.a,F.h),dy:c+F.p/2},{s:best.b,h:F.h,f:fac(best.b,F.h),dy:c-F.p/2}];
 }
-function zprtTabDxf(v,dx,dy){
+function zprtTabDxf(v,dx,dy,mode){
   const L=ZPRT_TAB_DXF.split("\n"),P=[];for(let i=0;i+1<L.length;i+=2)P.push([L[i],L[i+1]]);
-  const val=zprtTabValues(v),out=[],fmt=x=>String(Number(x.toFixed(6)));
+  const val=zprtTabValues(v,mode),out=[],fmt=x=>String(Number(x.toFixed(6)));
   let sec="",i=0,seed=0,seedAt=-1;
   for(const [c,t] of P)if(c==="5"){const n=parseInt(t,16);if(n>seed)seed=n;}
   while(i<P.length){
@@ -10351,7 +10364,7 @@ function zprtTabPlan(module,spatial){   // → {entities,layers,styles,bounds} z
   try{
     const v=zprtTabStored(module); if(!v)return null;
     const b=projectCADDXFBounds(module,spatial),dx=b.max[0]+ZPRT_TAB_GAP,dy=b.min[1];
-    const recs=projectCADDXFRecords(zprtTabDxf(v,dx,dy)),get=(r,c)=>r.tags.find(t=>t[0]===c)?.[1];
+    const recs=projectCADDXFRecords(zprtTabDxf(v,dx,dy,module)),get=(r,c)=>r.tags.find(t=>t[0]===c)?.[1];
     const esc=s=>String(s).replace(/[^\x20-\x7e]/g,ch=>"\\U+"+ch.charCodeAt(0).toString(16).toUpperCase().padStart(4,"0"));
     const drop=c=>[5,102,330,100,347,348,390,420,421,430,440].includes(c)||c>=450&&c<=470||c>=1000;
     let sec="";const entities=[],layers=[],styles=[];
@@ -10372,7 +10385,7 @@ function zprtTabExport(){
   gmPlanExport("DXF",()=>{
     const b=zprtTabBounds(),dx=b?b.east+ZPRT_TAB_GAP:0,dy=b?b.south:0;
     const name=zprtFile(v,M.kind,"dxf").replace(/^(Protokol|Report)/,zprtL("Popisove_pole","Title_block"));
-    const text=zprtTabDxf(v,dx,dy);
+    const text=zprtTabDxf(v,dx,dy,zprtMode);
     zprtSave();
     download(name,text,false,"application/dxf");
     zprtClose();
@@ -11092,7 +11105,7 @@ const PAV_DXF_SIZE_DEFAULT=.05;
 const PAV_DXF_PRINT_HEIGHT_DEFAULT=.25, PAV_DXF_PRINT_LAYER="GKNR_01_nazev_TISK";
 const PAV_DXF_PRINT_LEADERS=PAV_DXF_PRINT_LAYER+"_spojnice", PAV_DXF_PRINT_DASH="PAV_TISK_CARKOVANA";
 const PAV_DXF_SIZE_FIELDS={pavtexth:"th",pavpointsize:"ps",pavDxfPrintHeight:"printHeight"};
-const PAV_SET={all:true,codes:[],comma:true,prec:"cm",th:PAV_DXF_SIZE_DEFAULT,ps:PAV_DXF_SIZE_DEFAULT,printNames:true,printHeight:PAV_DXF_PRINT_HEIGHT_DEFAULT,sd:.4,ln:true,kerbWidth:true,lineOff:new Set(),symbols:true,ba:10,ob:.4,km:true};   /* 1.657: km = detekce katastrální mapy podle názvu podkladu */   /* 1.655: ob = nejkratší úsek obrubníku [m] */   /* 1.652: ba = tolerance pravých úhlů budov [°] */   /* 1.648: sd = vzdálenost bodů stejného prvku [m] */ let pavFoldMode=0;   /* 1.628: Zabalit vše jako ZSS SK */   /* 1.617: přesnost souřadnic cm/mm (1.621: Y, X i Z) a výška textu DXF [m] */
+const PAV_SET={all:true,codes:[],comma:true,prec:"cm",th:PAV_DXF_SIZE_DEFAULT,ps:PAV_DXF_SIZE_DEFAULT,fullLegend:false,printNames:true,printHeight:PAV_DXF_PRINT_HEIGHT_DEFAULT,sd:.4,ln:true,kerbWidth:true,lineOff:new Set(),symbols:true,ba:10,ob:.4,km:true};   /* 1.657: km = detekce katastrální mapy podle názvu podkladu */   /* 1.655: ob = nejkratší úsek obrubníku [m] */   /* 1.652: ba = tolerance pravých úhlů budov [°] */   /* 1.648: sd = vzdálenost bodů stejného prvku [m] */ let pavFoldMode=0;   /* 1.628: Zabalit vše jako ZSS SK */   /* 1.617: přesnost souřadnic cm/mm (1.621: Y, X i Z) a výška textu DXF [m] */
 const PAV_TOLS={
   pavlinedup:{key:"lp",def:0.01,max:0.5},
   pavlinedupz:{key:"lz",def:0.01,max:0.5},
@@ -11159,6 +11172,7 @@ function pavNameRender(){ const st=$("pavNameStatus"); if(!st) return;
   if($("pavlines")) $("pavlines").checked=PAV_SET.ln!==false;   /* 1.649 */
   if($("pavkm")) $("pavkm").checked=PAV_SET.km!==false;   /* 1.657 */
   document.querySelectorAll('input[name="pavprec"]').forEach(r=>{ r.checked=r.value===PAV_SET.prec; });
+  $("pavLegendMode").value=PAV_SET.fullLegend?"full":"used";
   $("pavDxfPrintNames").checked=PAV_SET.printNames;
   $("pavDxfPrintHeight").disabled=!PAV_SET.printNames;
   for(const [id,key] of Object.entries(PAV_DXF_SIZE_FIELDS)){
@@ -11183,7 +11197,7 @@ function pavNameRender(){ const st=$("pavNameStatus"); if(!st) return;
   pavExportSync();
   gmNameRangeResetState('pav'); pavDefUi(); }
 /* 1.628: Výchozí hodnoty a Zabalit vše podle ZSS SK (zsskpdef, zsskfoldb) */
-function pavPtsIsDefault(){ const nr=gmNameRangeValue('pav'); return PAV_SET.all&&!PAV_SET.codes.length&&PAV_SET.comma!==false&&PAV_SET.prec==="cm"&&PAV_SET.th===PAV_DXF_SIZE_DEFAULT&&PAV_SET.ps===PAV_DXF_SIZE_DEFAULT&&PAV_SET.printNames&&PAV_SET.printHeight===PAV_DXF_PRINT_HEIGHT_DEFAULT&&planPdfPaper("pav")===PDF_PAPER_DEFAULT&&nr.from===PAV_NAME_RANGE_DEFAULT.from&&nr.to===PAV_NAME_RANGE_DEFAULT.to; }
+function pavPtsIsDefault(){ const nr=gmNameRangeValue('pav'); return PAV_SET.all&&!PAV_SET.codes.length&&PAV_SET.comma!==false&&PAV_SET.prec==="cm"&&PAV_SET.th===PAV_DXF_SIZE_DEFAULT&&PAV_SET.ps===PAV_DXF_SIZE_DEFAULT&&!PAV_SET.fullLegend&&PAV_SET.printNames&&PAV_SET.printHeight===PAV_DXF_PRINT_HEIGHT_DEFAULT&&planPdfPaper("pav")===PDF_PAPER_DEFAULT&&nr.from===PAV_NAME_RANGE_DEFAULT.from&&nr.to===PAV_NAME_RANGE_DEFAULT.to; }
 const pavSymIsDefault=()=>PAV_SET.symbols&&pavSymD()===PAV_SYM_D_DEF&&pavTolIsDefault(PAV_SYMBOL_TOLS);   /* 1.664: jen Bodové značky */   /* 1.648 */
 const pavLineIsDefault=()=>PAV_SET.ln!==false&&PAV_SET.kerbWidth&&!PAV_SET.lineOff.size&&pavOrthoTol()===PAV_ORTHO_DEF&&pavKerbMin()===PAV_KERB_DEF&&pavTolIsDefault(PAV_LINE_TOLS);   /* 1.664: skupina Liniová kresba */
 const pavKmIsDefault=()=>PAV_SET.km!==false;   /* 1.664: skupina Katastrální mapa */
@@ -11193,7 +11207,7 @@ function pavApplyFold(){ const b=$("pavfoldb"); if(!b) return; const folded=pavF
   $("pavparams").classList.toggle("rvfoldall",folded); $("pavszone").classList.toggle("rvfoldall",folded);
   $("pavparams").querySelectorAll("details.grp").forEach(d=>{ d.open=!folded; }); b.querySelector("svg").innerHTML=FOLD_I[folded?1:0]; b.dataset.m=String(pavFoldMode);
   b.title=gmPreviewText(FOLD_T[pavFoldMode]); b.setAttribute("aria-label",b.title); b.setAttribute("aria-expanded",String(!folded)); }
-function pavSetSave(){ try{ writeStorage(PAV_SET_KEY,JSON.stringify({a:PAV_SET.all,cc:PAV_SET.codes.slice(),c:PAV_SET.comma,p:PAV_SET.prec,th:PAV_SET.th,ps:PAV_SET.ps,printNames:PAV_SET.printNames,printHeight:PAV_SET.printHeight,sd:pavSymD(),ln:PAV_SET.ln!==false,kerbWidth:PAV_SET.kerbWidth,lineOff:[...PAV_SET.lineOff],symbols:PAV_SET.symbols,ba:pavOrthoTol(),ob:pavKerbMin(),...Object.fromEntries(Object.entries(PAV_TOLS).map(([id,{key}])=>[key,pavTol(id)])),km:PAV_SET.km!==false,paper:planPdfPaper("pav"),nr:gmNameRangeValue('pav'),nrv:1,off:[...PAV_OFF],f:pavFoldMode,ed:PAV_EDIT.data})); }catch(e){} }
+function pavSetSave(){ try{ writeStorage(PAV_SET_KEY,JSON.stringify({a:PAV_SET.all,cc:PAV_SET.codes.slice(),c:PAV_SET.comma,p:PAV_SET.prec,th:PAV_SET.th,ps:PAV_SET.ps,fullLegend:PAV_SET.fullLegend,printNames:PAV_SET.printNames,printHeight:PAV_SET.printHeight,sd:pavSymD(),ln:PAV_SET.ln!==false,kerbWidth:PAV_SET.kerbWidth,lineOff:[...PAV_SET.lineOff],symbols:PAV_SET.symbols,ba:pavOrthoTol(),ob:pavKerbMin(),...Object.fromEntries(Object.entries(PAV_TOLS).map(([id,{key}])=>[key,pavTol(id)])),km:PAV_SET.km!==false,paper:planPdfPaper("pav"),nr:gmNameRangeValue('pav'),nrv:1,off:[...PAV_OFF],f:pavFoldMode,ed:PAV_EDIT.data})); }catch(e){} }
 function pavSetLoad(){ try{ const o=JSON.parse(localStorage.getItem(PAV_SET_KEY)||"null"); if(!o) return;
     if(typeof o.a==='boolean') PAV_SET.all=o.a;
     PAV_SET.lineOff=new Set(Array.isArray(o.lineOff)?o.lineOff.map(layer=>layer==="GKNR_kolej"?"GKNR_koleje":layer).filter(layer=>typeof layer==="string"&&Object.hasOwn(PV_LINE_LAYERS,layer)):[]);
@@ -11205,7 +11219,7 @@ function pavSetLoad(){ try{ const o=JSON.parse(localStorage.getItem(PAV_SET_KEY)
     // Starší nastavení ukládalo i tehdejší výchozí výšku textu.
     PAV_SET.th=!Object.hasOwn(o,"ps")&&Number(o.th)===.25?PAV_DXF_SIZE_DEFAULT:pavDxfSize(o.th);
     PAV_SET.ps=pavDxfSize(o.ps);
-    PAV_SET.printNames=o.printNames!==false;   /* 1.840: ve výchozím stavu zapnuto, starší uložení bez volby = zapnuto */
+    PAV_SET.fullLegend=o.fullLegend===true; PAV_SET.printNames=o.printNames!==false;   /* 1.840: ve výchozím stavu zapnuto, starší uložení bez volby = zapnuto */
     PAV_SET.printHeight=pavDxfSize(o.printHeight,PAV_DXF_PRINT_HEIGHT_DEFAULT);
     if(Number.isFinite(Number(o.sd))&&Number(o.sd)>=.01&&Number(o.sd)<=10) PAV_SET.sd=Number(o.sd);   /* 1.648 */ if(typeof o.ln==='boolean') PAV_SET.ln=o.ln; if(typeof o.km==='boolean') PAV_SET.km=o.km;   /* 1.657 */   /* 1.649: liniové prvky */ if(Number.isFinite(Number(o.ba))&&Number(o.ba)>=.5&&Number(o.ba)<=45) PAV_SET.ba=Number(o.ba);   /* 1.652 */ if(o.ob!=null&&Number.isFinite(Number(o.ob))&&Number(o.ob)>=0&&Number(o.ob)<=2) PAV_SET.ob=Number(o.ob);   /* 1.655 */
     for(const spec of Object.values(PAV_TOLS))PAV_SET[spec.key]=pavTolValue(o[spec.key],spec);
@@ -11215,7 +11229,7 @@ function pavSetLoad(){ try{ const o=JSON.parse(localStorage.getItem(PAV_SET_KEY)
     if(o.f===1) pavFoldMode=1;
     if(o.ed) PAV_EDIT.data=pavEditRead(o.ed);   /* 1.630: úpravy plánu (Upravit) */
   }catch(e){} }
-function pavSetReset(){ PAV_EDIT.data=pavEmptyEdits(); PAV_EDIT.undo=[]; PAV_EDIT.redo=[]; pavEditClose(); PAV_OFF.clear(); pavFoldMode=0; PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=PAV_SET.ps=PAV_DXF_SIZE_DEFAULT; PAV_SET.printNames=true; PAV_SET.printHeight=PAV_DXF_PRINT_HEIGHT_DEFAULT; PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.kerbWidth=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
+function pavSetReset(){ PAV_EDIT.data=pavEmptyEdits(); PAV_EDIT.undo=[]; PAV_EDIT.redo=[]; pavEditClose(); PAV_OFF.clear(); pavFoldMode=0; PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=PAV_SET.ps=PAV_DXF_SIZE_DEFAULT; PAV_SET.fullLegend=false; PAV_SET.printNames=true; PAV_SET.printHeight=PAV_DXF_PRINT_HEIGHT_DEFAULT; PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.kerbWidth=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
 function pavFilterChanged(){ pavNameRender(); pavSetSave(); pavTableRender(); try{ pvClearCamera(); pvPlanSync(); }catch(e){} }
 function pavCcAdd(){ if(PAV_SET.all) return; const v=$("pavccin").value.trim().toUpperCase();
   if(!v){ pavCcMsg(""); return; }
@@ -11257,23 +11271,20 @@ function pvSavePdf(viewport=false){
 const PV_SYMBOL_BLOCKS={
   "313":[[[-0.05,0.0],[0.0,0.0],[0.05,0.0]],[[2.0,0.0],[1.9,-0.43],[1.62,-0.78],[1.22,-0.97],[1.0,-1.0],[0.9,-1.43],[0.62,-1.78],[0.22,-1.97],[-0.23,-1.97],[-0.63,-1.78],[-0.91,-1.43],[-1.01,-1.0],[-1.23,-0.97],[-1.63,-0.78],[-1.91,-0.43],[-2.01,0.0],[-1.91,0.43],[-1.63,0.78],[-1.23,0.97],[-1.01,1.0],[-0.91,1.43],[-0.63,1.78],[-0.23,1.97],[0.22,1.97],[0.62,1.78],[0.9,1.43],[1.0,1.0],[1.22,0.97],[1.62,0.78],[1.9,0.43],[2.0,0.0]]],
   "527":[[[0.0,0.0],[0.0,2.0],[1.0,2.0],[0.0,3.75],[-1.0,2.0],[0.0,2.0]],[[-0.5,0.0],[0.5,0.0]]],
-  "614":[[[0.15,0.48],[0.4,0.3],[0.5,0.01],[0.4,-0.28],[0.15,-0.46],[-0.16,-0.46],[-0.41,-0.28],[-0.51,0.01],[-0.41,0.3],[-0.16,0.48],[0.15,0.48]]],
   "63":[[[0.5,0.0],[0.5,-0.5],[-0.5,-0.5],[-0.5,0.5],[0.5,0.5],[0.5,0.0],[-0.5,0.0]]],
-  "656":[
-    [[0.0,0.37],[0.15,0.37],[0.37,0.15],[0.37,-0.16],[0.15,-0.38],[-0.16,-0.38],[-0.38,-0.16],[-0.38,0.15],[-0.16,0.37],[-0.01,0.37],[0.14,0.33],[-0.16,0.33],[-0.22,0.28],[0.18,0.28],[0.26,0.2],[-0.3,0.2],[-0.34,0.12],[0.31,0.12],[0.31,0.04],[-0.34,0.04],[-0.34,-0.04],[0.31,-0.04],[0.31,-0.12],[-0.33,-0.12],[-0.29,-0.2],[0.27,-0.2],[0.19,-0.28],[-0.21,-0.28],[-0.16,-0.32],[0.15,-0.32]],
-    [[-0.01,0.37],[-0.01,1.64],[-0.01,1.93],[-0.2,1.93],[-0.53,2.12],[-0.73,2.46],[-0.73,2.85],[-0.54,3.19],[-0.2,3.38],[0.19,3.38],[0.53,3.19],[0.72,2.85],[0.72,2.46],[0.5,2.1],[0.19,1.93],[0.0,1.93]],
-    [[-0.52,2.12],[0.53,3.18]],
-    [[0.5,2.1],[-0.53,3.18]]
-  ],
-  "612":[
-    [[-0.5,1.75],[0.5,1.75]],
-    [[0.0,1.75],[0.0,0.72],[-0.2,0.72],[-0.54,0.53],[-0.73,0.19],[-0.73,-0.2],[-0.54,-0.54],[-0.2,-0.73],[0.19,-0.73],[0.53,-0.54],[0.72,-0.2],[0.72,0.19],[0.52,0.52],[0.19,0.72],[0.0,0.72]]
-  ],
+  EL_SKRIN:[[[-.3,-.15],[.3,-.15],[.3,.15],[-.3,.15],[-.3,-.15]]],
+  HYDRANT_NADZEMNI:[[[-.15*Math.SQRT1_2,-.15*Math.SQRT1_2],[.15*Math.SQRT1_2,.15*Math.SQRT1_2]]],
+  "612":[[[0,.73],[0,1.75]],[[-.5,1.75],[.5,1.75]]],
+  "656":[[[0,.375],[0,1.92]],...[-1,1].map(sign=>{const q=.73*Math.SQRT1_2;return [[-q,2.65-sign*q],[q,2.65+sign*q]];}),
+    ...Array.from({length:9},(_,i)=>{const y=(i-4)*.08,w=Math.sqrt(.375**2-y*y);return [[-w,y],[w,y]];})],
   SACHTA_HRANATA:[[[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25],[-.25,-.25]]]
 };
 const PV_SYMBOL_TEXT_DX=.25;   /* 1.651: odsazení popisku značky (koš, zastávka, billboard) vpravo od vkládacího bodu [m] */
-const PV_SYMBOL_RADII={SOUPE:.1,SACHTA_KULATA:.15};
+// Shared block geometry: local centre X, Y and radius. A block can also have linework.
+const PV_CIRCLES={SOUPE:[[0,0,.1]],SACHTA_KULATA:[[0,0,.3]],HYDRANT_NADZEMNI:[[0,0,.15]],
+ "614":[[0,0,.5]],"612":[[0,0,.73]],"656":[[0,0,.375],[0,2.65,.73]]};
 const PV_SYMBOL_LAYERS={
+  GKNR_IS_elektro:{aci:202,color:"#9400c8"},
   GKNR_strom:{aci:3,color:"#008000"},
   GKNR_kovove_prvky:{aci:20,color:"#a84320"},
   GKNR_IS_kanalizace:{aci:44,color:"#996600"},
@@ -11284,6 +11295,9 @@ const PV_SYMBOL_LAYERS={
   GKNR_IS_verejne_osvetleni:{aci:190,color:"#681bc4"}
 };
 const PV_SYMBOLS={
+  E:{block:"EL_SKRIN",layer:"GKNR_IS_elektro",scale:1},
+  HYN:{block:"HYDRANT_NADZEMNI",layer:"GKNR_IS_vodovod",scale:1},
+  HUP:{block:"HYDRANT_NADZEMNI",layer:"GKNR_IS_plyn",scale:1},
   ST:{block:"313",layer:"GKNR_strom",scale:.2},
   ZN:{block:"527",layer:"GKNR_kovove_prvky",scale:.2},
   SL:{block:"614",layer:"GKNR_kovove_prvky",scale:.2},
@@ -11384,9 +11398,9 @@ function pvSymbolDedupe(list){
   return res;
 }
 function pvSymbolBounds({block,scale}){
-  const radius=PV_SYMBOL_RADII[block];
-  return radius!==undefined?[[-radius*scale,-radius*scale],[radius*scale,radius*scale]]:
-    PV_SYMBOL_BLOCKS[block].flat().map(([x,y])=>[x*scale,y*scale]);
+  const pts=(PV_SYMBOL_BLOCKS[block]||[]).flat();
+  for(const [x,y,r] of PV_CIRCLES[block]||[])pts.push([x-r,y-r],[x+r,y+r]);
+  return pts.map(([x,y])=>[x*scale,y*scale]);
 }
 /* 1.652: liniová kresba podle kódů (kódovník PaV). Pravidla spojování:
    1) číslování bodů musí navazovat (stejná předpona, číslo +1). Pro každý celý liniový kód se počítá nejvýš PAV_LINE_GAP mezilehlých bodů:
@@ -11452,7 +11466,7 @@ $("pavSymbols").addEventListener("change",e=>{
   pavDrawingChanged();
 });
 const PV_DASH=[.5,.25];   // DASHED ze vzoru: čárka 0,5 m, mezera 0,25 m
-const pvLineSw=layer=>{const lw=PV_LINE_LAYERS[layer].lw;return lw>=50?3:lw>=30?2:1.2;};   // tloušťka v plánu podle lw vrstvy
+const pvLineSw=layer=>{const lw=PV_LINE_LAYERS[layer]?.lw;return lw>=50?3:lw>=30?2:1.2;};   // tloušťka v plánu podle lw vrstvy
 const PV_LINE_CODES={D:{layer:"GKNR_budova",ortho:true},DNAD:{layer:"GKNR_budova_nad",ortho:true},
   BOU:{layer:"GKNR_bouda"},C:{layer:"GKNR_cesta"},KOL:{layer:"GKNR_koleje"},HRI:{layer:"GKNR_drobne_prvky"},
   ZD:{layer:"GKNR_zed"},PRI:{layer:"GKNR_zed"},PL:{layer:"GKNR_plot"},O:{layer:"GKNR_obrubnik"},SN:{layer:"GKNR_obrubnik"},
@@ -11797,15 +11811,17 @@ function pvHasExport(spatial){
 }
 /* 1.653: legenda a rámeček A4 v DXF podle PaV_vzor_200.dxf. List A4 na výšku 42 × 59,4 m (měřítko 1:200) ve vrstvě ram (netiskne se),
    popisové pole (je-li uložený protokol) na stejném místě jako dosud, legenda nad ním. V legendě jen vrstvy, které ve výkresu skutečně jsou
-   (liniové vrstvy podle pvLinePaths, značky podle pvSymbolPlacements) a vždy katastrální mapa (externí podklad, vrstva bez předpony GKNR).
+   (liniové vrstvy podle pvLinePaths, značky podle pvSymbolPlacements) a při viditelném podkladu katastrální mapa (externí podklad, vrstva bez předpony GKNR).
    Řádky jako ve vzoru: vzorek čáry 3 m, značka ve druhém sloupci, popisky po 1 m, abecedně. */
-const PV_LEGEND_LINES={GKNR_asfalt:"asfalt",GKNR_beton:"beton",GKNR_budova:"budova",GKNR_budova_nad:"převis, přístřešek",GKNR_dlazba:"dlažba",
+const PV_LEGEND_LINES={GKNR_asfalt:"asfalt",GKNR_beton:"beton",GKNR_budova:"budova",GKNR_budova_nad:"budova (nadzemní část)",GKNR_dlazba:"dlažba",
   GKNR_krovi:"keř/křoví",GKNR_obrubnik:"obrubník",GKNR_plot:"plot",GKNR_schody:"schodiště",GKNR_terenni_hrana:"terénní hrana",GKNR_vjezd:"vjezd",
   GKNR_bouda:"bouda",GKNR_cesta:"cesta",GKNR_koleje:"kolej",GKNR_drobne_prvky:"hřiště",
   GKNR_zed:"zeď",GKNR_zlab:"žlab",GKNR_IS_elektro:"elektrický kabel"};
-const PV_LEGEND_SYMBOLS={ST:"strom",ZN:"značka",SL:"sloup, sloupek",KOS:"odpadkový koš",ZAS:"zastávka",BB:"billboard",VP:"vpusť",SP:"šoupě plyn",SV:"šoupě voda",
-  SVO:"svod",SK:"šachta kulatá",SH:"šachta hranatá",SKD:"šachta kulatá (dešťová kanalizace)",SHD:"šachta hranatá (dešťová kanalizace)",
-  SKS:"šachta kulatá (splašková kanalizace)",SHS:"šachta hranatá (splašková kanalizace)",SKV:"vodoměrná šachta",VO:"veřejné osvětlení",HYP:"hydrant podzemní"};
+const PV_NETWORKS=[
+ ["GKNR_IS_elektro","IS - elektro"],["GKNR_IS_kanalizace","IS - kanalizace"],
+ ["GKNR_IS_kanalizace_D","IS - kanalizace dešťová"],["GKNR_IS_kanalizace_S","IS - kanalizace splašková"],
+ ["GKNR_IS_plyn","IS - plyn"],["GKNR_IS_verejne_osvetleni","IS - veřejné osvětlení"],["GKNR_IS_vodovod","IS - vodovod"]
+];
 /* 1.656: podklad DXF pojmenovaný kódem katastrálního území (např. 600016.dxf) je katastrální mapa – do DXF jde do vrstev KN_původní název (1.661).
    Filtr názvu: šest číslic v rozmezí 600000–999999 (ČÚZK uvádí 600016–999997), kontrolní číslice se neověřuje. */
 const PAV_KU_MIN=600000, PAV_KU_MAX=999999;
@@ -11916,14 +11932,36 @@ function pavKmSync(){   // po změně rozsahu měření nebo volby Detekovat kat
     if(changed) projectCADReprocess("pav").then(()=>{ try{ pvPlanSync(); pvRequest(); }catch(e){} }); },120);
 }   /* 1.657: jen se zapnutou volbou Detekovat katastrální mapu */
 const PV_KM_LAYER="KN_";   // 1.661: vzorek KN mapy v legendě; prvky mapy jdou do vrstev KN_původní název
-const PV_SHEET={w:42,h:59.4,tab:[2.14,2.53],title:[2.93,35.89],row0:34.43,row:1,line:[5.02,8.02],label1:9.77,sym:27.9,label2:29.33,text:.59,head:.6,min:16.5};
-function pvLegend(lines,placements){   // → {lines:[{layer,label}], symbols:[{symbol,label}]} jen pro prvky ve výkresu
-  const cs=(a,b)=>a.label.localeCompare(b.label,"cs");
-  const L=[...new Set(lines.map(l=>l.layer))].filter(k=>PV_LEGEND_LINES[k]).map(layer=>({layer,label:gmPreviewText(PV_LEGEND_LINES[layer])}));
-  L.push({layer:PV_KM_LAYER,label:gmPreviewText("katastrální mapa")});
-  const S=[],seen=new Set();
-  for(const q of placements){const code=Object.keys(PV_SYMBOLS).find(k=>PV_SYMBOLS[k]===q.symbol);if(!code||seen.has(code))continue;seen.add(code);S.push({symbol:q.symbol,label:gmPreviewText(PV_LEGEND_SYMBOLS[code]||code)});}
-  return {lines:L.sort(cs),symbols:S.sort(cs)};
+const PV_SHEET={w:42,h:59.4,tab:[2.14,2.53],title:[2.14,40.72],row0:39.45,row:.8,line:[3.52,6.52],label1:8.27,sym:23.8,label2:25.2,text:.6,head:.6,min:16.5};
+function pvLegend(lines,placements,full=false,km=false){
+  const used=new Set(lines.map(l=>l.layer)), marks=new Set(placements.map(p=>p.symbol));
+  const layers=new Set([...used,...Array.from(marks,m=>m.layer)]);
+  const L=[],S=[],add=(layer,label)=>L.push({layer,label:gmPreviewText(label)});
+  for(const [layer,label] of Object.entries(PV_LEGEND_LINES))
+    if(!layer.startsWith("GKNR_IS_")&&(full||used.has(layer)))add(layer,label);
+  if(full||km)add(PV_KM_LAYER,"katastrální mapa");
+  if(full){add(null,"vrstevnice (hlavní)");add(null,"vrstevnice (vedlejší)");}
+  L.sort((a,b)=>a.label.localeCompare(b.label,"cs"));
+  for(const [layer,label] of PV_NETWORKS)if(full||layers.has(layer))add(layer,label);
+  const has=(...keys)=>full||keys.some(k=>marks.has(PV_SYMBOLS[k]));
+  function row(label,...keys){
+    const symbols=keys.filter(Boolean).map(k=>PV_SYMBOLS[k]);
+    if(symbols.length)S.push({label:gmPreviewText(label),symbols});
+  }
+  if(has("E"))row("el. skříň","E");
+  if(has("HUP"))row("hlavní uzávěr plynu","HUP");
+  const hn=has("HYN"),hp=has("HYP");
+  row(hn&&hp?"hydrant nadzemní a podzemní":hn?"hydrant nadzemní":"hydrant podzemní",hn&&"HYN",hp&&"HYP");
+  if(has("SL","KOS","ZAS","BB"))row("sloup, sloupek","SL");
+  if(has("ST"))row("strom","ST");
+  if(has("SVO"))row("svod","SVO");
+  row("šachta",has("SH","SHD","SHS")&&"SH",has("SK","SKD","SKS","SKV")&&"SK");
+  if(has("SP"))row("šoupě plynové","SP");
+  if(has("SV"))row("šoupě vodovodní","SV");
+  if(has("VO"))row("veřejné osvětlení","VO");
+  if(has("VP"))row("vpusť","VP");
+  if(has("ZN"))row("značka","ZN");
+  return {lines:L,symbols:S};
 }
 function pvSheetOrigin(spatial){ const b=projectCADDXFBounds("pav",spatial); return [b.max[0]+ZPRT_TAB_GAP-PV_SHEET.tab[0],b.min[1]-PV_SHEET.tab[1]]; }
 function pvDxfPrintLabelEdge(point,box){
@@ -11979,7 +12017,15 @@ function pvDxfOf(spatial){
     layers[symbol.layer]=PV_SYMBOL_LAYERS[symbol.layer].aci;
     blocks.add(symbol.block);
   }
-  const legend=pvLegend(lines,placements),[ox,oy]=pvSheetOrigin(spatial),S=PV_SHEET;   /* 1.653: legenda a rámeček A4 */
+  const km=projectCADPlanModels("pav",spatial).some(g=>pavKnFile(GM_LAYER_GFILE.get(g))&&g.entities.some(e=>e.visible));
+  const legend=pvLegend(lines,placements,PAV_SET.fullLegend,km),[ox,oy]=pvSheetOrigin(spatial),S=PV_SHEET;   /* 1.653: legenda a rámeček A4 */
+  if(PAV_SET.fullLegend){
+    for(const [key,l] of Object.entries({...PV_LINE_LAYERS,...PV_SYMBOL_LAYERS}))layers[key]=l.aci;
+    layers.GKNR_popisky=7;
+  }
+  for(const row of legend.symbols)for(const symbol of row.symbols){
+    layers[symbol.layer]=PV_SYMBOL_LAYERS[symbol.layer].aci;blocks.add(symbol.block);
+  }
   layers.GKNR_legenda=7;layers[PV_KM_LAYER]=252;layers.ram=9;
   const out=[],put=(c,v)=>out.push(c+"\n"+v),number=v=>Number(Number(v).toFixed(6));
   const size=PAV_SET.th,psize=PAV_SET.ps,printNames=PAV_SET.printNames;
@@ -11991,7 +12037,7 @@ function pvDxfOf(spatial){
     sheetBounds.max[0]=Math.max(sheetBounds.max[0],x);
     sheetBounds.max[1]=Math.max(sheetBounds.max[1],y);
   };
-  if(printNames){
+  if(printNames||PAV_SET.fullLegend){
     layers[PAV_DXF_PRINT_LAYER]=DXF_SURVEY_LAYERS.GKNR_01_nazev;
     layers[PAV_DXF_PRINT_LEADERS]=254;
   }
@@ -12018,7 +12064,7 @@ function pvDxfOf(spatial){
   for(const [key,q] of [["$EXTMIN",min],["$EXTMAX",max]]){put(9,key);put(10,number(q[0]));put(20,number(q[1]));put(30,number(q[2]));}
   put(0,"ENDSEC");
   put(0,"SECTION");put(2,"TABLES");
-  dxfR12LineTypes(put,PV_DASH,printNames?v=>v.toFixed(5):undefined,printNames?[[PAV_DXF_PRINT_DASH,printHeight*.14,printHeight*.09]]:[]);
+  dxfR12LineTypes(put,PV_DASH,(printNames||PAV_SET.fullLegend)?v=>v.toFixed(5):undefined,(printNames||PAV_SET.fullLegend)?[[PAV_DXF_PRINT_DASH,printHeight*.14,printHeight*.09]]:[]);
   dxfR12TextStyles(put);   /* 1.654: DASHED ze vzoru */
   put(0,"TABLE");put(2,"LAYER");put(70,Object.keys(layers).length);
   for(const [name,color] of Object.entries(layers)){const L=PV_LINE_LAYERS[name];put(0,"LAYER");put(2,name);put(70,0);put(62,color);put(6,name===PAV_DXF_PRINT_LEADERS?PAV_DXF_PRINT_DASH:L?.dash?"DASHED":"CONTINUOUS");
@@ -12031,10 +12077,10 @@ function pvDxfOf(spatial){
     for(const name of blocks){
       const block="GKNR_ZNACKA_"+name;
       entity("BLOCK","0");put(2,block);put(70,0);at(10,[0,0,0]);put(3,block);put(1,"");
-      const radius=PV_SYMBOL_RADII[name];
-      if(radius!==undefined){
-        entity("CIRCLE","0");at(10,[0,0,0]);put(40,number(radius));
-      }else for(const path of PV_SYMBOL_BLOCKS[name])for(let i=1;i<path.length;i++){
+      for(const [x,y,r] of PV_CIRCLES[name]||[]){
+        entity("CIRCLE","0");at(10,[x,y,0]);put(40,number(r));
+      }
+      for(const path of PV_SYMBOL_BLOCKS[name]||[])for(let i=1;i<path.length;i++){
         entity("LINE","0");at(10,[...path[i-1],0]);at(11,[...path[i],0]);
       }
       entity("ENDBLK","0");
@@ -12091,11 +12137,17 @@ function pvDxfOf(spatial){
       entity("TEXT","GKNR_legenda");at(10,p);put(40,h);put(1,body);put(7,"STANDARD");put(50,0);put(72,0);put(73,valign);at(11,p);};
     const c=[P(0,0),P(S.w,0),P(S.w,S.h),P(0,S.h)];for(let i=0;i<4;i++)seg("ram",c[i],c[(i+1)%4]);
     lab(P(...S.title),gmPreviewText("Legenda").toLocaleUpperCase(),S.head,0);
-    legend.lines.forEach((r,i)=>{const y=S.row0-i*S.row;seg(r.layer,P(S.line[0],y),P(S.line[1],y));lab(P(S.label1,y),r.label,S.text,2);});
-    legend.symbols.forEach((r,i)=>{const y=S.row0-i*S.row,b=pvSymbolBounds(r.symbol),xs=b.map(v=>v[0]),ys=b.map(v=>v[1]);
-      const p=P(S.sym-(Math.min(...xs)+Math.max(...xs))/2,y-(Math.min(...ys)+Math.max(...ys))/2);
-      entity("INSERT",r.symbol.layer);put(2,"GKNR_ZNACKA_"+r.symbol.block);at(10,p);put(41,r.symbol.scale);put(42,r.symbol.scale);put(43,1);
-      lab(P(S.label2,y),r.label,S.text,2);});
+    legend.lines.forEach((r,i)=>{const y=S.row0-i*S.row;if(r.layer)seg(r.layer,P(S.line[0],y),P(S.line[1],y));lab(P(S.label1,y),r.label,S.text,2);});
+    legend.symbols.forEach((row,i)=>{
+      const y=S.row0-i*S.row;
+      row.symbols.forEach((symbol,j)=>{
+        const b=pvSymbolBounds(symbol),xs=b.map(v=>v[0]),ys=b.map(v=>v[1]);
+        const x=S.sym+(j-(row.symbols.length-1)/2)*.9;
+        const p=P(x-(Math.min(...xs)+Math.max(...xs))/2,y-(Math.min(...ys)+Math.max(...ys))/2);
+        entity("INSERT",symbol.layer);put(2,"GKNR_ZNACKA_"+symbol.block);at(10,p);put(41,symbol.scale);put(42,symbol.scale);put(43,1);
+      });
+      lab(P(S.label2,y),row.label,S.text,2);
+    });
   }
   put(0,"ENDSEC");put(0,"EOF");
   return projectCADAttachDXF(out.join("\n")+"\n","pav",spatial,sheetBounds);
@@ -12144,6 +12196,7 @@ for(const [id,key] of Object.entries(PAV_DXF_SIZE_FIELDS)){
     pavSetSave(); pavDefUi();
   };
 }
+$("pavLegendMode").onchange=e=>{PAV_SET.fullLegend=e.target.value==="full";pavSetSave();pavDefUi();};
 $("pavDxfPrintNames").onchange=event=>{
   PAV_SET.printNames=event.target.checked;
   $("pavDxfPrintHeight").disabled=!PAV_SET.printNames;
@@ -12153,7 +12206,7 @@ if($("pavccadd")) $("pavccadd").onclick=pavCcAdd;
 if($("pavccin")) $("pavccin").addEventListener("keydown",ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); pavCcAdd(); } });
 if($("pavcclist")) $("pavcclist").addEventListener("click",ev=>{ const b=ev.target.closest?.("button[data-cc]"); if(!b) return; const i=PAV_SET.codes.indexOf(b.dataset.cc); if(i<0) return; PAV_SET.codes.splice(i,1); pavCcMsg(""); pavFilterChanged(); });
 if($("pavPdfPaper")) $("pavPdfPaper").addEventListener("change",()=>{ pavSetSave(); pavDefUi(); });
-function pavPtsDefaultsApply(){ PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=PAV_SET.ps=PAV_DXF_SIZE_DEFAULT; PAV_SET.printNames=true; PAV_SET.printHeight=PAV_DXF_PRINT_HEIGHT_DEFAULT; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
+function pavPtsDefaultsApply(){ PAV_SET.all=true; PAV_SET.codes.length=0; PAV_SET.comma=true; PAV_SET.prec="cm"; PAV_SET.th=PAV_SET.ps=PAV_DXF_SIZE_DEFAULT; PAV_SET.fullLegend=false; PAV_SET.printNames=true; PAV_SET.printHeight=PAV_DXF_PRINT_HEIGHT_DEFAULT; planPdfPaperSet('pav',PDF_PAPER_DEFAULT); gmNameRangeSet('pav',PAV_NAME_RANGE_DEFAULT); pavCcMsg(""); if($("pavccin")) $("pavccin").value=""; }
 if($("pavpdef")) $("pavpdef").onclick=()=>{ pavPtsDefaultsApply(); PAV_SET.sd=PAV_SYM_D_DEF; pavTolReset(PAV_SYMBOL_TOLS); PAV_SET.symbols=true; PAV_SET.ln=true; PAV_SET.kerbWidth=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); PAV_SET.km=true; pavFilterChanged(); try{ projectRender("pav"); pavKmSync(); }catch(e){} try{ pvRequest(); }catch(e){} };   // 1.628: jako zsskpdef – odškrtnuté body, filtr, řazení a volby plánu zůstanou
 if($("pavPtsDefaults")) $("pavPtsDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); pavPtsDefaultsApply(); pavFilterChanged(); try{ pvRequest(); }catch(e){} };   /* 1.648: ↺ Body a výstup vrátí jen svou skupinu */
 if($("pavLineDefaults")) $("pavLineDefaults").onclick=e=>{ e.preventDefault(); e.stopPropagation(); PAV_SET.ln=true; PAV_SET.kerbWidth=true; PAV_SET.lineOff.clear(); PAV_SET.ba=PAV_ORTHO_DEF; PAV_SET.ob=PAV_KERB_DEF; pavTolReset(PAV_LINE_TOLS); pavNameRender(); pavSetSave(); try{ pvPlanSync(); pvRequest(); }catch(e){} };   /* 1.664: ↺ Liniová kresba */
@@ -12178,6 +12231,11 @@ $("pavKodInfo").addEventListener("click",e=>e.stopPropagation());
 {
   const input=$("pavKodSearch"),status=$("pavKodCount"),table=$("pavKodTab"),view=$("pavKodScroll");
   const rows=Array.from(table.tBodies[0].rows);
+  // Barva označuje podporu kresby bez ohledu na viditelnost nebo načtené body.
+  for(const item of table.querySelectorAll("[data-pav-code]")){
+    const point={code:item.textContent.trim()};
+    item.classList.toggle("pav-generated-code",!!pvSymbolCode(point)||pvCodeClass(point).kind==="line");
+  }
   let hits=[],current=-1;
   const go=(index,scroll=true)=>{
     hits[current]?.classList.remove("pav-kod-current");
@@ -13126,8 +13184,8 @@ function zskHatchStatus(){
   const st=zskHatchState().stat;
   if(!ZSK_EVAL.hatch||!st){ el.hidden=true; el.textContent=""; return; }
   el.hidden=false;
-  if(st.curves>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.",[st.lines,st.families,st.curves]);
-  else if(st.lines>0) gmSetText(el,"text","Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[st.lines,st.families]);
+  if(st.curves>0) gmSetText(el,"text",st.families===1?"Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodině.":"Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.",[st.lines,st.families,st.curves]);
+  else if(st.lines>0) gmSetText(el,"text",st.families===1?"Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodině.":"Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[st.lines,st.families]);
   else gmSetText(el,"text","Podezřelé šrafy nenalezeny.");
 }
 function zskHatchSuspects(entities,withinFill=false){
@@ -13693,15 +13751,15 @@ function zapHatchUi(){
   if(st){
     if(!ZAP_EVAL.hatch||!s){ st.hidden=true; st.textContent=""; }
     else{ st.hidden=false;
-      if(s.curves>0) gmSetText(st,"text","Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.",[s.lines,s.families,s.curves]);
-      else if(s.lines>0) gmSetText(st,"text","Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[s.lines,s.families]);
+      if(s.curves>0) gmSetText(st,"text",s.families===1?"Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodině.":"Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.",[s.lines,s.families,s.curves]);
+      else if(s.lines>0) gmSetText(st,"text",s.families===1?"Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodině.":"Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.",[s.lines,s.families]);
       else gmSetText(st,"text","Podezřelé šrafy nenalezeny."); }
   }
   const el=$("zapHatchHint"); if(!el) return;
   const hh=ZAP_HATCH.hint, manual=ZAP_EVAL.layer===ZF_MANUAL&&zfLines().length>0;
   const show=!!hh&&!ZAP_EVAL.hatch&&!ZAPP.pts.length&&!manual&&ZAP_RES.rows.length>0;
   el.hidden=!show;
-  if(show) gmSetText($("zapHatchHintText"),"text","Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodinách). Body u nich se mohou vyhodnotit k čáře šrafy místo k líci.",[hh.lines,hh.families]);
+  if(show) gmSetText($("zapHatchHintText"),"text",hh.families===1?"Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodině). Body u nich se mohou vyhodnotit k čáře šrafy místo k líci.":"Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodinách). Body u nich se mohou vyhodnotit k čáře šrafy místo k líci.",[hh.lines,hh.families]);
 }
 function zapDxfSegments(cad){
   const layers=new Map();
@@ -14622,7 +14680,7 @@ function zskResultsRender(){
   const on=ZSK_RES.offNear;
   if(on&&on.n) h+=`<div class="zsk-offnear" role="note" style="flex-basis:100%;width:100%;margin-top:4px;color:#b42318">${esc(gmPreviewText("⟦0⟧ odlehlých bodů leží do ⟦1⟧ mm od čar ve vypnutých hladinách DXF (blíž než k použitým hranám): ⟦2⟧. Zkontrolujte hladiny pro výpočet.",[on.n,on.d,on.layers.map(([l,n])=>l+" ("+n+")").join(", ")]))}</div>`;
   const hh=!ZSK_EVAL.hatch&&ZSK_RES.hatchHint;
-  if(hh) h+=`<div class="zsk-hatchhint" role="note" style="flex-basis:100%;width:100%;margin-top:4px;color:#b54708">${esc(gmPreviewText("Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodinách). Body u nich se mohou vyhodnotit ke konci čáry šrafy místo k líci.",[hh.lines,hh.families]))} <button type="button" class="wi" data-zsk-hatch-on="1" title="${esc(gmPreviewText("Zapne v Nastavení volbu Vyřadit podezřelé šrafy z výpočtu. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany."))}">${esc(gmPreviewText("Vyřadit šrafy"))}</button></div>`;
+  if(hh) h+=`<div class="zsk-hatchhint" role="note" style="flex-basis:100%;width:100%;margin-top:4px;color:#b54708">${esc(gmPreviewText(hh.families===1?"Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodině). Body u nich se mohou vyhodnotit ke konci čáry šrafy místo k líci.":"Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodinách). Body u nich se mohou vyhodnotit ke konci čáry šrafy místo k líci.",[hh.lines,hh.families]))} <button type="button" class="wi" data-zsk-hatch-on="1" title="${esc(gmPreviewText("Zapne v Nastavení volbu Vyřadit podezřelé šrafy z výpočtu. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany."))}">${esc(gmPreviewText("Vyřadit šrafy"))}</button></div>`;
   $("zssksum").innerHTML=h; zskHistogramRefresh();
   ZSK_VW=vw.filter(({r})=>zskUsed(r)); zskDataExportSync(); ZSK_VWN=vw.length; zskSearch(false);   // 1.525: po překreslení se zvýraznění obnoví, tabulka se neposouvá
   try{ kgPlanSync(); }catch(e){ gmDiagnostic&&gmDiagnostic('zsssk.plan.render',e); }   // 1.522: plán
@@ -24826,23 +24884,24 @@ function pvLegendEntries(lines,placements,cross){
   const out=[];
   if(cross)out.push({k:"pt",label:gmPreviewText("Měřený bod")});
   const lg=pvLegend(lines,placements);
-  for(const l of lg.lines)if(l.layer!==PV_KM_LAYER&&PV_LINE_LAYERS[l.layer])out.push({k:"line",layer:l.layer,label:l.label});
-  for(const q of lg.symbols)out.push({k:"sym",symbol:q.symbol,label:q.label});
+  for(const l of lg.lines)if(l.layer!==PV_KM_LAYER&&(PV_LINE_LAYERS[l.layer]||PV_SYMBOL_LAYERS[l.layer]))out.push({k:"line",layer:l.layer,label:l.label});
+  for(const q of lg.symbols)out.push({k:"sym",symbols:q.symbols,label:q.label});
   return out;
 }
 const pvLegendOff=hs=>Math.max(13,Math.round(18*hs));
 function pvLegendLayout(entries,x0,w,hs){
   const rows=[[]],fsz=9*hs,gap=14*hs,off=pvLegendOff(hs);let x=x0;
-  for(const e of entries){ const ew=off+String(e.label).length*fsz*.56; if(x>x0&&x+ew>x0+w){rows.push([]);x=x0;} rows[rows.length-1].push({e,x}); x+=ew+gap; }
+  for(const e of entries){ const ew=off+(e.symbols?.length===2?12:0)+String(e.label).length*fsz*.56; if(x>x0&&x+ew>x0+w){rows.push([]);x=x0;} rows[rows.length-1].push({e,x}); x+=ew+gap; }
   return rows;
 }
 function pvLegendSymbol(frame,symbol,x,y,r){
   const color=PV_SYMBOL_LAYERS[symbol.layer].color;
-  if(PV_SYMBOL_RADII[symbol.block]!==undefined){frame.push({t:"circ",x,y,r,c:color,sw:1});return;}
-  const paths=PV_SYMBOL_BLOCKS[symbol.block]||[];let m=0;
-  for(const p of paths)for(const [a,b] of p)m=Math.max(m,Math.abs(a),Math.abs(b));
-  const k=m>0?r/m:1;
-  for(const p of paths)for(let i=1;i<p.length;i++)frame.push({t:"line",x1:x+p[i-1][0]*k,y1:y-p[i-1][1]*k,x2:x+p[i][0]*k,y2:y-p[i][1]*k,c:color,sw:1});
+  const paths=PV_SYMBOL_BLOCKS[symbol.block]||[], circles=PV_CIRCLES[symbol.block]||[];
+  const pts=pvSymbolBounds({...symbol,scale:1}),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...ys)+Math.max(...ys))/2;
+  const k=r/Math.max(Math.max(...xs)-mx,Math.max(...ys)-my);
+  for(const [a,b,rad] of circles)frame.push({t:"circ",x:x+(a-mx)*k,y:y-(b-my)*k,r:rad*k,c:color,sw:1});
+  for(const p of paths)for(let i=1;i<p.length;i++)frame.push({t:"line",x1:x+(p[i-1][0]-mx)*k,y1:y-(p[i-1][1]-my)*k,x2:x+(p[i][0]-mx)*k,y2:y-(p[i][1]-my)*k,c:color,sw:1});
 }
 function pvPlot(W,H,spatial,navOverride){
   const hs=planHs(W,H),axis=planAxisSize(pvFont()),left=spatial?18:Math.max(68,Math.round(9*axis*.56+12));
@@ -24893,7 +24952,7 @@ function pvScene(W,H,opt){
     const {lo,hi}=bounds;
     ({W,H}=planPdfPage(opt.autoPaper,hi[0]-lo[0]>=hi[1]-lo[1]));
   }
-  const placements=$("pvsymbols").checked?pvSymbolPlacements(surveyPoints):[];
+  const placements=$("pvsymbols").checked?pvSymbolPlacements(surveyPoints.filter(p=>!spatial||Number.isFinite(p.z))):[];
   PV.legend=pvLegendEntries(lines,placements,(opt?.surveyPoints||$("pvpts").checked)&&$("pvmk").checked&&surveyPoints.length>0);   /* 1.841: legenda vrstev a značek */
   const hs=planHs(W,H),fs=kgFb(W,H)*pvFont()/100,layout=pvPlot(W,H,spatial,opt?.nav);
   const crop=opt?.extent&&planPdfCrop(layout,opt.extent),pl=crop?.plot||layout;
@@ -24944,25 +25003,24 @@ function pvScene(W,H,opt){
     if(spatial&&!Number.isFinite(q.z))continue;
     const symbol=q.symbol;
     const color=PV_SYMBOL_LAYERS[symbol.layer].color;
-    const {block,scale}=symbol,radius=PV_SYMBOL_RADII[block];
+    const {block,scale}=symbol;
     const projectSymbol=(x,y)=>project([q.y-x*scale,q.x-y*scale,q.z??0]);
-    if(radius!==undefined){
+    for(const [cx,cy,radius] of PV_CIRCLES[block]||[]){
       if(spatial){
         // Kružnice v rovině XY se v natočeném pohledu promítne jako elipsa.
         const path=[];
         for(let i=0;i<=64;i++){
           const angle=i*2*Math.PI/64;
-          const p=projectSymbol(radius*Math.cos(angle),radius*Math.sin(angle));
+          const p=projectSymbol(cx+radius*Math.cos(angle),cy+radius*Math.sin(angle));
           path.push(p.x,p.y);
         }
         items.push({t:"pl",k:"pavSymbol",p:path,c:color,sw:1});
       }else{
-        const p=projectSymbol(0,0);
+        const p=projectSymbol(cx,cy);
         items.push({t:"circ",k:"pavSymbol",x:p.x,y:p.y,r:radius*scale*v.s,c:color,sw:1});
       }
-      continue;
     }
-    for(const path of PV_SYMBOL_BLOCKS[block]){
+    for(const path of PV_SYMBOL_BLOCKS[block]||[]){
       const projected=path.map(([x,y])=>projectSymbol(x,y));
       for(let i=1;i<projected.length;i++){
         const a=projected[i-1],b=projected[i];
@@ -25003,9 +25061,9 @@ function pvScene(W,H,opt){
     pvLegendLayout(PV.legend,pl.x+7,pl.w-14,hs).forEach((row,r)=>{ const y=pl.y+pl.h+16+r*Math.ceil(14*hs);
       for(const {e,x} of row){
         if(e.k==="pt")frame.push({t:"line",x1:x-4,y1:y-4,x2:x+4,y2:y+4,c:GC.pt,sw:1.3},{t:"line",x1:x-4,y1:y+4,x2:x+4,y2:y-4,c:GC.pt,sw:1.3});
-        else if(e.k==="line"){ const L=PV_LINE_LAYERS[e.layer]; frame.push({t:"line",x1:x-5,y1:y,x2:x+off-5,y2:y,c:L.color,sw:pvLineSw(e.layer),...(L.dash?{dash:[6,3]}:{})}); }
-        else pvLegendSymbol(frame,e.symbol,x,y,4.5);
-        label(x+off,y+3,e.label,fsz);
+        else if(e.k==="line"){ const L=PV_LINE_LAYERS[e.layer]||PV_SYMBOL_LAYERS[e.layer]; frame.push({t:"line",x1:x-5,y1:y,x2:x+off-5,y2:y,c:L.color,sw:pvLineSw(e.layer),...(L.dash?{dash:[6,3]}:{})}); }
+        else e.symbols.forEach((symbol,j)=>pvLegendSymbol(frame,symbol,x+12*j,y,4.5));
+        label(x+off+(e.symbols?.length===2?12:0),y+3,e.label,fsz);
       } });
   }
   return {W,H,pl,items,frame,points,project,v,spatial};
@@ -27499,15 +27557,36 @@ gmJobResume();
  Moduly: ZSS pilot = ABS piles, ZSS SK = ABS vertical, ZSS zápor = ABS soldier piles, Rovinnost = Flatness, DMT = DTM, PaV = Topo
  Procenta bez mezery (150%), desetinná tečka, oddělovač tisíců čárka, britský pravopis (metres, centre, colour). -->
 <script type="application/json" id="gmLanguageDictionary">{
+": vpusť;": ": drain inlet;",
+": poklop;": ": cover;",
+": svod dešťové vody ze střechy;": ": roof downspout;",
+": vrch kanalizačního potrubí": ": top of sewer pipe",
+": hlavní uzávěr vodovodu;": ": main water shutoff valve;",
+": vodoměrná šachta;": ": water meter chamber;",
+": vrch vodovodního potrubí": ": top of water pipe",
+
+"Zeleně jsou označené kódy, ze kterých GeoMAT umí automaticky vytvořit čáru nebo bodovou značku. Barva nezávisí na zapnutí hladiny ani na načteném měření.": "Green codes indicate that GeoMAT can automatically draw a line or a point symbol. The color is independent of layer settings and the loaded survey data.",
+"(převis, přístřešek)": "(overhang, canopy)",
+"(prefabrikovaná rozvodná skříň)": "(prefabricated distribution cabinet)",
+"(snížený nájezd u obruby)": "(dropped kerb)",
+"(křoví jedním bodem, blok),": "(shrub by a single point, block),",
+"(křoví obvodem, čára),": "(shrub by its outline, line),",
+"(záhon)": "(flower bed)",
+": elektrická skříň;": ": electrical cabinet;",
+": elektrický kabel": ": electric cable",
+
 "Vyřadit podezřelé šrafy z výpočtu": "Exclude suspected hatches from the calculation",
 "Z výpočtu vyřadí opakující se čáry šraf. U rozpoznané plné šrafy chrání čáry na obrysu a vzor hledá uvnitř výplně ve stejné hladině. Při vzdálenosti do 30 mm má doložený roh přednost před volným koncem uvnitř téže výplně. Výchozí stav je vypnuto. Když výkres pravděpodobně obsahuje šrafy, souhrn pod tabulkou nabídne zapnutí jedním klikem. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany a nemusí vyřadit všechny kousky šraf.": "Excludes repeating hatch lines. For recognised solid fills, protects outline lines and checks patterns within the fill on the same layer. A verified corner takes precedence over a free end within the same fill if they are within 30 mm of each other. Off by default. When the drawing probably contains hatches, the summary below the table offers to switch this on with one click. Check the results afterwards: the filter can also remove regularly repeating real edges and may not remove every hatch fragment.",
 "Z výpočtu vyřadí opakující se čáry šraf.": "Excludes repeating hatch lines.",
 "Nápověda k vyřazení šraf": "Help on excluding hatches",
 "Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines in ⟦1⟧ families.",
+"Vyřazeno ⟦0⟧ čar šraf v ⟦1⟧ rodině.": "Excluded ⟦0⟧ hatch lines in ⟦1⟧ family.",
 "Podezřelé šrafy nenalezeny.": "No suspected hatches found.",
 "Z výpočtu vyřadí opakující se čáry šraf v rozsvícených hladinách DXF (stejná detekce jako v ZSS SK). Pomůže hlavně při výpočtu jen z DXF bez bodů PD a bez ručního líce, kdy se líc hledá ve všech rozsvícených hladinách a bod se jinak může přiřadit k čáře šrafy místo k líci. Výchozí stav je vypnuto. Když výkres pravděpodobně obsahuje šrafy, nabídne se pod tabulkou Výsledků zapnutí jedním klikem. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany a nemusí vyřadit všechny kousky šraf.": "Excludes repeating hatch lines in the enabled DXF layers (the same detection as in ABS vertical). It helps mainly when the calculation uses only a DXF, without design points and without a manual face: the face is then searched in all enabled layers, and a point could otherwise be matched to a hatch line instead of the face. Off by default. When the drawing probably contains hatches, a one-click option to turn it on appears below the Results table. Check the results afterwards: the filter can also remove regularly repeating real edges and may not remove every hatch fragment.",
 "Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodinách). Body u nich se mohou vyhodnotit k čáře šrafy místo k líci.": "The drawing probably contains exploded hatches (⟦0⟧ lines in ⟦1⟧ families). Points near them may be evaluated against a hatch line instead of the face.",
+"Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodině). Body u nich se mohou vyhodnotit k čáře šrafy místo k líci.": "The drawing probably contains exploded hatches (⟦0⟧ lines in ⟦1⟧ family). Points near them may be evaluated against a hatch line instead of the face.",
 "Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodinách.": "Excluded ⟦0⟧ hatch lines and ⟦2⟧ hatch curves in ⟦1⟧ families.",
+"Vyřazeno ⟦0⟧ čar a ⟦2⟧ křivek šraf v ⟦1⟧ rodině.": "Excluded ⟦0⟧ hatch lines and ⟦2⟧ hatch curves in ⟦1⟧ family.",
 "Popíše body výškovou odchylkou ΔZ ve zvolených jednotkách a přesnosti.": "Labels points with vertical deviation ΔZ in the selected units and precision.",
 "Barva a odstín značek podle ΔZ a mezní odchylky v ose Z.": "Marker colour and shade follow ΔZ and vertical tolerance.",
 "Odchylky v ose Z (ΔZ) jsou uvedeny v ⟦0⟧.": "Vertical deviations (ΔZ) are in ⟦0⟧.",
@@ -27619,20 +27698,10 @@ gmJobResume();
 "Největší rozdíl výšek pro sloučení stejných značek.": "Maximum elevation difference for merging identical symbols.",
 "hydrant podzemní": "underground hydrant",
 "veřejné osvětlení": "street lighting",
-"vodoměrná šachta": "water meter chamber",
-"šachta hranatá (splašková kanalizace)": "square manhole (foul sewer)",
-"šachta kulatá (splašková kanalizace)": "round manhole (foul sewer)",
-"šachta hranatá (dešťová kanalizace)": "square manhole (storm sewer)",
-"šachta kulatá (dešťová kanalizace)": "round manhole (storm sewer)",
-"šachta hranatá": "square manhole",
-"šachta kulatá": "round manhole",
 "svod": "downpipe",
-"šoupě voda": "water valve",
-"šoupě plyn": "gas valve",
 "vpusť": "gully",
 "billboard": "billboard",
 "zastávka": "bus stop",
-"odpadkový koš": "litter bin",
 "sloup, sloupek": "pole, post",
 "značka": "traffic sign",
 "strom": "tree",
@@ -27647,7 +27716,6 @@ gmJobResume();
 "keř/křoví": "shrub/bushes",
 "katastrální mapa": "cadastral map",
 "dlažba": "paving",
-"převis, přístřešek": "overhang, shelter",
 "budova": "building",
 "(slepecká dlažba)": "(tactile paving)",
 "hřiště": "playground",
@@ -27693,11 +27761,6 @@ gmJobResume();
 "OO (zadní hrana obruby) nepřeruší linii O ani její číselnou variantu. Je-li zapnutá detekce šířky, dva neduplicitní body OO po sobě označí změnu u průmětu druhého bodu. Ostatní body OO upřesňují šířku a výšku v daném úseku.": "OO (back of kerb) does not interrupt O or any of its numeric variants. When width detection is on, two consecutive non-duplicate OO points mark a change at the projection of the second point. Other OO points refine the width and elevation of the section.",
 "DLS (slepecká dlažba) se kreslí do GKNR_dlazba. Linie DLS a DL se vzájemně nespojují ani nepřichytávají.": "DLS (tactile paving) is drawn on GKNR_dlazba. DLS and DL lines neither join nor snap to each other.",
 "Mimo kódovník zůstávají vrstevnice, rozpiska, rámeček, katastrální mapa, ADJUST, 0 a Defpoints.": "Contours, title block, frame, cadastral map, ADJUST, 0 and Defpoints remain outside the code list.",
-"DNAD (převis, přístřešek)": "DNAD (overhang, canopy)",
-"ZD, PRI (prefabrikovaná rozvodná skříň)": "ZD, PRI (prefabricated distribution cabinet)",
-"O, SN (snížený nájezd u obruby)": "O, SN (dropped kerb)",
-"KR (křoví jedním bodem, blok), KRO (křoví obvodem, čára), ZH, ZAH (záhon)": "KR (shrub by a single point, block), KRO (shrub by its outline, line), ZH, ZAH (flower bed)",
-"E: elektrická skříň; EL: elektrický kabel": "E: electrical cabinet; EL: electric cable",
 "Upravit výšku a kód": "Edit elevation and code",
 "Opravit polohu": "Fix position",
 "Vrátit všechny opravy výšek a kódů": "Undo all elevation and code edits",
@@ -28305,6 +28368,30 @@ gmJobResume();
 "Výkres": "Drawing",
 "Mřížka": "Grid",
 "Legenda": "Legend",
+"Legenda DXF": "DXF legend",
+"Použité prvky": "Used features",
+"Úplná legenda": "Full legend",
+"Úplná legenda v DXF obsahuje všechny hladiny kódovníku a oba texty vrstevnic. Výběr nemění zaměřenou kresbu.": "The full DXF legend includes all code list layers and both contour labels. This setting does not change the survey drawing.",
+": hlavní uzávěr plynu;": ": main gas shut-off valve;",
+": hydrant podzemní;": ": underground hydrant;",
+": hydrant nadzemní;": ": above-ground hydrant;",
+"budova (nadzemní část)": "building (above-ground part)",
+"el. skříň": "electrical cabinet",
+"hlavní uzávěr plynu": "main gas shut-off valve",
+"hydrant nadzemní a podzemní": "above-ground and underground hydrants",
+"hydrant nadzemní": "above-ground hydrant",
+"šachta": "manhole",
+"šoupě plynové": "gas valve",
+"šoupě vodovodní": "water valve",
+"vrstevnice (hlavní)": "index contour",
+"vrstevnice (vedlejší)": "intermediate contour",
+"IS - elektro": "Utilities - electricity",
+"IS - kanalizace": "Utilities - sewer",
+"IS - kanalizace dešťová": "Utilities - storm sewer",
+"IS - kanalizace splašková": "Utilities - sanitary sewer",
+"IS - plyn": "Utilities - gas",
+"IS - veřejné osvětlení": "Utilities - street lighting",
+"IS - vodovod": "Utilities - water",
 "Hlavička": "Header",
 "Krok vrstevnic ΔZ": "ΔZ contour interval",
 "Krok vrstevnic ΔZ v metrech": "ΔZ contour interval in metres",
@@ -28684,22 +28771,16 @@ gmJobResume();
 "(sloup),": "(pole),",
 "(zastávka),": "(bus stop),",
 "(billboard)": "(billboard)",
-"HUV: hlavní uzávěr vodovodu;": "HUV: main water shutoff valve;",
-": hydrant podzemní; HYN: hydrant nadzemní;": ": underground hydrant; HYN: above-ground hydrant;",
 ": šoupě voda;": ": water gate valve;",
-": vodoměrná šachta; VOD: vrch vodovodního potrubí": ": water meter chamber; VOD: top of water pipe",
-"HUP: hlavní uzávěr plynu;": "HUP: main gas shutoff valve;",
 ": šoupě plyn": ": gas gate valve",
 ": šachta kulatá (poklop);": ": round manhole cover;",
 ": šachta hranatá (poklop);": ": square manhole cover;",
-": vpusť; POKL: poklop;": ": drain inlet; POKL: cover;",
-": svod dešťové vody ze střechy; KAN: vrch kanalizačního potrubí": ": roof downspout; KAN: top of sewer pipe",
 ": šachta kulatá (dešťová kanalizace);": ": round manhole (storm sewer);",
 ": šachta hranatá (dešťová kanalizace)": ": square manhole (storm sewer)",
 ": šachta kulatá (splašková kanalizace);": ": round manhole (foul sewer);",
 ": šachta hranatá (splašková kanalizace)": ": square manhole (foul sewer)",
 "Šachty: SK a SH jdou do GKNR_IS_kanalizace, SKD a SHD do GKNR_IS_kanalizace_D (dešťová), SKS a SHS do GKNR_IS_kanalizace_S (splašková), SKV (vodoměrná šachta) do GKNR_IS_vodovod.": "Manholes: SK and SH go to GKNR_IS_kanalizace, SKD and SHD to GKNR_IS_kanalizace_D (storm), SKS and SHS to GKNR_IS_kanalizace_S (foul), SKV (water meter chamber) to GKNR_IS_vodovod.",
-"Automatické bodové značky: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO a HYP. Značky se vkládají v pevné orientaci. Stejné značky do nastavených mezí v poloze i výšce (výchozí 0,04 m) se vloží jen jednou.": "Automatic point symbols: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO and HYP. Symbols are inserted in a fixed orientation. Identical symbols within both horizontal and elevation limits (0.04 m by default) apart are inserted only once.",
+"Automatické bodové značky: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO, HYP, HYN, HUP a E. Značky se vkládají v pevné orientaci. Stejné značky do nastavených mezí v poloze i výšce (výchozí 0,04 m) se vloží jen jednou.": "Automatic point symbols: ST, ZN, SL, KOS, ZAS, BB, VP, SP, SV, SVO, SK, SH, SKD, SHD, SKS, SHS, SKV, VO, HYP, HYN, HUP and E. Symbols are inserted in a fixed orientation. Identical symbols within both horizontal and elevation limits (0.04 m by default) apart are inserted only once.",
 "křížky": "crosses",
 "kolečka": "circles",
 "Odškrtnuté a odlehlé": "Excluded points and outliers",
@@ -32122,6 +32203,7 @@ gmJobResume();
 "⟦0⟧ odlehlých bodů leží do ⟦1⟧ mm od čar ve vypnutých hladinách DXF (blíž než k použitým hranám): ⟦2⟧. Zkontrolujte hladiny pro výpočet.": "⟦0⟧ outliers lie within ⟦1⟧ mm of lines in disabled DXF layers (closer than to the edges used): ⟦2⟧. Check the layers used for the calculation.",
 "Dosah_odlehlych_mm": "Outlier_reach_mm",
 "Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodinách). Body u nich se mohou vyhodnotit ke konci čáry šrafy místo k líci.": "The drawing probably contains exploded hatches (⟦0⟧ lines in ⟦1⟧ families). Points near them may be evaluated against the end of a hatch line instead of the face.",
+"Výkres pravděpodobně obsahuje rozložené šrafy (⟦0⟧ čar v ⟦1⟧ rodině). Body u nich se mohou vyhodnotit ke konci čáry šrafy místo k líci.": "The drawing probably contains exploded hatches (⟦0⟧ lines in ⟦1⟧ family). Points near them may be evaluated against the end of a hatch line instead of the face.",
 "Zapne v Nastavení volbu Vyřadit podezřelé šrafy z výpočtu. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany.": "Turns on Exclude suspected hatches from the calculation in Settings. Check the results afterwards: the filter can also remove regularly repeating real edges.",
 "Vyřadit šrafy": "Exclude hatches",
 "<tr><td colspan=\"13\" style=\"color:var(--mut)\">Výběru bodů nevyhovuje žádný zaměřený bod. Zkontrolujte kódy a rozsah názvů ve skupině Body a výstup v Nastavení.</td></tr>": "<tr><td colspan=\"13\" style=\"color:var(--mut)\">No surveyed point matches the point selection. Check the codes and the name range in the Points and output group in Settings.</td></tr>",
