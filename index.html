@@ -55,7 +55,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.913", APP_DATE="20. 12. 2026";
+<script>const APP_VERSION="1.915", APP_DATE="20. 12. 2026";
+// 1.915: Monitoring – popisky bodů v plánu se skládají jako v ostatních modulech: místo jednoho velkého obdélníku (název, Z, ΔZ i místní složky) jsou těsné samostatné popisky (název / Z / ΔZ barevně jako jinde, pod ním řádky skupin), poloha se hledá v blízkých polohách a pak dál od bodu, šipky posunů jsou překážky; když není místo, popisek se vynechá (vybraný bod má popisek vždy). Blok bodu zůstává pohromadě, ale zabírá jen skutečnou šířku každého řádku; osy skupin a linie líce jsou překážky. Text s obrysem místo podkladového obdélníku.
+// 1.914: ZSS zápor – odklon od svislice: u zápory s body v horní a dolní výškové sekci (po seskupení) rozdíl kolmých odchylek se znaménkem podle strany líce ÷ výškový rozdíl bodů, v % na 2 desetinná místa, se šipkou směru vyklonění hlavy. Nový sloupec ve Výsledcích (zarovnání vpravo, řazení), CSV a tabulce protokolu PDF/DOCX; Nastavení → Vyhodnocení: Minimální výškový rozdíl pro odklon (výchozí 400 mm, 0 = nepočítat). Nápověda CZ i EN.
 // 1.913: Monitoring – Kreslit líc jako Ruční líc v ZSS zápor: panel pod plánem (Linie: N, Bod + Přidat vrchol, Dokončit linii, Uzavřít obvod, Přichytávat, seznam linií s ×, Zpět/Znovu/Odebrat líc), zkratka L, dvojklik dokončí. Linie se ukládají (state.faces, zakázka i IndexedDB), kreslí se fialově čerchovaně (Výkres → Linie líce, legenda Líc, PDF, DXF hladina MON_LIC). Skupiny z linie nesou face=id linie: odebrání linie odebere i její skupiny (Honza: vázané na linii). Zpět/Znovu vrací vrcholy i přidání/odebrání linie.
 // 1.912: Monitoring – Měření jako v ostatních modulech: panel ukotvený pod plánem s nadpisem Měření, výběrem A/B (Vyberte bod…), tlačítkem Nové měření, stavovou větou a hodnotami na druhém řádku; v plánu modré kroužky A/B s popisem a délka u úsečky (planMeasureCanvas); třetí klik začne nové měření.
 // 1.911: Monitoring – Upravit ▾ bez položky Označit body (body se vybírají klikem, Ctrl/Shift jako v ostatních modulech; opětovný klik na zapnutý nástroj ho vypne), Skupiny bodů už nejsou v Nástrojích, jen v rámované sekci pod tabulkou, tlačítko zobrazení v záhlaví plánu má titulek podle stavu jako jinde (zkratka V), ve Výkresu přibyly Hlavička a Logo (plán, PDF 2D a 3D).
@@ -581,7 +583,7 @@ body.mrov.rsplit{padding-right:calc(var(--rsp,50)*1vw + 10px);padding-bottom:0}b
 button.rv-dxf[hidden],#rvpdf3[hidden],#rgpdf3[hidden],#rgSurfaceLabel[hidden],#rgSurfaceControls[hidden],#rgopt label[hidden]{display:none}button.rv-dxf[hidden],#rvpdf3[hidden],:is(#kgpdf3,:is(#pvpdf3,#mppdf3))[hidden],:is(#kgSurfaceLabel,#pvSurfaceLabel)[hidden],:is(#kgSurfaceControls,#pvSurfaceControls)[hidden],:is(#kgopt,:is(#pvopt,#mpopt)) label[hidden],:is(#kgpdf3,#zapgpdf3)[hidden],:is(#kgSurfaceLabel,#zapgSurfaceLabel)[hidden],:is(#kgSurfaceControls,#zapgSurfaceControls)[hidden],:is(#kgopt,#zapgopt) label[hidden]{display:none}#rgm.vwall #rgopt .gk{border-left:0;padding-left:0}:is(#kgm,#pvm,#mtDrawing).vwall :is(#kgopt,:is(#pvopt,#mpopt)) .gk,:is(#kgm,#zapgm).vwall :is(#kgopt,#zapgopt) .gk{border-left:0;padding-left:0}
 .rv-dxf-label{white-space:nowrap}.rv-dxf-dim{display:inline}
 td.ok{color:var(--grn)}td.bad{color:var(--red)}
-.dv{display:inline-flex;align-items:center;gap:6px}
+.dv{display:inline-flex;align-items:center;gap:6px}#zapResultTable :is(th,td).zapinc{text-align:right;font-variant-numeric:tabular-nums}#zapResultTable td.zapinc .zapinc-bot{color:var(--mut)}
 #zssktw .zsk-dev-off .dv{color:var(--mut);text-decoration:line-through}
 #zssktw input[data-zsk-dev]{flex:none;margin:0}
 #zsslegend{color:var(--mut);margin:0 0 6px;font-size:var(--fs-3)}
@@ -2785,11 +2787,12 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
   <input type="file" id="zappfi" accept=".stx,.txt,.csv,.dxf" multiple hidden>
 </section>
 <section class="xzone zset" id="zapszone" aria-labelledby="zapSettingsTitle"><div class="zh"><span class="znum" title="3. Nastavení"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><h2 class="zt" id="zapSettingsTitle">Nastavení</h2></div><div class="xzm"><div class="params" id="zapparams">
-  <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption"><svg class="tr-settings-arrow" viewbox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>Vyhodnocení</span><button type="button" class="wi io tr-settings-reset" id="zapEvalDefaults" aria-label="Obnovit nastavení – Vyhodnocení" title="Obnoví mezní odchylku 50 mm, maximální vzdálenost přiřazení 400 mm, toleranci projektu vůči DXF 5 mm, vypne Vyřadit podezřelé šrafy z výpočtu a vrátí volbu Líc zápor na Ruční líc z plánu, je-li zadaný, jinak na Automaticky." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
+  <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption"><svg class="tr-settings-arrow" viewbox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>Vyhodnocení</span><button type="button" class="wi io tr-settings-reset" id="zapEvalDefaults" aria-label="Obnovit nastavení – Vyhodnocení" title="Obnoví mezní odchylku 50 mm, maximální vzdálenost přiřazení 400 mm, toleranci projektu vůči DXF 5 mm, minimální výškový rozdíl pro odklon 400 mm, vypne Vyřadit podezřelé šrafy z výpočtu a vrátí volbu Líc zápor na Ruční líc z plánu, je-li zadaný, jinak na Automaticky." disabled><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary>
     <div class="pf">
       <div class="fld"><label title="Mezní odchylka v milimetrech (výchozí 50 mm): bod s předozadností do této hodnoty včetně bude v tabulce i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky bude buňka i červeně podbarvená (stejně jako v ZSS SK). Celé milimetry, povoleno 1 až 999 mm."><span>Mezní odchylka</span> <span class="inp"><input type="number" id="zaptol" value="50" step="1" min="1" max="999"><em>mm</em></span></label><small class="hp">do mezní odchylky včetně zeleně, nad ní červeně, nad 150 % i podbarvení</small></div>
       <div class="fld"><label><span>Maximální vzdálenost přiřazení</span> <span class="inp"><input type="number" id="zapReach" value="400" step="1" min="1" max="100000"><em>mm</em></span></label><small class="hp">Největší kolmá vzdálenost měřeného bodu od líce a zároveň největší vzdálenost paty kolmice od bodu PD, do které bod převezme označení zápory.</small></div>
       <div class="fld"><label><span>Tolerance projektu vůči DXF</span> <span class="inp"><input type="number" id="zapAnchor" value="5" step="1" min="1" max="100000"><em>mm</em></span></label><small class="hp">Největší vzdálenost projektového bodu od hladiny DXF při výběru líce.</small></div>
+      <div class="fld"><label title="Odklon od svislice ve Výsledcích, CSV a protokolu: rozdíl kolmých odchylek horního a dolního bodu zápory dělený jejich výškovým rozdílem. Body musí mít aspoň tento výškový rozdíl. Nula odklon vypne."><span>Minimální výškový rozdíl pro odklon</span> <span class="inp"><input type="number" id="zapIncGap" value="400" step="1" min="0" max="100000"><em>mm</em></span></label><small class="hp">Odklon od svislice se spočítá z bodů zápory v horní a dolní výškové sekci, je-li jejich výškový rozdíl aspoň tato hodnota. 0 = odklon nepočítat.</small></div>
       <div class="fld"><span class="zsk-hatch-row"><label><input type="checkbox" id="zapHatch" aria-describedby="zapHatchHelp"> Vyřadit podezřelé šrafy z výpočtu</label><button type="button" class="tr-bal-info" popovertarget="zapHatchPop" aria-label="Nápověda k vyřazení šraf" title="Nápověda k vyřazení šraf">i</button></span>
         <small class="hp" id="zapHatchHelp">Z výpočtu vyřadí opakující se čáry šraf.</small><div id="zapHatchPop" popover role="note">Z výpočtu vyřadí opakující se čáry šraf v rozsvícených hladinách DXF (stejná detekce jako v ZSS SK). Pomůže hlavně při výpočtu jen z DXF bez bodů PD a bez ručního líce, kdy se líc hledá ve všech rozsvícených hladinách a bod se jinak může přiřadit k čáře šrafy místo k líci. Výchozí stav je vypnuto. Když výkres pravděpodobně obsahuje šrafy, nabídne se pod tabulkou Výsledků zapnutí jedním klikem. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany a nemusí vyřadit všechny kousky šraf.</div>
         <small class="hp" id="zapHatchStatus" role="status" aria-live="polite" hidden></small>
@@ -2855,7 +2858,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 <div class="rzb">
 <div id="zapNext" class="result-next" hidden><span role="status"></span><button type="button" class="wi"></button></div>
 <p id="zapResultNote" class="hp" role="status">Nejprve načtěte měření.</p>
-<div class="tw" id="zapResultTable" hidden><table><thead><tr><th scope="col">Použít</th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="i">#<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="id">Bod<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="pile">Zápora<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="y">Y [m]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="x">X [m]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="z">Z [m]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none" id="zapSecTh" hidden><button class="sb" type="button" data-zap-sort="sec">Sekce<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="mm">Kolmá odchylka [mm]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="source">Úsek PD / hladina DXF<span aria-hidden="true"></span></button></th><th scope="col">Vyhodnocení</th></tr></thead><tbody id="zapResultBody"></tbody></table></div>
+<div class="tw" id="zapResultTable" hidden><table><thead><tr><th scope="col">Použít</th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="i">#<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="id">Bod<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="pile">Zápora<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="y">Y [m]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="x">X [m]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="z">Z [m]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none" id="zapSecTh" hidden><button class="sb" type="button" data-zap-sort="sec">Sekce<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="mm">Kolmá odchylka [mm]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none" id="zapIncTh" class="zapinc" hidden><button class="sb" type="button" data-zap-sort="inc">Odklon od svislice [%]<span aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sb" type="button" data-zap-sort="source">Úsek PD / hladina DXF<span aria-hidden="true"></span></button></th><th scope="col">Vyhodnocení</th></tr></thead><tbody id="zapResultBody"></tbody></table></div>
 <div id="zapHatchHint" class="zsk-hatchhint" role="note" hidden style="margin:8px 0 4px;color:#b54708"><span id="zapHatchHintText"></span> <button type="button" class="wi" id="zapHatchOn" title="Zapne v Nastavení volbu Vyřadit podezřelé šrafy z výpočtu. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany.">Vyřadit šrafy</button></div><details id="zapHist" class="rvhist" hidden><summary>Histogram odchylek od líce <span id="zapHistCount" class="rvhist-count"></span></summary><div class="rvhist-body"><div id="zapHistMeta" class="rvhist-meta"></div><div id="zapHistPlot" class="rvhist-plot"></div><p class="rvhist-note">Počty použitých bodů s jednoznačně přiřazeným protějškem na líci, nezávisle na filtru zobrazení tabulky. Zelená do mezní odchylky včetně, oranžová do 150 % mezní odchylky včetně, červená nad 150 %. Přerušovaná čára označuje mezní odchylku.</p></div></details>
 <div id="zapstf" aria-live="polite"></div>
 </div></section>
@@ -3973,6 +3976,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <h3>Skupiny a osy</h3><p>Vyberte body v tabulce nebo v plánu. Nová skupina převezme výběr. Dalším přidáním téhož bodu do jiné skupiny vznikne dvojí členství. Odebráním ze skupiny se měření nemaže.</p>
 <p>Skupiny bodů spravujete v sekci Skupiny bodů pod tabulkou. Kreslit líc, Hranu DXF a Výběr oblasti najdete v nabídce Upravit v Nástrojích plánu, opětovným výběrem nástroj vypnete. Žárovka v záhlaví plánu otevře Hladiny DXF s volbou Odfiltrovat šrafy. Hlavička a Logo ve skupině Výkres doplní údaje o měření, autora a logo do plánu i PDF.</p>
 <p>Měření (M) otevře panel pod plánem jako v ostatních modulech. Body A a B vyberte klikem na značku nebo podle názvu, další klik začne nové měření. Měří se mezi počátky šipek. Nové měření výběr zruší, × nebo Esc měření zavře.</p>
+<p>Popisky bodů se v plánu skládají jako v ostatních modulech: název, Z a ΔZ jsou na jednom řádku, pod nimi řádky skupin, a blok zabírá jen skutečnou šířku textu. Šipky, osy skupin a linie líce popisky nepřekrývají. Když není místo, popisek se vynechá; přiblížením se zobrazí další. Vybraný bod má popisek vždy.</p>
 <p>Projekt přijímá DXF a body PD (název, Y, X, volitelně Z a kód). Kolečko přibližuje, tažení posouvá. Hrana DXF nabídne jiné směry v okolí kliknutí. Osy jsou nezávislé na viditelnosti výkresu.</p>
 <p>Kreslit líc (L) otevře panel pod plánem jako Ruční líc v ZSS zápor. Vrchol přidáte klikem do plánu (přichytí se k bodu základní etapy, bodu PD nebo vrcholu DXF, s vypnutým Přichytávat i mimo ně) nebo názvem bodu a Enterem. Linii dokončí Dokončit linii, Enter nebo dvojklik; klik na první vrchol nebo Uzavřít obvod ji uzavře, Esc zruší rozpracovanou linii. Z každé linie vzniknou skupiny podle úseků. Linie se ukládá do zakázky, kreslí se fialově čerchovaně (Výkres → Linie líce, také v PDF a DXF na hladině MON_LIC) a odebráním linie (×) se odeberou i její skupiny. Zpět a Znovu (Ctrl+Z, Ctrl+Y) vracejí vrcholy i přidání nebo odebrání linie.</p>
 <p>Návrh používá vzdálenost bodů základní etapy ke konečným úsekům. Při podobných vzdálenostech rozhodnete mezi dvěma skupinami, oběma nebo žádnou. Ruční volby mají přednost. Směrník v gonech se počítá od kladné osy X ke kladné ose Y.</p><h3>Klávesové zkratky</h3><p>Shift+7 otevře Monitoring. Klávesa I otevře popis modulu. Esc zavře okno po vymazání hledání.</p></div></div></div>
@@ -3996,6 +4000,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
  <ul><li>Mezní odchylka (výchozí 50 mm, skupina Vyhodnocení): bod s předozadností do této hodnoty včetně bude v tabulce, souhrnu i plánu zelený, s větší odchylkou červený, nad 150 % mezní odchylky bude buňka i červeně podbarvená. Hodnotí se odchylka zaokrouhlená na celé mm, stejně jak je zobrazena (např. 50,4 mm = 50 mm vyhovuje mezi 50 mm). Zadává se v celých milimetrech, 1 až 999 mm.</li>
  <li>Maximální vzdálenost přiřazení (výchozí 400 mm): největší kolmá vzdálenost měřeného bodu od líce. Bod, který je od všech úseček líce dál, se k žádné nepřiřadí a v tabulce má stav Bez protějšku; chrání tak výsledky před body jiných konstrukcí. Bod, jehož pata kolmice nepadne na žádnou úsečku (za koncem úsečky, ve vnějším rohu, na volném konci líce), se vyhodnotí kolmo k prodloužení nejbližší úsečky, nejvýš o tuto vzdálenost za její konec; v tabulce má poznámku Kolmo k prodloužení líce. Stejná hodnota platí i pro označení zápory: do této vzdálenosti od paty kolmice převezme měřený bod označení zápory z nejbližšího bodu PD.</li>
  <li>Tolerance projektu vůči DXF (výchozí 5 mm): největší vzdálenost bodu PD od hladiny DXF, aby hladina platila za líc zápor.</li>
+ <li>Minimální výškový rozdíl pro odklon (skupina Vyhodnocení, výchozí 400 mm): odklon od svislice se uvede jen u zápory, jejíž horní a dolní bod mají aspoň tento výškový rozdíl. 0 odklon vypne.</li>
  <li>Vyřadit podezřelé šrafy z výpočtu (skupina Vyhodnocení, výchozí vypnuto): z výpočtu vyřadí opakující se čáry šraf v rozsvícených hladinách DXF, stejnou detekcí jako v ZSS SK; pod volbou se ukáže, kolik čar vyřadila. Pomůže hlavně při výpočtu jen z DXF bez bodů PD a bez ručního líce, kdy se líc hledá ve všech rozsvícených hladinách a bod se jinak může přiřadit k čáře šrafy místo k líci (s body PD se šrafa za líc nevybere). Když výkres pravděpodobně obsahuje šrafy (nejméně 100 čar) a volba je vypnutá, nabídne se pod tabulkou Výsledků tlačítko Vyřadit šrafy, které ji zapne. Výsledky pak zkontrolujte: filtr může vyřadit i pravidelně se opakující skutečné hrany a nemusí vyřadit všechny kousky šraf; jinak lze šrafu zhasnout v kartě Hladiny DXF.</li>
  <li>Líc zápor: Automaticky (hladina DXF podle bodů PD, bez DXF spojnice bodů PD), vybraná hladina DXF nebo Ruční líc z plánu. Pokud body PD neurčí žádnou hladinu, je potřeba vybrat jednu z rozsvícených hladin nebo zadat ruční líc. Ruční líc se nabídne po zadání první linie a v tomto případě je výchozí volbou.</li>
  <li>Výchozí: vyhodnotí se jen body s kódem nebo s předponou názvu <b>ZSS</b> nebo <b>ZAP</b> (apriorní kódy, ve skupině „Body a výstup“ zobrazené jako pilulky bez křížku); zaškrtnutím volby „Všechny body“ se použijí všechny body v souboru bez omezení kódů. Ve skupině „Body a výstup“ lze přidat až 20 vlastních kódů (písmena A–Z a číslice bez diakritiky, 1 až 8 znaků; <kbd>Enter</kbd> nebo tlačítko „Přidat“): body s takovým kódem nebo předponou názvu se použijí také. Dvacátý první kód přepíše nejstarší vložený, kód odeberete křížkem. Při zapnuté volbě „Všechny body“ se kódy nepoužívají. Body mimo výběr se nevyhodnocují, v tabulce ani plánu nejsou; počet vybraných bodů je uvedený pod volbou „Všechny body“ a pod rozsahem názvů.</li>
@@ -4012,6 +4017,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Výchozí Měřil, Zpracoval, Ověřil AZI, Přístroj / sériové č., Souřadnicový a Výškový systém se nastavují v Nastavení → Údaje protokolu. Doplní se do nového protokolu ve všech modulech a po Vymazat všechna pole; platí pro všechny účty v tomto prohlížeči. Tlačítko Vymazat všechny výchozí údaje je po potvrzení smaže.</p>
 <h3>5. Výsledky</h3>
 <p>Výsledky ukazují měřený bod, označení zápory, souřadnice, velikost kolmé odchylky v mm se šipkou směru od líce ke skutečné poloze bodu (jako v ZSS SK), úsek PD nebo hladinu DXF a hodnocení. Body u rohu nebo konce líce se vyhodnotí kolmo k prodloužení úsečky nejvýš o maximální vzdálenost přiřazení (poznámka v tabulce); body ještě dál nebo mimo dosah přiřazení jsou bez protějšku. Protokol PDF a DOCX uvede pod tabulkou jejich počet a názvy. Při stejně vhodných různých patách kolmice je přiřazení nejednoznačné. V záhlaví Výsledků je Filtr bodů s počty bodů u každé volby, počet zobrazených bodů a hledání v tabulce, které nalezené texty zvýrazní zeleně (Enter nebo Tab = další nález, Shift = předchozí, Esc = smazat). Vpravo jsou tlačítka Obnovit výchozí výběr, Kopírovat do schránky (zaškrtnuté body podle filtru v zobrazeném pořadí pro Excel), Plán v rozdělené obrazovce a Zobrazit plán.</p>
+<p>Odklon od svislice: má-li zápora použité body ve více výškových sekcích, vezme se bod z nejvyšší a bod z nejnižší sekce (po seskupení duplicit). Rozdíl jejich kolmých odchylek se dělí výškovým rozdílem bodů a uvede se v % na 2 desetinná místa. Počítá se jen předozadnost (směr šipek), poloha podél líce ne. Odchylky na opačné strany líce se sčítají: nahoře 20 mm, dole 10 mm opačně, výškový rozdíl 3 m dá 30 mm / 3000 mm = 1,00 %. Odchylky na stejnou stranu se odečtou. Hodnota je tučně u horního bodu se šipkou, kam je hlava zápory vykloněná, a šedě u dolního bodu; ve sloupci Vyhodnocení je k ní dvojice bodů. Sloupec se ukáže jen při rozdělení do výškových sekcí. Při menším výškovém rozdílu než Minimální výškový rozdíl pro odklon nebo u zápory s body jen v jedné sekci je v buňce pomlčka. Odklon je i v CSV a v tabulce protokolu PDF a DOCX. Mez pro odklon se nehodnotí.</p>
 <h3>6. Plán</h3>
 <p>Plán otevřete tlačítky v záhlaví Výsledků (rozdělená obrazovka nebo celé okno) nebo klávesou V. Ovládání je stejné jako v ostatních modulech: kolečko myši přibližuje, tažení posouvá, Shift+tažení nebo navigační kostka natáčí 3D pohled ve skutečných výškách, F nebo dvojklik ukáže celý výkres, Home vrátí 2D půdorys a Ctrl+Z / Ctrl+Y vrací změny pohledu.</p>
 <p>Šipka vychází z paty kolmice na líci zápor a míří ke skutečné poloze bodu. Délka šipky je orientační, u šipky je odchylka v mm v barvě hodnocení. Skupina Body a popisky určuje zobrazené body (žádné, použité, všechny) a popisky Názvy, Zápory a Výšky. Šedý podklad tvoří projekt DXF, nebo spojnice projektových bodů.</p>
@@ -11424,10 +11430,11 @@ function zapDxfNote(){ try{ gmLayerRefresh("zap"); }catch(e){} zapResultsSchedul
 /* ---------- ZSS zápor: 3. Nastavení, skupina Body a výstup (1.706; převzato ze ZSS SK: formát PDF 2D, apriorní kódy ZSS a ZAP (1.707), vlastní kódy, rozsah názvů GM_NAME_RANGES.zap, CSV s des. čárkou) ---------- */
 const ZAP_SK=GM_KEY("geomat.zap.set.v1"), ZAP_FIXED=["ZSS","ZAP"], ZAP_PT={all:false,codes:[],comma:true,version:0,source:null,selected:null,sv:-1,rv:-1}; let zapFoldMode=0;
 const ZAP_HS_SD={mode:"count",n:2,scope:"pile",step:1000,gap:400,color:"section",merge:true}, ZAP_HS={...ZAP_HS_SD};   // 1.723: výškové sekce (Vše najednou / Počet úrovní / Pevný interval)
-const ZAP_HATCH={stat:null,hint:null}, ZAP_SD={lim:50,reach:400,anchor:5,layer:"",hatch:false}, ZAP_EVAL={...ZAP_SD}, zapSdNow=()=>{ let manual=false; try{ manual=zfLines().length>0; }catch(e){} return {...ZAP_SD,layer:manual?ZF_MANUAL:""}; }, zapTq=v=>Math.min(999,Math.max(1,Math.round(v)));   // 1.725: zapSdNow – výchozí Líc zápor = ruční líc z plánu, je-li zadaný; mezní odchylka předozadnosti [mm], jako ZSK_EVAL.lim
+const ZAP_HATCH={stat:null,hint:null}, ZAP_SD={lim:50,reach:400,anchor:5,layer:"",hatch:false,incGap:400}, ZAP_EVAL={...ZAP_SD}, zapSdNow=()=>{ let manual=false; try{ manual=zfLines().length>0; }catch(e){} return {...ZAP_SD,layer:manual?ZF_MANUAL:""}; }, zapTq=v=>Math.min(999,Math.max(1,Math.round(v)));   // 1.725: zapSdNow – výchozí Líc zápor = ruční líc z plánu, je-li zadaný; mezní odchylka předozadnosti [mm], jako ZSK_EVAL.lim
 
 try{ const o=JSON.parse(localStorage.getItem(ZAP_SK)||"null"); if(o){ if(isFinite(o.t))ZAP_EVAL.lim=zapTq(+o.t); if(!(o.v>=3)&&+o.t===20)ZAP_EVAL.lim=ZAP_SD.lim;   // 1.724: dřívější výchozí mezní odchylka 20 mm → nová výchozí 50 mm
   for(const key of ["reach","anchor"])if(Number.isInteger(o[key])&&o[key]>=1&&o[key]<=100000)ZAP_EVAL[key]=o[key];
+  if(Number.isInteger(o.incGap)&&o.incGap>=0&&o.incGap<=100000)ZAP_EVAL.incGap=o.incGap;   // 1.914: minimální výškový rozdíl pro odklon
   if(!(o.v>=2)&&o.anchor===50)ZAP_EVAL.anchor=ZAP_SD.anchor; if(!(o.v>=3)&&o.reach===500)ZAP_EVAL.reach=ZAP_SD.reach;   // 1.724: jedna maximální vzdálenost přiřazení, dřívější výchozí 500 mm → 400 mm   // 1.719: dřívější výchozí tolerance 50 mm → nová výchozí 5 mm
   if(Array.isArray(o.off))for(const key of o.off)if(typeof key==="string")ZAP_OFF.add(key);
   if(typeof o.faceLayer==="string")ZAP_EVAL.layer=o.faceLayer; ZAP_EVAL.hatch=o.hatch===true; if(o.f===1) zapFoldMode=1; planPdfPaperSet("zap",o.paper);
@@ -11465,11 +11472,11 @@ function zapLayerState(){ try{ const L=GM_LAYERS.zap; return {mode:L.mode,[L.mod
 function zapLayerDefault(){ try{ const L=GM_LAYERS.zap; return L.mode==="exclude"&&L.plan&&!L.choices.include.size&&!L.choices.exclude.size; }catch(e){ return true; } }
 function zapLayerReset(){ try{ gmLayerReset("zap"); gmLayerRefresh("zap"); }catch(e){} }
 function zapLayerChanged(){ zapSetUi(); zapSetSave(); zapResultsSchedule(); if(typeof ZG_PLAN_READY!=="undefined"&&ZG_PLAN_READY)zgPlanSync(); }
-function zapSetSave(){ try{ writeStorage(ZAP_SK,JSON.stringify({t:ZAP_EVAL.lim,reach:ZAP_EVAL.reach,v:3,anchor:ZAP_EVAL.anchor,faceLayer:ZAP_EVAL.layer,hatch:ZAP_EVAL.hatch,off:[...ZAP_OFF],hs:{...ZAP_HS},paper:planPdfPaper("zap"),f:zapFoldMode,a:ZAP_PT.all,cc:ZAP_PT.codes.slice(),nr:gmNameRangeValue('zap'),c:ZAP_PT.comma,layers:zapLayerState()})); }catch(e){} }
+function zapSetSave(){ try{ writeStorage(ZAP_SK,JSON.stringify({t:ZAP_EVAL.lim,reach:ZAP_EVAL.reach,v:3,anchor:ZAP_EVAL.anchor,faceLayer:ZAP_EVAL.layer,hatch:ZAP_EVAL.hatch,incGap:ZAP_EVAL.incGap,off:[...ZAP_OFF],hs:{...ZAP_HS},paper:planPdfPaper("zap"),f:zapFoldMode,a:ZAP_PT.all,cc:ZAP_PT.codes.slice(),nr:gmNameRangeValue('zap'),c:ZAP_PT.comma,layers:zapLayerState()})); }catch(e){} }
 function zapSetUi(){ if(document.activeElement!==$("zaptol")) $("zaptol").value=String(ZAP_EVAL.lim); const pd=zapPtDefault()&&planPdfPaper("zap")===PDF_PAPER_DEFAULT, sd=zapSdNow(), ed=Object.keys(sd).every(k=>ZAP_EVAL[k]===sd[k]), hd=zapHsDefault(), d=pd&&ed&&hd&&zapLayerDefault();
   gmResetIdle($("zapEvalDefaults"),ed,"Vyhodnocení už je na výchozích hodnotách, není co vracet.");
   gmResetIdle($("zapSecDefaults"),hd,"Výškové sekce už jsou na výchozích hodnotách, není co vracet."); zapHsUi();
-  $("zapReach").value=String(ZAP_EVAL.reach); $("zapAnchor").value=String(ZAP_EVAL.anchor); $("zapHatch").checked=ZAP_EVAL.hatch; try{ zapHatchUi(); }catch(e){ /* při startu ještě nejsou výsledky */ }
+  $("zapReach").value=String(ZAP_EVAL.reach); $("zapAnchor").value=String(ZAP_EVAL.anchor); $("zapIncGap").value=String(ZAP_EVAL.incGap); $("zapHatch").checked=ZAP_EVAL.hatch; try{ zapHatchUi(); }catch(e){ /* při startu ještě nejsou výsledky */ }
   gmResetIdle($("zapPtsDefaults"),pd,"Body a výstup už jsou na výchozích hodnotách, není co vracet.");
   const b=$("zappdef"); b.disabled=d; b.title=gmPreviewText(d?"Nastavení už je na výchozích hodnotách (mezní odchylka 50 mm, formát PDF 2D A3, jen body s kódem ZSS nebo ZAP, CSV s des. čárkou), není co vracet.":"Vrátí nastavení (mezní odchylka 50 mm, formát PDF 2D A3, jen body s kódem ZSS nebo ZAP, CSV s des. čárkou) na výchozí hodnoty. Smaže vlastní kódy i rozsah názvů. Načtené soubory zůstanou."); }
 function zapPtChanged(){ ZAP_PT.version++; ZAP_PT.selected=null; zapPtRender(); zapSetUi(); zapSetSave(); zapResultsSchedule(); }
@@ -11504,6 +11511,7 @@ $("zapcomma").addEventListener("change",()=>{ ZAP_PT.comma=$("zapcomma").checked
 $("zapccadd").onclick=zapCcAdd; $("zapccin").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); zapCcAdd(); } }); $("zapccin").addEventListener("input",()=>zapCcMsg(""));
 $("zapcclist").addEventListener("click",e=>{ const b=e.target.closest("button[data-cc]"); if(!b) return; const i=ZAP_PT.codes.indexOf(b.dataset.cc); if(i>=0) ZAP_PT.codes.splice(i,1); zapCcMsg(""); zapPtChanged(); });
 $("zaptol").addEventListener("change",()=>{ if(!gmNumericReady(["zaptol"])) return; const v=gmDecimal($("zaptol").value); ZAP_EVAL.lim=zapTq(isFinite(v)?v:ZAP_SD.lim); $("zaptol").value=String(ZAP_EVAL.lim); zapSetUi(); zapSetSave(); zapResultsSchedule(); });   // jako zssktol
+$("zapIncGap").onchange=event=>{ const n=event.target.valueAsNumber; if(Number.isFinite(n))ZAP_EVAL.incGap=Math.max(0,Math.min(100000,Math.round(n))); zapSetUi();zapSetSave();zapResultsSchedule(); };   // 1.914
 for(const [id,key] of [["zapReach","reach"],["zapAnchor","anchor"]])$(id).onchange=event=>{
   const n=event.target.valueAsNumber;
   if(Number.isFinite(n))ZAP_EVAL[key]=Math.max(1,Math.min(100000,Math.round(n)));
@@ -14537,6 +14545,29 @@ function zapGroupDuplicates(rows){
     if(gap)zapMinSectionGap(sections,gap);
   }
 }
+// 1.914: odklon od svislice – zápora s použitými body v různých výškových sekcích: horní bod (nejvyšší sekce) a dolní (nejnižší) po seskupení.
+// Kolmé odchylky se znaménkem podle normály úseku horního bodu; odklon = |rozdíl| / výškový rozdíl [%]. r.inc={role,top,bot,dh,d,v,ay,ax}; v=null pod minimem.
+function zapIncline(rows){
+  for(const r of rows)r.inc=null;
+  const gap=ZAP_EVAL.incGap;
+  if(!(gap>0)||ZAP_HS.mode==="all")return;
+  const piles=new Map();
+  for(const r of rows){
+    if(r.mm==null||!zgUsed(r)||!r.pile||!r.sec||!r.normal||!Number.isFinite(r.fy)||!Number.isFinite(r.point.z))continue;
+    (piles.get(r.pile)||piles.set(r.pile,[]).get(r.pile)).push(r);
+  }
+  for(const list of piles.values()){
+    if(list.length<2)continue;
+    const top=list.reduce((a,b)=>b.sec.k<a.sec.k||b.sec.k===a.sec.k&&b.point.z>a.point.z?b:a);
+    const bot=list.reduce((a,b)=>b.sec.k>a.sec.k||b.sec.k===a.sec.k&&b.point.z<a.point.z?b:a);
+    const dh=top.point.z-bot.point.z;
+    if(top===bot||top.sec.key===bot.sec.key||!(dh>0))continue;
+    const n=top.normal,side=r=>((r.point.y-r.fy)*n[0]+(r.point.x-r.fx)*n[1])*1000,d=side(top)-side(bot);
+    const info={top,bot,dh,d,v:dh*1000>=gap-1e-6?Math.abs(d)/(dh*10):null,ay:n[0]*Math.sign(d),ax:n[1]*Math.sign(d)};
+    top.inc={...info,role:"top"}; bot.inc={...info,role:"bot"};
+  }
+}
+function zapIncText(r){ return r&&r.inc&&r.inc.v!=null?gmDec(r.inc.v.toFixed(2)):""; }
 function zapRowState(row){
   if(row.mm==null)return row.status==="ambiguous"?"Nejednoznačné přiřazení":"Bez protějšku";
   if(!zgUsed(row))return "Vyřazeno";
@@ -14569,16 +14600,17 @@ function zapResultsTable(){   // 1.718: filtr s počty, hledání se zvýrazněn
   const table=$("zapResultTable"),flt=$("zapflt"),all=ZAP_RES.rows;
   zapSections(all);
   zapGroupDuplicates(all);
-  const secOn=ZAP_RES.secs.length>0;
+  zapIncline(all);
+  const secOn=ZAP_RES.secs.length>0, incOn=all.some(r=>r.inc);
   const prevFilter=flt.value; flt.querySelectorAll("option[data-sec]").forEach(o=>o.remove());   // 1.723: filtr podle výškových sekcí
   for(const sec of ZAP_RES.secs){ const o=document.createElement("option"); o.value="sec:"+sec.key; o.dataset.sec=sec.key; o.textContent=gmPreviewText("jen sekce ⟦0⟧",[zapSecLabel(sec)])+" ("+all.filter(r=>r.sec?.key===sec.key).length+")"; flt.appendChild(o); }
   flt.value=[...flt.options].some(o=>o.value===prevFilter)?prevFilter:"all";
-  $("zapSecTh").hidden=!secOn; if(!secOn&&ZAP_RES.sort==="sec")ZAP_RES.sort="";
+  $("zapSecTh").hidden=!secOn; if(!secOn&&ZAP_RES.sort==="sec")ZAP_RES.sort=""; $("zapIncTh").hidden=!incOn; if(!incOn&&ZAP_RES.sort==="inc")ZAP_RES.sort="";
   for(const o of flt.options){ if(o.dataset.sec!==undefined)continue; if(o.dataset.l===undefined) o.dataset.l=globalThis.GeoMATLanguage?.original(o)??o.textContent; o.textContent=`${gmPreviewText(o.dataset.l.trim())} (${all.filter(r=>zapFilterPass(r,o.value)).length})`; }
   flt.disabled=!all.length;
   if(!all.length) flt.value="all";
   const filter=flt.value,rows=all.filter(r=>zapFilterPass(r,filter));
-  const value=(r,k)=>k==="pile"?zapPileName(r):k==="sec"?r.sec?.k:k==="i"?r.i:k==="id"||k==="y"||k==="x"||k==="z"?r.point[k]:r[k];
+  const value=(r,k)=>k==="pile"?zapPileName(r):k==="sec"?r.sec?.k:k==="inc"?(r.inc&&r.inc.v!=null?r.inc.v:null):k==="i"?r.i:k==="id"||k==="y"||k==="x"||k==="z"?r.point[k]:r[k];
   if(ZAP_RES.sort)rows.sort((a,b)=>{
     const x=value(a,ZAP_RES.sort),y=value(b,ZAP_RES.sort);
     if(x==null||x==="")return y==null||y===""?a.i-b.i:1;
@@ -14586,18 +14618,21 @@ function zapResultsTable(){   // 1.718: filtr s počty, hledání se zvýrazněn
     return ZAP_RES.dir*(typeof x==="number"?x-y:gmNameCompare(String(x),String(y)))||a.i-b.i;
   });
   const num=(v,d=3)=>Number.isFinite(v)?gmDec(v.toFixed(d)):"–";
-  $("zapResultBody").innerHTML=!rows.length&&all.length?'<tr><td colspan="11" style="color:var(--mut)">'+esc(gmPreviewText("Zvolenému filtru nevyhovuje žádný bod. Filtr změníte v záhlaví Výsledků."))+'</td></tr>':rows.map(r=>{
+  $("zapResultBody").innerHTML=!rows.length&&all.length?'<tr><td colspan="12" style="color:var(--mut)">'+esc(gmPreviewText("Zvolenému filtru nevyhovuje žádný bod. Filtr změníte v záhlaví Výsledků."))+'</td></tr>':rows.map(r=>{
     const used=zgUsed(r),state=zapRowState(r);
     const cls=r.mm==null||!used?"":(pdOver(zapMm(r),ZAP_EVAL.lim)?"bad":"ok")+heat(zapMm(r),ZAP_EVAL.lim);
     const duplicateNote=r.duplicateOf?gmDeviationDuplicateNote(r.duplicateOf.point.id,[r.duplicateOf.mm]):"";
     const note=r.duplicateByGap?gmPreviewText("Příliš malý výškový rozdíl mezi sekcemi. ⟦0⟧",[duplicateNote]):
       duplicateNote||(r.status==="unnamed"?gmPreviewText("Nejednoznačné označení zápory."):"");
     const extNote=r.over>0?gmPreviewText("Kolmo k prodloužení líce ⟦0⟧ mm za koncem úsečky.",[Math.max(1,Math.round(r.over*1000))]):"";
+    const q=r.inc, incNote=q&&q.v!=null?(q.role==="top"?gmPreviewText("Odklon k bodu ⟦0⟧ (⟦1⟧ mm / ⟦2⟧ m).",[q.bot.point.id,Math.round(Math.abs(q.d)),gmDec(q.dh.toFixed(2))]):gmPreviewText("Odklon viz bod ⟦0⟧.",[q.top.point.id])):"";   // 1.914
+    const incCell=!incOn?"":'<td class="zapinc"'+(q&&q.v==null?' title="'+esc(gmPreviewText("Výškový rozdíl ⟦0⟧ m je menší než minimum pro odklon.",[gmDec(q.dh.toFixed(2))]))+'"':q&&q.role==="top"?' title="'+esc(gmPreviewText("Rozdíl kolmých odchylek ⟦0⟧ mm na výškovém rozdílu ⟦1⟧ m mezi body ⟦2⟧ a ⟦3⟧. Šipka ukazuje, kam je hlava zápory vykloněná.",[Math.round(Math.abs(q.d)),gmDec(q.dh.toFixed(2)),q.top.point.id,q.bot.point.id]))+'"':'')+'>'+
+      (!q||q.v==null?"–":q.role==="top"?'<span class="dv">'+zskArrow(q.ay,q.ax)+'<b>'+zapIncText(r)+'</b></span>':'<span class="zapinc-bot">'+zapIncText(r)+'</span>')+'</td>';
     return '<tr data-zr="'+r.i+'" class="'+[used?"":"skip",ZG_PLAN_READY&&ZG.sel===r.i||gmMSHas("zap",r.i)?"sel":""].filter(Boolean).join(" ")+'"><td><input type="checkbox" data-zap-use="'+r.i+'" '+(used?"checked":"")+(r.duplicateOf?" disabled":"")+
       ' aria-label="'+esc(gmPreviewText("Použít bod ⟦0⟧",[r.point.id]))+'"></td><td>'+(r.i+1)+'</td><td>'+esc(r.point.id)+'</td><td>'+esc(zapPileName(r)||"–")+
       '</td><td>'+num(r.point.y)+'</td><td>'+num(r.point.x)+'</td><td>'+num(r.point.z)+
       (secOn?'</td><td'+(r.sec?' title="'+esc(gmPreviewText("Pásmo výšek ⟦0⟧–⟦1⟧ m",[gmDec(r.sec.lo.toFixed(3)),gmDec(r.sec.hi.toFixed(3))]))+'"':'')+'>'+esc(r.sec?zapSecLabel(r.sec):"–"):"")+'</td><td class="'+cls+'">'+(Number.isFinite(r.mm)?(Number.isFinite(r.fy)?'<span class="dv">'+zskArrow(r.point.y-r.fy,r.point.x-r.fx)+'<b>'+Math.round(r.mm)+'</b></span>':String(Math.round(r.mm))):"–")+
-      '</td><td title="'+esc(r.detail||"")+'">'+esc(r.source||"–")+'</td><td>'+esc(gmPreviewText(state)+[note,extNote].filter(Boolean).map(t=>" · "+t).join(""))+'</td></tr>';
+      '</td>'+incCell+'<td title="'+esc(r.detail||"")+'">'+esc(r.source||"–")+'</td><td>'+esc(gmPreviewText(state)+[note,extNote,incNote].filter(Boolean).map(t=>" · "+t).join(""))+'</td></tr>';
   }).join("");
   table.hidden=!all.length;
   $("zapfcnt").textContent=filter==="all"?"":gmPreviewText("Zobrazeno ⟦0⟧ z ⟦1⟧ ⟦2⟧",[rows.length,all.length,bodu(all.length)]);
@@ -14652,9 +14687,10 @@ function zapCopyRows(sep){
   const coord=v=>Number.isFinite(v)?(ZAP_PT.comma?v.toFixed(3).replace(".",","):v.toFixed(3)):"";
   const mm=v=>Number.isFinite(v)?String(Math.round(v)):"";   // 1.721: celé mm jako v ZSS SK
   const q=v=>{ const t=sep==="\t"?String(v??""):gmCsvSafe(v??""); return /[\t\r\n";]/.test(t)||t.includes(sep)?'"'+t.replace(/"/g,'""')+'"':t; };   // 1.737: i pro CSV (oddělovač ;)
-  const secOn=ZAP_RES.secs.length>0;   // 1.723: sloupec Sekce jen při rozdělení podle výšky
-  const rows=[[gmPreviewText("Mezni_odchylka_mm"),ZAP_EVAL.lim],[gmPreviewText("Poradi"),gmPreviewText("Bod"),gmPreviewText("Zapora"),"Y","X","Z",...(secOn?[gmPreviewText("Sekce")]:[]),gmPreviewText("Odchylka_mm"),gmPreviewText("Usek"),gmPreviewText("Vyhodnoceni"),gmPreviewText("Kod")]];
-  for(const r of gmMSOnly("zap",ZAP_VW,r=>r.i)) rows.push([r.i+1,r.point.id,zapPileName(r),coord(r.point.y),coord(r.point.x),coord(r.point.z),...(secOn?[zapSecLabel(r.sec)]:[]),mm(r.mm),r.source||"",gmPreviewText(zapRowState(r)),r.point.code||""]);
+  const secOn=ZAP_RES.secs.length>0, incOn=ZAP_RES.rows.some(r=>r.inc);   // 1.723: sloupec Sekce jen při rozdělení podle výšky; 1.914: odklon
+  const pct=r=>r.inc&&r.inc.v!=null?(ZAP_PT.comma?r.inc.v.toFixed(2).replace(".",","):r.inc.v.toFixed(2)):"";
+  const rows=[[gmPreviewText("Mezni_odchylka_mm"),ZAP_EVAL.lim],[gmPreviewText("Poradi"),gmPreviewText("Bod"),gmPreviewText("Zapora"),"Y","X","Z",...(secOn?[gmPreviewText("Sekce")]:[]),gmPreviewText("Odchylka_mm"),...(incOn?[gmPreviewText("Odklon_%")]:[]),gmPreviewText("Usek"),gmPreviewText("Vyhodnoceni"),gmPreviewText("Kod")]];
+  for(const r of gmMSOnly("zap",ZAP_VW,r=>r.i)) rows.push([r.i+1,r.point.id,zapPileName(r),coord(r.point.y),coord(r.point.x),coord(r.point.z),...(secOn?[zapSecLabel(r.sec)]:[]),mm(r.mm),...(incOn?[pct(r)]:[]),r.source||"",gmPreviewText(zapRowState(r)),r.point.code||""]);
   return {n:ZAP_VW.length,t:rows.map(r=>r.map(q).join(sep)).join("\r\n")+"\r\n"};
 }
 $("zapcp").onclick=async()=>{ const x=zapCopyRows("\t"); if(!x.n) return; const t=x.t;
@@ -14719,11 +14755,13 @@ function zapResultsPages(makePage=zprtCanvas){   // obdoba zskResultsPages (ZSS 
     column("Zápora","Soldier pile",66,"l",r=>zapPileName(r)||"–"),   // 1.740: bez sloupce Bod, stačí označení zápory
     ...["y","x","z"].map(k=>column(k.toUpperCase()+" [m]",k.toUpperCase()+" [m]",77,"r",coord(k))),
     ...(secOn?[{...column("Sekce","Section",step?112:70,"l",r=>r.sec?zapSecLabel(r.sec):"–"),status:r=>zssPdClass(zapMm(r),ZAP_EVAL.lim)}]:[]),   // 1.738: sekce v barvě odchylky
-    {...column("Odchylka [mm]","Deviation [mm]",86,"r",r=>String(Math.round(r.mm))),status:r=>zssPdClass(zapMm(r),ZAP_EVAL.lim)}
+    {...column("Odchylka [mm]","Deviation [mm]",86,"r",r=>String(Math.round(r.mm))),status:r=>zssPdClass(zapMm(r),ZAP_EVAL.lim)},
+    ...(list.some(r=>r.inc&&r.inc.v!=null)?[column("Odklon [%]","Inclination [%]",80,"r",r=>zapIncText(r)||"–")]:[])   // 1.914
   ];
   const total=cols.reduce((sum,c)=>sum+c.w,0);
   for(const c of cols)c.w*=ZPRT_TW/total;
   const notes=[zprtL("Odchylka: kolmá vzdálenost měřeného bodu od líce zápor v mm. Tabulka obsahuje body s odchylkou zobrazenou v plánu.","Deviation: perpendicular distance of the surveyed point from the soldier pile face in mm. The table lists the points whose deviation is shown in the plan.")]
+    .concat(list.some(r=>r.inc&&r.inc.v!=null)?[zprtL("Odklon: rozdíl kolmých odchylek horního a dolního bodu zápory dělený jejich výškovým rozdílem (nejméně "+ZAP_EVAL.incGap+" mm), v %. Uveden u obou bodů.","Inclination: the difference between the perpendicular deviations of the top and bottom point of the soldier pile divided by their height difference (at least "+ZAP_EVAL.incGap+" mm), in %. Shown at both points.")]:[])
     .concat(list.some(r=>!r.pile&&lid.has(r))?[zprtL("L1, L2…: bod na líci bez přiřazené zápory.","L1, L2…: point on the face without an assigned soldier pile.")]:[])
     .concat(list.some(r=>r.over>0)?[zprtL("Část bodů u rohu nebo konce líce je vyhodnocena kolmo k prodloužení úsečky líce (nejvýš o maximální vzdálenost přiřazení "+ZAP_EVAL.reach+" mm).","Some points at a corner or end of the face are evaluated perpendicular to the extension of the face segment (by at most the maximum matching distance of "+ZAP_EVAL.reach+" mm).")]:[])
     .concat((()=>{ const miss=ZAP_VW.filter(r=>r.mm==null); if(!miss.length)return []; const ids=miss.slice(0,12).map(r=>String(r.point.id)).join(", ")+(miss.length>12?", …":"");   // 1.833: body bez protějšku nejsou v tabulce, protokol uvede jejich počet
@@ -28864,18 +28902,23 @@ const Monitoring=(()=>{
  }
  function drawResults(ctx,fg,ac,line,mark,w,h){
   const scale=magOf(),radius=sizeOf('mtSize')*.04,font=sizeOf('mtFont')*.12;
-  const textH=Math.ceil(font*1.35),paired=!!pair(state)[0],horizontal=state.scope!=='z',z=state.scope!=='xy'&&$('mtZ').checked;
+  const textH=Math.ceil(font*1.25),paired=!!pair(state)[0],horizontal=state.scope!=='z',z=state.scope!=='xy'&&$('mtZ').checked;
   const paper=printing?'#ffffff':getComputedStyle(C).backgroundColor||'#fff',later=[];
   const series=new Map(state.teams.map((g,i)=>[g.id,colors[i%colors.length]]));
   ctx.save();ctx.font=font+'px Arial';ctx.textBaseline='middle';
-  const occupied=labelGrid(44),marks=labelGrid(30),display=[];
+  const occ=labelGrid(32),display=[],leaders=[],PAD=2,LC=PLAN_POINT_LABEL_COLORS,bounds=VIEW||{x:0,y:0,w,h};
+  const budget=kgFindLabelPosition.end;kgFindLabelPosition.end=performance.now()+(printing?GM_LABEL_MS.out:GM_LABEL_MS.screen);
+  const marks={add:b=>occ.add(b)};
+  const along=(p0,p1)=>{const [x0,y0]=screen(p0),[x1,y1]=screen(p1),n=Math.min(400,Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/6)));for(let j=0;j<=n;j++)occ.add({x:x0+(x1-x0)*j/n-2,y:y0+(y1-y0)*j/n-2,w:4,h:4});};
+  for(const g of state.teams)if(g.axis&&(!$('mgFilter').value||$('mgFilter').value===g.id))along(g.axis[0].slice(0,2),g.axis[1].slice(0,2));   // osy skupin jsou překážky
+  if($('mgFace')?.checked)for(const f of state.faces||[])for(let k=1;k<f.pts.length;k++)along(f.pts[k-1],f.pts[k]);
   for(const p of positioned){
    const a=screen(pt(p)),[x,y]=a;
    if(x<0||y<0||x>w||y>h)continue;
    const on=selected(p.id),r=p.row,offset=V.active?offset3(p):horizontal?shiftPixels(r,scale,camera.k):null;
    display.push({a,p,on,r,offset,depth:V.active?relative(pt(p)).depth:0});
    marks.add({x:x-radius-2,y:y-radius-2,w:2*radius+4,h:2*radius+4});
-   if(offset)marks.add({x:x+offset[0]-3,y:y+offset[1]-3,w:6,h:6});
+   if(offset){const n=Math.max(1,Math.ceil(Math.hypot(...offset)/6));for(let j=1;j<=n;j++)marks.add({x:x+offset[0]*j/n-3,y:y+offset[1]*j/n-3,w:6,h:6});}   // šipka je překážka po celé délce
   }
   if(!printing&&C.clientWidth===$('mpStage').clientWidth&&!$('mpcubeui').hidden)marks.add({x:w-153,y:0,w:153,h:158});
   display.sort((a,b)=>Number(b.on)-Number(a.on)||b.depth-a.depth);
@@ -28896,47 +28939,46 @@ const Monitoring=(()=>{
    if(p.ref){ctx.lineWidth=1.6;ctx.strokeStyle='#965aca';ctx.strokeRect(x-radius-2,y-radius-2,radius*2+4,radius*2+4);}
    mark(a,ink,radius);
    if(paired&&!available(r))mark(a,paper,radius*.65);});
-   const lines=[];
+   // popisky: těsné samostatné kusy jako v ostatních modulech (placePlanPointLabel / kgFindLabelPosition)
    const name=$('mgNames').checked||on?p.id:'';
    const dz=paired&&z?'ΔZ '+planText('dz',r.dz):'';
    const heightLabel=$('mpHeight').checked?'Z '+(Number.isFinite(p.z)?gmDec(p.z.toFixed(3)):'—'):'';
-   if(name||dz||heightLabel)lines.push({text:[name,heightLabel,dz].filter(Boolean).join('  '),ink:fg});
+   const head=[[name,LC.id],[heightLabel,LC.z],[dz,fg]].filter(([t])=>t);
+   const pieces=[];
+   if(head.length)pieces.push({parts:head.flatMap((q,i)=>i?[[' / ',GC.gray],q]:[q])});
    if(horizontal&&paired&&(on||$('mtLocal').checked))for(const part of r.parts){
     if(!part.g||part.mode==='yx')continue;
     const desc=part.keys.filter(k=>k==='along'||k==='cross').map(k=>(k==='along'?'∥ ':'⊥ ')+planText(k,part.values[k])).join('  ');
-    lines.push({text:part.g.name+'  '+desc,ink:part.level>0?gradeColor(part.level):fg,gid:part.g.id,accent:series.get(part.g.id),active:part===focused});
+    pieces.push({parts:[[part.g.name+'  '+desc,part.level>0?gradeColor(part.level):fg]],gid:part.g.id,accent:series.get(part.g.id),active:part===focused});
    }
-   if(!lines.length)continue;
-   const width=Math.min(w-6,Math.max(...lines.map(l=>ctx.measureText(l.text).width))+14),height=textH*lines.length+4;
-   const gap=radius+7,options=[[x+gap,y-height-gap],[x+gap,y+gap],[x-width-gap,y-height-gap],[x-width-gap,y+gap],[x+gap,y-height/2],[x-width-gap,y-height/2]];
-   options.push([x-width/2,y-height-gap],[x-width/2,y+gap]);
-   if(display.length<500)for(const d of [1,2,3,4,5])for(const side of [-1,1]){
-    const v=y+side*(gap+d*textH)-(side<0?height:0);
-    options.push([x+gap,v],[x-width-gap,v],[x-width/2,v]);
+   if(!pieces.length)continue;
+   // blok bodu drží pohromadě, ale zabírá jen skutečnou šířku každého řádku (bez prázdného místa); řádky se zarovnají k bodu
+   for(const piece of pieces){for(const q of piece.parts)q.w=ctx.measureText(q[0]).width;piece.bar=piece.gid?(piece.active?6:4):0;piece.w=piece.bar+piece.parts.reduce((n,q)=>n+q.w,0)+2*PAD;}
+   const gap=radius+3,H=pieces.length*textH,maxW=Math.max(...pieces.map(v=>v.w));
+   const shape=(ax,ty,al)=>pieces.map((v,i)=>({x:al==='l'?ax:al==='r'?ax-v.w:ax-v.w/2,y:ty+i*textH,w:v.w,h:textH}));
+   const opts=[[x+gap,y-gap-H,'l'],[x-gap,y-gap-H,'r'],[x+gap,y+gap,'l'],[x-gap,y+gap,'r'],[x+gap,y-H/2,'l'],[x-gap,y-H/2,'r'],[x,y-gap-H,'c'],[x,y+gap,'c']];
+   if(display.length<800)for(let d=1;d<=6;d++)for(const side of [-1,1]){const ty=side<0?y-gap-H-d*textH:y+gap+d*textH;opts.push([x+gap,ty,'l'],[x-gap,ty,'r'],[x,ty,'c']);for(const k of [1,2])opts.push([x+gap+k*maxW*.5,ty,'l'],[x-gap-k*maxW*.5,ty,'r']);}
+   const inside=r=>r.x>=bounds.x&&r.y>=bounds.y&&r.x+r.w<=bounds.x+bounds.w&&r.y+r.h<=bounds.y+bounds.h;
+   let boxes=null,least=Infinity;
+   for(const [ax,ty,al] of opts){
+    const sh=shape(ax,ty,al);if(!sh.every(inside))continue;
+    if(!sh.some(r=>occ.hit(r))){boxes=sh;break;}
+    if(on){const o=sh.reduce((n,r)=>n+occ.overlap(r,least),0);if(o<least){least=o;boxes=sh;}}   // vybraný bod má popisek vždy
    }
-   let box,best=Infinity;
-   for(const [x0,y0] of options){
-    const l=Math.max(2,Math.min(w-width-2,x0)),t=Math.max(2,Math.min(h-height-2,y0));
-    const rect={x:l-1,y:t-1,w:width+2,h:height+2};
-    const cost=(marks.hit(rect)?1e5:0)+(occupied.hit(rect)?1e4:0)+Math.abs(x0-l)+Math.abs(y0-t);
-    if(cost<best){box={l,t,rect};best=cost;}if(!cost)break;
-   }
-   const {l,t,rect}=box;occupied.add(rect);
-   const ex=Math.max(l,Math.min(l+width,x)),ey=Math.max(t,Math.min(t+height,y));
-   if(Math.hypot(x-ex,y-ey)>gap*1.6)line(a,[ex,ey],'#93a2b3',.7);
-   later.push(()=>{
-    ctx.globalAlpha=.88;ctx.fillStyle=paper;ctx.fillRect(l,t,width,height);ctx.globalAlpha=1;
-    lines.forEach((v,i)=>{
-     const y0=t+2+i*textH;
-     if(v.gid){
-      ctx.fillStyle=v.accent;ctx.fillRect(l+1,y0,v.active?5:2,textH-1);
-      if(v.active){ctx.strokeStyle=v.accent;ctx.lineWidth=1;ctx.strokeRect(l,y0,width,textH);}
-     }
-     ctx.fillStyle=v.ink;ctx.fillText(v.text,l+8,y0+textH/2,width-10);
-     labelHits.push({id:p.id,group:v.gid,x:l,y:y0,w:width,h:textH});
-    });
-   });
+   if(!boxes)continue;   // jako ostatní moduly: bez místa se popisek vynechá, přiblížením se zobrazí
+   boxes.forEach(r=>occ.add(r));
+   const all={x:Math.min(...boxes.map(r=>r.x)),y:boxes[0].y,w:0,h:H};all.w=Math.max(...boxes.map(r=>r.x+r.w))-all.x;
+   const ex=Math.max(all.x,Math.min(all.x+all.w,x)),ey=Math.max(all.y,Math.min(all.y+all.h,y));
+   if(Math.hypot(x-ex,y-ey)>gap*2.2)leaders.push([a,[ex,ey]]);
+   later.push(()=>pieces.forEach((piece,i)=>{
+    const box=boxes[i],y0=box.y+textH/2;let tx=box.x+PAD;
+    if(piece.gid){ctx.fillStyle=piece.accent;ctx.fillRect(box.x+1,box.y+1,piece.active?4:2,textH-2);tx+=piece.bar;if(piece.active){ctx.strokeStyle=piece.accent;ctx.lineWidth=1;ctx.strokeRect(box.x,box.y,box.w,box.h);}}
+    for(const q of piece.parts){ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=paper;ctx.strokeText(q[0],tx,y0);ctx.fillStyle=q[1];ctx.fillText(q[0],tx,y0);tx+=q.w;}
+    labelHits.push({id:p.id,group:piece.gid,x:box.x,y:box.y,w:box.w,h:box.h});
+   }));
   }
+  for(const [p0,p1] of leaders)line(p0,p1,'#93a2b3',.7);
+  kgFindLabelPosition.end=budget;
   symbols.reverse().forEach(fn=>fn());later.reverse().forEach(fn=>fn());ctx.restore();
  }
  function clearChart(){
@@ -35505,6 +35547,17 @@ gmJobResume();
  "Největší vzdálenost projektového bodu od hladiny DXF při výběru líce.": "Maximum distance between a design point and a DXF layer when selecting the face.",
  "Zápora": "Soldier pile",
  "Kolmá odchylka [mm]": "Perpendicular deviation [mm]",
+ "Minimální výškový rozdíl pro odklon": "Minimum height difference for inclination",
+ "Odklon od svislice se spočítá z bodů zápory v horní a dolní výškové sekci, je-li jejich výškový rozdíl aspoň tato hodnota. 0 = odklon nepočítat.": "The inclination from vertical is calculated from the soldier pile points in the top and bottom height sections if their height difference is at least this value. 0 = do not calculate the inclination.",
+ "Odklon od svislice ve Výsledcích, CSV a protokolu: rozdíl kolmých odchylek horního a dolního bodu zápory dělený jejich výškovým rozdílem. Body musí mít aspoň tento výškový rozdíl. Nula odklon vypne.": "Inclination from vertical in the Results, CSV and protocol: the difference between the perpendicular deviations of the top and bottom point of a soldier pile divided by their height difference. The points must be at least this far apart in height. Zero turns the inclination off.",
+ "Odklon od svislice [%]": "Inclination from vertical [%]",
+ "Odklon k bodu ⟦0⟧ (⟦1⟧ mm / ⟦2⟧ m).": "Inclination to point ⟦0⟧ (⟦1⟧ mm / ⟦2⟧ m).",
+ "Odklon viz bod ⟦0⟧.": "Inclination: see point ⟦0⟧.",
+ "Rozdíl kolmých odchylek ⟦0⟧ mm na výškovém rozdílu ⟦1⟧ m mezi body ⟦2⟧ a ⟦3⟧. Šipka ukazuje, kam je hlava zápory vykloněná.": "Difference of perpendicular deviations ⟦0⟧ mm over a height difference of ⟦1⟧ m between points ⟦2⟧ and ⟦3⟧. The arrow shows where the soldier pile head leans.",
+ "Výškový rozdíl ⟦0⟧ m je menší než minimum pro odklon.": "The height difference of ⟦0⟧ m is below the minimum for inclination.",
+ "Odklon_%": "Inclination_%",
+ "Minimální výškový rozdíl pro odklon (skupina Vyhodnocení, výchozí 400 mm): odklon od svislice se uvede jen u zápory, jejíž horní a dolní bod mají aspoň tento výškový rozdíl. 0 odklon vypne.": "Minimum height difference for inclination (Evaluation group, default 400 mm): the inclination from vertical is shown only for a soldier pile whose top and bottom points are at least this far apart in height. 0 turns the inclination off.",
+ "Odklon od svislice: má-li zápora použité body ve více výškových sekcích, vezme se bod z nejvyšší a bod z nejnižší sekce (po seskupení duplicit). Rozdíl jejich kolmých odchylek se dělí výškovým rozdílem bodů a uvede se v % na 2 desetinná místa. Počítá se jen předozadnost (směr šipek), poloha podél líce ne. Odchylky na opačné strany líce se sčítají: nahoře 20 mm, dole 10 mm opačně, výškový rozdíl 3 m dá 30 mm / 3000 mm = 1,00 %. Odchylky na stejnou stranu se odečtou. Hodnota je tučně u horního bodu se šipkou, kam je hlava zápory vykloněná, a šedě u dolního bodu; ve sloupci Vyhodnocení je k ní dvojice bodů. Sloupec se ukáže jen při rozdělení do výškových sekcí. Při menším výškovém rozdílu než Minimální výškový rozdíl pro odklon nebo u zápory s body jen v jedné sekci je v buňce pomlčka. Odklon je i v CSV a v tabulce protokolu PDF a DOCX. Mez pro odklon se nehodnotí.": "Inclination from vertical: if a soldier pile has used points in more height sections, the point from the highest and the point from the lowest section are taken (after grouping duplicates). The difference between their perpendicular deviations is divided by the height difference of the points and shown in % with 2 decimals. Only the perpendicular direction (the direction of the arrows) counts, not the position along the face. Deviations to opposite sides of the face add up: 20 mm at the top, 10 mm the other way at the bottom and a 3 m height difference give 30 mm / 3000 mm = 1.00%. Deviations to the same side are subtracted. The value is bold at the top point, with an arrow showing where the soldier pile head leans, and grey at the bottom point; the Evaluation column names the point pair. The column appears only when the results are divided into height sections. If the height difference is below Minimum height difference for inclination, or the soldier pile has points in one section only, the cell shows a dash. The inclination is also in the CSV and in the PDF and DOCX protocol table. No limit is evaluated for the inclination.",
  "Úsek PD / hladina DXF": "Design segment / DXF layer",
  "Vyberte hladinu": "Select a layer",
  "Vyberte hladinu DXF pro líc zápor.": "Select the DXF layer for the soldier pile face.",
@@ -35575,7 +35628,7 @@ gmJobResume();
  "Průměr pilot a odchylky od projektu už jsou na výchozích hodnotách, není co vracet.": "Pile diameter and design deviations are already at their defaults.",
  "Pokročilé nastavení už je na výchozích hodnotách, není co vracet.": "Advanced settings are already at their defaults.",
  "Vyhodnocení už je na výchozích hodnotách, není co vracet.": "Evaluation settings are already at their defaults.",
- "Obnoví mezní odchylku 50 mm, maximální vzdálenost přiřazení 400 mm, toleranci projektu vůči DXF 5 mm, vypne Vyřadit podezřelé šrafy z výpočtu a vrátí volbu Líc zápor na Ruční líc z plánu, je-li zadaný, jinak na Automaticky.": "Restores the 50 mm tolerance, the 400 mm maximum matching distance and the 5 mm design point to DXF tolerance, turns off Exclude suspected hatches from the calculation, and sets Soldier pile face back to Manual face from the plan if one exists, otherwise to Automatic.",
+ "Obnoví mezní odchylku 50 mm, maximální vzdálenost přiřazení 400 mm, toleranci projektu vůči DXF 5 mm, minimální výškový rozdíl pro odklon 400 mm, vypne Vyřadit podezřelé šrafy z výpočtu a vrátí volbu Líc zápor na Ruční líc z plánu, je-li zadaný, jinak na Automaticky.": "Restores the 50 mm tolerance, the 400 mm maximum matching distance, the 5 mm design point to DXF tolerance and the 400 mm minimum height difference for inclination, turns off Exclude suspected hatches from the calculation, and sets Soldier pile face back to Manual face from the plan if one exists, otherwise to Automatic.",
  "Obnoví vyhodnocení Odchylky od roviny a výchozí parametry latě.": "Restores Plane deviations mode and the default straightedge settings.",
  "Obnovit nastavení – Odchylky": "Reset deviation settings",
  "Obnoví jednotky mm, přesnost 1 mm, mezní odchylku 10 mm a rozlišení znamének odstínem.": "Restores millimetres, 1 mm precision, the 10 mm tolerance and separate shades for positive and negative deviations.",
@@ -35755,7 +35808,8 @@ gmJobResume();
  "Líc odebrán: linií ⟦0⟧, skupin ⟦1⟧.": "Face removed: ⟦0⟧ lines, ⟦1⟧ groups.",
  "Linie vrácena: ⟦0⟧.": "Line restored: ⟦0⟧.",
  "Linie odebrána: ⟦0⟧.": "Line removed: ⟦0⟧.",
- "Linie ⟦0⟧ uložena se skupinami: ⟦1⟧.": "Line ⟦0⟧ saved with groups: ⟦1⟧."
+ "Linie ⟦0⟧ uložena se skupinami: ⟦1⟧.": "Line ⟦0⟧ saved with groups: ⟦1⟧.",
+ "Popisky bodů se v plánu skládají jako v ostatních modulech: název, Z a ΔZ jsou na jednom řádku, pod nimi řádky skupin, a blok zabírá jen skutečnou šířku textu. Šipky, osy skupin a linie líce popisky nepřekrývají. Když není místo, popisek se vynechá; přiblížením se zobrazí další. Vybraný bod má popisek vždy.": "Point labels in the plan are arranged as in the other modules: name, Z and ΔZ on one line with group lines below, and each block takes only the actual width of its text. Labels do not cover arrows, group axes or face lines. If there is no room, a label is left out; zoom in to show more. The selected point always has a label."
 }
 </script>
 <script data-gm-language-runtime>
