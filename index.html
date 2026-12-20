@@ -55,7 +55,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.930", APP_DATE="20. 12. 2026";
+<script>const APP_VERSION="1.931", APP_DATE="20. 12. 2026";
+// 1.931: Monitoring – společná mez nebo samostatné meze 1D, 2D a 3D pro každou přesnost.
 // 1.930: Monitoring – nejvýše 100 etap, 5 souborů měření na etapu.
 // 1.929: Monitoring – posuvníky 25–300 %, střed 100 %, šipky při 100 % zvětšené 100×.
 // 1.928: Monitoring – rozklad šipek posunu v plánu, PDF a DXF.
@@ -783,6 +784,12 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-off
 #gmApp #moAccuracy #moArrows label{flex:1 1 auto;min-width:0;padding:4px 5px;text-align:center;justify-content:center;white-space:normal}
 #moAccuracy{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)}
 #moAccuracy .rvunr{flex-wrap:wrap}
+#moLimitHead{border-top:1px solid var(--bd);padding-top:9px;margin-top:3px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:600}
+#gmApp #moLimitLock{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ac);border-radius:4px;padding:5px 10px;color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,transparent);font-size:13px;font-weight:600;min-height:28px;height:28px;cursor:pointer}
+#gmApp #moLimitLock:hover{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+#moAccuracy .moLimitRow[hidden],#moLimitLock [hidden]{display:none!important}
+#moAccuracy .moLimitRow label{flex-wrap:wrap;gap:4px}
+#gmApp #moAccuracy .moLimitRow .inp{width:132px;max-width:100%;flex:0 1 132px}
 #gmApp #moAccuracy .rvseg{margin-left:auto}
 #gmApp #moAccuracy .rvseg label{min-width:42px;padding-inline:10px;justify-content:center}
 #gmApp #moAccuracy .inp{margin-left:auto}
@@ -2580,7 +2587,11 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
       <div class="fld"><span id="moArrowLabel">Šipky posunu</span><div class="rvseg rvsegs" id="moArrows" role="radiogroup" aria-labelledby="moArrowLabel"><label title="Jedna prostorová šipka"><input type="radio" name="moArrow" value="space" checked>Prostorová</label><label title="Samostatná polohová a výšková šipka"><input type="radio" name="moArrow" value="split">Poloha + výška</label><label title="Tři samostatné šipky ve směrech os Y, X a Z"><input type="radio" name="moArrow" value="axes">Y / X / Z</label></div></div>
       <div class="fld"><div class="rvunr"><span>Jednotky odchylek</span><div class="rvseg rvsegs" role="radiogroup" aria-label="Jednotky odchylek" style="--zc:var(--ac);--zfg:var(--acfg)"><label><input type="radio" name="moUnit" value="mm" checked>mm</label><label><input type="radio" name="moUnit" value="m">m</label></div></div></div>
       <div class="fld"><div class="rvunr"><span>Přesnost</span><div class="rvseg rvsegs" role="radiogroup" aria-label="Přesnost odchylek" style="--zc:var(--ac);--zfg:var(--acfg)"><label><input type="radio" name="moPrec" value="0.1">0,1 mm</label><label><input type="radio" name="moPrec" value="1" checked>1 mm</label><label><input type="radio" name="moPrec" value="10">1 cm</label></div></div></div>
-      <div class="fld"><label><span>Mezní odchylka</span> <span class="inp"><input type="text" inputmode="decimal" id="moTol" value="5"><em id="moTolu">mm</em></span></label></div>
+      <div id="moLimitHead"><span>Mezní odchylky</span><button type="button" id="moLimitLock" aria-expanded="false" aria-controls="moRow1 moRow2 moRow3" title="Rozdělit mez podle stupňů volnosti"><svg width="15" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="14" height="10" rx="2"/><path id="moShackle" d="M6 8V5a4 4 0 0 1 8 0v3 M10 12v2"/></svg><span id="moShared">Společná</span><span id="moSeparate" hidden>Samostatné</span></button></div>
+      <div class="fld moLimitRow" id="moRow0"><label><span>Pro 1D, 2D a 3D</span> <span class="inp"><input type="text" inputmode="decimal" id="moTol" value="5"><em id="moTolu">mm</em></span></label></div>
+      <div class="fld moLimitRow" id="moRow1" hidden><label><span>Výška · 1D</span> <span class="inp"><input type="text" inputmode="decimal" id="moTol1" value="5"><em id="moTol1u">mm</em></span></label></div>
+      <div class="fld moLimitRow" id="moRow2" hidden><label><span>Poloha · 2D</span> <span class="inp"><input type="text" inputmode="decimal" id="moTol2" value="5"><em id="moTol2u">mm</em></span></label></div>
+      <div class="fld moLimitRow" id="moRow3" hidden><label><span>Poloha a výška · 3D</span> <span class="inp"><input type="text" inputmode="decimal" id="moTol3" value="5"><em id="moTol3u">mm</em></span></label></div>
     </div>
   </details>
   <details class="pg grp" open><summary class="tr-settings-head"><span class="tr-settings-caption"><svg class="tr-settings-arrow" viewbox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>Body a výstup</span><button type="button" class="wi io tr-settings-reset" id="moPtsDefaults" aria-label="Obnovit nastavení – Body a výstup" title="Obnovit nastavení – Body a výstup"><svg class="ic" viewbox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button></summary><!-- 1.631: vlastní ↺ jako DMT (trPtsDefaults) -->
@@ -4050,7 +4061,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Graf zobrazuje etapy v zadaném pořadí se stejnými rozestupy. Chybějící hodnoty přerušují čáru. Klikněte do grafu nebo použijte šipky vlevo a vpravo. Nastavit jako aktuální přenese vybranou etapu do tabulky i plánu. Při výběru jedné složky se její zadané meze zobrazí čárkovaně.</p>
 <h3>Místní složky a meze</h3>
 <p>V úpravě skupiny vyberte ΔY a ΔX, obě místní složky nebo jedinou z nich. Podél je kladně od A k B. Krátká šipka s plus označuje kladnou kolmici. Prohození A a B obrátí obě místní znaménka, změna strany jen kolmé. Výška se nemění.</p>
-<p>Výchozí mez odpovídá pěti krokům přesnosti (0,5 mm, 5 mm nebo 5 cm). Každá přesnost si pamatuje vlastní mez. Společná mez se porovnává se zaokrouhlenou absolutní hodnotou posunu. Vlastní meze skupiny mají přednost a stejně jako varování se zadávají v mm a kontrolují před zaokrouhlením. Rovnost je v mezích. Stabilitu vztažných bodů je nutné ověřit samostatně.</p>
+<p>Výchozí mez odpovídá pěti krokům přesnosti (0,5 mm, 5 mm nebo 5 cm). Zámkem rozdělíte společnou mez na 1D (ΔY, ΔX, ΔZ, podél a kolmo), 2D (poloha) a 3D (prostor). Při prvním odemčení se společná hodnota zkopíruje do všech tří polí. Zamčením se vrátíte ke společné mezi. Obě nastavení se pamatují pro každou přesnost zvlášť. Příslušná mez se porovnává se zaokrouhlenou absolutní hodnotou posunu. Vlastní meze skupiny mají přednost a stejně jako varování se zadávají v mm a kontrolují před zaokrouhlením. Rovnost je v mezích. Stabilitu vztažných bodů je nutné ověřit samostatně.</p>
 <p>U rohového bodu odpovídá každý řádek jedné skupině. Při řazení rozhoduje složka s největší absolutní hodnotou. Do schránky se kopíruje každé přiřazení samostatně. Souhrn celé dvojice etap počítá bod jednou podle nejvyšší závažnosti.</p>
 <h3>Skupiny a osy</h3><p>Vyberte body v tabulce nebo v plánu. Nová skupina převezme výběr. Dalším přidáním téhož bodu do jiné skupiny vznikne dvojí členství. Odebráním ze skupiny se měření nemaže.</p>
 <p>Skupiny bodů spravujete v sekci Skupiny bodů pod tabulkou. Kreslit líc, Hranu DXF a Výběr oblasti najdete v nabídce Upravit v Nástrojích plánu, opětovným výběrem nástroj vypnete. Žárovka v záhlaví plánu otevře Hladiny DXF s volbou Odfiltrovat šrafy; tlačítko se šipkou v panelu zapne výběr hladiny klikem na čáru nebo text výkresu v plánu. Stejný seznam hladin je i v Nastavení v kartě Hladiny DXF; její tlačítko se šipkou plán otevře. Hlavička a Logo ve skupině Výkres doplní údaje o měření, autora a logo do plánu i PDF.</p>
@@ -28241,12 +28252,17 @@ const Monitoring=(()=>{
     ...(gmNameRangeError(from,to)?{from:'',to:''}:{from,to})};
  }
  function accuracyOptions(v){
-  const limits={};
+  const limits={},dimensions={},splitLimits=v?.splitLimits===true;
+  const precision=Object.hasOwn(RV_PR,v?.precision)?String(v.precision):'1';
   for(const [key,{st}] of Object.entries(RV_PR)){
-   const n=v?.limits?.[key],steps=Number.isFinite(n)&&n>0?Math.round(n/st+1e-9):5;
-   limits[key]=Number((Math.max(1,Math.min(Math.floor(9999/st+1e-9),steps))*st).toFixed(1));
+   const clean=(n,fallback)=>Number.isFinite(n)&&n>0?
+    Number((Math.max(1,Math.min(Math.floor(9999/st+1e-9),Math.round(n/st+1e-9)))*st).toFixed(1)):fallback;
+   limits[key]=clean(v?.limits?.[key],5*st);
+   const saved=v?.dimensions?.[key];
+   if(Array.isArray(saved)||splitLimits&&precision===key)
+    dimensions[key]=[0,1,2].map(i=>clean(saved?.[i],limits[key]));
   }
-  return {arrows:['split','axes'].includes(v?.arrows)?v.arrows:'space',unit:v?.unit==='m'?'m':'mm',precision:Object.hasOwn(RV_PR,v?.precision)?String(v.precision):'1',limits};
+  return {arrows:['split','axes'].includes(v?.arrows)?v.arrows:'space',unit:v?.unit==='m'?'m':'mm',precision,limits,splitLimits,dimensions};
  }
  const empty=()=>({id:KEY,revision:0,accuracy:accuracyOptions(),excluded:[],points:pointOptions(),epochs:[],teams:[],faces:[],manual:[],project:[],hiddenLayers:[],layerMode:'exclude',shownLayers:[],hatch:false,reach:.3,gap:.05,refs:[],base:'',current:'',mode:'base',other:'',scope:'xyz'});
  let confirming=false;
@@ -28491,6 +28507,9 @@ const Monitoring=(()=>{
  const factor=()=>unit()==='m'?1000:1;
  const precision=()=>RV_PR[state.accuracy.precision];
  const commonLimit=()=>state.accuracy.limits[state.accuracy.precision];
+ const dimensionLimit=i=>state.accuracy.dimensions[state.accuracy.precision]?.[i-1]??commonLimit();
+ const defaultLimit=k=>state.accuracy.splitLimits?dimensionLimit(k==='d'?3:k==='h'?2:1):commonLimit();
+ const limitSummary=()=>state.accuracy.splitLimits?T('Mezní odchylky')+' '+[1,2,3].map(i=>i+'D '+mm(dimensionLimit(i),false)+' '+unit()).join(' · '):T('Mezní odchylka')+' '+mm(commonLimit(),false)+' '+unit();
  const quantized=n=>Math.round(Math.abs(n)/precision().st+1e-9)*precision().st;
  const limitNumber=n=>gmDec(Number((n/factor()).toPrecision(14)));
  const withUnit=(key,...args)=>T(key,...args).replaceAll('[mm]','['+unit()+']');
@@ -28500,7 +28519,7 @@ const Monitoring=(()=>{
  }
  function ruleFor(g,k){
   const own=g?.limits?.[k];
-  return {warn:own?.warn??null,limit:own?.limit??commonLimit(),custom:own?.limit!=null};
+  return {warn:own?.warn??null,limit:own?.limit??defaultLimit(k),custom:own?.limit!=null};
  }
  function evaluationDefaults(){
   const es=state.epochs;
@@ -28518,23 +28537,40 @@ const Monitoring=(()=>{
   const {unit:u,precision:p}=state.accuracy;
   $('moAccuracy').inert=!ready;
   for(const [name,value] of [['moArrow',state.accuracy.arrows],['moUnit',u],['moPrec',p]])$('moAccuracy').querySelector('input[name="'+name+'"][value="'+value+'"]').checked=true;
-  const field=$('moTol');field.value=mm(commonLimit(),false);field.dataset.gmDraft=field.value;gmNumericMark(field,false);
-  $('moTolu').textContent=u;
+  const split=state.accuracy.splitLimits,button=$('moLimitLock');
+  button.setAttribute('aria-expanded',String(split));
+  button.title=split?T('Použít společnou mez'):T('Rozdělit mez podle stupňů volnosti');
+  $('moShared').hidden=split;$('moSeparate').hidden=!split;
+  $('moShackle').setAttribute('d','M6 8V5a4 4 0 0 1 8 0'+(split?'':'v3')+' M10 12v2');
+  for(let i=0;i<4;i++){
+   const id='moTol'+(i||''),field=$(id);
+   $('moRow'+i).hidden=i===0?split:!split;
+   field.value=mm(i?dimensionLimit(i):commonLimit(),false);
+   field.dataset.gmDraft=field.value;gmNumericMark(field,false);
+   $(id+'u').textContent=u;
+  }
   $('moZCaption').textContent='ΔZ ['+u+']';
   $('moLocalCaption').textContent=withUnit('Místní složky [mm]');
  }
- gmNumericBind($('moTol'));
- $('moTol').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}else if(e.key==='Escape'){e.preventDefault();syncAccuracy();}});
+ $('moLimitLock').onclick=()=>{
+  if(!active()||!ready||busy)return;
+  commit({...state,accuracy:{...state.accuracy,splitLimits:!state.accuracy.splitLimits}});
+ };
+ for(const field of $('moAccuracy').querySelectorAll('.moLimitRow input')){
+  gmNumericBind(field);
+  field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();field.blur();}else if(e.key==='Escape'){e.preventDefault();syncAccuracy();}});
+ }
  $('moAccuracy').addEventListener('change',e=>{
   if(!active()||!ready||busy)return;
   const el=e.target,next=accuracyOptions(state.accuracy);
   if(el.name==='moArrow'){next.arrows=el.value;flat=camera=null;}
   else if(el.name==='moUnit')next.unit=el.value;
   else if(el.name==='moPrec')next.precision=el.value;
-  else if(el.id==='moTol'){
+  else if(el.matches('.moLimitRow:not([hidden]) input')){
    const n=gmDecimal(el.value)*factor();
    if(!Number.isFinite(n)||n<=0){syncAccuracy();return;}
-   next.limits[next.precision]=n;
+   if(next.splitLimits)next.dimensions[next.precision][Number(el.id.slice(-1))-1]=n;
+   else next.limits[next.precision]=n;
   }else return;
   commit({...state,accuracy:next});
  });
@@ -30438,7 +30474,7 @@ const Monitoring=(()=>{
     line(y+11,[[r.id+(r.ref?' *':'')],[p.g?.name||'–'],...keys.map(k=>[p.keys.includes(k)?componentText(k,p.values[k]):'–',p.levels[k]]),[status,p.level]]);
    });
    fitText(cv,30,535,resultStats(usedRows)+'   ·   '+T('Bodů ve výběru: ⟦0⟧ · řádků: ⟦1⟧',usedRows.length,rows.length),9,width-60,{b:true});
-   fitText(cv,30,550,'* '+T('Stabilita vztažných bodů není ověřena.')+'   ·   '+T('Mezní odchylka')+' '+mm(commonLimit(),false)+' '+unit(),8,width-60);
+   fitText(cv,30,550,'* '+T('Stabilita vztažných bodů není ověřena.')+'   ·   '+limitSummary(),8,width-60);
   }
   return pages;
  }
@@ -30983,7 +31019,7 @@ gmJobResume();
  "Potvrďte změnu orientace nebo osy pro celou časovou řadu.": "Confirm the orientation or axis change for the full time series.",
  "Místní složky a meze": "Local components and limits",
  "V úpravě skupiny vyberte ΔY a ΔX, obě místní složky nebo jedinou z nich. Podél je kladně od A k B. Krátká šipka s plus označuje kladnou kolmici. Prohození A a B obrátí obě místní znaménka, změna strany jen kolmé. Výška se nemění.": "Edit a group to select ΔY and ΔX, both local components or just one. Along is positive from A to B. The short arrow with a plus marks the positive perpendicular. Swapping A and B reverses both local signs. Switching sides reverses only the perpendicular sign. Height is unchanged.",
- "Výchozí mez odpovídá pěti krokům přesnosti (0,5 mm, 5 mm nebo 5 cm). Každá přesnost si pamatuje vlastní mez. Společná mez se porovnává se zaokrouhlenou absolutní hodnotou posunu. Vlastní meze skupiny mají přednost a stejně jako varování se zadávají v mm a kontrolují před zaokrouhlením. Rovnost je v mezích. Stabilitu vztažných bodů je nutné ověřit samostatně.": "The default limit is five precision steps (0.5 mm, 5 mm or 5 cm). Each precision stores its own limit. The common limit applies to the rounded absolute displacement. Custom group limits take precedence and, like warnings, are entered in mm and checked before rounding. Equality is within the limit. Verify reference point stability separately.",
+ "Výchozí mez odpovídá pěti krokům přesnosti (0,5 mm, 5 mm nebo 5 cm). Zámkem rozdělíte společnou mez na 1D (ΔY, ΔX, ΔZ, podél a kolmo), 2D (poloha) a 3D (prostor). Při prvním odemčení se společná hodnota zkopíruje do všech tří polí. Zamčením se vrátíte ke společné mezi. Obě nastavení se pamatují pro každou přesnost zvlášť. Příslušná mez se porovnává se zaokrouhlenou absolutní hodnotou posunu. Vlastní meze skupiny mají přednost a stejně jako varování se zadávají v mm a kontrolují před zaokrouhlením. Rovnost je v mezích. Stabilitu vztažných bodů je nutné ověřit samostatně.": "The default limit is five precision steps (0.5 mm, 5 mm or 5 cm). Unlock to set limits for 1D (ΔY, ΔX, ΔZ, along and across), 2D (position) and 3D (space). The first unlock copies the shared value into all three fields. Lock to restore the shared value. Both settings are saved separately for each precision. The applicable limit applies to the rounded absolute displacement. Custom group limits take precedence and, like warnings, are entered in mm and checked before rounding. Equality is within the limit. Verify reference point stability separately.",
  "U rohového bodu odpovídá každý řádek jedné skupině. Při řazení rozhoduje složka s největší absolutní hodnotou. Do schránky se kopíruje každé přiřazení samostatně. Souhrn celé dvojice etap počítá bod jednou podle nejvyšší závažnosti.": "Each line for a corner point corresponds to one group. Sorting uses the component with the greatest magnitude. Each assignment is copied separately. The summary for the entire epoch pair counts each point once at its highest severity.",
  "Volitelné": "Optional",
  "Filtr skupin": "Group filter",
@@ -31838,6 +31874,14 @@ gmJobResume();
  "Zadejte výšku": "Enter elevation",
  "Výška vodorovné roviny v metrech. Enter nebo opuštění pole potvrdí změnu; prázdné pole vypne kubatury.": "Elevation of the horizontal plane in metres. Press Enter or leave the field to confirm. Leave empty to disable volume calculations.",
  "Referenční rovina": "Reference plane",
+ "Pro 1D, 2D a 3D": "For 1D, 2D and 3D",
+ "Výška · 1D": "Height · 1D",
+ "Poloha · 2D": "Position · 2D",
+ "Poloha a výška · 3D": "Position and height · 3D",
+ "Mezní odchylky": "Displacement limits",
+ "Samostatné": "Separate",
+ "Rozdělit mez podle stupňů volnosti": "Set separate limits by degrees of freedom",
+ "Použít společnou mez": "Use a shared limit",
  "Společná": "Shared",
  "Podle každého zdroje": "Per source",
  "Násyp (nad rovinou)": "Fill (above plane)",
