@@ -55,7 +55,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.966", APP_DATE="21. 12. 2026";
+<script>const APP_VERSION="1.967", APP_DATE="21. 12. 2026";
+// 1.967: Monitoring – správa bodů základní etapy. Oddělení klávesových zkratek, panelů a ukládání modulů, ochrana dočasných etap.
 // 1.966: Kontrola souřadnic včetně náhledu DXF používá pouze data cílového modulu.
 // 1.965: ZSS zápor – ruční přiřazení výškové sekce měřenému bodu v plánu.
 // 1.964: Otočený půdorys – 2D kresba, inverzní projekce a tisk výřezu.
@@ -4218,7 +4219,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <h3>Body a výstup</h3><p>Rozsah názvů platí i při zapnuté volbě Všechny body. Po jejím vypnutí se použije vlastní kód nebo předpona názvu. Rozhoduje kód aktuální etapy, u chybějících bodů kód srovnávací etapy. Výběr se promítne do výsledků, plánu a exportů. Původní měření zůstávají beze změny. Rozsah názvů má jako v PaV apriorní hranice 0 až 3999; body s písmeny v názvu (např. ZSS1) jsou za hranicí 3999. Tlačítko ↺ vedle polí rozsah vymaže a použijí se všechny body; uložená zakázka si svůj rozsah ponechá.</p><h3>Kontrola bodů</h3>
 <h3>Robustní párování s E00</h3><p>Robustní párování nejprve zachová shodné názvy. Zbývající body hledá vůči první etapě E00 před filtrem názvů. Dosah je násobek meze ΔZ, polohy nebo prostoru podle vyhodnocení. Platí i vypnutá číselná mez. Při místních složkách se použije nastavení místních mezí. Porovnává se nezaokrouhlená vzdálenost včetně hranice. Pouhé výšky a záměny vždy potvrďte ručně. Značka ↔ otevře původní název a volbu přiřazení, vykřičník upozorní na možnou chybu. Změna dimenze, E00 nebo souřadnic vyžaduje novou kontrolu. Párování nemění zdrojové soubory ani mez pro posouzení skutečného posunu.</p><p>Body se párují přesně podle názvu včetně počátečních nul. Při duplicitě vyberte v seznamu etap zdrojový řádek. Původní soubory se tím nemění.</p>
 <h3>Etapy v tabulce</h3>
-<p>Etapy jsou seřazené od nejnovější. Základní a aktuální etapa jsou vždy zaškrtnuté. Další etapy přidejte jednotlivě nebo volbou Všechny. Trojúhelník rozbalí či sbalí etapu bez změny výběru pro export. Každý rozbalený blok má po 150 bodech vlastní stránkování.</p><p>V tabulce lze zobrazit posuny od základní etapy, od předchozí etapy nebo obě porovnání. Při zobrazení obou bloků filtr Nad mezí zahrne bod překračující mez alespoň v jednom z nich. Šipky a barvy v plánu odpovídají dvojici nastavené ve Vyhodnocení. Zaškrtnuté mezilehlé etapy se v plánu, PDF a DXF zobrazí jako šedá dráha bodu.</p>
+<p>Etapy jsou seřazené od nejnovější. Trojúhelníkem rozbalíte seznam bodů. Výběr bodu platí pro všechny etapy. Nový bod můžete vybrat od jeho prvního měření. Zaškrtávátko v záhlaví základní etapy vybírá její body na všech stránkách v rámci filtru Body a výstup. Filtr odchylek tento seznam neomezuje. U dalších etap zaškrtávátkem v záhlaví určíte, které zahrnout do plánu a exportu.</p><p>V tabulce lze zobrazit posuny od základní etapy, od předchozí etapy nebo obě porovnání. Při zobrazení obou bloků filtr Nad mezí zahrne bod překračující mez alespoň v jednom z nich. Šipky a barvy v plánu odpovídají dvojici nastavené ve Vyhodnocení. Zaškrtnuté mezilehlé etapy se v plánu, PDF a DXF zobrazí jako šedá dráha bodu.</p>
 <h3>Výpočet posunů</h3>
 <p>Posun je rozdíl souřadnic vyhodnocované a srovnávací etapy. ΔY, ΔX a ΔZ mají znaménko. Poloha je délka vodorovného posunu, prostor zahrnuje i výšku. Souřadnice jsou v metrech. Jednotky posunů a přesnost nastavíte ve Vyhodnocení.</p>
 <p>Pomlčka znamená, že údaj nelze určit. Nový bod chybí ve srovnávací etapě, chybějící bod v aktuální. Při porovnání s předchozí etapou se starší měření nedoplňují. Bez výšky lze určit polohu a naopak.</p>
@@ -7553,7 +7554,7 @@ async function projectFileMigrationApply(id,indices){const legacy=PROJECT_FILE_M
  }catch(error){projectFileError(id,error.message||'Převod se nezdařil. Původní kopie zůstala zachovaná.');return false;}
 }
 
-const PROJECT_FILE_STATE=Object.fromEntries(Object.keys(PROJECT_FILE_SPEC).map(id=>[id,{revision:0,tail:Promise.resolve(),ready:Promise.resolve(),transaction:null,applying:false,identities:new Map(),persisted:new Set(),legacy:null,loadEpoch:0,resetToken:null,resetDurable:false,resetRequested:false}]));
+const PROJECT_FILE_STATE=Object.fromEntries(Object.keys(PROJECT_FILE_SPEC).map(id=>[id,{pending:0,restoring:true,revision:0,tail:Promise.resolve(),ready:Promise.resolve(),transaction:null,applying:false,identities:new Map(),persisted:new Set(),legacy:null,loadEpoch:0,resetToken:null,resetDurable:false,resetRequested:false}]));
 let PROJECT_FILES_READY=Promise.resolve(),PROJECT_FILE_DB=null,PROJECT_FILE_OPEN=null,PROJECT_FILE_SERIAL=0,PROJECT_FILE_VIEW_TOUCHED=false;
 let PROJECT_FILE_RESTORING=0,PROJECT_FILE_PENDING=0;
 function projectFileStatus(){const box=$('gmFileStatus'),retry=$('gmFileRetry');if(box){box.hidden=!(PROJECT_FILE_RESTORING||PROJECT_FILE_PENDING);box.textContent=PROJECT_FILE_RESTORING?gmT("storage.read.pending"):PROJECT_FILE_PENDING?gmT("storage.write.pending"):'';}if(retry){retry.hidden=![...PROJECT_FILE_NOTICES.keys()].some(id=>!PROJECT_FILE_MIGRATIONS.has(id)||storageErrors.has(PROJECT_FILE_SPEC[id]?.key));retry.disabled=!!(PROJECT_FILE_RESTORING||PROJECT_FILE_PENDING||PROJECT_FILE_RETRYING);}}
@@ -7675,7 +7676,7 @@ async function projectFilesRetry(){
  if(PROJECT_FILE_RETRYING||PROJECT_FILE_RESTORING||PROJECT_FILE_PENDING)return;PROJECT_FILE_RETRYING=true;PROJECT_FILE_FAILURE=null;PROJECT_FILE_FAILURE_UNTIL=0;projectFileStatus();
  try{for(const id of ['zp','rp','kp','wp','ap','zm','rm','km','am','wm']){const state=PROJECT_FILE_STATE[id];if(!PROJECT_FILE_NOTICES.has(id)&&!storageErrors.has(PROJECT_FILE_SPEC[id].key))continue;
    if(state.revision){await projectSaveFiles(id,projectFileCurrent(id));}
-   else{PROJECT_FILE_RESTORING++;state.ready=projectFileRestore(id);await state.ready;}
+   else{PROJECT_FILE_RESTORING++;state.restoring=true;state.ready=projectFileRestore(id);await state.ready;}
   }
  }finally{PROJECT_FILE_RETRYING=false;projectFileStatus();}
 }
@@ -7687,8 +7688,8 @@ function projectSaveFiles(id,files){
  const revision=++state.revision;state.loadEpoch++;let snapshot;
  try{snapshot=projectFileSnapshot(id,files);}catch(error){projectFileError(id,error.message);return Promise.resolve(false);}
  try{state.transaction?.abort();}catch(error){}
- PROJECT_FILE_PENDING++;projectFileStatus();
- const save=state.tail.catch(()=>{}).then(async()=>{await state.ready;if(revision!==state.revision)return false;try{const ok=await projectFileWrite(id,snapshot,revision);if(ok&&revision===state.revision){state.resetRequested=false;projectFileRecovered(id);projectFileCleanLegacy(id);}return ok;}catch(error){if(revision===state.revision){gmDiagnostic('files.save.'+id,error);projectFileError(id,projectFileSaveFailure(id,snapshot,error));}return false;}}).finally(()=>{PROJECT_FILE_PENDING--;projectFileStatus();});
+ state.pending++;PROJECT_FILE_PENDING++;projectFileStatus();
+ const save=state.tail.catch(()=>{}).then(async()=>{await state.ready;if(revision!==state.revision)return false;try{const ok=await projectFileWrite(id,snapshot,revision);if(ok&&revision===state.revision){state.resetRequested=false;projectFileRecovered(id);projectFileCleanLegacy(id);}return ok;}catch(error){if(revision===state.revision){gmDiagnostic('files.save.'+id,error);projectFileError(id,projectFileSaveFailure(id,snapshot,error));}return false;}}).finally(()=>{state.pending--;PROJECT_FILE_PENDING--;projectFileStatus();});
  state.tail=save;return save;
 }
 function projectSaveText(module,project,files){const id=module==='zap'?(project?'wp':'wm'):module==='zsssk'?(project?'kp':'km'):module==='zss'?(project?'zp':'zm'):(project?'rp':'rm');return projectSaveFiles(id,project?files.concat(PROJECT_CAD[module]):files);}
@@ -7719,7 +7720,7 @@ async function projectFileRestore(id){
   legacy=projectFileLegacy(id);state.legacy=legacy;if(state.revision!==revision)return;projectFileRecovered(id);if(projectFileStageLegacy(id,legacy))return;projectFileApply(id,legacy.files);
   if(Object.keys(legacy.raw).length){const snapshot=projectFileSnapshot(id,legacy.files),ok=await projectFileWrite(id,snapshot,revision);if(ok&&state.revision===revision){projectFileRecovered(id);projectFileCleanLegacy(id);}}
  }catch(error){if(state.revision===revision){gmDiagnostic('files.restore.'+id,error);projectFileError(id,(token?'Reset je zapamatovaný; stará data se neobnoví. ':'Původní kopie zůstává zachovaná. ')+'Obnova nebo dočištění úložiště se nezdařily: '+(error.message||'chyba úložiště')+'. Zkuste to znovu.');}}
- finally{PROJECT_FILE_RESTORING--;projectFileStatus();}
+ finally{state.restoring=false;PROJECT_FILE_RESTORING--;projectFileStatus();}
 }
 function projectFilesBootstrap(){
  let initialView=null;try{initialView=localStorage.getItem(VWK);}catch(error){}PROJECT_FILE_RESTORING=Object.keys(PROJECT_FILE_SPEC).length;projectFileStatus();
@@ -8962,6 +8963,11 @@ $("zssgb").onclick=()=>{ if(!needPiles()) return; $("gm").classList.remove("spli
 function gLabelKey(p){ const r=p.ref; return JSON.stringify([String(p.name),r?String(r.id):'',r?Math.round(r.y*1000):0,r?Math.round(r.x*1000):0]); }
 function gLabelSave(){ const keys=Object.keys(GLBL.map); if(keys.length) writeStorage(GLBL_K,JSON.stringify(GLBL.map)); else removeStorage(GLBL_K); }
 function gLabelCopy(){ return JSON.parse(JSON.stringify(GLBL.map)); }
+function zssEditShortcut(e){
+ if(e.defaultPrevented||e.isComposing||e.altKey||!(e.ctrlKey||e.metaKey)||planIsTyping(e.target))return false;
+ if($('mod-zss').hidden||$('gm').hidden||!$('gm').getClientRects().length)return false;
+ return !Array.from(document.querySelectorAll('dialog[open],[aria-modal="true"]:not([hidden])')).some(el=>el.getClientRects().length&&!el.contains($('gm')));
+}
 function gLabelCountNow(){ const keys=new Set(gPiles().filter(p=>p.ref).map(gLabelKey)); return Object.keys(GLBL.map).filter(k=>keys.has(k)).length; }
 function gLabelUI(msg){
  if(msg!==undefined)GLBL.msg=msg;
@@ -9028,7 +9034,7 @@ planMeasureToggle=(o=>function(module){ if(module==='zss'&&GLBL.on&&!planMeasure
  box.addEventListener('pointerleave',()=>{ if(GLBL.on&&!GLBL.drag&&GLBL.hover){ GLBL.hover=null; gRequestRender(); } });
  box.addEventListener('dblclick',e=>{ if(!edit())return; const L=gLabelAt(e.clientX,e.clientY); if(!L)return; e.preventDefault(); e.stopImmediatePropagation();
  },true);
- window.addEventListener('keydown',e=>{ if(!GLBL.on||$('gm').hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return; const t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t?.isContentEditable)return;
+ window.addEventListener('keydown',e=>{ if(!GLBL.on||!zssEditShortcut(e))return; const t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t?.isContentEditable)return;
   const k=e.key.toLowerCase(); if(k==='z'&&!e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); gLabelUndo(false); } else if(k==='y'||k==='z'&&e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); gLabelUndo(true); } },true);
 })();
 
@@ -9115,7 +9121,7 @@ function fixEdCommit(){
   if(key!==GLBL.hover){ GLBL.hover=key; gRequestRender(); } },true);
  box.addEventListener('pointerleave',()=>{ if(FIX.on&&GLBL.hover){ GLBL.hover=null; gRequestRender(); } });
  box.addEventListener('dblclick',e=>{ if(!on())return; if(!gLabelAt(e.clientX,e.clientY))return; e.preventDefault(); e.stopImmediatePropagation(); },true);
- window.addEventListener('keydown',e=>{ if(!FIX.on||$('gm').hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return; const t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t?.isContentEditable)return;
+ window.addEventListener('keydown',e=>{ if(!FIX.on||!zssEditShortcut(e))return; const t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t?.isContentEditable)return;
   const k=e.key.toLowerCase(); if(k==='z'&&!e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); fixUndo(false); } else if(k==='y'||k==='z'&&e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); fixUndo(true); } },true);
 })();
 /* 1.513: Plán ZSS → Upravit → Přidat bod: doplnění měřeného bodu, který chybí v souborech měření (analogie Přidat bod v Upravit TIN v DMT).
@@ -9231,7 +9237,7 @@ globalThis.GeoMATLanguage?.onChange(()=>{ if(!ZSS_ADD.on) return; if(typeof ZSS_
  $('gAddReset').addEventListener('click',()=>{ if(!ZSS_ADD.list.length)return; const before=zssAddCopy(); ZSS_ADD.list=[]; zssAddSelect(null,false); zssAddChange(before,gmPreviewText("Všechny přidané body odebrány.")); });
  for(const f of ['gAddY','gAddX','gAddZ']){ $(f).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); zssAddCommit(); } }); $(f).addEventListener('input',e=>gmNumericMark(e.target,false)); }
  $('gAddList').addEventListener('click',e=>{ const del=e.target.closest('[data-add-del]'); if(del){ zssAddDel(del.dataset.addDel); return; } const go=e.target.closest('[data-add-go]'); if(go) zssAddSelect(go.dataset.addGo); });
- window.addEventListener('keydown',e=>{ if(!ZSS_ADD.on||$('gm').hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return; const t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t?.isContentEditable)return;
+ window.addEventListener('keydown',e=>{ if(!ZSS_ADD.on||!zssEditShortcut(e))return; const t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||t?.isContentEditable)return;
   const k=e.key.toLowerCase(); if(k==='z'&&!e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); zssAddUndo(false); } else if(k==='y'||k==='z'&&e.shiftKey){ e.preventDefault(); e.stopImmediatePropagation(); zssAddUndo(true); } },true);
 })();
 /* 1.554: Poznámka v tabulce ZSS pilot se zalamuje nejvýš na 3 řádky. Delší text štítek rozšíří (tabulka se posouvá do strany), aby se vešel do 3 řádků.
@@ -13935,7 +13941,7 @@ function gmLayerPopPosition(m){ const el=gmLayerPop(m), b=gmLayerBtn(m); if(!el|
   el.style.width=width+"px"; el.style.left=Math.max(8,Math.min(innerWidth-width-8,box.right-width))+"px"; const top=Math.max(8,box.bottom+6); el.style.top=top+"px"; el.style.maxHeight=Math.max(160,innerHeight-top-8)+"px"; }
 function gmLayerPopClose(m,focus){ const el=gmLayerPop(m), b=gmLayerBtn(m); if(!el||el.hidden) return; gmLayerPickSet(m,false); el.hidden=true; if(b){ b.setAttribute("aria-expanded","false"); if(focus) b.focus({preventScroll:true}); } }
 function gmLayerPopOpen(m){ const el=gmLayerPop(m), b=gmLayerBtn(m); if(!el||!b||b.disabled) return; gmLayerRefresh(m); el.hidden=false; b.setAttribute("aria-expanded","true"); gmLayerPopPosition(m); }
-function gmLayerPopKey(m,e){ const el=gmLayerPop(m); if(e.key!=="Escape"||!el) return false;
+function gmLayerPopKey(m,e){ const el=gmLayerPop(m); if(e.key!=="Escape"||!el||$("mod-"+({rv:"rov",tr:"terrain"}[m]||m))?.hidden) return false;
   if(el.hidden){
     if(m!=="zsssk"||GM_LAYER_PICK.m!==m||kgModalOpen()||e.target?.type==="search"&&e.target.value)return false;
     e.preventDefault(); gmLayerPickSet(m,false); return true;
@@ -20970,7 +20976,12 @@ function ggLive(sc,on){ if(!sc||sc.classList.contains("gg-live")===on||ggReduced
     if(!TT[m]||(m==="terrain"&&!gmTerrainAccess())||(m==="zsssk"&&!gmZsskAccess())||(m==="pav"&&!gmPavAccess())||(m==="zap"&&!gmZapAccess())) m="zss";
     nav.querySelectorAll("button.mod").forEach(b=>{ const on=b.dataset.mod===m; b.classList.toggle("act",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
     const hb=document.getElementById("gmHomeBtn"); if(hb){ hb.classList.toggle("act",m==="home"); if(m==="home") hb.setAttribute("aria-current","page"); else hb.removeAttribute("aria-current"); }
-    if(m!=="zsssk"&&GM_LAYER_PICK.m==="zsssk")gmLayerPickSet("zsssk",false);
+    const layerModule=({rov:'rv',terrain:'tr'})[m]||m;
+    for(const id of Object.keys(GM_LAYER_MODS))if(id!==layerModule){
+      gmLayerPopClose(id,false);
+      if(GM_LAYER_PICK.m===id)gmLayerPickSet(id,false);
+    }
+
     if(m!=="home") ggScenes().forEach(sc=>sc.classList.remove("gg-live"));
     if(m==="home") gmHomeSync();   // 1.374: tlačítka Otevřít modul podle dostupnosti modulů v horní liště
     ["home","zss","rov","terrain","zsssk","pav","zap","mon"].forEach(k=>{ const el=document.getElementById("mod-"+k); if(el) el.hidden=(k!==m); });
@@ -20985,7 +20996,7 @@ function ggLive(sc,on){ if(!sc||sc.classList.contains("gg-live")===on||ggReduced
     if(m==="mon")queueMicrotask(()=>Monitoring.activate());
     document.body.classList.toggle("mzap",m==="zap");   // 1.698
     if(m==="pav"&&PV_PLAN_READY)pvPlanSync();
-    if(typeof ZG_PLAN_READY!=="undefined"&&ZG_PLAN_READY){ zgPlanSync(); if(m!=="zap"&&GM_LAYER_PICK.m==="zap")gmLayerPickSet("zap",false); }   // 1.716
+    if(typeof ZG_PLAN_READY!=="undefined"&&ZG_PLAN_READY){ zgPlanSync();  }   // 1.716
     if(typeof TERRAIN_PLAN_READY!=="undefined"&&TERRAIN_PLAN_READY&&m!=="terrain"){trVolumePickClose();TPLAN.restoreView=TPLAN.open?(TPLAN.split?1:2):TPLAN.restoreView;tpPlanClose(false);}
     if(m==="terrain")Promise.resolve().then(()=>{
       if(!document.body.classList.contains("mterrain"))return;
@@ -28003,7 +28014,9 @@ function gmProjectShortcut(event){
 function gmProjectBusy(m){
  if(m==='mon')return Monitoring.busy();
  if(m==='home')return false;   // 1.460: zakázka úvodní stránky nemá soubory
- if(PROJECT_FILES_BOOTING||PROJECT_FILE_RESTORING>0||PROJECT_FILE_PENDING>0||CAD_DIALOG)return true;
+ const mod=m==='rov'?'rv':m;
+ if(CAD_DIALOG?.module===mod)return true;
+ if(m!=='terrain'&&projectFileModuleIds(m).some(id=>{const s=PROJECT_FILE_STATE[id];return s.pending||s.restoring||s.applying;}))return true;
  if(m==='terrain')return !TERRAIN.restored||TERRAIN.busy||TERRAIN.saving>0||!!TERRAIN.pending||!!PROJECT_CAD_PROGRESS.tr;
  return !!PROJECT_CAD_PROGRESS[m==='rov'?'rv':m];
 }
@@ -28178,7 +28191,18 @@ function gmJobHasData(m){
  if(m==='pav')return !!(PAV.files.length||PROJECT_CAD.pav.length);   // 1.623
  return !!(TERRAIN.m.files.length||TERRAIN.m.breakFiles.length||TERRAIN.p.files.length||TERRAIN.p.breakFiles.length||PROJECT_CAD.tr.length);
 }
-function gmJobBusy(m){return m==='terrain'&&!TERRAIN.started?gmProjectBusy('zss')||!!PROJECT_CAD_PROGRESS.rv:gmProjectBusy(m);}
+// Reading another job normally reloads the document. Unlike saving, that
+// operation must wait for all writes, even those owned by a different module.
+function gmJobBusy(m){
+ if(m==='mon')return Monitoring.busy();
+ if(PROJECT_FILES_BOOTING||PROJECT_FILE_RESTORING||PROJECT_FILE_PENDING||CAD_DIALOG||
+    TERRAIN.busy||TERRAIN.saving||TERRAIN.pending||Object.values(PROJECT_CAD_PROGRESS).some(Boolean)||
+    GM_PROJECT_SAVING||Monitoring.busy())return true;
+ return m==='terrain'&&TERRAIN.started&&!TERRAIN.restored;
+}
+function gmJobTempWarning(){
+ return zprtL('Monitoring obsahuje dočasné etapy pouze v paměti. Načtení zakázky obnoví stránku a tyto etapy budou ztraceny.','Monitoring has temporary epochs in memory. Loading the job will reload the page and discard these epochs.');
+}
 async function gmJobValidateZssSource(e,data,module){
  const [measurement,project]=projectFileModuleIds(module);
  if(e.kind==='dxf'){
@@ -28275,7 +28299,8 @@ function gmJobRender(){
  else if(job.dirState==='denied'&&miss.length)msg.push(gmPreviewText("Ke složce ⟦0⟧ není přístup. Vyberte složku zakázky znovu.",[dn]));
  else if(job.dirState==='done'&&miss.length)msg.push(gmPreviewText("Ve složce ⟦0⟧ nejsou všechny soubory zakázky.",[dn]));
  if(job.extra?.length)msg.push(gmPreviewText("Do zakázky nepatří: ⟦0⟧.",[uniq(job.extra)]));
- const stat=$('gmJobStatus');stat.textContent=msg.join(' ');stat.classList.toggle('bad',blocked);stat.classList.toggle('warn',!blocked&&!!changed.length);
+ if(job.project.module!=='mon'&&Monitoring.temporary())msg.push(gmJobTempWarning());
+ const stat=$('gmJobStatus');stat.textContent=msg.join(' ');stat.classList.toggle('bad',blocked);stat.classList.toggle('warn',!blocked&&(!!changed.length||job.project.module!=='mon'&&Monitoring.temporary()));
  const go=$('gmJobGo'),changedFiles=changed.length&&!blocked;
  go.disabled=blocked||wait||GM_JOB_APPLYING;
  const label=$('gmJobSwitch').hidden
@@ -28438,6 +28463,7 @@ async function gmJobApply(){
  let prep,state;
  try{prep=gmJobPrepare(job);state=gmJobState(m,p.state);}
  catch(e){gmDiagnostic('project.load.prepare',e);toast(gmPreviewText("Zakázku se nepodařilo načíst: ⟦0⟧",[e?.message||String(e)]));return;}
+ if(Monitoring.temporary()&&!confirm(gmJobTempWarning()+'\n\n'+zprtL('Chcete pokračovat a zahodit dočasné etapy? Pro návrat bez ztráty zvolte Zrušit.','Continue and discard the temporary epochs? Choose Cancel to keep them.')))return;
  GM_JOB_APPLYING=true;gmJobRender();
  const previousReset=globalThis.GM_FULL_RESET;
  globalThis.GM_FULL_RESET=true;   // během načítání nepřepisovat nastavení při odchodu
@@ -28986,7 +29012,7 @@ const Monitoring=(()=>{
   view=rows.filter(inView);
   gmMatchStatus($('moNameStatus'),view.length,rows.length);
   $('moAllpHint').textContent=gmAllPointsHint(opts.all,gmNameRangeActive('mon'),view.length,rows.length);
-  const excluded=new Set(state.excluded);
+  const excluded=trackingOff=new Set(state.excluded);
   view.forEach((r,i)=>{r.number=i+1;r.used=!excluded.has(r.id);});
   evaluateAll();blocks=buildBlocks();   // 1.937
   const gf=$('mgFilter'),old=gf.value;
@@ -29121,7 +29147,7 @@ const Monitoring=(()=>{
   mhClear();currentId=null;gmMSClear('mon',false);
  }
  function resetResults(){
-  epochPages.clear();
+  epOpen.clear();epochPages.clear();
   usedRows=[];ordered=[];lastPair='';sortKey='id';direction=1;page=0;clearSelection();
  }
  const unit=()=>state.accuracy.unit;
@@ -29248,6 +29274,7 @@ const Monitoring=(()=>{
   return (state.scope!=='z'&&r.h!=null)||(state.scope!=='xy'&&r.dz!=null);
  }
  function rowStatus(r,labels){
+  if(r.tracking)return trackingLabel(r);
   if(r.status==='empty')return '—';
   if(r.status!=='both')return labels[r.status];
   if(!available(r))return T('Bez společných složek');
@@ -29355,16 +29382,46 @@ const Monitoring=(()=>{
  }
  // 1.937: všechny etapy v tabulce
  let blocks=[],trailEps=[];const epOpen=new Map();
+ let trackingOff=new Set();
  const epTicked=e=>!!e&&(e.id===state.base||e.id===state.current||state.epShow==='all'||state.epShow==='custom'&&state.extra.includes(e.id));
  const inView=r=>{const opts=state.points;return gmNameRangePass('mon',r.id)&&(opts.all||opts.codes.some(c=>r.id.toUpperCase().startsWith(c)||String((r.right||r.left)?.point?.code||'').toUpperCase()===c));};
+ // A coordinate list is not a displacement comparison. Keep it out of
+ // calculation/export blocks and derive it from resolved measurement groups.
+ function trackingRows(e,excluded){
+  const list=[];
+  for(const [id,right] of e.groups){
+   const r={id,right,ep:e,tracking:true,used:!excluded.has(id),status:right.point?'only':'dup',parts:[]};
+   if(inView(r))list.push(r);
+  }
+  list.sort((a,b)=>coll.compare(a.id,b.id));
+  const pending=new Map(list.map(r=>[r.id,r]));
+  for(const ep of state.epochs){
+   if(ep===e||!pending.size)continue;
+   for(const [id,group] of ep.groups){
+    const row=pending.get(id);
+    if(row&&group.point){row.repeated=true;pending.delete(id);}
+   }
+  }
+  list.forEach((r,i)=>r.number=i+1);
+  return list;
+ }
+ function trackingLabel(r){
+  if(!r.used)return zprtL('Vyřazen','Excluded');
+  if(!r.right?.point)return T('Duplicita');
+  return r.repeated?zprtL('Sledován','Tracked'):zprtL('Bez opakování','Not repeated');
+ }
  function buildBlocks(){
   const es=state.epochs,[a,b]=pair(state),excluded=new Set(state.excluded),base=epoch(state.base),out=[];
-  trailEps=[];if(!a)return out;
+  trailEps=[];
+  if(!a){
+   if(b)out.push({e:b,on:true,kind:'cur',open:epOpen.get(b.id)??true,left:null,rows:view,roster:true,tab:view.map(r=>({...r,tracking:true,ep:b}))});
+   return out;
+  }
   for(const e of es.slice().reverse()){
    const on=epTicked(e),kind=e===b?'cur':e.id===state.base?'base':'ex';
-   const open=kind==='cur'||kind==='ex'&&(epOpen.has(e.id)?epOpen.get(e.id):on);
-   const blk={e,on,kind,open,left:kind==='cur'?a:null,rows:kind==='cur'?view:[]};
-   if(kind==='ex'){
+   const roster=kind==='base'||e===es[0],open=kind==='cur'||(epOpen.get(e.id)??(roster||on));
+   const blk={e,roster,on,kind,open,left:kind==='cur'?a:null,rows:kind==='cur'?view:[]};
+   if(roster)blk.tab=trackingRows(e,excluded);else if(kind==='ex'){
     const s2={...state,current:e.id};blk.left=pair(s2)[0];
     if(blk.left&&(open||on)){   // počítá se jen rozbalená nebo zaškrtnutá etapa
      blk.rows=compare(s2).filter(inView);
@@ -29431,7 +29488,7 @@ const Monitoring=(()=>{
  }
  // One control per metric and comparison. Include every page of the enabled epochs.
  function eachColumn(mode,key,visit){
-  for(const block of blocks)if(block.on)for(const r of block.tab||[]){
+  for(const block of blocks)if(block.on&&block.left)for(const r of block.tab||[]){
    const q=r.duo[mode];
    if(q&&q.parts.some(p=>p.keys.includes(key)&&p.values[key]!=null))visit(q.dk);
   }
@@ -29591,7 +29648,7 @@ const Monitoring=(()=>{
  }
  function bulkPointIDs(){
   const ids=new Set();
-  for(const k of blocks)if(k.on&&k.left)for(const r of k.tab||[])ids.add(r.id);
+  for(const k of blocks)if(k.on&&(k.left||k.roster))for(const r of k.tab||[])ids.add(r.id);
   if(!blocks.length)for(const r of view)ids.add(r.id);
   return ids;
  }
@@ -29601,7 +29658,7 @@ const Monitoring=(()=>{
   const signature=JSON.stringify([a?.id,b?.id,state.scope]);
   if(signature!==lastPair){const keep=currentId;clearSelection();currentId=keep;cursor=state.current;lastPair=signature;page=0;$('moTable').scrollTop=0;}
   const gf=$('mgFilter').value;
-  for(const k of blocks)k.filtered=tableFilter(k.tab,gf,filter);
+  for(const k of blocks)k.filtered=k.roster?k.tab.slice():tableFilter(k.tab,gf,filter);
   const rows=blocks.find(k=>k.kind==='cur')?.filtered||tableFilter(source,gf,filter);
   const by=sortKey==='number'?{key:'number',get:r=>r.number}:cols.find(c=>c.key===sortKey)||cols[0];
   if(sortKey!==by.key){sortKey=by.key;direction=1;}
@@ -29665,8 +29722,8 @@ const Monitoring=(()=>{
   const all=$('moUseAll');all.checked=!!bulkIDs.size&&included===bulkIDs.size;all.indeterminate=included>0&&included<bulkIDs.size;all.disabled=!bulkIDs.size;
   const rowHtml=(r,x)=>{   // 1.937: x = blok jiné etapy
    const id=E(r.id);
-   const actions=x?'':[...new Map([...Object.values(r.duo||{}).map(v=>[v.ref,v.left]),[b,r.right]]).entries()].map(([e,v])=>v?.list.length>1?'<button class="wi" data-mo="choose" data-ep="'+E(e.id)+'" data-point="'+id+'">'+E(e.name)+(v.point?' ✓':' …')+'</button>':'').join(' ');
-   return '<tr data-mid="'+id+'" class="'+(r.used?'':'skip ')+(selected(r.id)?'sel ':'')+(x&&!x.on?'moEpDim':'')+'"><td class="hd"><input type="checkbox" data-use="'+id+'" '+(r.used?'checked':'')+' aria-label="'+E(T('Použít bod ⟦0⟧',r.id))+'" title="'+E(T('Použít bod v souhrnu, plánu a výstupech. Odškrtnutý bod zůstane v tabulce zašedlý.'))+'"> '+r.number+'</td><td><b>'+id+'</b>'+matchBadges(r)+'</td><td class="moEpc"><span class="moEpChip'+(x?' o':'')+'">'+E((r.ep||b).name)+'</span></td><td class="'+(r.status==='dup'?'moWarn':'')+'">'+E(display(cols[2],r))+' '+actions+'</td>'+cols.slice(3).map(c=>resultCell(c,r)).join('')+'</tr>';
+   const actions=x&&!r.tracking?'':[...new Map([...Object.values(r.duo||{}).map(v=>[v.ref,v.left]),[r.ep||b,r.right]]).entries()].map(([e,v])=>v?.list.length>1?'<button class="wi" data-mo="choose" data-ep="'+E(e.id)+'" data-point="'+id+'">'+E(e.name)+(v.point?' ✓':' …')+'</button>':'').join(' ');
+   return '<tr '+(r.tracking?'data-tracking="1" ':'')+'data-mid="'+id+'" class="'+(r.used?'':'skip ')+(selected(r.id)?'sel ':'')+(x&&!x.roster&&!x.on?'moEpDim':'')+'"><td class="hd"><input type="checkbox" data-use="'+id+'" '+(r.used?'checked':'')+' aria-label="'+E(T('Použít bod ⟦0⟧',r.id))+'" title="'+E(T('Použít bod v souhrnu, plánu a výstupech. Odškrtnutý bod zůstane v tabulce zašedlý.'))+'"> '+r.number+'</td><td><b>'+id+'</b>'+matchBadges(r)+'</td><td class="moEpc"><span class="moEpChip'+(x?' o':'')+'">'+E((r.ep||b).name)+'</span></td><td class="'+(r.status==='dup'?'moWarn':'')+'">'+E(display(cols[2],r))+' '+actions+'</td>'+cols.slice(3).map(c=>r.tracking&&(c.m||c.part||c.key==='check')?'<td class="'+(c.css||'')+'"></td>':resultCell(c,r)).join('')+'</tr>';
   };
   windows=[];renderRow=rowHtml;searchCols=cols;searchCache=new WeakMap();searchTerm=$('moSearch').value.trim()?searchTerm:'';
   const lineHeight=parseFloat(getComputedStyle(tableBox.querySelector('table')).fontSize)||14;
@@ -29678,7 +29735,7 @@ const Monitoring=(()=>{
    windows.push({rows:list,id:k?.e.id||b?.id,extra:k,offset,count,h:estimated,lo:0,hi:0,nodes:new Map()});
    return [count,0].map((n,i)=>'<tr aria-hidden="true" class="moSpace" data-slot="'+idx+'-'+i+'"><td colspan="'+(cols.length+1)+'" style="height:'+(estimated*n)+'px"></td></tr>').join('');
   }
-  $('moRows').innerHTML=slots(rows,null,page)||'<tr><td colspan="'+(cols.length+1)+'">'+T('Filtru neodpovídá žádný bod.')+'</td></tr>';
+  $('moRows').innerHTML=blocks.some(k=>k.kind==='cur'&&!k.open)?'':slots(rows,null,page)||'<tr><td colspan="'+(cols.length+1)+'">'+T('Filtru neodpovídá žádný bod.')+'</td></tr>';
   // 1.937: bloky etap – novější nad aktuální (moEpPre), starší pod ní (moEpPost)
   const ncol=cols.length+1,ci=blocks.findIndex(k=>k.kind==='cur');
   const blockPage=k=>{
@@ -29688,33 +29745,41 @@ const Monitoring=(()=>{
   };
   const head=k=>{
    const e=k.e,id=E(e.id),fixed=k.kind!=='ex',dt=date(e);
-   const info=k.kind==='base'?T('Základní etapa')+' · '+T('Bodů: ⟦0⟧',e.groups.size):
+   const total=k.tab.length,tracked=k.roster?k.tab.reduce((n,r)=>n+Number(r.used),0):0;
+   const info=k.roster?zprtL('Sledováno ','Tracked ')+tracked+zprtL(' z ',' of ')+total:
     !k.left?T('Bez srovnávací etapy'):k.on||k.open?T('Bodů: ⟦0⟧',k.filtered.filter(r=>r.used).length):T('Nezaškrtnutá – není v plánu ani ve výstupech');
    let pager='';
-   if(k.kind!=='base'&&k.open&&k.filtered.length>150){
+   if(k.kind!=='cur'&&k.open&&k.filtered.length>150){
     const p=blockPage(k),n=k.filtered.length;
     const nav=(step,disabled,label)=>'<button class="wi" type="button" data-epoch-page="'+step+'" aria-label="'+E(e.name+' · '+label)+'"'+(disabled?' disabled':'')+'>'+(step<0?'‹':'›')+'</button>';
     pager='<span class="moPages">'+nav(-1,!p,T('Předchozí stránka'))+(p*150+1)+'–'+Math.min(n,p*150+150)+' / '+n+nav(1,(p+1)*150>=n,T('Další stránka'))+'</span>';
    }
-   return '<tr class="moEpH'+(k.on?'':' off')+'" data-ephd="'+id+'"><td colspan="'+ncol+'"><button type="button" class="moEpT" data-ep-open="'+id+'"'+(fixed||!k.left?' disabled':'')+' aria-expanded="'+k.open+'" title="'+E(T('Sbalit / rozbalit etapu'))+'">'+(k.open?'▾':'▸')+'</button><input type="checkbox" data-ep-on="'+id+'"'+(k.on?' checked':'')+(fixed||!k.left?' disabled':'')+' aria-label="'+E(T('Zobrazit etapu ⟦0⟧ v plánu a výstupech',e.name))+'" title="'+E(T('Zobrazit etapu ⟦0⟧ v plánu a výstupech',e.name))+'"><span class="moEpChip">'+E(e.name)+'</span>'+
-    (k.kind==='cur'?'<span class="moEpTag">'+E(T('Aktuální'))+'</span>':'')+(e.id===state.base?'<span class="moEpTag b">'+E(T('Základní'))+'</span>':'')+(dt?E(dt)+' · ':'')+'<small>'+E(info)+'</small>'+pager+'</td></tr>'+(k.open&&k.left?'<tr class="moBandRow">'+bands(k,'td')+'</tr>':'');
+   const allTitle=zprtL('Sledovat všechny body této etapy ve všech etapách','Track all points of this epoch across all epochs');
+   const control=k.roster?'<input type="checkbox" data-track-all="'+id+'" '+(total===0?'disabled':tracked===total?'checked':'')+' aria-label="'+E(allTitle+' · '+e.name)+'" title="'+E(allTitle)+'">':
+    '<input type="checkbox" data-ep-on="'+id+'"'+(k.on?' checked':'')+(fixed||!k.left?' disabled':'')+' aria-label="'+E(T('Zobrazit etapu ⟦0⟧ v plánu a výstupech',e.name))+'" title="'+E(T('Zobrazit etapu ⟦0⟧ v plánu a výstupech',e.name))+'">';
+   return '<tr class="moEpH'+(k.on||k.roster?'':' off')+'" data-ephd="'+id+'"><td colspan="'+ncol+'"><button type="button" class="moEpT" data-ep-open="'+id+'"'+(!k.roster&&(fixed||!k.left)?' disabled':'')+' aria-expanded="'+k.open+'" title="'+E(T('Sbalit / rozbalit etapu'))+'">'+(k.open?'▾':'▸')+'</button>'+control+'<span class="moEpChip">'+E(e.name)+'</span>'+
+    (k.kind==='cur'&&!k.roster?'<span class="moEpTag">'+E(T('Aktuální'))+'</span>':'')+(e.id===state.base?'<span class="moEpTag b">'+E(T('Základní'))+'</span>':'')+(dt?E(dt)+' · ':'')+'<small>'+E(info)+'</small>'+pager+'</td></tr>'+(k.open&&k.left?'<tr class="moBandRow">'+bands(k,'td')+'</tr>':'');
   };
   const body=k=>{
-   if(k.kind!=='ex'||!k.open)return '';
+   if(k.kind==='cur'||!k.open)return '';
    const list=k.filtered;
-   list.sort((p,q)=>{const x=by.get(p),y=by.get(q);if(x==null||y==null)return x==null?(y==null?0:1):-1;return direction*(typeof x==='number'?x-y:coll.compare(x,y));});
+   list.sort((p,q)=>{if(k.roster&&(by.m||by.part||by.key==='check'))return p.number-q.number;const x=by.get(p),y=by.get(q);if(x==null||y==null)return x==null?(y==null?0:1):-1;return direction*(typeof x==='number'?x-y:coll.compare(x,y));});
    return slots(list,k,blockPage(k));
   };
   const show=ci>=0;
   $('moEpPre').innerHTML=show?blocks.slice(0,ci).map(k=>head(k)+body(k)).join('')+head(blocks[ci]):'';
   $('moEpPost').innerHTML=show?blocks.slice(ci+1).map(k=>head(k)+body(k)).join(''):'';
+  for(const el of tableBox.querySelectorAll('[data-track-all]')){
+   const k=blocks.find(b=>b.e.id===el.dataset.trackAll);
+   el.indeterminate=!el.checked&&k.tab.some(r=>r.used);
+  }
   const spaces=tableBox.querySelectorAll('tr[data-slot]');
   for(const tr of spaces){
    const [idx,which]=tr.dataset.slot.split('-');
    windows[idx][which==='0'?'top':'bottom']=tr;
   }
   windows.sort((x,y)=>(x.top.compareDocumentPosition(y.top)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);
-  $('moEpBar').hidden=!show;
+  $('moEpBar').hidden=!show||!a;
   $('moFrom').textContent=T('Od')+' '+(epoch(state.base)?.name||'E00');
   for(const el of document.querySelectorAll('input[name=moDuo]'))el.checked=el.value===state.duo;
   $('moEpBarLabel').hidden=$('moEpBarLabel').nextElementSibling.hidden=state.epochs.length<3;
@@ -29854,7 +29919,7 @@ const Monitoring=(()=>{
   for(const tr of $('moTable').querySelectorAll('tbody tr[data-mid]'))tr.classList.toggle('sel',selected(tr.dataset.mid));   // 1.937: i bloky etap
  }
  function tsv(){
-  const more=gmMSOn('mon')?[]:blocks.filter(k=>k.kind==='ex'&&k.on).flatMap(k=>k.filtered.filter(r=>r.used));   // 1.937: další zaškrtnuté etapy
+  const more=gmMSOn('mon')?[]:blocks.filter(k=>k.kind==='ex'&&k.on&&k.left).flatMap(k=>k.filtered.filter(r=>r.used));   // 1.937: další zaškrtnuté etapy
   const rows=gmMSOnly('mon',ordered.filter(r=>r.used),r=>r.id).concat(more).flatMap(r=>r.parts.map(p=>({...r,parts:[p]}))),cols=columns().filter(c=>!c.m||rows.some(r=>c.get(r)!=null));
   const safe=v=>gmCsvSafe(v.replace(/[\t\r\n]/g,' ').trim());
   return {n:rows.length,text:[cols.map(c=>c.m?bandLabel(c.m)+' · '+c.label:c.label).join('\t'),...rows.map(r=>cols.map(c=>safe(c.num?exportNumber(display(c,r,'')):display(c,r,''))).join('\t'))].join('\r\n')};
@@ -29884,9 +29949,10 @@ const Monitoring=(()=>{
   const fields=[' '+r.number,r.id];
   for(const v of [r.left,r.right])if(v?.match)fields.push(v.match.link?'↔':'!');
   fields.push((r.ep||pair(state)[1]).name,display(searchCols[2],r)+' ');
-  if(!extra)for(const [e,v] of new Map([...Object.values(r.duo||{}).map(v=>[v.ref,v.left]),[pair(state)[1],r.right]]))
+  if(!extra||r.tracking)for(const [e,v] of new Map([...Object.values(r.duo||{}).map(v=>[v.ref,v.left]),[r.ep||pair(state)[1],r.right]]))
    if(v?.list.length>1)fields.push(e.name+(v.point?' ✓':' …'));
   for(const c of searchCols.slice(3)){
+   if(r.tracking&&(c.m||c.part||c.key==='check'))continue;
    if(c.m){
     const p=r.duo[c.m].parts[0],key=c.src.key;
     fields.push(p.keys.includes(key)?componentText(key,p.values[key]):'—');
@@ -30421,7 +30487,7 @@ const Monitoring=(()=>{
  }
  if(typeof MutationObserver!=='undefined')new MutationObserver(drawSoon).observe(document.documentElement,{attributes:true,attributeFilter:['data-gm-theme']});
  const C=$('mgCanvas'), tool=$('mgTool'), xy=p=>p&&Number.isFinite(p.y)&&Number.isFinite(p.x),
- point=p=>[p.y,p.x], dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]), basePoints=()=>[...(epoch(state.base)?.groups.values()||[])].map(v=>v.point).filter(xy);
+ point=p=>[p.y,p.x], dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]), basePoints=()=>[...(epoch(state.base)?.groups||[])].filter(([id])=>!trackingOff.has(id)).map(([,v])=>v.point).filter(xy);
  let cadFiles=[],applyDialog=null,camera=null,tracks=[],future=[],drag=null,hover=null,positioned=[],pd=[],segments=[],layers=[],paintId=0;
  const chosen=()=>gmMSOn('mon')?gmMSKeys('mon'):currentId===null?[]:[currentId];
  function panel(title,html,fn){
@@ -32120,6 +32186,9 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
   }else if(el.name==='moDuo'){page=0;commit({...state,duo:el.value});
   }else if(el.name==='moEpShow'){   // 1.937
    epOpen.clear();commit({...state,epShow:el.value==='all'?'all':'pair',extra:[]});
+  }else if(el.hasAttribute('data-track-all')){
+   const k=blocks.find(b=>b.roster&&b.e.id===el.dataset.trackAll);
+   if(k)setUse(k.tab.map(r=>r.id),el.checked);
   }else if(el.hasAttribute('data-ep-on')){
    const id=el.dataset.epOn,cand=state.epochs.filter(e=>e.id!==state.base&&e.id!==state.current).map(e=>e.id);
    const on=new Set(cand.filter(i=>epTicked(epoch(i))));if(el.checked)on.add(id);else on.delete(id);
@@ -32133,7 +32202,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
    setUse(bulkPointIDs(),el.checked);
   }else if(el.hasAttribute('data-use')){
    const id=el.dataset.use;
-   setUse(gmMSHas('mon',id)?gmMSKeys('mon'):[id],el.checked);
+   setUse(!el.closest('[data-tracking]')&&gmMSHas('mon',id)?gmMSKeys('mon'):[id],el.checked);
   }else if(el.hasAttribute('data-dev-id')){   // 1.935: odchylka; u označených řádků (Ctrl/Shift) všem
    const id=el.dataset.devId,k=el.dataset.devK,pointId=el.closest('tr').dataset.mid,prefix=id.slice(0,-pointId.length),ids=gmMSHas('mon',pointId)?gmMSKeys('mon').map(v=>prefix+v):[id],off=new Set(state.devOff);
    for(const i of ids)if(el.checked)off.delete(devKey(i,k));else off.add(devKey(i,k));
@@ -32189,6 +32258,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
   reportFiles:()=>state.epochs.filter(ep=>ep.date).map(ep=>({lastModified:new Date(ep.date+'T12:00:00').getTime()})),
   attachments:()=>ZPRT_ATTACHMENTS.mon.filter((a,i)=>i<2||i===2&&canPlan()),
   coordMeasurements:()=>gmMonAccess()?coordMeasurements():[],
+  temporary:()=>inMemory&&state.epochs.length>0,
   heights:()=>gmMonAccess()?view.filter(r=>r.used).map(r=>r.right?.point?.z).filter(Number.isFinite):[],activate,reset:async()=>{
    if(!active()||!await commit(empty()))return;
    planHeadSet('mon',false);split(50);
@@ -32329,7 +32399,7 @@ gmJobResume();
  "Vybrané body a obě porovnání ve formátu CSV nebo DOCX.": "Selected points and both comparisons in CSV or DOCX.",
  "Předchozí stránka aktuální etapy": "Previous page of the current epoch",
  "Další stránka aktuální etapy": "Next page of the current epoch",
- "Etapy jsou seřazené od nejnovější. Základní a aktuální etapa jsou vždy zaškrtnuté. Další etapy přidejte jednotlivě nebo volbou Všechny. Trojúhelník rozbalí či sbalí etapu bez změny výběru pro export. Každý rozbalený blok má po 150 bodech vlastní stránkování.": "Epochs appear newest first. The base and current epochs are always selected. Include other epochs individually or choose All. Expand or collapse an epoch with its triangle without changing the export selection. Each expanded block has separate pages of up to 150 points.",
+ "Etapy jsou seřazené od nejnovější. Trojúhelníkem rozbalíte seznam bodů. Výběr bodu platí pro všechny etapy. Nový bod můžete vybrat od jeho prvního měření. Zaškrtávátko v záhlaví základní etapy vybírá její body na všech stránkách v rámci filtru Body a výstup. Filtr odchylek tento seznam neomezuje. U dalších etap zaškrtávátkem v záhlaví určíte, které zahrnout do plánu a exportu.": "Epochs appear newest first. Expand the point list with the triangle. Tracking a point applies across all epochs, starting with its first measurement. The base epoch checkbox selects its points across all pages within the Points and output filter. Deviation filters do not limit this list. Other epoch checkboxes select epochs for the plan and export.",
  "V tabulce lze zobrazit posuny od základní etapy, od předchozí etapy nebo obě porovnání. Při zobrazení obou bloků filtr Nad mezí zahrne bod překračující mez alespoň v jednom z nich. Šipky a barvy v plánu odpovídají dvojici nastavené ve Vyhodnocení. Zaškrtnuté mezilehlé etapy se v plánu, PDF a DXF zobrazí jako šedá dráha bodu.": "Show displacements from the base epoch, the previous epoch or both. With both comparisons displayed, the Over limit filter includes points exceeding a limit in either block. Plan arrows and colours follow the comparison set in Evaluation. Selected intermediate epochs form a grey track in the plan, PDF and DXF.",
  "Posun je rozdíl souřadnic vyhodnocované a srovnávací etapy. ΔY, ΔX a ΔZ mají znaménko. Poloha je délka vodorovného posunu, prostor zahrnuje i výšku. Souřadnice jsou v metrech. Jednotky posunů a přesnost nastavíte ve Vyhodnocení.": "Displacement equals the evaluated coordinates minus the reference coordinates. ΔY, ΔX and ΔZ are signed. Horizontal displacement is the horizontal distance, spatial displacement includes height. Coordinates are in metres. Set displacement units and precision in Evaluation.",
  "Kliknutím na záhlaví seřadíte tabulku. Ctrl nebo Cmd přidá či odebere bod, Shift označí rozsah. Zaškrtnutí ve sloupci # platí pro všechny etapy. Jednotlivé odchylky se zapínají zvlášť pro každé porovnání. Kopírování zahrnuje všechny stránky vybraných etap podle filtru.": "Click a header to sort. Ctrl or Cmd toggles a point and Shift selects a range. The # checkbox applies across all epochs. Individual deviations can be enabled separately for each comparison. Copy includes all filtered pages of the selected epochs.",
