@@ -55,10 +55,15 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.980", APP_DATE="21. 12. 2026";
+<script>const APP_VERSION="1.983", APP_DATE="21. 12. 2026";
 // 1.970: Monitoring – datum z názvu souboru: osm číslic ve tvaru YYYYMMDD (rok 2020–2099) vedle DDMMYYYY, opraveno záměnné pořadí dne a měsíce.
 // 1.971: Monitoring – v dávkovém načtení je v kolonce Etapa navržené číslo nové etapy (E00, E01…) místo „Nová etapa“; datum z názvu souboru lze vypnout přepínačem.
 // 1.972: Monitoring – globální přepínač data z názvu zrušen, datum z názvu má vlastní přepínač u každého souboru dávky.
+// 1.982: Monitoring používá společnou tabulku klávesových zkratek.
+// 1.983: Překlady Monitoringu a výškových sekcí ZSS zápor, úklid starých textů slovníku.
+// 1.982: Generální reset vymaže i historii složek zakázek. Potvrzení uvádí všech sedm modulů.
+// 1.981: Při načtení jiné zakázky zachovat pohled Monitoringu do jeho další aktivace.
+// 1.981: Kontrola uložených dat DMT před načtením zakázky i před první aktivací modulu.
 // 1.980: Obecný protokol – v roletce Typ úlohy je Monitoring posunů s předvyplněným předmětem a popisem (v modulu Monitoring s počtem etap); protokol modulu má typ úlohy Monitoring posunů.
 // 1.979: Monitoring – ΔZ v plánu, PDF a DXF (popisek i šipka výšky) se barví zeleně/červeně podle meze výšky.
 // 1.978: Monitoring – PDF: popisky bodů se nevynechají ani v hustém místě (zvolí se nejméně překrytá poloha).
@@ -1261,14 +1266,14 @@ body.mmon:has(#mod-mon:not([hidden]) #moPlan:not([hidden],.mtNoXY) #mtDrawing:no
 #homeInfo h2{margin:0 0 4px;font-size:var(--fs-10)}#homeInfo h3{margin:16px 0 4px;font-size:var(--fs-7);color:var(--ac)}
 #homeInfo p,#homeInfo li{margin:3px 0;font-size:var(--fs-6)}#homeInfo ul{margin:4px 0;padding-left:20px}
 #homeInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#homeInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:var(--fs-6);border:1px solid var(--bd);border-radius:6px}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td{position:static;padding:5px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;white-space:normal}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys thead th{background:var(--bg);color:var(--mut);font-size:var(--fs-3);font-weight:600;letter-spacing:.02em}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys .gk-grp th{background:var(--card);color:var(--ac);font-size:var(--fs-4);font-weight:600;padding-top:10px}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td:first-child{width:1%;white-space:nowrap}
-:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys tbody tr:last-child td{border-bottom:0}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:var(--fs-6);border:1px solid var(--bd);border-radius:6px}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys td{position:static;padding:5px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;white-space:normal}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys thead th{background:var(--bg);color:var(--mut);font-size:var(--fs-3);font-weight:600;letter-spacing:.02em}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys .gk-grp th{background:var(--card);color:var(--ac);font-size:var(--fs-4);font-weight:600;padding-top:10px}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys td:first-child{width:1%;white-space:nowrap}
+:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys tbody tr:last-child td{border-bottom:0}
 /* 1.818: na úzkých displejích se tabulka klávesových zkratek vejde do karty a klávesa se případně zalomí. */
-@media(max-width:420px){:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys{table-layout:fixed;font-size:var(--fs-4)}:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td{padding:4px 7px}:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo) .gm-keys td:first-child{width:34%;white-space:normal}}
+@media(max-width:420px){:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys{table-layout:fixed;font-size:var(--fs-4)}:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys td{padding:4px 7px}:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo) .gm-keys td:first-child{width:34%;white-space:normal}}
 #zssInfo .info-title,#rvInfo .info-title,#zsskInfo .info-title,#pavInfo .info-title,#zapInfo .info-title,#monInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#zssInfo .app-favicon,#rvInfo .app-favicon,#zsskInfo .app-favicon,#pavInfo .app-favicon,#zapInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
 
 
@@ -4252,7 +4257,9 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Kliknutím na název DXF znovu otevřete nastavení importu. Křížek odebere jeden soubor, koš v záhlaví všechny soubory projektu. Etapy měření a linie líce zůstanou zachované.</p><p>Projekt přijímá DXF a body PD (název, Y, X, volitelně Z a kód). Kolečko přibližuje, tažení posouvá.</p>
 <p>Ruční líc (L) otevře panel pod plánem jako v ZSS zápor. Vrchol přidáte klikem do plánu (přichytí se k bodu základní etapy, bodu PD nebo vrcholu DXF, s vypnutým Přichytávat i mimo ně) nebo názvem bodu a Enterem. Linii dokončí Dokončit linii, Enter nebo dvojklik; klik na první vrchol nebo Uzavřít obvod ji uzavře, Esc zruší rozpracovanou linii. Linie se ukládá do zakázky a kreslí se fialově čerchovaně (Výkres → Linie líce). Světle fialové okolí je vidět jen na obrazovce. V PDF a DXF zůstává linie bez výplně. Body základní etapy do Okolí líce (Nastavení → Vyhodnocení, výchozí 400 mm) od nejbližšího úseku se vyhodnotí podél a kolmo k tomuto úseku místo ΔY a ΔX; bod za koncem úsečky nebo ve vnějším rohu se vyhodnotí kolmo k prodloužení úsečky (v tabulce „prodl.“), u více úseků platí kratší kolmice, jako v ZSS zápor. Podél je kladně ve směru kreslení, kolmo kladně na straně + (výchozí vpravo); Upravit → Otočit stranu líce ji přehodí klikem na linii. Volba Jen kolmo hodnotí jen kolmou složku. Tabulka ukáže líc a úsek (L1·2) a Od líce = kolmou vzdálenost bodu od úseku; šipky Y / X / Z se u bodů líce rozloží na podél, kolmo a Z. Zpět a Znovu (Ctrl+Z, Ctrl+Y) vracejí vrcholy i přidání nebo odebrání linie.</p>
 <p>Referenční hranu bodu lze změnit v Upravit → Změnit referenční hranu: klikněte na bod nebo jeho popisek a vyberte úsek líce. Oranžově je zvolený úsek, modře ostatní; volba se ukládá do zakázky a platí pro tabulku, plán, protokol i exporty.</p>
-<h3>Klávesové zkratky</h3><p>Shift+7 otevře Monitoring. Klávesa I otevře popis modulu. Esc zavře okno po vymazání hledání.</p></div></div></div>
+<h3>Klávesové zkratky</h3>
+<div class="gm-keys-slot"></div>
+</div></div></div>
 <div id="zapInfo" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="zapInfoTitle">
 <div id="zapInfoHead"><div class="row" style="margin:0"><h2 id="zapInfoTitle" class="info-title"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span>ZSS zápor – co modul dělá</span></h2><button id="zapInfoClose" style="margin-left:auto" title="Zavře popis modulu (stejně jako klávesa Esc)." aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <div class="row" style="margin:8px 0 0"><input type="search" id="zapInfoSearch" placeholder="Hledat v popisu…" autocomplete="off" aria-label="Hledat v popisu" title="Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání."><span id="zapInfoCount" aria-live="polite"></span></div></div>
@@ -4645,7 +4652,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 </div>
 </div>
 </div></div>
-<script>/* 1.401: tabulka klávesových zkratek je v kódu jen jednou (informace GeoMAT); do popisu modulů (ZSS pilot, Rovinnost, DMT) se zkopíruje na místo .gm-keys-slot ještě před spuštěním překladů, takže se překládá a prohledává stejně jako ostatní text */
+<script>/* 1.401: tabulka klávesových zkratek je v kódu jen jednou (informace GeoMAT); do popisu všech modulů se zkopíruje na místo .gm-keys-slot ještě před spuštěním překladů, takže se překládá a prohledává stejně jako ostatní text */
 (()=>{const src=document.querySelector('[data-gm-keys-src]');if(!src)return;for(const slot of document.querySelectorAll('.gm-keys-slot')){const copy=src.cloneNode(true);copy.removeAttribute('data-gm-keys-src');slot.replaceWith(copy);}})();
 </script>
 <div id="gm" hidden>
@@ -15033,7 +15040,7 @@ function zapResultsTable(){   // 1.718: filtr s počty, hledání se zvýrazněn
     return '<tr data-zr="'+r.i+'" class="'+[used?"":"skip",ZG_PLAN_READY&&ZG.sel===r.i||gmMSHas("zap",r.i)?"sel":""].filter(Boolean).join(" ")+'"><td><input type="checkbox" data-zap-use="'+r.i+'" '+(used?"checked":"")+(r.duplicateOf?" disabled":"")+
       ' aria-label="'+esc(gmPreviewText("Použít bod ⟦0⟧",[r.point.id]))+'"></td><td>'+(r.i+1)+'</td><td>'+esc(r.point.id)+'</td><td>'+esc(zapPileName(r)||"–")+
       '</td><td>'+num(r.point.y)+'</td><td>'+num(r.point.x)+'</td><td>'+num(r.point.z)+
-      (secOn?'</td><td'+(r.sec?' title="'+esc(r.sec.manual?gmPreviewText("Ručně přiřazeno. Automaticky: ⟦0⟧",[zapSecName(r.sec.autoK,r.sec.count)]):gmPreviewText("Pásmo výšek ⟦0⟧–⟦1⟧ m",[gmDec(r.sec.lo.toFixed(3)),gmDec(r.sec.hi.toFixed(3))]))+'"':'')+'>'+esc(r.sec?zapSecLabel(r.sec):"–")+(r.sec?.manual?'<svg class="zapSecPen" role="img" aria-label="Ručně přiřazeno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>':''):"")+'</td><td class="'+cls+'"'+(secColor?' style="--zsc:'+secColor[1]+'"':'')+'>'+(Number.isFinite(r.mm)?(Number.isFinite(r.fy)?'<span class="dv">'+zskArrow(r.point.y-r.fy,r.point.x-r.fx)+'<b>'+Math.round(r.mm)+'</b></span>':String(Math.round(r.mm))):"–")+
+      (secOn?'</td><td'+(r.sec?' title="'+esc(r.sec.manual?gmPreviewText("Ručně přiřazeno. Automaticky: ⟦0⟧",[zapSecLabel({name:zapSecName(r.sec.autoK,r.sec.count)})]):gmPreviewText("Pásmo výšek ⟦0⟧–⟦1⟧ m",[gmDec(r.sec.lo.toFixed(3)),gmDec(r.sec.hi.toFixed(3))]))+'"':'')+'>'+esc(r.sec?zapSecLabel(r.sec):"–")+(r.sec?.manual?'<svg class="zapSecPen" role="img" aria-label="'+esc(gmPreviewText("Ručně přiřazeno"))+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>':''):"")+'</td><td class="'+cls+'"'+(secColor?' style="--zsc:'+secColor[1]+'"':'')+'>'+(Number.isFinite(r.mm)?(Number.isFinite(r.fy)?'<span class="dv">'+zskArrow(r.point.y-r.fy,r.point.x-r.fx)+'<b>'+Math.round(r.mm)+'</b></span>':String(Math.round(r.mm))):"–")+
       '</td>'+incCell+'<td title="'+esc(r.detail||"")+'">'+esc(r.source||"–")+'</td><td>'+esc(gmPreviewText(state)+[note,extNote,incNote].filter(Boolean).map(t=>" · "+t).join(""))+'</td></tr>';
   }).join("");
   table.hidden=!all.length;
@@ -20921,15 +20928,26 @@ RM_TXT.zsssk={t:"Resetovat modul ZSS SK?",d:"Smaže se načtené měření i pro
 RM_TXT.pav={t:"Resetovat modul PaV?",d:"Smaže se vše uložené v modulu PaV včetně údajů protokolu a úprav v plánu (přidané body, opravené výšky, kódy a polohy) a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu PaV a vrátí výchozí hodnoty."};   // 1.606
 RM_TXT.mon={t:"Resetovat modul Monitoring?",d:"Smažou se etapy, podklady, linie líce a nastavení Monitoringu. Ostatní moduly zůstanou beze změny.",y:"Smazat data Monitoringu"};
 RM_TXT.zap={t:"Resetovat modul ZSS zápor?",d:"Smaže se vše uložené v modulu ZSS zápor a jeho nastavení se vrátí na výchozí hodnoty. Ostatní moduly ani přihlášení se nezmění. Tuto akci nelze vrátit zpět.",y:"Smaže data a nastavení modulu ZSS zápor a vrátí výchozí hodnoty."};   // 1.699
-RM_TXT.all={t:"Provést generální reset?",d:"Odhlásí vás, smaže všechna načtená data a uložená nastavení ve všech modulech (ZSS pilot, Rovinnost, DMT, ZSS SK, PaV) včetně jazyka, vzhledu a připnutí lišty a GeoMAT se znovu načte jako při prvním spuštění. Tuto akci nelze vrátit zpět.",y:"Smaže všechna data i nastavení, odhlásí a znovu načte GeoMAT."};
+RM_TXT.all={t:"Provést generální reset?",d:"GeoMAT vás odhlásí a smaže načtená data a nastavení všech modulů (ZSS pilot, ZSS SK, ZSS zápor, Rovinnost, DMT, PaV a Monitoring). Vymaže také historii složek zakázek a obnoví výchozí jazyk, vzhled a připnutí lišty. Soubory na disku zůstanou beze změny. GeoMAT se znovu načte. Tuto akci nelze vrátit zpět.",y:"Smaže všechna data i nastavení, odhlásí a znovu načte GeoMAT."};
 // smaže vše, co GeoMAT ukládá (localStorage a sessionStorage včetně přihlášení, IndexedDB souborů a DMT), a stránku načte znovu jako při prvním spuštění
+let gmFactoryResetting=false;
 async function gmFactoryReset(){
+  gmFactoryResetting=true;
   globalThis.GM_FULL_RESET=true;   // od teď se nic dalšího neuloží a odchod ze stránky se neptá
   const own=k=>/^(geomat[.-]|zsspilot[.-])/.test(k)||GM_STORAGE_KEYS.some(([a,b])=>k===a||k===b);
   for(const kind of ["localStorage","sessionStorage"]){ try{ const st=globalThis[kind]; for(const k of Object.keys(st)) if(own(k)) st.removeItem(k); }catch(e){} }
   try{ if(typeof PROJECT_FILE_DB!=="undefined"&&PROJECT_FILE_DB){ PROJECT_FILE_DB.close(); PROJECT_FILE_DB=null; } }catch(e){}
   try{ if(typeof TERRAIN!=="undefined"&&TERRAIN.db){ TERRAIN.db.close(); TERRAIN.db=null; } }catch(e){}
-  await Promise.all(["geomat-files","geomat-terrain"].map(name=>new Promise(done=>{ const t=setTimeout(done,3000); try{ const q=indexedDB.deleteDatabase(name); q.onsuccess=q.onerror=q.onblocked=()=>{ clearTimeout(t); done(); }; }catch(e){ clearTimeout(t); done(); } })));
+  // Vyprázdnit i při otevřeném spojení v jiné kartě, které může blokovat smazání celé databáze.
+  try{
+   const db=await gmDirDB(true);
+   try{await new Promise((resolve,reject)=>{
+    const tx=db.transaction('dirs','readwrite');
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+    tx.objectStore('dirs').clear();
+   });}finally{db.close();}
+  }catch(error){gmDiagnostic('project.folder.reset',error);}
+  await Promise.all(["geomat-files","geomat-terrain",GM_DIR_DB].map(name=>new Promise(done=>{ const t=setTimeout(done,3000); try{ const q=indexedDB.deleteDatabase(name); q.onsuccess=q.onerror=q.onblocked=()=>{ clearTimeout(t); done(); }; }catch(e){ clearTimeout(t); done(); } })));
   location.reload();
 }
 let rmMode="zss";
@@ -27251,7 +27269,7 @@ function zgEditUi(message){
   $("zapgLabelEdit").disabled=$("zapgFixEdit").disabled=$("zapgRefEdit").disabled=!deviations;
   const eligible=ZAP_HS.mode==="count"&&ZAP_HS.n>1;
   $("zapgSectionEdit").disabled=!eligible||!ZAP_RES.rows.some(r=>r.sec);
-  $("zapgSectionEdit").title=eligible?"Vyberte bod s výškou Z a odchylkou.":"V Nastavení zvolte Počet úrovní 2 až 10.";
+  gmSetText($("zapgSectionEdit"),"title",eligible?"Vyberte bod s výškou Z a odchylkou.":"V Nastavení zvolte Počet úrovní 2 až 10.");
   if(mode==="section"&&!eligible){zgEditClose();return;}
   $("zapgAddEdit").disabled=!zgCan();
   if(!mode)return;
@@ -28303,7 +28321,7 @@ function gmJobRender(){
   s.className='gm-job-s';gmSetText(s,'text',st[e.status]);li.append(n,s);
   if(e.reason){const reason=document.createElement('small');reason.className='gm-job-reason';reason.textContent=e.reason();li.append(reason);}
   ul.append(li);}
- const miss=job.entries.filter(e=>e.status==='missing'||e.status==='error').map(e=>e.n),changed=job.entries.filter(e=>e.status==='changed').map(e=>e.n),wait=job.entries.some(e=>e.status==='checking');
+ const miss=job.entries.filter(e=>e.status==='missing'||e.status==='error').map(e=>e.n),changed=job.entries.filter(e=>e.status==='changed').map(e=>e.n),wait=job.terrainChecking||job.entries.some(e=>e.status==='checking');
  const invalid=job.entries.filter(e=>e.status==='invalid').map(e=>e.n), blocked=!!(miss.length||invalid.length);
  const uniq=a=>[...new Set(a)].join(', '),msg=[];
  if(miss.length&&job.project.module==='mon')msg.push(gmPreviewText('Chybějící zdroje: ⟦0⟧ z ⟦1⟧. Doplňte je přetažením nebo výběrem.',[miss.length,job.entries.length]));else if(miss.length)msg.push(gmPreviewText("Chybí ⟦0⟧ z ⟦1⟧ souborů: ⟦2⟧. Doplňte je přetažením nebo výběrem.",[String(new Set(miss).size),String(new Set(job.entries.map(e=>e.n)).size),uniq(miss)]));
@@ -28328,12 +28346,37 @@ function gmJobRender(){
  $('gmJobDrop').hidden=!blocked&&!wait;
  const fb=$('gmJobFolder').lastElementChild;if(job.dirState==='prompt')gmSetText(fb,'text',"Povolit složku ⟦0⟧",[dn]);else gmSetText(fb,'text',"Vybrat složku zakázky");$('gmJobFolder').disabled=job.dirState==='reading';
 }
+async function gmJobTerrainCheck(job){
+ // Čteme skupiny postupně bez sestavování modelu a bez změn stavu DMT.
+ try{
+  for(const key of ['m','p']){
+   const stored=await terrainIO(key);
+   if(GM_JOB!==job)return;
+   const token=terrainResetToken(key);
+   if(!stored||(token&&stored.resetToken!==token))continue;
+   if(stored.files?.length||stored.breakFiles?.length||(key==='p'&&stored.cadFiles?.length)){
+    job.terrainHasData=true;
+    break;
+   }
+  }
+ }catch(error){
+  job.terrainUnknown=true;
+  gmDiagnostic('project.load.terrainCheck',error);
+ }finally{
+  job.terrainChecking=false;
+  if(GM_JOB===job){gmJobNote();gmJobRender();}
+ }
+}
 function gmJobOpen(job){
  if(!gmProjectAllowed(job.project.module)){gmProjectDenied(job.project.module);return;}
  GM_JOB=job;GM_JOB_OPENER=GM_JOB_BUTTON&&!GM_JOB_BUTTON.hidden?GM_JOB_BUTTON:document.activeElement;
  const modal=$('gmJob'),report=$('zprt'),overReport=!report.hidden;
  modal.classList.toggle('gm-job-over-report',overReport);
  if(overReport){zprtMenuClose();report.inert=true;}
+ if(job.project.module==='terrain'&&!TERRAIN.restored&&!gmJobHasData('terrain')){
+  job.terrainChecking=true;
+  gmJobTerrainCheck(job);
+ }
  gmJobNote();modal.hidden=false;gmJobRender();
  (job.entries.some(e=>e.status==='missing')?$('gmJobAdd'):$('gmJobGo')).focus({preventScroll:true});
 }
@@ -28348,7 +28391,8 @@ function gmJobNote(){
   if(gmJobHasData(m))note.push(gmPreviewText("Načtením zakázky se nahradí údaje okna Protokol."));
   $('gmJobNote').textContent=note.join(' ');return;}
  const note=[gmPreviewText("Zakázka ⟦0⟧ modulu ⟦1⟧, uložená ⟦2⟧ ve verzi ⟦3⟧.",[job.name,gmPreviewText(GM_JOB_NAMES[m]),saved,String(p.app||'?')])];
- if(gmJobHasData(m))note.push(gmPreviewText("Načtením zakázky se nahradí data v modulu ⟦0⟧.",[gmPreviewText(GM_JOB_NAMES[m])]));
+ if(gmJobHasData(m)||job.terrainHasData)note.push(gmPreviewText("Načtením zakázky se nahradí data v modulu ⟦0⟧.",[gmPreviewText(GM_JOB_NAMES[m])]));
+ else if(job.terrainUnknown)note.push(zprtL('Uložená data DMT se nepodařilo ověřit. Načtení zakázky je může nahradit.','Stored DMT data could not be checked. Loading the job may replace it.'));
  $('gmJobNote').textContent=note.join(' ');
 }
 function gmJobClose(){
@@ -28468,7 +28512,7 @@ async function gmJobCommit(module,prep,state){
  catch(error){gmDiagnostic('project.load.journal',error);}
 }
 async function gmJobApply(){
- const job=GM_JOB;if(!job||GM_JOB_APPLYING)return;const p=job.project,m=p.module;
+ const job=GM_JOB;if(!job||job.terrainChecking||GM_JOB_APPLYING)return;const p=job.project,m=p.module;
  if(!gmProjectAllowed(m)){gmProjectDenied(m);return;}
  if(job.entries.some(e=>e.status!=='ok'&&e.status!=='changed'))return;
  if(gmJobBusy(m)){toast(gmPreviewText("Počkejte na dokončení načítání a ukládání souborů, pak zakázku načtěte znovu."));return;}
@@ -28493,7 +28537,9 @@ async function gmJobApply(){
   toast(gmPreviewText("Zakázku se nepodařilo načíst: ⟦0⟧",[e?.message||String(e)]));return;
  }
  if(prep.files)for(const id of Object.keys(prep.files))try{projectFileCleanLegacy(id);}catch(e){gmDiagnostic('project.load.legacy',e);}
- try{sessionStorage.setItem(GM_JOB_VIEW_K,JSON.stringify({module:m,view:p.view??null,name:job.name}));}catch(e){}
+ const resume={module:m,view:p.view??null,name:job.name};
+ try{sessionStorage.setItem(GM_JOB_VIEW_K,JSON.stringify({...resume,monitorView:Monitoring.keepView()}));}
+ catch(e){try{sessionStorage.setItem(GM_JOB_VIEW_K,JSON.stringify(resume));}catch{}}
  location.reload();
 }
 // Po obnovení stránky: počká na obnovu souborů modulu a použije uloženou podobu plánu
@@ -28502,6 +28548,7 @@ async function gmJobResume(){
  if(!pend||typeof pend.module!=='string'||!Object.hasOwn(GM_JOB_NAMES,pend.module))return;
  try{sessionStorage.removeItem(GM_JOB_VIEW_K);}catch(e){}
  if(pend.module==='mon')return;
+ Monitoring.deferView(pend.monitorView);
  const m=pend.module,until=Date.now()+30000;
  try{await PROJECT_FILES_READY;}catch(e){}
  while(Date.now()<until&&(gmProjectBusy(m)||m==='terrain'&&!TERRAIN.restored))await new Promise(r=>setTimeout(r,150));
@@ -28554,18 +28601,20 @@ async function gmJobResume(){
    – tlačítko Vybrat složku zakázky otevře výběr složky rovnou ve složce s .geomat; bez File System Access API input webkitdirectory;
    – přetažení složky do okna. Ze složky se berou jen soubory přímo v ní, které zakázka potřebuje. */
 const GM_DIR_DB='geomat-folders',GM_DIR_MAX=30;
-function gmDirDB(){return new Promise((res,rej)=>{try{const q=indexedDB.open(GM_DIR_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('dirs'))q.result.createObjectStore('dirs',{keyPath:'id'});};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});}
+function gmDirDB(reset=false){return new Promise((res,rej)=>{try{const q=indexedDB.open(GM_DIR_DB,1);if(reset)q.onblocked=()=>{q.onsuccess=()=>q.result.close();rej(Error('Folder database blocked'));};q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('dirs'))q.result.createObjectStore('dirs',{keyPath:'id'});};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}catch(e){rej(e);}});}
 async function gmDirList(){
  try{const db=await gmDirDB();return await new Promise((res,rej)=>{const q=db.transaction('dirs').objectStore('dirs').getAll();q.onsuccess=()=>{db.close();res((q.result||[]).filter(r=>r?.dir?.kind==='directory').sort((a,b)=>(b.used||0)-(a.used||0)));};q.onerror=()=>{db.close();rej(q.error);};});}
  catch(e){gmDiagnostic('project.folder.list',e);return [];}
 }
 async function gmDirRemember(dir,jobName){
- if(!dir||dir.kind!=='directory')return;
+ if(gmFactoryResetting||!dir||dir.kind!=='directory')return;
  try{const list=await gmDirList();let rec=null;
   for(const x of list){try{if(await x.dir.isSameEntry(dir)){rec=x;break;}}catch(e){}}
   rec=rec||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),jobs:[]};
   rec.dir=dir;rec.used=Date.now();if(jobName)rec.jobs=[jobName,...(rec.jobs||[]).filter(n=>n!==jobName)].slice(0,50);
+  if(gmFactoryResetting)return;
   const old=list.filter(x=>x.id!==rec.id).slice(GM_DIR_MAX-1),db=await gmDirDB();
+  if(gmFactoryResetting){db.close();return;}
   await new Promise((res,rej)=>{const tx=db.transaction('dirs','readwrite'),st=tx.objectStore('dirs');st.put(rec);for(const x of old)st.delete(x.id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});db.close();}
  catch(e){gmDiagnostic('project.folder.save',e);}
 }
@@ -28966,7 +29015,7 @@ const Monitoring=(()=>{
   $('moStatus').classList.toggle('moWarn',!!warning);$('moStatus').textContent=on?T('Zpracovávám data…'):warning?warning():'';
  }
  function clear(){
-  session++;if(typeof zprtMode!=='undefined'&&zprtMode==='mon'&&!$('zprt').hidden)zprtClose();clearPlan();try{tx?.abort()}catch{}tx=null;
+  pendingView=null;session++;if(typeof zprtMode!=='undefined'&&zprtMode==='mon'&&!$('zprt').hidden)zprtClose();clearPlan();try{tx?.abort()}catch{}tx=null;
   if(D.open)D.close();if(confirming&&$('gmActionDialog').open)gmActionClose();confirming=false;
   if(typeof rmMode!=='undefined'&&rmMode==='mon')$('rm').hidden=true;
   windows=[];renderRow=null;searchCols=[];searchCache=new WeakMap();epochPages.clear();$('moFindNav').hidden=true;hits=[];hit=-1;searchTerm='';$('moTSC').textContent='';$('moPager').hidden=true;state=empty();ready=false;draft=duplicate=null;view=[];warning='';inMemory=false;resetResults();$('moHead').replaceChildren();$('moBands').replaceChildren();$('moEpBar').hidden=true;
@@ -28976,9 +29025,28 @@ const Monitoring=(()=>{
  function legacyNotice(old){
   if(old?.teams?.length)toast(zprtL('Starší zakázka obsahuje skupiny. Jejich osy a meze se už nepoužívají. Zkontrolujte líc a nastavení mezí.','This older job contains groups. Group axes and limits no longer apply. Check the face and deviation limits.'));
  }
+ let pendingView=null;
+ function keepView(){
+  if(!ready)return pendingView;
+  if(inMemory||!gmMonAccess())return null;
+  return {revision:state.revision,view:snapshot(),expanded:[...epOpen]};
+ }
+ function resumeView(){
+  if(!pendingView||!ready||!active())return;
+  const saved=pendingView;pendingView=null;
+  if(saved.revision!==state.revision||!saved.view)return;
+  try{
+   if(Array.isArray(saved.expanded)){
+    epOpen.clear();
+    for(const [id,open] of saved.expanded)if(typeof open==='boolean'&&state.epochs.some(e=>e.id===id))epOpen.set(id,open);
+    render();
+   }
+   applyView(saved.view);
+  }catch(error){gmDiagnostic('monitoring.resumeView',error);}
+ }
  async function activate(forJob=false){
   if(!gmMonAccess()||(!forJob&&!active())||busy)return;
-  if(ready){syncChart(true);drawSoon();return;}
+  if(ready){if(!forJob)resumeView();syncChart(true);drawSoon();return;}
   const token=++session;lock(true);
   try{
    const data=await store(null,token);if(token!==session||!gmMonAccess())return;
@@ -28986,7 +29054,7 @@ const Monitoring=(()=>{
   }catch{
    if(token!==session)return;
    warning=()=>T('Obnova z úložiště selhala. Zkuste ji znovu nebo pracujte dočasně bez ukládání.');
-  }finally{if(token===session){tx=null;lock(false);render();}}
+  }finally{if(token===session){tx=null;lock(false);render();if(!forJob)resumeView();}}
  }
  async function commit(s,message=''){
   if(!ready||busy||!gmMonAccess())return false;
@@ -31503,7 +31571,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
  $('mgClear').onclick=()=>{
   if(!active()||busy||!ready||!state.project.length)return;
   const token=session;
-  confirming=gmActionOpen('Zrušit projekt',T('Odebrat všechny projektové soubory včetně DXF? Etapy měření, a linie líce zůstanou zachované.'),null,yes=>{
+  confirming=gmActionOpen('Zrušit projekt',T('Odebrat všechny projektové soubory včetně DXF? Etapy měření a linie líce zůstanou zachované.'),null,yes=>{
    confirming=false;if(yes&&token===session)removeProjectFiles();
   },'Odebrat','Zrušit');
  };
@@ -31670,7 +31738,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
    await store(next,token);
    if(!valid())gmJobFail();
    if(!$('zprt').hidden)zprtClose();
-   clearPlan();resetResults();state=next;warning='';
+   pendingView=null;clearPlan();resetResults();state=next;warning='';
    const report=reportFields(job.project.state[reportKey]);
    if(!writeStorage(reportKey,JSON.stringify(report)))toast(T('Údaje protokolu se nepodařilo uložit.'));
    window.GeoMATSetModule('mon',true);render();applyView(job.project.view||{});legacyNotice(job.project.state.monitoring);
@@ -32409,7 +32477,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
   lock(busy);
   if(ready)render();
  });
- return {pointSize:monitoringPointSize,rangeChanged:()=>changePoints(gmNameRangeValue("mon")),bounds,savedReport,buildJob,jobEntries,matchSources,applyJob,pdf,canReport,busy:()=>busy||D.open,hasData:()=>!ready||stored(state).length>0||state.faces.length>0,
+ return {keepView,deferView:v=>{pendingView=v??null;},pointSize:monitoringPointSize,rangeChanged:()=>changePoints(gmNameRangeValue("mon")),bounds,savedReport,buildJob,jobEntries,matchSources,applyJob,pdf,canReport,busy:()=>busy||D.open,hasData:()=>!ready||stored(state).length>0||state.faces.length>0,
   epochCount:()=>state.epochs.length,
   reportFiles:()=>state.epochs.filter(ep=>ep.date).map(ep=>({lastModified:new Date(ep.date+'T12:00:00').getTime()})),
   attachments:()=>ZPRT_ATTACHMENTS.mon.filter((a,i)=>i<2||i===2&&canPlan()),
@@ -32502,21 +32570,43 @@ gmJobResume();
  Moduly: ZSS pilot = ABS piles, ZSS SK = ABS vertical, ZSS zápor = ABS soldier piles, Rovinnost = Flatness, DMT = DTM, PaV = Topo
  Procenta bez mezery (150%), desetinná tečka, oddělovač tisíců čárka, britský pravopis (metres, centre, colour). -->
 <script type="application/json" id="gmLanguageDictionary">{
+ "Klikněte v plánu postupně na body základní etapy, body PD nebo vrcholy DXF podél líce, nebo zadejte název bodu a stiskněte Enter. S vypnutým Přichytávat přidá klik i volný bod. Linii dokončíte tlačítkem Dokončit linii, Enterem v plánu nebo dvojklikem; klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii.": "Click base epoch points, design points or DXF vertices in sequence along the face in the plan, or enter a point name and press Enter. With Snap off, you can also click anywhere to add a free point. Choose Finish line, press Enter in the plan or double-click to finish. Click the first vertex to close the line. Press Esc to cancel the line in progress.",
+ "Změnit výškovou sekci": "Change height section",
+ "Monitoring posunů": "Displacement monitoring",
+ "Tlačítko ↺ v kartě Vyhodnocení obnoví porovnání poslední etapy s první, polohu a výšku, mm, přesnost 1 mm a výchozí meze všech přesností.": "The ↺ button in Evaluation restores the comparison of the last epoch with the first, horizontal and vertical displacement, units in mm, 1 mm precision and the default limits for all precision settings.",
+ "Šipky vedou od bodu ve srovnávací etapě k bodu v aktuální etapě. Ve Vyhodnocení zvolte jednu prostorovou šipku, polohovou a výškovou šipku nebo samostatné šipky pro Y, X a Z. V půdorysu se kreslí vodorovný průmět a výšku ukazuje popisek ΔZ. Nulové a neurčené složky se nekreslí. Zvětšení mění pouze kresbu. Při nastavení šipek na 100 % se posun zobrazí stokrát zvětšený. Písmo, značky a šipky lze nastavit od 25 do 300 %. Kliknutím na % obnovíte 100 %. Jednotky a přesnost posunů v plánu, tabulce, grafu i výstupech určuje karta Vyhodnocení. ∥ značí podélnou a ⊥ kolmou složku. Volba Polohové odchylky zapíná číselné popisky v plánu, PDF a DXF. Při rozkladu do os se v půdorysu hodnoty zobrazí u konců šipek, jinak u bodu se znaménkem. Typ šipky určuje pouze Vyhodnocení. Výběr bodu jej nemění. Barva značky odpovídá výsledku zvoleného porovnání. U nových bodů se zobrazí značka aktuální etapy bez šipky.": "Arrows point from the comparison epoch to the current epoch. In Evaluation, choose a single 3D arrow, separate horizontal and vertical arrows, or individual arrows for Y, X and Z. Top view shows the horizontal projection and the ΔZ label shows the height change. Zero and unknown components are omitted. Magnification affects only the drawing. At 100%, arrows show displacements magnified 100 times. Text, markers and arrows can be set from 25 to 300%. Click % to restore 100%. Evaluation sets the displacement units and precision for the plan, table, chart and outputs. ∥ indicates the longitudinal component and ⊥ the perpendicular component. Position deviations shows numeric labels in the plan, PDF and DXF. In top view, values for individual axes appear at the arrow tips. Otherwise, signed values appear next to the point. Only Evaluation controls the arrow type. Selecting a point leaves it unchanged. Marker colour reflects the result of the selected comparison. New points have a marker at their current position without an arrow.",
+ "Každý bod má pro vyhodnocení jediný referenční úsek. Přednost má ručně vybraný úsek líce, jinak se použije nejbližší vyhovující úsek. Mimo okolí líce nebo při volbě Souřadnice se použijí ΔY a ΔX.": "Each point uses one reference segment for evaluation. A manually selected face segment takes priority. Otherwise, the nearest eligible segment is used. Outside the face buffer or when Coordinates is selected, ΔY and ΔX are used.",
+ "Popisky bodů se v plánu skládají jako v ostatních modulech: název, Z a ΔZ jsou na jednom řádku (ve 3D pod nimi místní složky, v půdorysu jsou polohové odchylky u šipek), a blok zabírá jen skutečnou šířku textu. Šipky a linie líce popisky nepřekrývají. Když není místo, popisek se vynechá; přiblížením se zobrazí další. Vybraný bod má popisek vždy.": "As in other modules, point labels show the name, Z and ΔZ on one line. In 3D, local components appear below. In top view, position deviations appear by the arrows. Each label takes up only the width of its text. Arrows and face lines do not overlap labels. Labels are omitted if space is limited. Zoom in to see more. The selected point always has a label.",
+ "PDF 2D tiskne stejnou kresbu jako plán na obrazovce (rám, souřadnice, měřítko, legenda, popisky) ve formátu A4 až A0 podle volby v Nastavení. Tlačítko PDF 2D v plánu uloží výřez z obrazovky, tlačítko ve Výstupech celý výkres. V protokolu je plán poslední stranou.": "PDF 2D prints the drawing as it appears on screen, including the frame, coordinates, scale, legend and labels. Choose a paper size from A4 to A0 in Settings. PDF 2D in the plan saves the visible area. The button in Outputs saves the entire drawing. The plan is the last page of the report.",
+ "Kliknutím na název DXF znovu otevřete nastavení importu. Křížek odebere jeden soubor, koš v záhlaví všechny soubory projektu. Etapy měření a linie líce zůstanou zachované.": "Click the DXF file name to reopen import settings. The cross removes one file. The bin in the header removes all project files. Survey epochs and face lines are retained.",
+ "Projekt přijímá DXF a body PD (název, Y, X, volitelně Z a kód). Kolečko přibližuje, tažení posouvá.": "The project accepts DXF files and design points (name, Y, X and optionally Z and code). Use the mouse wheel to zoom and drag to pan.",
+ "Ruční líc (L) otevře panel pod plánem jako v ZSS zápor. Vrchol přidáte klikem do plánu (přichytí se k bodu základní etapy, bodu PD nebo vrcholu DXF, s vypnutým Přichytávat i mimo ně) nebo názvem bodu a Enterem. Linii dokončí Dokončit linii, Enter nebo dvojklik; klik na první vrchol nebo Uzavřít obvod ji uzavře, Esc zruší rozpracovanou linii. Linie se ukládá do zakázky a kreslí se fialově čerchovaně (Výkres → Linie líce). Světle fialové okolí je vidět jen na obrazovce. V PDF a DXF zůstává linie bez výplně. Body základní etapy do Okolí líce (Nastavení → Vyhodnocení, výchozí 400 mm) od nejbližšího úseku se vyhodnotí podél a kolmo k tomuto úseku místo ΔY a ΔX; bod za koncem úsečky nebo ve vnějším rohu se vyhodnotí kolmo k prodloužení úsečky (v tabulce „prodl.“), u více úseků platí kratší kolmice, jako v ZSS zápor. Podél je kladně ve směru kreslení, kolmo kladně na straně + (výchozí vpravo); Upravit → Otočit stranu líce ji přehodí klikem na linii. Volba Jen kolmo hodnotí jen kolmou složku. Tabulka ukáže líc a úsek (L1·2) a Od líce = kolmou vzdálenost bodu od úseku; šipky Y / X / Z se u bodů líce rozloží na podél, kolmo a Z. Zpět a Znovu (Ctrl+Z, Ctrl+Y) vracejí vrcholy i přidání nebo odebrání linie.": "Manual face (L) opens a panel below the plan, as in ABS soldier piles. Click in the plan to add a vertex or enter a point name and press Enter. The cursor snaps to base epoch points, design points and DXF vertices. Turn off Snap to place a vertex anywhere. Choose Finish line, press Enter or double-click to finish. Click the first vertex or choose Close outline to close the line. Esc cancels the line in progress. The job stores the line and displays it as a violet dash-dot line (Drawing → Face lines). The light violet buffer appears only on screen. PDF and DXF show the line without a fill. For base epoch points within the Face buffer of the nearest segment (Settings → Evaluation, default 400 mm), displacements are resolved along and perpendicular to the segment instead of using ΔY and ΔX. For points beyond a segment end or at an outside corner, the perpendicular is measured to the extended segment (“ext.” in the table). When several segments qualify, the shortest perpendicular applies, as in ABS soldier piles. The positive longitudinal direction follows the drawing direction. The positive perpendicular direction is towards the + side (right by default). Choose Edit → Flip face side and click the line to reverse it. Perpendicular only evaluates the perpendicular component alone. The table shows the face and segment (L1·2). From face gives the perpendicular distance from the point to the segment. For face points, Y / X / Z arrows show the longitudinal, perpendicular and Z components. Undo and Redo (Ctrl+Z, Ctrl+Y) apply to vertices and to adding or removing lines.",
+ "Plán → Upravit → Změnit výškovou sekci": "Plan → Edit → Change height section",
+ "je k dispozici při rozdělení podle počtu úrovní (2–10). Klikněte na bod, šipku nebo popisek odchylky a vyberte sekci. Auto obnoví výpočet pro daný bod. Při nulovém rozsahu výšek včetně jediného bodu na zápoře se automaticky použije horní sekce. Ruční přiřazení označuje v tabulce tužka. Platí před seskupením a výpočtem odklonu, nemění výšku Z. Ukládá se pro každý počet úrovní zvlášť. Obnovit automatické sekce zruší všechny ruční volby pro aktuální počet úrovní.": "is available when grouping by number of levels (2–10). Click a point, arrow or deviation label and select a section. Auto restores automatic calculation for that point. If the height range is zero, including when a soldier pile has only one point, the top section is used automatically. A pencil in the table indicates a manual assignment. It applies before grouping and calculating inclination and leaves height Z unchanged. Assignments are saved separately for each number of levels. Restore automatic sections clears all manual assignments for the current number of levels.",
+ "Vyřadí čáry šrafování (výplně) z podkladu plánu.": "Excludes hatch lines (fills) from the plan background.",
+ "Upravit: nabídka úprav 2D plánu – Přesunout popisky, Upravit odchylky, Změnit výškovou sekci, Změnit referenční hranu, Přidat bod a Ruční líc.": "Edit menu for the 2D plan – Move labels, Edit deviations, Change height section, Change reference edge, Add point and Manual face.",
+ "Porovnání": "Comparison",
+ "Výšková sekce": "Height section",
+ "Ručně přiřazeno. Automaticky: ⟦0⟧": "Manually assigned. Automatic section: ⟦0⟧",
+ "Auto": "Auto",
+ "Ručně přiřazeno": "Manually assigned",
+ "Vyřazeno při seskupení": "Excluded during grouping",
+ "Mimo aktuální filtr": "Outside the current filter",
+ "Podklad DXF nelze obnovit. Linie líce zůstaly zachovány.": "The DXF background could not be restored. Face lines have been retained.",
+ "Obnovit automatické sekce": "Restore automatic sections",
+ "Klikněte na bod, šipku nebo popisek odchylky.": "Click a point, arrow or deviation label.",
+ "Vyberte bod s výškou Z a odchylkou.": "Select a point with a height Z and a deviation.",
+ "V Nastavení zvolte Počet úrovní 2 až 10.": "In Settings, set Number of levels to a value from 2 to 10.",
  "Šipky posunu": "Displacement arrows",
  "Prostorová": "Spatial",
  "Poloha + výška": "Horizontal + vertical",
  "Jedna prostorová šipka": "One spatial arrow",
  "Samostatná polohová a výšková šipka": "Separate horizontal and vertical arrows",
  "Tři samostatné šipky ve směrech os Y, X a Z": "Three separate arrows along the Y, X and Z axes",
- "Odebrat všechny projektové soubory včetně DXF? Etapy měření, skupiny, osy a linie líce zůstanou zachované.": "Remove all project files including DXF? Survey epochs, groups, axes and face lines will be kept.",
- "Kliknutím na název DXF znovu otevřete nastavení importu. Křížek odebere jeden soubor, koš v záhlaví všechny soubory projektu. Etapy měření a uložené osy zůstanou zachované.": "Click a DXF filename to reopen the import settings. The cross removes one file and the bin in the header removes all project files. Survey epochs and saved axes are preserved.",
  "Obnoví polohu a výšku, prostorovou šipku, porovnání poslední etapy s první, jednotky mm, přesnost 1 mm a výchozí meze pro všechny přesnosti.": "Restore position and height and one spatial arrow, compare the last epoch with the first, use mm and 1 mm precision, and reset limits for all precisions.",
  "Zkratka Shift+R. Protokol s oběma porovnáními a dostupným plánem.": "Shortcut Shift+R. Report with results, groups and the plan if available.",
  "Zkratka Shift+D. Uloží body se známou výškou a zvětšené posuny v DXF 3D.": "Shortcut Shift+D. Save points with known elevations and magnified displacements in 3D DXF.",
- "Data: zaškrtnuté body podle filtru tabulky ve formátu CSV.": "Data: checked points matching the table filter in CSV format.",
  "Vyhodnocení je ve výchozím nastavení.": "Evaluation settings are already at their defaults.",
- "V nabídce PDF plán zvolte PDF 2D nebo aktuální pohled PDF 3D. Nabídka DXF obsahuje 2D a 3D výkres. CSV najdete v nabídce Data. Shift+R otevře protokol, Shift+P uloží PDF 2D, Shift+D DXF 3D a Shift+C CSV.": "In the PDF plan menu, select 2D PDF or the current 3D PDF view. The DXF menu contains 2D and 3D drawings. CSV is in the Data menu. Shift+R opens the report, Shift+P saves a 2D PDF, Shift+D saves a 3D DXF and Shift+C saves a CSV.",
- "Tlačítko ↺ v kartě Vyhodnocení obnoví porovnání poslední etapy s první, polohu a výšku, mm, přesnost 1 mm a výchozí meze všech přesností. Vlastní meze skupin zůstanou zachované.": "The ↺ button in Evaluation restores comparison of the last epoch with the first, position and height, mm, 1 mm precision and the default limits for all precisions. Custom group limits are preserved.",
 "Kopírovat zaškrtnuté body podle filtru a řazení ze všech stránek.": "Copy checked points across all pages in filtered and sorted order.",
 "Zaškrtnout / odškrtnout body najednou včetně bodů skrytých filtrem.": "Select or deselect all points, including those hidden by the filter.",
 "Žádný zaškrtnutý bod nevyhovuje filtru.": "No checked point matches the filter.",
@@ -32525,11 +32615,9 @@ gmJobResume();
  "Formát PDF plánu": "Plan PDF paper size",
  "Uložit body se známou výškou a zvětšené posuny v DXF 3D": "Save points with known elevations and magnified displacements in 3D DXF",
  "Šikmý pohled 3D / návrat do půdorysu": "Oblique 3D view / return to plan",
- "Plán přepnete do 3D kostkou, šipkami u kostky nebo tažením se Shift. Ctrl při tažení uzamkne azimut nebo náklon. Kolečkem přiblížíte, klávesou F zobrazíte celý výkres, M měří mezi značkami. Půdorys obnoví původní 2D pohled. Líc a hranu DXF vybíráte v půdorysu.": "Use the cube, the arrows around it or Shift-drag to rotate the plan. Ctrl-drag locks azimuth or tilt. Zoom with the wheel, press F to fit and M to measure between markers. Top view restores the original 2D view. Draw faces and select DXF edges in plan view.",
  "Formát PDF 2D i 3D a plánu v protokolu určuje volba Formát PDF plánu v kartě Body a výstup. DXF 3D vynechá měřené a projektové body bez výšky. Značky mají výšku výchozího bodu, šipky používají zvolené zvětšení včetně ΔZ. Samotné výšky bez polohy lze sledovat v grafu.": "The Plan PDF paper size setting in Points and output applies to both 2D and 3D PDFs and the plan in the report. 3D DXF excludes survey and design points without elevations. Markers use the original point elevation. Arrows use the selected magnification including ΔZ. Use the chart for heights without horizontal coordinates.",
  "3D · Osy, 2D podklad a body bez výšky leží v pomocné rovině Z = ⟦0⟧ m. Zvětšené šipky ukazují posuny, nikoli skutečnou polohu.": "3D · Axes, 2D underlay and points without heights lie on the auxiliary plane Z = ⟦0⟧ m. Magnified arrows show displacements, not actual positions.",
  "Přepínat tabulku, rozdělenou obrazovku a plán (V)": "Cycle table, split screen and plan (V)",
- "Osy v pomocné rovině Z = ⟦0⟧ m · vynecháno bodů bez Z: ⟦1⟧": "Axes on auxiliary plane Z = ⟦0⟧ m · points omitted without Z: ⟦1⟧",
  "Uložit plán posunů v PDF": "Save displacement plan as PDF",
  "Uložit plán posunů v DXF": "Save displacement plan as DXF",
  "Tuto zakázku nelze otevřít.": "This job cannot be opened.",
@@ -32565,11 +32653,9 @@ gmJobResume();
  "Bod vyberte v tabulce, v plánu nebo nad grafem. Při zobrazení ΔY, ΔX nebo ΔZ klikněte na etapu v grafu. Vedle posunu se zobrazí příslušná souřadnice bodu v této etapě v metrech. Odškrtnuté body se v grafu nenabízejí. Prázdné kolečko označuje jednotlivou odchylku vyřazenou z kontroly.": "Select a point in the table, plan or above the chart. When viewing ΔY, ΔX or ΔZ, click an epoch in the chart to see the corresponding point coordinate in metres alongside the displacement. Unchecked points are omitted from the chart selector. A hollow marker shows a deviation excluded from the check.",
  "Pohled 3D zapnete kostkou, jejími šipkami nebo tažením se Shift. Ctrl při tažení uzamkne azimut nebo náklon. Kolečkem přiblížíte, klávesou F zobrazíte celý výkres, M měří mezi značkami. Líc kreslíte a referenční hranu vybíráte v půdorysu.": "Use the cube, its arrows or Shift-drag for a 3D view. Ctrl locks the azimuth or tilt while dragging. Zoom with the wheel, press F to fit the drawing and M to measure between markers. Draw the face and select the reference edge in plan view.",
  "Výstupy Monitoringu": "Monitoring outputs",
- "Protokol PDF obsahuje úvodní list, výsledky a dostupný plán. DOCX obsahuje úvodní list. CSV má jeden řádek na přiřazení. Plán PDF a DXF používá souřadnice v metrech a posuny ve zvolených jednotkách. Zvětšení platí pouze pro šipky. Výstupy zahrnují filtrované body ze všech stránek.": "The PDF report includes the cover, results and plan where available. DOCX contains the cover. CSV has one row per assignment. PDF and DXF plans use coordinates in metres and displacements in the selected units. Magnification applies only to arrows. Outputs include filtered points across all pages.",
  "8. Časový graf": "8. Time chart",
  "7. Histogram posunů":"7. Displacement histogram","Histogram posunů":"Displacement histogram",
  "Časový graf": "Time chart",
- "Skupina": "Group",
  "Nastavit jako aktuální": "Set as current",
  "Časový graf posunů. Šipkami vlevo a vpravo vyberte etapu.": "Displacement time chart. Use left and right arrows to select an epoch.",
  "Obnovit výchozí hodnotu": "Restore default value",
@@ -32584,14 +32670,10 @@ gmJobResume();
  "Vůči etapě ⟦0⟧": "Relative to epoch ⟦0⟧",
  "Pro zobrazení mezí vyberte jednu složku.": "Select a single component to display thresholds.",
  "Časový graf a plán posunů": "Time chart and displacement plan",
- "Klikněte na bod v tabulce nebo v plánu. U bodu ve více skupinách vyberte řádek příslušné skupiny, její popisek v plánu nebo skupinu nad grafem. Výběr je zvýrazněný zlatým kroužkem.": "Click a point in the table or plan. For multiple memberships, select the group line, its plan label or the group above the chart. A gold ring indicates selection.",
- "Šipky vedou od bodu ve srovnávací etapě k bodu v aktuální etapě. Ve Vyhodnocení zvolte jednu prostorovou šipku, polohovou a výškovou šipku nebo samostatné šipky pro Y, X a Z. V půdorysu se kreslí vodorovný průmět a výšku ukazuje popisek ΔZ. Nulové a neurčené složky se nekreslí. Zvětšení mění pouze kresbu. Při nastavení šipek na 100 % se posun zobrazí stokrát zvětšený. Písmo, značky a šipky lze nastavit od 25 do 300 %. Kliknutím na % obnovíte 100 %. Jednotky a přesnost posunů v plánu, tabulce, grafu i výstupech určuje karta Vyhodnocení. ∥ značí podélnou a ⊥ kolmou složku. Volba Polohové odchylky zapíná číselné popisky v plánu, PDF a DXF. Při rozkladu do os se v půdorysu hodnoty zobrazí u konců šipek, jinak u bodu se znaménkem. Typ šipky určuje pouze Vyhodnocení. Výběr bodu jej nemění. Barva značky ukazuje nejzávažnější stav, u vybraného bodu stav vybrané skupiny. Barevný proužek u popisku patří skupině. U nových bodů se zobrazí značka aktuální etapy bez šipky.": "Arrows point from the comparison epoch to the current epoch. In Evaluation, choose one spatial arrow, separate horizontal and vertical arrows, or individual arrows for Y, X and Z. The plan view shows the horizontal projection and the ΔZ label indicates the height change. Zero and unknown components are omitted. Magnification affects only the drawing; Arrows at 100% correspond to 100× magnification. Text, markers and arrows range from 25 to 300%. Click % to restore 100%. The Evaluation card sets displacement units and precision for the plan, table, chart and outputs. ∥ means along and ⊥ means perpendicular. Position deviations toggles numeric labels in the plan, PDF and DXF. In plan view component arrows show magnitudes at their tips. Otherwise signed values appear next to the point. Only Evaluation sets the arrow type. Selecting a point leaves it unchanged. Marker colour indicates the highest severity or the selected group status for the selected point. The strip beside the label identifies the group. New points are marked at their current position without an arrow.",
  "Etapy měření": "Survey epochs",
  "Nad mezí": "Over limit",
 
  "V mezích": "Within limits",
- "Podél a kolmo": "Along and perpendicular",
- "Jen podél": "Along only",
  "Jen kolmo": "Perpendicular only",
  "Podél": "Along",
  "Kolmo": "Perpendicular",
@@ -32603,28 +32685,23 @@ gmJobResume();
  "Bez mezí": "No limits",
  "Nad mezí: ⟦0⟧": "Over limit: ⟦0⟧",
 
- "Složky polohy": "Horizontal components",
  "Kladně kolmo": "Positive perpendicular side",
  "Od předchozí": "From previous",
  "Obě porovnání": "Both comparisons",
  "Zkratka Shift+C. Uloží obě porovnání do CSV podle nastavení desetinného oddělovače.": "Shortcut Shift+C. Saves both comparisons to CSV using the decimal separator setting.",
  "Plán a výstupy · porovnat s": "Plan and exports · compare with",
- "Plán a výstupy": "Plan and exports",
  "Od předchozí etapy": "From previous epoch",
  "Od nulté etapy": "From initial epoch",
  "Od základní etapy": "From base epoch",
  "Etapy v tabulce": "Epochs in the table",
- "Tabulka ukazuje všechny etapy jako bloky, nejnovější nahoře. Každý blok začíná záhlavím s tlustou linkou, rámečkem etapy, štítkem Aktuální nebo Základní, dvojicí etap, počtem bodů a počtem bodů nad mezí; každý řádek má i sloupec Etapa. Zaškrtnuté jsou vždy Základní a Aktuální etapa podle Nastavení. Přepínač Základní + aktuální | Všechny nad tabulkou nebo zaškrtávátko v záhlaví etapy přidá další etapy; šipka ▸ etapu rozbalí i bez zaškrtnutí. Odchylky každé etapy se počítají podle volby Porovnat s a zaškrtávátka odchylek platí pro každou etapu zvlášť. Souhrn, šipky v plánu a výběr Ctrl/Shift patří k Aktuální etapě. Zaškrtnuté mezilehlé etapy plán, PDF i DXF (hladina MON_DRAHA) ukážou jako šedou dráhu bodu se stejným zvětšením jako šipky. Protokol má tabulku pro každou zaškrtnutou etapu, CSV a kopírování obsahují řádky všech zaškrtnutých etap.": "The table shows all epochs as blocks, newest at the top. Each block starts with a header with a thick line, the epoch box, a Current or Base tag, the epoch pair, the number of points and the number of points over the limit; each row also has an Epoch column. The Base and Current epochs from Settings are always ticked. The Base + current | All switch above the table or the tick box in an epoch header adds further epochs; the ▸ arrow expands an epoch without ticking it. Deviations of each epoch follow the Compare with option, and the deviation tick boxes apply to each epoch separately. The summary, plan arrows and Ctrl/Shift selection belong to the Current epoch. Ticked intermediate epochs appear in the plan, PDF and DXF (layer MON_DRAHA) as a grey path of the point with the same magnification as the arrows. The report has a table for each ticked epoch; CSV and copying contain the rows of all ticked epochs.",
  "Základní + aktuální": "Base + current",
  "Všechny": "All",
  "Bez srovnávací etapy": "No comparison epoch",
  "Nezaškrtnutá – není v plánu ani ve výstupech": "Unticked – not in the plan or exports",
  "Sbalit / rozbalit etapu": "Collapse / expand epoch",
  "Zobrazit etapu ⟦0⟧ v plánu a výstupech": "Show epoch ⟦0⟧ in the plan and exports",
- "… dalších ⟦0⟧ bodů etapy ⟦1⟧ (ve výstupech jsou všechny)": "… ⟦0⟧ more points of epoch ⟦1⟧ (exports include all)",
  "Polohové odchylky [mm]": "Position deviations [mm]",
  "Zobrazí hodnoty polohových složek v plánu, PDF a DXF. Typ šipek nastavíte ve Vyhodnocení.": "Show horizontal component values in the plan, PDF and DXF. Set the arrow type in Evaluation.",
- "Skupina / líc": "Group / face",
  "prodl.": "ext.",
  "Od líce [mm]": "From face [mm]",
  "Otočit stranu líce": "Flip face side",
@@ -32637,23 +32714,15 @@ gmJobResume();
  "Okolí líce": "Face buffer",
  "U líce hodnotit": "Evaluate at face",
  "Podél i kolmo": "Along and perpendicular",
- "Body do ⟦0⟧ mm od linie líce (i za koncem úsečky) se vyhodnotí podél a kolmo k nejbližšímu úseku místo ΔY a ΔX. Ostatní body v osách Y a X. Ruční skupiny mají přednost. Referenční hranu bodu lze změnit v Upravit → Změnit referenční hranu.": "Points within ⟦0⟧ mm of a face line (also beyond the end of a segment) are evaluated along and perpendicular to the nearest segment instead of ΔY and ΔX. Other points use the Y and X axes. Manual groups take precedence. A point's reference edge can be changed in Edit → Change reference edge.",
- "Prohodit A a B": "Swap A and B",
 
  "Složka": "Component",
 
  "Mez [mm]": "Limit [mm]",
- "Potvrzuji změnu osy nebo kladné strany ve všech etapách.": "Apply the changed axis or positive side to all epochs.",
 
 
- "Dopad změny vůči základní etapě ⟦0⟧": "Impact relative to base epoch ⟦0⟧",
  "Etapa": "Epoch",
- "Změněné / porovnatelné": "Changed / comparable",
- "Směrník ⟦0⟧ gon": "Grid bearing ⟦0⟧ gon",
  "Kontrola": "Check",
- "Potvrďte změnu orientace nebo osy pro celou časovou řadu.": "Confirm the orientation or axis change for the full time series.",
  "Místní složky a meze": "Local components and limits",
- "V úpravě skupiny vyberte ΔY a ΔX, obě místní složky nebo jedinou z nich. Podél je kladně od A k B. Krátká šipka s plus označuje kladnou kolmici. Prohození A a B obrátí obě místní znaménka, změna strany jen kolmé. Výška se nemění.": "Edit a group to select ΔY and ΔX, both local components or just one. Along is positive from A to B. The short arrow with a plus marks the positive perpendicular. Swapping A and B reverses both local signs. Switching sides reverses only the perpendicular sign. Height is unchanged.",
  "Místní": "Local",
  "Směr odchylek": "Displacement direction",
  "Souřadnice": "Coordinates",
@@ -32663,70 +32732,25 @@ gmJobResume();
  "Výška ΔZ": "Height ΔZ",
  "Nezaškrtnuté složky zůstávají viditelné, ale neovlivní kontrolu.": "Unchecked components remain visible and do not affect the check.",
  "Všechny body v osách Y a X. Kresba líce zůstává zachována.": "All points use Y and X. The face remains drawn.",
- "Místní složky u líce nebo osy skupiny. Pro ostatní body platí meze nastavené v režimu Souřadnice.": "Local components apply near the face or along a group axis. Other points use the limits set in Coordinates mode.",
- "Bez líce nebo osy skupiny se používají ΔY a ΔX.": "Without a face or group axis, ΔY and ΔX apply.",
 
- "U rohového bodu odpovídá každý řádek jedné skupině. Při řazení rozhoduje složka s největší absolutní hodnotou. Do schránky se kopíruje každé přiřazení samostatně. Souhrn celé dvojice etap počítá bod jednou podle nejvyšší závažnosti. Zaškrtávátko u každé odchylky (ΔY nebo podél, ΔX nebo kolmo, ΔZ, Poloha, Prostor) určuje, zda se započítá do Kontroly a souhrnu a zobrazí v plánu, PDF, DXF a CSV, stejně jako v ZSS SK; odškrtnutá odchylka zůstane v tabulce zašedlá. Šipka u hodnoty ukazuje směr složky v půdorysu (u ΔZ nahoru = zvednutí). Řádky označené Ctrl nebo Shift se přepnou společně a volba se ukládá do zakázky.": "Each line for a corner point corresponds to one group. Sorting uses the component with the greatest magnitude. Each assignment is copied separately. The summary for the entire epoch pair counts each point once at its highest severity. The checkbox at each deviation (ΔY or along, ΔX or perpendicular, ΔZ, Horizontal, Spatial) decides whether it counts in Check and the summary and is shown in the plan, PDF, DXF and CSV, as in ABS vertical; an unticked deviation stays greyed out in the table. The arrow next to the value shows the component direction in plan view (for ΔZ, up = rise). Rows marked with Ctrl or Shift switch together, and the choice is saved with the job.",
  "Volitelné": "Optional",
- "Filtr skupin": "Group filter",
  "Nástroje plánu": "Plan tools",
  "Označit body": "Select points",
  "Výběr oblasti": "Area selection",
  "Odfiltrovat šrafy": "Filter hatching",
  "Přichytávat": "Snap",
  "Uzavřít obvod": "Close outline",
- "Jiný směr": "Another direction",
- "Skupina pro hranu": "Group for edge",
- "Plán bodů a os skupin": "Points and group axes",
- "Skupiny bodů": "Point groups",
- "Nová skupina": "New group",
- "Navrhnout přiřazení": "Suggest assignments",
- "Povolit nový návrh pro označené": "Allow new suggestions for selected points",
- "Všechny skupiny": "All groups",
- "Bez skupiny": "Ungrouped",
- "Skupiny": "Groups",
- "Bodů ve skupinách: ⟦0⟧ · přiřazení: ⟦1⟧": "Grouped points: ⟦0⟧ · assignments: ⟦1⟧",
- "Zadejte platná čísla.": "Enter valid numbers.",
- "Zkontrolujte souřadnice. Osa musí mít nenulovou délku.": "Check coordinates. The axis must have non-zero length.",
- "Upravit skupinu": "Edit group",
- "Název skupiny": "Group name",
  "Bez osy": "No axis",
- "Dva body": "Two points",
- "Směrník": "Grid bearing",
- "Směrník [gon]": "Grid bearing [gon]",
- "Zadejte jedinečný název skupiny.": "Enter a unique group name.",
- "Délka musí být kladná.": "Length must be positive.",
- "Nejprve označte body.": "Select points first.",
- "Odebrat skupinu": "Remove group",
- "Přidat označené": "Add selected",
- "Odebrat označené": "Remove selected",
- "Rozhodněte všechny sporné body.": "Resolve all ambiguous points.",
- "Vzdálenosti nesmí být záporné.": "Distances must be non-negative.",
- "Rozhodnout": "Choose",
- "Obě skupiny": "Both groups",
- "Žádná": "Neither",
- "Dosah [m]": "Reach [m]",
- "Rozdíl [m]": "Difference [m]",
- "Ručně přiřazené body se vynechají. Pomlčka znamená bez skupiny.": "Manually assigned points are skipped. A dash means unassigned.",
  "Ověřte formát PD (název, Y, X, volitelně Z a kód).": "Check design point format (name, Y, X, optional Z and code).",
  "Nejvýše 20 souborů projektu.": "Up to 20 design files.",
  "Stejnojmenný podklad nejprve odeberte.": "Remove the existing file with the same name first.",
  "Použijte DXF, STX, TXT nebo CSV.": "Use DXF, STX, TXT or CSV.",
- "Podklad DXF nelze obnovit. Uložené osy zůstaly zachovány.": "Cannot restore DXF. Saved axes have been preserved.",
  "Pro plán načtěte body s polohou nebo DXF.": "Load points with horizontal coordinates or a DXF to show the plan.",
- "Klikněte na přímou hranu viditelné hladiny DXF.": "Click a straight edge in a visible DXF layer.",
  "Tažením vyberte obdélník. Ctrl přidá body.": "Drag a rectangle. Ctrl adds points.",
- "V dosahu není přímá hrana DXF.": "No straight DXF edge within reach.",
- "Označte ručně přiřazené body.": "Select manually assigned points.",
- "Členství se změní až po potvrzení nového návrhu.": "Membership changes only after confirming a new suggestion.",
  "Odebrat podklad": "Remove underlay",
- "Uložené osy zůstanou beze změny.": "Saved axes will not change.",
- "Vyberte body v tabulce nebo v plánu. Nová skupina převezme výběr. Dalším přidáním téhož bodu do jiné skupiny vznikne dvojí členství. Odebráním ze skupiny se měření nemaže.": "Select points in the table or plan. A new group uses your selection. Adding the same point to another group creates dual membership. Removing a point from a group preserves its measurements.",
- "Projekt přijímá DXF a body PD (název, Y, X, volitelně Z a kód). Kolečko přibližuje, tažení posouvá. Hrana DXF nabídne jiné směry v okolí kliknutí. Osy jsou nezávislé na viditelnosti výkresu.": "Design accepts DXF and design points (name, Y, X, optional Z and code). Scroll to zoom and drag to pan. DXF edge offers alternative directions near the click. Axes are independent of drawing visibility.",
  "S vypočteným posunem": "With displacement",
  "Bez vypočteného posunu": "Without displacement",
  "Výpočet posunů": "Displacement calculation",
- "Kliknutím na záhlaví seřadíte tabulku. Ctrl nebo Cmd přidá či odebere bod, Shift označí rozsah. Zaškrtnutí ve sloupci # zahrne bod do souhrnu, plánu a výstupů ve všech etapách. Ikona u filtru kopíruje zaškrtnuté body podle filtru ze všech stránek. Hledání zvýrazní shody bez změny výběru. Prázdné buňky ve schránce odpovídají pomlčkám.": "Click a header to sort. Ctrl or Cmd toggles points and Shift selects a range. Checking a point in the # column includes it in the summary, plan and outputs across epochs. The filter toolbar copies checked points matching the filter across all pages. Search highlights matches without changing the selection. Dashes become empty cells on the clipboard.",
  "Poloha a výška": "Horizontal and vertical",
  "Jen poloha": "Horizontal only",
  "Jen výška": "Height only",
@@ -32788,7 +32812,6 @@ gmJobResume();
  "Popis modulu Monitoring": "Monitoring module description",
  "Monitoring – co modul dělá": "Monitoring – module overview",
  "Skupiny a osy": "Groups and axes",
- "Shift+7 otevře Monitoring. Klávesa I otevře popis modulu. Esc zavře okno po vymazání hledání.": "Shift+7 opens Monitoring. Press I to open the module description. Esc closes the window once the search has been cleared.",
  "Zaškrtávátka u označených pilot": "Checkboxes of selected piles",
  "Zaškrtávátka u označených bodů": "Checkboxes of selected points",
  "Zaškrtávátka u označených zdrojů": "Checkboxes of selected sources",
@@ -32915,7 +32938,6 @@ gmJobResume();
  "Zavřít ruční líc (Escape)": "Close manual face (Escape)",
  "Ruční líc": "Manual face",
  "Ruční líc (L): naklikání úseček líce zápor v 2D půdorysu. Vrcholy se přichytí jen k bodům PD a vrcholům DXF načteného projektu.": "Manual face (L): click the soldier pile face segments in the 2D plan. Vertices snap only to design points and DXF vertices of the loaded design.",
- "Upravit: nabídka úprav 2D plánu – Přesunout popisky, Upravit odchylky, Změnit referenční hranu, Přidat bod a Ruční líc.": "Edit: 2D plan edit menu – Move labels, Edit deviations, Change reference edge, Add point and Manual face.",
  "Ruční líc: v plánu otevřete Upravit → Ruční líc (L) a klikejte postupně na body PD nebo vrcholy DXF podél líce zápor; nabízené body jsou označené oranžovými kroužky. Vrchol se přichytí jen k bodu načteného projektu, klik mimo něj nic nepřidá. Bod PD lze přidat i podle názvu. Linii dokončíte tlačítkem Dokončit linii, Enterem nebo dvojklikem, klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii, Ctrl+Z / Ctrl+Y vrátí nebo obnoví krok. Linií může být více, v seznamu je lze odebrat. Po uložení první linie se v Nastavení přepne Líc zápor na Ruční líc z plánu a kolmé odchylky se počítají jen k naklikaným úsečkám. Linie se zobrazí fialovou čerchovanou čarou (volba Ruční líc ve skupině Výkres), jdou do PDF 2D a DXF 2D (vrstva LIC_rucni) a pamatují se v prohlížeči. Pokud vrchol linie v projektu už není (soubor odebrán, hladina zhasnutá), linie je neplatná a do výpočtu se nepoužije. Zadává se jen ve 2D půdorysu.": "Manual face: in the plan open Edit → Manual face (L) and click design points or DXF vertices one after another along the soldier pile face; available points are marked with orange circles. A vertex snaps only to a point of the loaded design; a click elsewhere adds nothing. A design point can also be added by name. Finish the line with Finish line, Enter or a double-click; clicking the first vertex closes the line. Escape cancels the line in progress, Ctrl+Z / Ctrl+Y undo or redo a step. Several lines are allowed and can be removed in the list. After the first line is saved, Soldier pile face in Settings switches to Manual face from the plan and perpendicular deviations are measured only to the drawn segments. Lines are shown as a purple dash-dot line (Manual face option in the Drawing group), go to PDF 2D and DXF 2D (layer LIC_rucni) and are remembered in the browser. If a line vertex is no longer in the design (file removed, layer switched off), the line is invalid and is not used. Drawing works in the 2D plan only.",
  "Líc zápor: Automaticky (hladina DXF podle bodů PD, bez DXF spojnice bodů PD), vybraná hladina DXF nebo Ruční líc z plánu. Pokud body PD neurčí žádnou hladinu, je potřeba vybrat jednu z rozsvícených hladin nebo zadat ruční líc. Ruční líc se nabídne po zadání první linie a v tomto případě je výchozí volbou.": "Soldier pile face: Automatic (DXF layer matched by design points, or the polyline through design points if there is no DXF), a selected DXF layer, or Manual face from the plan. If the design points match no layer, choose an enabled layer or draw a manual face. The manual face becomes available and is selected as the default after the first line is drawn.",
  "Tolerance projektu vůči DXF (výchozí 5 mm): největší vzdálenost bodu PD od hladiny DXF, aby hladina platila za líc zápor.": "Design point to DXF tolerance (default 5 mm): the largest distance between a design point and a DXF layer for the layer to count as the soldier pile face.",
@@ -32938,7 +32960,7 @@ gmJobResume();
  "KN mapa": "Cadastral map",
  "Zobrazí katastrální mapu (podklad DXF pojmenovaný kódem katastrálního území) v plánu, PDF a DXF. Texty a bodové značky jsou zmenšené na 0,2 pro měřítko 1:200.": "Shows the cadastral map (a DXF underlay named with a cadastral area code) in the plan, PDF and DXF. Texts and point symbols are reduced to 0.2 for the 1:200 scale.",
  "Katastrální mapa nemá v okolí měření (obdélník bodů zvětšený o 95 m) žádné prvky.": "The cadastral map has no features around the survey (the bounding box of the points enlarged by 95 m).",
- "Zapnuto: podkladový výkres DXF pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, například 600016.dxf) se pozná jako katastrální mapa, soubor VFK vždy: na štítku souboru je uvedeno „katastrální mapa“ a načte se jen v okolí měření: obalový obdélník všech zaměřených bodů (min. a max. Y a X) zvětšený na každou stranu o 95 m, ze všech vrstev; prvky přesahující hranici se o ni oříznou. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. Z VFK se kreslí i mapové značky katastrální mapy podle ČÚZK (body bodového pole, hraniční znaky, značky druhů pozemků, budov, kostela, mostu, stožárů, vodních ploch a toků, památky aj.) s natočením a velikostí podle VFK, a odkazové čáry se šipkami k parcelním číslům; značka, jejíž tvar program nezná, se ukáže jako bod. Starší uloženou kopii VFK bez značek načtěte znovu z původního souboru. V plánu ji zapíná vlastní volba KN mapa v sekci Výkres. V exportu DXF jde každá vrstva mapy do vlastní vrstvy KN_ s původním názvem (např. KN_21900), legenda má jednu položku katastrální mapa. Soubor VFK se načítá vždy jako katastrální mapa a bez nastavení jednotek (metry, S-JTSK, 2D); vypnutá volba jen zruší ořez na okolí měření a zmenšení textů. Vypnuto: všechny podklady se exportují jako ostatní výkresy (vrstvy PD_).": "On: a DXF underlay named with a cadastral area code (six digits 600000 to 999999, for example 600016.dxf) is recognised as the cadastral map: its file tag says “cadastral map” and only the area around the survey is loaded: the bounding box of all surveyed points (min and max Y and X) enlarged by 95 m on each side, from all layers; features crossing the boundary are clipped to it. Map texts and point symbols (scale 1:1000) are reduced to 0.2 of their size for the 1:200 scale. From VFK the cadastral map symbols defined by CUZK (the Czech cadastral office) are drawn too (control points, boundary marks, land-use, building, church, bridge, mast, water and monument symbols etc.), rotated and sized as in the VFK, together with leader lines and arrows to parcel numbers; a symbol whose shape the program does not know is shown as a point. Reload an older stored VFK copy without symbols from the original file. In the plan it has its own Cadastral map option in the Drawing group. In the DXF export each map layer goes to its own KN_ layer with the original name (e.g. KN_21900); the legend has a single cadastral map entry. Off: all underlays are exported like other drawings (PD_ layers).",
+ "Zapnuto: podkladový výkres DXF pojmenovaný kódem katastrálního území (šest číslic 600000 až 999999, například 600016.dxf) se pozná jako katastrální mapa, soubor VFK vždy: na štítku souboru je uvedeno „katastrální mapa“ a načte se jen v okolí měření: obalový obdélník všech zaměřených bodů (min. a max. Y a X) zvětšený na každou stranu o 95 m, ze všech vrstev; prvky přesahující hranici se o ni oříznou. Texty a bodové značky mapy (měřítko 1:1000) se zmenší na 0,2 původní velikosti pro měřítko 1:200. Z VFK se kreslí i mapové značky katastrální mapy podle ČÚZK (body bodového pole, hraniční znaky, značky druhů pozemků, budov, kostela, mostu, stožárů, vodních ploch a toků, památky aj.) s natočením a velikostí podle VFK, a odkazové čáry se šipkami k parcelním číslům; značka, jejíž tvar program nezná, se ukáže jako bod. Starší uloženou kopii VFK bez značek načtěte znovu z původního souboru. V plánu ji zapíná vlastní volba KN mapa v sekci Výkres. V exportu DXF jde každá vrstva mapy do vlastní vrstvy KN_ s původním názvem (např. KN_21900), legenda má jednu položku katastrální mapa. Soubor VFK se načítá vždy jako katastrální mapa a bez nastavení jednotek (metry, S-JTSK, 2D); vypnutá volba jen zruší ořez na okolí měření a zmenšení textů. Vypnuto: všechny podklady se exportují jako ostatní výkresy (vrstvy PD_).": "On: a DXF underlay named with a cadastral area code (six digits 600000 to 999999, for example 600016.dxf) is recognised as the cadastral map: its file tag says “cadastral map” and only the area around the survey is loaded: the bounding box of all surveyed points (min and max Y and X) enlarged by 95 m on each side, from all layers; features crossing the boundary are clipped to it. Map texts and point symbols (scale 1:1000) are reduced to 0.2 of their size for the 1:200 scale. From VFK the cadastral map symbols defined by CUZK (the Czech cadastral office) are drawn too (control points, boundary marks, land-use, building, church, bridge, mast, water and monument symbols etc.), rotated and sized as in the VFK, together with leader lines and arrows to parcel numbers; a symbol whose shape the program does not know is shown as a point. Reload an older stored VFK copy without symbols from the original file. In the plan it has its own Cadastral map option in the Drawing group. In the DXF export each map layer goes to its own KN_ layer with the original name (e.g. KN_21900); the legend has a single cadastral map entry. VFK files are always loaded as cadastral maps with fixed settings (metres, S-JTSK, 2D). For VFK, turning this option off only disables clipping to the survey area and text reduction. Off: all underlays are exported like other drawings (PD_ layers).",
  "ve výchozím stavu zapnuto; DXF s názvem kódu k. ú., VFK vždy; jen okolí měření + 95 m": "on by default; DXF named with a cadastral area code, VFK always; only the survey area + 95 m",
  "Podklad přijímá pouze soubory DXF nebo VFK.": "The underlay accepts only DXF or VFK files.",
  "Soubor VFK je větší než 128 MB, zmenšete výřez území.": "The VFK file is larger than 128 MB; reduce the area.",
@@ -33283,14 +33305,14 @@ gmJobResume();
  "Generální reset: odhlásí, smaže všechna načtená data a uložená nastavení ve všech modulech a vrátí GeoMAT do stavu prvního spuštění. Před smazáním se zeptá.": "Factory reset: signs you out, deletes all loaded data and saved settings in every module and returns GeoMAT to its first-run state. Asks for confirmation before deleting.",
  "Generální reset": "Factory reset",
  "Provést generální reset?": "Perform a factory reset?",
- "Odhlásí vás, smaže všechna načtená data a uložená nastavení ve všech modulech (ZSS pilot, Rovinnost, DMT, ZSS SK, PaV) včetně jazyka, vzhledu a připnutí lišty a GeoMAT se znovu načte jako při prvním spuštění. Tuto akci nelze vrátit zpět.": "Signs you out, deletes all loaded data and saved settings in every module (ABS piles, Flatness, DTM, ABS vertical, Topo), including the language, appearance and pinned bar, and reloads GeoMAT as on its first run. This action cannot be undone.",
+ "GeoMAT vás odhlásí a smaže načtená data a nastavení všech modulů (ZSS pilot, ZSS SK, ZSS zápor, Rovinnost, DMT, PaV a Monitoring). Vymaže také historii složek zakázek a obnoví výchozí jazyk, vzhled a připnutí lišty. Soubory na disku zůstanou beze změny. GeoMAT se znovu načte. Tuto akci nelze vrátit zpět.": "GeoMAT will sign you out and delete loaded data and settings for all modules (ABS piles, ABS vertical, ABS soldier piles, Flatness, DTM, Topo and Monitoring). It will also clear the job folder history and restore the default language, appearance and toolbar pinning. Files on disk will remain unchanged. GeoMAT will reload. This action cannot be undone.",
  "Smaže všechna data i nastavení, odhlásí a znovu načte GeoMAT.": "Deletes all data and settings, signs you out and reloads GeoMAT.",
  " · omezeno": " · limited",
  " · Vrstevnice Z po ⟦0⟧ m (hlavní po ⟦1⟧ m)": " · Z contours every ⟦0⟧ m (major every ⟦1⟧ m)",
  "Upravit TIN: mazání, přidávání a otáčení hran, povinné hrany, hranice a otvory v 2D plánu": "Edit TIN: delete, add or flip edges, and edit breaklines, boundaries and holes in the 2D plan",
  "Měřené body v plánu a popisky u bodů": "Survey points in the plan and point labels",
  "Volitelná": "The optional",
- "(Značky: křížky / kolečka; Odškrtnuté a odlehlé; Názvy, Výšky, ΔZ – z popisků je výchozí zapnuto jen ΔZ; odchylka ΔZ je primárně nad značkou, zarovnaná na střed a ve stejné barvě jako křížek, název bodu primárně vpravo, absolutní výška Z v m primárně pod značkou (v DXF hladina GKNR_02_vyska); při kolizi se popisek posune na další volné místo kolem bodu, a kde není místo vůbec, vynechá se a přiblížením se objeví),": "(symbols: crosses or circles; excluded points and outliers; names, elevations and ΔZ, with only ΔZ enabled by default among the labels. ΔZ is centred above the marker in the same colour as the cross, the name goes to the right and the actual Z in metres below the marker (DXF layer BODY_vyska). If a label would overlap, it moves to the next free position around the point; where there is no room at all, it is omitted and appears when you zoom in),",
+ "(Značky: křížky / kolečka; Odškrtnuté a odlehlé; Názvy, Výšky, ΔZ – z popisků je výchozí zapnuto jen ΔZ; odchylka ΔZ je primárně nad značkou, zarovnaná na střed a ve stejné barvě jako křížek, název bodu primárně vpravo, absolutní výška Z v m primárně pod značkou (v DXF hladina GKNR_02_vyska); při kolizi se popisek posune na další volné místo kolem bodu, a kde není místo vůbec, vynechá se a přiblížením se objeví),": "(symbols: crosses or circles; excluded points and outliers; names, elevations and ΔZ, with only ΔZ enabled by default among the labels. ΔZ is centred above the marker in the same colour as the cross, the name goes to the right and the actual Z in metres below the marker (DXF layer GKNR_02_vyska). If a label would overlap, it moves to the next free position around the point; where there is no room at all, it is omitted and appears when you zoom in),",
  "Kubatury, plocha i plán jsou spočítané z ručně upravené sítě TIN (Plán → Upravit TIN).": "Volumes, area and the plan are calculated from the manually edited TIN (Plan → Edit TIN).",
  "Ořez překročil limit trojúhelníků. Zjednodušte vymezení.": "Clipping exceeded the triangle limit. Simplify the boundary.",
  "Obecná rovina posunuta ⟦0⟧ o ⟦1⟧. Sklon zůstal zachovaný.": "General plane shifted ⟦0⟧ by ⟦1⟧. The slope is unchanged.",
@@ -34789,7 +34811,7 @@ gmJobResume();
  "Zřejmě špatný bod program umí vynechat (až dva uvnitř trojice). Nejlepší rozdělení celého souboru se hledá najednou, ne jen odshora.": "The fitting can skip up to two suspected points within a triplet and looks for the best grouping across the entire file.",
  "Pilota může být zaměřena vícekrát: další body ležící na stejné kružnici (do zadané tolerance, výchozí": "Repeated surveys may provide additional points on the same circle within the configured tolerance (default",
  "mm) se k ní přidají a střed se vyrovná ze všech bodů (4, 5, 6, 7 … bodů). Piloty se (téměř) stejným středem, i zaměřené na různých místech souboru, se sloučí do jedné. Piloty vrtané těsně vedle sebe se nesloučí. Body zaměřené jinde v souboru (např. později doměřené) se připojí k pilotě, na jejíž kružnici leží do zadané tolerance, bez ohledu na pořadí; pilota ale musí mít aspoň 3 body (dva body samy kružnici neurčí a pozdější jeden bod se k nim nepřipojí), jinak se takové body vyřadí. Body, které i tak zůstanou nepoužité, se nakonec zkusí poskládat do nových kružnic bez ohledu na pořadí (volba „Dopočítat body mimo pořadí“): kružnice musí mít průměr v povolené odchylce od typického (stejné nastavení jako u hlavního hledání), body rozložené aspoň po 120° oblouku a při „jen dle PD“ střed u bodu projektu; takové piloty mají v poznámce „dopočteno mimo pořadí“. Po vyrovnání se znovu kontrolují všechny body. Nejhorší bod nad tolerancí se z této kružnice vyřadí a kružnice se přepočítá; musí zůstat nejméně tři body a znovu vyhovět průměr, úhlové rozložení i případný dosah PD. Vyřazené body a důvody zamítnutých kombinací jsou uvedeny v logu.": "mm) are added to it and the centre is fitted from all points (4, 5, 6, 7 … points). Piles with (almost) the same centre, even if surveyed at different places in the file, are merged into one. Piles drilled right next to each other are not merged. Points surveyed elsewhere in the file (e.g. surveyed later) are attached to the pile on whose circle they lie within the given tolerance, regardless of order; the pile must however have at least 3 points (two points alone do not determine a circle and a later single point is not attached to them), otherwise such points are excluded. Points that still remain unused are finally tried to be assembled into new circles regardless of order (the “Include out-of-order points” option): the circle must have a diameter within the allowed deviation from the typical one (the same setting as in the main search), points distributed over at least a 120° arc and, with “design only”, its centre at a design point; such piles have “recovered out of order” in their note. After fitting, all points are checked again. The worst point beyond tolerance is excluded from this circle and the circle is recalculated; at least three points must remain and the diameter, angular distribution and any design reach must be met again. Excluded points and the reasons for rejected combinations are listed in the log.",
- "U piloty s více než třemi body klikněte v tabulce na řádek (šipka ▸ před sloupcem „Použité body“): rozbalí se seznam bodů, kde můžete jednotlivé body odškrtnout a z výpočtu vyřadit. Střed, poloměr i odchylka od projektu se hned přepočtou. Nejméně 3 body musí zůstat, jinak je pilota označena červeně a vyřazena z výstupů. Vypnuté body jsou v plánu světlé v kroužku, v DXF v hladině GKNR_00_bod se šedou barvou, v poznámce je uvedeno „ručně vypnuto“. Každý řádek má na začátku zaškrtávátko „použít pilotu“: odškrtnutá pilota zůstane v tabulce (zašedlá), ale nebude v plánu, PDF, DXF ani v uložených souborech; zaškrtávátko v záhlaví přepíná všechny najednou. Střed ZSS (název piloty) je zelený do mezní odchylky od projektu a červený nad ní. Tlačítko „Obnovit výchozí výběr“ vrátí vypnuté body i nepoužité piloty a zároveň nastaví filtr na „všechny piloty“, zruší řazení a hledání a sbalí rozbalené řádky. Souvislá řada použitých bodů se ve sloupci „Použité body“ zobrazí jako rozsah (např. ZSS9 – ZSS12), celý výčet je v bublině. Při posunu tabulky do strany zůstávají vlevo sloupce # a Střed ZSS (v ostatních modulech # a Bod).": "For a pile with more than three points, click its row in the table (arrow ▸ before the “Points used” column): a list of points expands, where you can deselect individual points and exclude them from the calculation. The centre, radius and design deviation are recalculated immediately. At least 3 points must remain, otherwise the pile is marked red and excluded from the outputs. Excluded points are pale with a ring in the plan, on the BODY_vyrazeno layer in DXF, and the note says “manually excluded”. Each row starts with a “use pile” checkbox: an excluded pile stays in the table (greyed out) but is not in the plan, PDF, DXF or saved files; the checkbox in the header toggles all at once. The pile centre (pile name) is green within the design tolerance and red above it. The “Restore default selection” button restores excluded points and unused piles and also sets the filter to “all piles”, clears sorting and search and collapses expanded rows. A continuous run of points used is shown in the “Points used” column as a range (for example ZSS9 – ZSS12); the full list is in the tooltip. When the table is scrolled sideways, the # and pile centre columns stay on the left (# and Point in the other modules).",
+ "U piloty s více než třemi body klikněte v tabulce na řádek (šipka ▸ před sloupcem „Použité body“): rozbalí se seznam bodů, kde můžete jednotlivé body odškrtnout a z výpočtu vyřadit. Střed, poloměr i odchylka od projektu se hned přepočtou. Nejméně 3 body musí zůstat, jinak je pilota označena červeně a vyřazena z výstupů. Vypnuté body jsou v plánu světlé v kroužku, v DXF v hladině GKNR_00_bod se šedou barvou, v poznámce je uvedeno „ručně vypnuto“. Každý řádek má na začátku zaškrtávátko „použít pilotu“: odškrtnutá pilota zůstane v tabulce (zašedlá), ale nebude v plánu, PDF, DXF ani v uložených souborech; zaškrtávátko v záhlaví přepíná všechny najednou. Střed ZSS (název piloty) je zelený do mezní odchylky od projektu a červený nad ní. Tlačítko „Obnovit výchozí výběr“ vrátí vypnuté body i nepoužité piloty a zároveň nastaví filtr na „všechny piloty“, zruší řazení a hledání a sbalí rozbalené řádky. Souvislá řada použitých bodů se ve sloupci „Použité body“ zobrazí jako rozsah (např. ZSS9 – ZSS12), celý výčet je v bublině. Při posunu tabulky do strany zůstávají vlevo sloupce # a Střed ZSS (v ostatních modulech # a Bod).": "For a pile with more than three points, click its row in the table (arrow ▸ before the “Points used” column): a list of points expands, where you can deselect individual points and exclude them from the calculation. The centre, radius and design deviation are recalculated immediately. At least 3 points must remain, otherwise the pile is marked red and excluded from the outputs. Excluded points are pale with a ring in the plan, grey on the GKNR_00_bod layer in DXF, and the note says “manually excluded”. Each row starts with a “use pile” checkbox: an excluded pile stays in the table (greyed out) but is not in the plan, PDF, DXF or saved files; the checkbox in the header toggles all at once. The pile centre (pile name) is green within the design tolerance and red above it. The “Restore default selection” button restores excluded points and unused piles and also sets the filter to “all piles”, clears sorting and search and collapses expanded rows. A continuous run of points used is shown in the “Points used” column as a range (for example ZSS9 – ZSS12); the full list is in the tooltip. When the table is scrolled sideways, the # and pile centre columns stay on the left (# and Point in the other modules).",
  "Nepoužité body ZSS/PIL, které jsou zaměřené přímo jako střed piloty a leží do vzdálenosti „Přímý střed do“ (výchozí auto = 40 % typického poloměru, tj. 20 % průměru, např. 0,12 m u Ø 0,6 m; nejvýš „do vzdálenosti“; lze zadat ručně v metrech) od projektovaného středu bez piloty, se použijí jako střed. Střed zaměřený vícekrát (body do 25 % poloměru od sebe, nejvýš 2 × tolerance bodů na kružnici) se zprůměruje a v poznámce je počet měření a rozptyl. Střed se nezaloží, leží-li v okolí další nepoužitý bod ve vzdálenosti poloměru (jde spíš o neúplně zaměřený plášť). Přímý střed dál než 30 % poloměru od PD je v poznámce a ve varování označený ke kontrole (dva blízké body pláště se od dvakrát zaměřeného středu nedají odlišit). Osamocený bod dál než mez, ale blíž než 70 % poloměru, se ukáže ve varování jako nejasný přímý střed. Když se z dat nedá odhadnout průměr (žádná kružnice), program upozorní, ať zadáte typický průměr. Je-li pilota zaměřená body na plášti i středem (jednou i vícekrát), body ve středu (do 30 % poloměru od středu kružnice, u kružnice s body jen na části obvodu i dál, odpovídá-li to nejistotě jejího středu) se do žádné jiné kružnice nezapočtou a střed piloty určuje volba „Střed se zaměřeným středem“ v Pokročilém nastavení: auto (výchozí) zkombinuje střed kružnice a zaměřený střed s vahou podle rozložení bodů na plášti a přesnosti obou měření (body kolem celého obvodu → rozhoduje kružnice, body jen na lících pilotové stěny → větší váha zaměřeného středu); přesnost bodů na plášti se odhadne z odchylek bodů od kružnic (nebo z rozptylu průměrů), přesnost zaměřeného středu z pilot s dobrou kružnicí, nebo ji zadáte ručně. Zaměřený střed, který s kružnicí nesouhlasí (víc než 3,7 σ), se nepoužije a pilota je ve varování. „Vždy kružnice“ = zaměřený střed jen kontrola, „vždy zaměřený střed“ = použije se zaměřený střed. Poznámka uvádí vzdálenost zaměřeného středu od středu kružnice a váhu zaměřeného středu. Kružnice se nikdy neskládá ze dvou a více bodů ležících přímo u bodů PD (do meze přímého středu) – to jsou zaměřené středy, ne plášť. Hodnota 0 přímé středy vypne.": "Unused ZSS/PIL points that are surveyed directly as a pile centre and lie within the “Direct centre within” distance (default auto = 40% of the typical radius, i.e. 20% of the diameter, e.g. 0.12 m for Ø 0.6 m; at most the “within distance” value; can be entered manually in metres) of a design centre without a pile are used as the centre. A centre surveyed several times (points within 25% of the radius of each other, at most 2 × the circle point tolerance) is averaged, and the note gives the number of surveys and the spread. A centre is not created if another unused point lies nearby at a distance of about the radius (it is more likely an incompletely surveyed perimeter). A direct centre farther than 30% of the radius from the design point is flagged for checking in the note and in the warnings (two close perimeter points cannot be distinguished from a centre surveyed twice). An isolated point beyond the tolerance but closer than 70% of the radius is shown in the warnings as an ambiguous direct centre. When the diameter cannot be estimated from the data (no circle), the program asks you to enter the typical diameter. If a pile is surveyed with perimeter points and a centre (once or several times), the points at the centre (within 30% of the radius from the circle centre, or farther for a circle with points on only part of the perimeter if this matches the uncertainty of its centre) are not counted in any other circle, and the pile centre is determined by the “Circle fit with a surveyed centre” option in Advanced settings: auto (default) combines the circle centre and the surveyed centre with weights according to the distribution of perimeter points and the accuracy of both measurements (points around the whole perimeter → the circle decides, points only on the faces of a pile wall → greater weight of the surveyed centre); the accuracy of perimeter points is estimated from the deviations of points from the circles (or from the spread of diameters), the accuracy of the surveyed centre from piles with a good circle, or you enter it manually. A surveyed centre that disagrees with the circle (by more than 3.7 σ) is not used and the pile is in the warnings. “Always circle fit” = the surveyed centre is only a check, “always surveyed centre” = the surveyed centre is used. The note gives the distance of the surveyed centre from the circle centre and the weight of the surveyed centre. A circle is never formed from two or more points lying right at design points (within the direct centre limit) – these are surveyed centres, not the perimeter. The value 0 turns direct centres off.",
  "Kontrola kvality: sloupec „max.Δ“ ukazuje, jak daleko od vypočtené kružnice leží nejhorší použitý bod. Nad nastavenou mezí je červený – takový bod zkontrolujte, případně ho v rozbaleném seznamu vyřaďte. Pilota určená jen třemi body se takto ověřit nedá („–“).": "The max.Δ column shows the worst used point's distance from the fitted circle. Red means above the configured limit. Check or exclude the point from the expanded list. A pile with exactly three points cannot be checked this way and displays a dash.",
  "Po změně parametrů se piloty mohou přeskupit. Pokud odškrtnutí pilot nebo ručně vypnuté body už nesedí na žádnou pilotu, upozorní na to stavový řádek a log; zruší je tlačítko „Obnovit výchozí výběr“. Nový soubor se přidá k dosavadnímu měření; shodný název nahradí původní soubor a zařadí jej jako nejnovější.": "Control changes can regroup piles. The status and log report manual exclusions that no longer match a pile or a point. Restore default selection clears them. A new file is appended or replaces an existing file with the same name and moves it to the newest position.",
@@ -36398,8 +36420,8 @@ gmJobResume();
  "Výchozí orientace: bod 3 má kladné y′.": "Default orientation: point 3 has positive y′.",
  "STX: původní Y, X a kolmá odchylka d místo výšky Z; všechny hodnoty v metrech.": "STX: Y and X with perpendicular d instead of elevation Z, all in metres.",
  "Uloženo PDF 2D (⟦0⟧): místní pohled na obecnou rovinu.": "Saved the local 2D view of the general plane as a ⟦0⟧ PDF.",
- "Uloženo PDF 2D (⟦0⟧): pohled na stěnu.": "Saved the wall elevation as a ⟦0⟧ PDF.",
- "Uloženo PDF 2D (⟦0⟧): plán bodů.": "Saved the points plan as a ⟦0⟧ PDF.",
+ "Uloženo PDF 2D (⟦0⟧): pohled na stěnu.": "Saved the 2D wall elevation as a ⟦0⟧ PDF.",
+ "Uloženo PDF 2D (⟦0⟧): plán bodů.": "Saved the 2D point plan as a ⟦0⟧ PDF.",
  "Uloženo DXF: ": "Saved DXF: ",
  "3D JTSK, skutečné Y, X, Z bez zvětšení d.": "3D S-JTSK, original XYZ at true scale.",
  "2D místní pohled: CAD X = −y′, CAD Y = −x′, CAD Z = 0; vše v metrech.": "Local 2D view in metres: CAD X = −y′, CAD Y = −x′, CAD Z = 0.",
@@ -37183,7 +37205,6 @@ gmJobResume();
  "Klikněte na bod nebo jeho popisek.": "Click a point or its label.",
  "V zakázce není linie líce.": "The job has no face line.",
  "Bod nemá polohu v základní etapě.": "The point has no position in the base epoch.",
- "Bod je v ruční skupině, linie líce se na něj nevztahuje.": "The point is in a manual group; the face line does not apply to it.",
  "Bod ⟦0⟧ · od líce ⟦1⟧ → ⟦2⟧": "Point ⟦0⟧ · from face ⟦1⟧ → ⟦2⟧",
  "Referenční hrana ⟦0⟧ pro bod ⟦1⟧.": "Reference edge ⟦0⟧ for point ⟦1⟧.",
  "Klikněte na bod nebo popisek vyhodnocovaný k líci. Oranžově je zvolený úsek, modře ostatní úseky líce. Volba se uloží do zakázky a platí pro tabulku, plán, protokol i exporty.": "Click a point or label evaluated against the face. The chosen segment is orange, the other face segments are blue. The choice is saved with the job and applies to the table, plan, protocol and exports.",
@@ -37721,7 +37742,7 @@ gmJobResume();
  "Zapora": "Soldier_pile",
  "Usek": "Segment",
  "ZSS zápor vyhodnocuje kolmou odchylku měřených bodů od projektovaného líce v půdorysu Y, X. Výšky Z zobrazuje v tabulce.": "ABS soldier piles evaluates the perpendicular deviation of measured points from the design face in the Y, X plan. Elevations Z appear in the table.",
- "Pro vyhodnocení stačí DXF nebo projektové body. Bez DXF se body v každém souboru spojí v pořadí řádků do otevřené lomené čáry. Pořadí sloupců: 1. název bodu, 2. Y, 3. X, 4. Z (volitelné), 5. kód (volitelný). Přeskočené řádky a opakované názvy bodů jsou v logu.": "Evaluation requires either a DXF or design points. With design points only, the points in each file are joined in row order as an open polyline. Columns are point name, Y, X, optional Z and optional code. See the log for skipped rows and repeated point names.",
+ "Pro vyhodnocení stačí DXF nebo projektové body. Bez DXF se body v každém souboru spojí v pořadí řádků do otevřené lomené čáry. Pořadí sloupců: 1. název bodu, 2. Y, 3. X, 4. Z (volitelné), 5. kód (volitelný). Přeskočené řádky a opakované názvy bodů jsou v logu.": "Evaluation requires either a DXF or design points. With design points only, the points in each file are joined in row order as an open polyline. Column order is 1. point name, 2. Y, 3. X, 4. Z (optional), 5. code (optional). See the log for skipped rows and repeated point names.",
  "Výsledky ukazují měřený bod, označení zápory, souřadnice, velikost kolmé odchylky v mm se šipkou směru od líce ke skutečné poloze bodu (jako v ZSS SK), úsek PD nebo hladinu DXF a hodnocení. Body u rohu nebo konce líce se vyhodnotí kolmo k prodloužení úsečky nejvýš o maximální vzdálenost přiřazení (poznámka v tabulce); body ještě dál nebo mimo dosah přiřazení jsou bez protějšku. Protokol PDF a DOCX uvede pod tabulkou jejich počet a názvy. Při stejně vhodných různých patách kolmice je přiřazení nejednoznačné. V záhlaví Výsledků je Filtr bodů s počty bodů u každé volby, počet zobrazených bodů a hledání v tabulce, které nalezené texty zvýrazní zeleně (Enter nebo Tab = další nález, Shift = předchozí, Esc = smazat). Vpravo jsou tlačítka Obnovit výchozí výběr, Kopírovat do schránky (zaškrtnuté body podle filtru v zobrazeném pořadí pro Excel), Plán v rozdělené obrazovce a Zobrazit plán.": "Results show the measured point, soldier pile label, coordinates, perpendicular deviation in mm with an arrow showing the direction from the face to the actual point position (as in ABS vertical), design segment or DXF layer, and assessment. Points at a corner or end of the face are evaluated perpendicular to the segment extension by at most the maximum matching distance (noted in the table); points even farther or beyond the matching distance have no match. The PDF and DOCX protocol lists their count and names below the table. Equally suitable different perpendicular feet are flagged as ambiguous. The Results header contains the Point filter with point counts for each option, the number of displayed points and a table search that highlights matches in green (Enter or Tab = next match, Shift = previous, Esc = clear). On the right are the buttons Restore default selection, Copy to clipboard (included points per the filter in the displayed order for Excel), Plan in split screen and Show plan.",
  "Zruší načtený projekt ZSS zápor.": "Clears the loaded ABS soldier piles design.",
  "Vyřazeno": "Excluded",
@@ -37877,15 +37898,8 @@ gmJobResume();
  "Linie líce zůstanou beze změny.": "Face lines will remain unchanged.",
  "Líc v pomocné rovině Z = ⟦0⟧ m · vynecháno bodů bez Z: ⟦1⟧": "Face on auxiliary plane Z = ⟦0⟧ m · points omitted without Z: ⟦1⟧",
  "Body do ⟦0⟧ mm od linie líce (i za koncem úsečky) se vyhodnotí podél a kolmo k nejbližšímu úseku místo ΔY a ΔX. Ostatní body v osách Y a X. Referenční hranu bodu lze změnit v Upravit → Změnit referenční hranu.": "Points within ⟦0⟧ mm of a face line, including its extensions, use the nearest segment instead of ΔY and ΔX. Other points use Y and X. To change the reference edge, use Edit → Change reference edge.",
- "Odeberou se všechna měření. Projekt, skupiny, osy a meze zůstanou zachovány.": "All survey observations will be removed. The design, groups, axes and limits will be kept.",
  "Soubory jedné etapy vložte do zelené sekce. Kliknutím na pilulku etapy nebo souboru otevřete úpravy. Pořadí začíná E00 a lze je změnit v poli Pořadí etapy. Datum je nepovinné. Při vložení více souborů najednou se každý soubor apriorně uloží jako samostatná etapa; volbou u souboru jej přiřadíte existující etapě a přepínačem Vše do jedné etapy uložíte všechny soubory do jedné etapy.": "Drop files from one epoch into the green section. Click the epoch or file chip to edit it. The sequence starts at E00. Change it in the Epoch order field. The date is optional. When you drop several files at once, each file is saved as a separate epoch by default; use the choice at a file to assign it to an existing epoch and the All files in one epoch switch to put all files into one epoch.",
  "Graf zobrazuje etapy v zadaném pořadí se stejnými rozestupy. Chybějící hodnoty přerušují čáru. Klikněte do grafu nebo použijte šipky vlevo a vpravo. Nastavit jako aktuální přenese vybranou etapu do tabulky i plánu. Při výběru jedné složky se její zadané meze zobrazí čárkovaně.": "The chart shows epochs at equal intervals in the specified order. Missing values break the line. Click the chart or use the left and right arrows. Set as current applies the selected epoch to the table and plan. Select one component to show its configured thresholds as dashed lines.",
- "Změna platí pro všechny etapy (⟦0⟧). Původní měření zůstanou zachována.": "The change applies to all epochs (⟦0⟧). Original measurements are preserved.",
- "Žádné vhodné body v základní etapě.": "No eligible points in the base epoch.",
- "Návrh používá vzdálenost bodů základní etapy ke konečným úsekům. Při podobných vzdálenostech rozhodnete mezi dvěma skupinami, oběma nebo žádnou. Ruční volby mají přednost. Směrník v gonech se počítá od kladné osy X ke kladné ose Y.": "Suggestions use base epoch point distances to finite segments. For similar distances, choose either group, both or neither. Manual choices take priority. Grid bearings in gon run from positive X towards positive Y.",
- "Smažou se etapy, podklady, skupiny, osy a nastavení Monitoringu. Ostatní moduly zůstanou beze změny.": "All Monitoring epochs, underlays, groups, axes and settings will be deleted. Other modules are unaffected.",
- "Souřadnice aktuální etapy": "Current epoch coordinates",
- "Od aktuálních souřadnic odečteme srovnávací. ΔY, ΔX a ΔZ mají znaménko. Poloha je délka vodorovného posunu, prostor zahrnuje i výšku. Posuny uvádíme v mm a souřadnice aktuální etapy v m.": "Subtract comparison coordinates from current coordinates. ΔY, ΔX and ΔZ are signed. Horizontal displacement is the planar length. Spatial displacement includes height. Displacements are in mm and current coordinates in m.",
  "Pomlčka znamená, že údaj nelze určit. Nový bod chybí ve srovnávací etapě, chybějící bod v aktuální. Při porovnání s předchozí etapou se starší měření nedoplňují. Bez výšky lze určit polohu a naopak.": "A dash means unavailable. New points are absent from the comparison epoch, missing points from the current epoch. Previous epoch mode never substitutes older data. Horizontal and vertical displacements can be calculated independently.",
  "Přetáhněte soubory nové etapy sem": "Drop files for a new epoch here",
  "nebo klikněte pro výběr · STX, TXT, CSV · max. 5 souborů na etapu · 100 etap": "or click to select · STX, TXT, CSV · max. 5 files per epoch · 100 epochs",
@@ -37936,7 +37950,6 @@ gmJobResume();
  "Upravit etapu": "Edit epoch",
   "Načtení souborů do etap": "Import files to epochs",
  "Datum z názvu: ⟦0⟧": "Date from file name: ⟦0⟧",
-"Datum z názvu souboru": "Date from file name",
  "Vše do jedné etapy": "All files in one epoch",
  "Bez přepínače se každý soubor uloží jako samostatná etapa v pořadí podle seznamu; v kolonce Etapa je uvedeno její navržené číslo. Volbou u souboru jej přiřadíte existující etapě.": "Without the switch, each file is saved as a separate epoch in list order; the Epoch column shows its suggested number. Use the choice at a file to assign it to an existing epoch.",
  "Etapa souboru ⟦0⟧": "Epoch of file ⟦0⟧",
@@ -37957,23 +37970,14 @@ gmJobResume();
  "Monitoring – posuny bodů mezi etapami. Zkratka Shift+7.": "Monitoring – point displacements between epochs. Shortcut Shift+7.",
  "Monitoring posunů · 2D půdorys": "Displacement monitoring · 2D plan",
  "Monitoring posunů · 3D": "Displacement monitoring · 3D",
- "Vyřadí čáry šrafování (výplně) z podkladu plánu a z hran pro skupiny.": "Removes hatch (fill) lines from the plan underlay and from edges used for groups.",
- "Skupiny bodů spravujete v sekci Skupiny bodů pod tabulkou. Ruční líc, Hranu DXF a Výběr oblasti najdete v nabídce Upravit v Nástrojích plánu, opětovným výběrem nástroj vypnete. Žárovka v záhlaví plánu otevře Hladiny DXF s volbou Odfiltrovat šrafy; tlačítko se šipkou v panelu zapne výběr hladiny klikem na čáru nebo text výkresu v plánu. Stejný seznam hladin je i v Nastavení v kartě Hladiny DXF; její tlačítko se šipkou plán otevře. Hlavička a Logo ve skupině Výkres doplní údaje o měření, autora a logo do plánu i PDF.": "Manage point groups in the Point groups section below the table. Manual face, DXF edge and Area selection are in the Edit menu under Plan tools; select a tool again to turn it off. The bulb in the plan header opens DXF layers with Filter hatching; the arrow button in the panel lets you pick a layer by clicking a drawing line or text in the plan. The same layer list is also in Settings in the DXF layers card; its arrow button opens the plan. Header and Logo in the Drawing group add survey details, the author and the logo to the plan and PDF.",
  "Měření (M) otevře panel pod plánem jako v ostatních modulech. Body A a B vyberte klikem na značku nebo podle názvu, další klik začne nové měření. Měří se mezi počátky šipek. Nové měření výběr zruší, × nebo Esc měření zavře.": "Measure (M) opens a panel below the plan as in the other modules. Pick points A and B by clicking markers or by name; the next click starts a new measurement. Distances are measured between arrow origins. New measurement clears the selection; × or Esc closes measuring.",
- "Ruční líc (L) otevře panel pod plánem jako v ZSS zápor. Vrchol přidáte klikem do plánu (přichytí se k bodu základní etapy, bodu PD nebo vrcholu DXF, s vypnutým Přichytávat i mimo ně) nebo názvem bodu a Enterem. Linii dokončí Dokončit linii, Enter nebo dvojklik; klik na první vrchol nebo Uzavřít obvod ji uzavře, Esc zruší rozpracovanou linii. Linie se ukládá do zakázky a kreslí se fialově čerchovaně (Výkres → Linie líce). Světle fialové okolí je vidět jen na obrazovce. V PDF a DXF zůstává linie bez výplně. Body základní etapy do Okolí líce (Nastavení → Vyhodnocení, výchozí 400 mm) od nejbližšího úseku se vyhodnotí podél a kolmo k tomuto úseku místo ΔY a ΔX; bod za koncem úsečky nebo ve vnějším rohu se vyhodnotí kolmo k prodloužení úsečky (v tabulce „prodl.“), u více úseků platí kratší kolmice, jako v ZSS zápor. Podél je kladně ve směru kreslení, kolmo kladně na straně + (výchozí vpravo); Upravit → Otočit stranu líce ji přehodí klikem na linii. Volba Jen kolmo hodnotí jen kolmou složku. Body v ruční skupině se k líci nevyhodnocují. Tabulka ukáže líc a úsek (L1·2) a Od líce = kolmou vzdálenost bodu od úseku; šipky Y / X / Z se u bodů líce rozloží na podél, kolmo a Z. Zpět a Znovu (Ctrl+Z, Ctrl+Y) vracejí vrcholy i přidání nebo odebrání linie.": "Manual face (L) opens a panel below the plan, as in ABS soldier pile walls. Add a vertex by clicking in the plan (it snaps to a base epoch point, design point or DXF vertex; with Snap off, anywhere) or by entering a point name and pressing Enter. Finish line, Enter or a double-click finishes the line; clicking the first vertex or Close outline closes it, and Esc cancels the line in progress. Lines are saved with the job and drawn as violet dash-dot lines with a light buffer (Drawing → Face lines, also in PDF and on the MON_LIC DXF layer). Base epoch points within the Face buffer (Settings → Evaluation, default 400 mm) of the nearest segment are evaluated along and perpendicular to that segment instead of ΔY and ΔX; a point beyond the end of a segment or at an outer corner is evaluated perpendicular to the segment extension (“ext.” in the table), and with several segments the shorter perpendicular applies, as in ABS soldier pile walls. Along is positive in the drawing direction, perpendicular is positive on the + side (right by default); Edit → Flip face side swaps it by clicking the line. Perpendicular only evaluates only the perpendicular component. Points in a manual group are not evaluated against the face. The table shows the face and segment (L1·2) and From face = the perpendicular distance of the point from the segment; Y / X / Z arrows of face points are split into along, perpendicular and Z. Undo and Redo (Ctrl+Z, Ctrl+Y) revert vertices as well as adding or removing a line.",
- "Klikněte v plánu postupně na body základní etapy, body PD nebo vrcholy DXF podél líce, nebo zadejte název bodu a stiskněte Enter. S vypnutým Přichytávat přidá klik i volný bod. Linii dokončíte tlačítkem Dokončit linii, Enterem v plánu nebo dvojklikem; klik na první vrchol linii uzavře. Z linie vzniknou skupiny podle úseků; odebráním linie se odeberou i její skupiny. Escape zruší rozpracovanou linii.": "Click base epoch points, design points or DXF vertices along the face in the plan one by one, or enter a point name and press Enter. With Snap off, a click adds a free point. Finish the line with Finish line, Enter in the plan or a double-click; clicking the first vertex closes the line. Each line creates groups by segment; removing a line also removes its groups. Escape cancels the line in progress.",
  "Linie líce": "Face lines",
  "Nakreslené linie líce (fialová čerchovaná).": "Drawn face lines (violet dash-dot).",
  "Odebrat líc": "Remove face",
- "Odebere všechny linie líce a jejich skupiny": "Removes all face lines and their groups",
  "Bod ⟦0⟧ v základní etapě ani v PD není.": "Point ⟦0⟧ is neither in the base epoch nor in the design points.",
- "Odebrané skupiny: ⟦0⟧.": "Groups removed: ⟦0⟧.",
- "Líc odebrán: linií ⟦0⟧, skupin ⟦1⟧.": "Face removed: ⟦0⟧ lines, ⟦1⟧ groups.",
  "Linie vrácena: ⟦0⟧.": "Line restored: ⟦0⟧.",
  "Linie odebrána: ⟦0⟧.": "Line removed: ⟦0⟧.",
- "Popisky bodů se v plánu skládají jako v ostatních modulech: název, Z a ΔZ jsou na jednom řádku (ve 3D pod nimi řádky skupin, v půdorysu jsou polohové odchylky u šipek), a blok zabírá jen skutečnou šířku textu. Šipky, osy skupin a linie líce popisky nepřekrývají. Když není místo, popisek se vynechá; přiblížením se zobrazí další. Vybraný bod má popisek vždy.": "Point labels in the plan are arranged as in the other modules: name, Z and ΔZ on one line (in 3D with group lines below; in plan view the position deviations are at the arrows), and each block takes only the actual width of its text. Labels do not cover arrows, group axes or face lines. If there is no room, a label is left out; zoom in to show more. The selected point always has a label.",
  "Skupina Body a popisky má jako ZSS zápor dva řádky. Body určují, které body se kreslí: všechny (výchozí, i body bez posunu jako prázdné kolečko), použité (jen body s určeným posunem) nebo žádné (zůstanou šipky a zapnuté hodnoty ΔZ a místních složek). Popisky Názvy, Výšky a Kódy (kód z vyhodnocované etapy) při Body = žádné přepnou na použité. Volby platí i pro PDF a DXF a ukládají se do zakázky.": "Like in ABS soldier pile walls, the Points and labels group has two rows. Points sets which points are drawn: all (default, including points without displacement as an empty circle), used (only points with a determined displacement) or none (arrows and the enabled ΔZ and local component values remain). The Names, Elevations and Codes labels (code from the evaluated epoch) switch Points from none to used. The options also apply to PDF and DXF and are saved with the job.",
- "PDF 2D tiskne stejnou kresbu jako plán na obrazovce (rám, souřadnice, měřítko, legenda, popisky) ve formátu A4 až A0 podle volby v Nastavení. Tlačítko PDF 2D v plánu uloží výřez z obrazovky, tlačítko ve Výstupech celý výkres. V protokolu je plán poslední stranou, za skupinami.": "PDF 2D prints the same drawing as the plan on screen (frame, coordinates, scale bar, legend, labels) on A4 through A0 as selected in Settings. The PDF 2D button in the plan saves the area shown on screen, the button in Outputs the whole drawing. In the report, the plan is the last page, after the groups.",
  "Které body se v plánu zobrazí. Použité: body s určeným posunem. Všechny: také body bez posunu (chybí měření v některé etapě). Volba Žádné ponechá v půdorysu šipky a zapnuté hodnoty posunů. Platí i pro PDF a DXF.": "Which points are shown in the plan. Used: points with a determined displacement. All: also points without displacement (a measurement is missing in an epoch). None keeps the arrows and the enabled displacement values in the top view. Also applies to PDF and DXF.",
  "Popíše body kódem z vyhodnocované etapy (sloupec Kód v tabulce). Pokud se body nezobrazují, zapne režim Použité.": "Labels points with the code from the evaluated epoch (Code column in the table). If points are hidden, switches to Used.",
  "líc L1": "face L1",
@@ -37990,7 +37994,8 @@ gmJobResume();
  "Porovná etapy měření se základní nebo předchozí etapou a ukáže posuny ΔY, ΔX, ΔZ, polohu i prostor v mm. Plán 3D ukáže výslednou šipku posunu a šedou dráhu bodu přes mezilehlé etapy, body nad mezní odchylkou označí červeně. Výsledky zapíše do PDF protokolu s tabulkou po etapách, do DXF, CSV a Wordu.": "Compares survey epochs with the base or previous epoch and shows the displacements ΔY, ΔX, ΔZ, horizontal and spatial in mm. The 3D plan shows the resulting displacement arrow and the grey path of a point through the intermediate epochs, and marks points over the tolerance in red. It writes the results to a PDF report with a table by epoch, to DXF, CSV and Word.",
  "Monitoring – modul může otevřít administrátor.": "Monitoring – the module can be opened by an administrator.",
  "Kolmo – sloupec": "Perp."
-}</script>
+}
+</script>
 <script data-gm-language-runtime>
 function gmPreviewText(message,params=[]){
  return window.GeoMATLanguage.text(message,params);
