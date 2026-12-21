@@ -55,7 +55,19 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.967", APP_DATE="21. 12. 2026";
+<script>const APP_VERSION="1.979", APP_DATE="21. 12. 2026";
+// 1.970: Monitoring – datum z názvu souboru: osm číslic ve tvaru YYYYMMDD (rok 2020–2099) vedle DDMMYYYY, opraveno záměnné pořadí dne a měsíce.
+// 1.971: Monitoring – v dávkovém načtení je v kolonce Etapa navržené číslo nové etapy (E00, E01…) místo „Nová etapa“; datum z názvu souboru lze vypnout přepínačem.
+// 1.972: Monitoring – globální přepínač data z názvu zrušen, datum z názvu má vlastní přepínač u každého souboru dávky.
+// 1.979: Monitoring – ΔZ v plánu, PDF a DXF (popisek i šipka výšky) se barví zeleně/červeně podle meze výšky.
+// 1.978: Monitoring – PDF: popisky bodů se nevynechají ani v hustém místě (zvolí se nejméně překrytá poloha).
+// 1.977: Monitoring – PDF: hodnota odchylky u šipky se už nevynechá v hustém místě (zkusí se více poloh, nakonec se zapíše vedle hrotu).
+// 1.976: Monitoring – oprava: šipky v PDF se po zavedení jednotné délky nekreslily (chybný přepočet délky).
+// 1.975: Monitoring – zaškrtávátko Dráha etap (výchozí vypnuto) pro šedou dráhu bodu v plánu, PDF a DXF; v PDF se dráha přeškáluje na jednotnou délku šipky.
+// 1.974: Monitoring – PDF plánu: šipky stejně dlouhé bez ohledu na odchylku (jako v ZSS; délka podle rozestupu bodů a posuvníku Šipky), bez řádku Mezilehlé etapy a bez údaje o zvětšení šipek v hlavičce; dráhy etap se do PDF nekreslí.
+// 1.973: Monitoring – v roletce etap u souboru lze zvolit kteroukoli navrženou novou etapu (vzájemné prohození pořadí), ne jen vlastní.
+// 1.969: Monitoring – datum z názvu souboru: osm číslic se uznává i ve tvaru YYYYMMDD vedle DDMMYYYY (rok 2020–2099 rozhodne, která čtveřice je rok).
+// 1.968: Monitoring – hromadné načtení měřených souborů: při vložení více souborů najednou se každý soubor apriorně uloží jako samostatná etapa v pořadí podle seznamu, u souboru lze zvolit existující etapu a přepínačem Vše do jedné etapy uložit všechny soubory do jedné etapy. Datum měření se nově nabízí z názvu souboru (přesně 6 číslic YYMMDD, YY 20–99, nebo přesně 8 číslic DDMMYYYY, YYYY 2020–2099) – předvyplní se v dialogu a u hromadného načtení se vypíše u souboru i uloží do etapy; doplněna nápověda a slovník CZ/EN.
 // 1.967: Monitoring – správa bodů základní etapy. Oddělení klávesových zkratek, panelů a ukládání modulů, ochrana dočasných etap.
 // 1.966: Kontrola souřadnic včetně náhledu DXF používá pouze data cílového modulu.
 // 1.965: ZSS zápor – ruční přiřazení výškové sekce měřenému bodu v plánu.
@@ -2802,7 +2814,7 @@ body.mzap :is(#gm,#rgm,#tpm){display:none!important}   /* 1.698: ZSS zápor */
 </div></div>
 <span id="mpchk"><span id="mpopt">
 <div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi"><label title="Které body se v plánu zobrazí. Použité: body s určeným posunem. Všechny: také body bez posunu (chybí měření v některé etapě). Volba Žádné ponechá v půdorysu šipky a zapnuté hodnoty posunů. Platí i pro PDF a DXF."><svg class="gic" viewbox="-8 -8 16 16" aria-hidden="true"><circle r="4" fill="#73859a"></circle></svg><select id="mpPts" aria-label="Měřené body"><option value="none">žádné</option><option value="used">použité</option><option value="all" selected>všechny</option></select></label><label title="Značky bodů"><svg class="gic" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg><select id="mpMarker" aria-label="Značky bodů"><option value="o" selected>kolečka</option><option value="x">křížky</option></select></label></span>
-<span class="gi"><label title="Popíše body názvem. Pokud se body nezobrazují, zapne režim Použité. Při nedostatku místa pomůže přiblížení."><input type="checkbox" id="mgNames" checked> Názvy</label><label title="Zobrazí výšky Z měřených bodů v metrech na tři desetinná místa. Pokud se body nezobrazují, zapne režim Použité. Výšky lze kombinovat s názvy bodů."><input type="checkbox" id="mpHeight"> Výšky</label><label title="Popíše body kódem z vyhodnocované etapy (sloupec Kód v tabulce). Pokud se body nezobrazují, zapne režim Použité."><input type="checkbox" id="mpCode"> Kódy</label><label><input type="checkbox" id="mtZ" checked> <span id="moZCaption">ΔZ [mm]</span></label><label title="Zobrazí hodnoty polohových složek v plánu, PDF a DXF. Typ šipek nastavíte ve Vyhodnocení."><input type="checkbox" id="mtLocal" checked> <span id="moLocalCaption">Polohové odchylky [mm]</span></label></span></div>
+<span class="gi"><label title="Popíše body názvem. Pokud se body nezobrazují, zapne režim Použité. Při nedostatku místa pomůže přiblížení."><input type="checkbox" id="mgNames" checked> Názvy</label><label title="Zobrazí výšky Z měřených bodů v metrech na tři desetinná místa. Pokud se body nezobrazují, zapne režim Použité. Výšky lze kombinovat s názvy bodů."><input type="checkbox" id="mpHeight"> Výšky</label><label title="Popíše body kódem z vyhodnocované etapy (sloupec Kód v tabulce). Pokud se body nezobrazují, zapne režim Použité."><input type="checkbox" id="mpCode"> Kódy</label><label title="Šedá dráha bodu přes zaškrtnuté mezilehlé etapy až po aktuální etapu. Platí v plánu, PDF a DXF. Výchozí vypnuto."><input type="checkbox" id="mpTrail"> Dráha etap</label><label><input type="checkbox" id="mtZ" checked> <span id="moZCaption">ΔZ [mm]</span></label><label title="Zobrazí hodnoty polohových složek v plánu, PDF a DXF. Typ šipek nastavíte ve Vyhodnocení."><input type="checkbox" id="mtLocal" checked> <span id="moLocalCaption">Polohové odchylky [mm]</span></label></span></div>
 <div class="plan-opt-group"><span class="gk">Výkres</span><span class="gi"><label><input type="checkbox" id="mgDXF" checked> Projekt DXF</label><label><input type="checkbox" id="mgPD" checked> Body PD</label><label title="Nakreslené linie líce (fialová čerchovaná)."><input type="checkbox" id="mgFace" checked> Linie líce</label><label><input type="checkbox" id="mpGrid" checked> Mřížka</label><label><input type="checkbox" id="mpLegend" checked> Legenda</label><label><input type="checkbox" id="mpScale" checked> Měřítko</label><label title="Zobrazí doplňující údaje o měření a autorovi výkresu."><input type="checkbox" id="mpHeader"> Hlavička</label><label title="Zobrazí logo firmy vpravo dole pod výkresem."><input type="checkbox" id="mpLogo"> Logo</label></span></div>
 </span></span></div></div></div>
 <div class="xpop" id="mpOptions" role="menu" aria-label="Nástroje plánu" hidden><button type="button" class="wi measure-toggle" role="menuitemradio" data-mptool="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M9 9h6v6H9z"/></svg>Výběr oblasti</button><button type="button" class="wi measure-toggle" role="menuitemradio" data-mptool="draw"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 10 8l5 7 5-9"/><circle cx="4" cy="18" r="1.6"/><circle cx="10" cy="8" r="1.6"/><circle cx="15" cy="15" r="1.6"/><circle cx="20" cy="6" r="1.6"/></svg>Ruční líc</button><button type="button" class="wi measure-toggle" role="menuitemradio" data-mptool="flip" title="Klikněte na linii líce: kladná strana kolmo se přehodí na druhou stranu."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>Otočit stranu líce</button><button type="button" class="wi measure-toggle" role="menuitemradio" data-mptool="ref"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M8 16l8-10m-5 0h5v5"/></svg>Změnit referenční hranu</button></div>
@@ -4077,7 +4089,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div class="moHelp">Soubory lze přetáhnout i do okna. Formát upravíte u každého souboru. Náhled uvádí první bod a Y / X / Z v metrech.</div>
 <div id="moFiles"></div><div id="moPreview"></div>
 <div id="moRemoved" class="moWarn"></div><label id="moAckRow" hidden><input type="checkbox" id="moAck"> Potvrzuji uvedené změny souborů nebo přeskočené řádky.</label></div>
-<div id="moChoices" hidden></div></fieldset><div id="moError" role="alert"></div>
+<div id="moBatch" hidden><div class="moBar"><label><input id="moBatchAll" type="checkbox"> Vše do jedné etapy</label><label id="moBatchOneRow" hidden>Etapa <select id="moBatchOne"></select></label></div><div class="moHelp">Bez přepínače se každý soubor uloží jako samostatná etapa v pořadí podle seznamu; v kolonce Etapa je uvedeno její navržené číslo. Volbou u souboru jej přiřadíte existující etapě.</div><div id="moBatchFiles"></div></div><div id="moChoices" hidden></div></fieldset><div id="moError" role="alert"></div>
 <div class="rmb"><button id="moCancel" type="button">Zrušit</button><button type="submit" id="moSave">Uložit</button></div>
 </form></dialog>
 <dialog id="gmActionDialog" aria-labelledby="gmActionTitleText" aria-describedby="gmActionText">
@@ -4213,7 +4225,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div id="monInfoBody"><h3>Etapy měření</h3>
 <p>Pohled 3D zapnete kostkou, jejími šipkami nebo tažením se Shift. Ctrl při tažení uzamkne azimut nebo náklon. Kolečkem přiblížíte, klávesou F zobrazíte celý výkres, M měří mezi značkami. Líc kreslíte a referenční hranu vybíráte v půdorysu.</p>
 <p>Formát PDF 2D i 3D a plánu v protokolu určuje volba Formát PDF plánu v kartě Body a výstup. DXF 3D vynechá měřené a projektové body bez výšky. Značky mají výšku výchozího bodu, šipky používají zvolené zvětšení včetně ΔZ. Samotné výšky bez polohy lze sledovat v grafu.</p>
-<p>Soubory jedné etapy vložte do zelené sekce. Kliknutím na pilulku etapy nebo souboru otevřete úpravy. Pořadí začíná E00 a lze je změnit v poli Pořadí etapy. Datum je nepovinné.</p>
+<p>Soubory jedné etapy vložte do zelené sekce. Kliknutím na pilulku etapy nebo souboru otevřete úpravy. Pořadí začíná E00 a lze je změnit v poli Pořadí etapy. Datum je nepovinné. Při vložení více souborů najednou se každý soubor apriorně uloží jako samostatná etapa; volbou u souboru jej přiřadíte existující etapě a přepínačem Vše do jedné etapy uložíte všechny soubory do jedné etapy.</p>
 <p>Zakázka může mít až 100 etap. Každá etapa pojme až 5 souborů STX, TXT nebo CSV po 64 MiB. Souřadnice jsou v metrech. Oddělovačem je mezera, tabulátor, středník nebo čárka. U desetinné čárky použijte jiný oddělovač sloupců.</p>
 <p>Pořadí je název, Y, X, Z a volitelný kód. Pro polohu vyberte název, Y, X a pro výšky název, Z. Kód může být vždy poslední. Před uložením zkontrolujte první bod a případné přeskočené řádky.</p>
 <h3>Body a výstup</h3><p>Rozsah názvů platí i při zapnuté volbě Všechny body. Po jejím vypnutí se použije vlastní kód nebo předpona názvu. Rozhoduje kód aktuální etapy, u chybějících bodů kód srovnávací etapy. Výběr se promítne do výsledků, plánu a exportů. Původní měření zůstávají beze změny. Rozsah názvů má jako v PaV apriorní hranice 0 až 3999; body s písmeny v názvu (např. ZSS1) jsou za hranicí 3999. Tlačítko ↺ vedle polí rozsah vymaže a použijí se všechny body; uložená zakázka si svůj rozsah ponechá.</p><h3>Kontrola bodů</h3>
@@ -28678,7 +28690,7 @@ const Monitoring=(()=>{
  }
  const empty=()=>({id:KEY,revision:0,matching:matchOptions(),accuracy:accuracyOptions(),excluded:[],points:pointOptions(),epochs:[],teams:[],faces:[],faceRef:[],manual:[],project:[],hiddenLayers:[],devOff:[],duo:'both',epShow:'pair',extra:[],layerMode:'exclude',shownLayers:[],hatch:false,reach:.3,gap:.05,base:'',current:'',mode:'base',other:'',scope:'xyz'});
  let confirming=false;
- let state=empty(),ready=false,busy=false,session=0,tx=null,draft=null,page=0,view=[],duplicate=null,warning='',inMemory=false;
+ let state=empty(),ready=false,busy=false,session=0,tx=null,draft=null,batch=null,page=0,view=[],duplicate=null,warning='',inMemory=false;
  const active=()=>gmMonAccess()&&!root.hidden;
  const fail=s=>{throw Error(s)};
  const uid=()=>projectFileUid(KEY);
@@ -28716,6 +28728,20 @@ const Monitoring=(()=>{
    groups.set(id,{list,point});
   }
   return {...ep,groups,sourceGroups:groups,choices,conflicts};
+ }
+ const ymdOk=(y,m,d)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31))return false;const t=new Date(Date.UTC(y,m-1,d));return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;};
+ const ymdText=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ function fileDate(name){   // 1.968: datum z názvu souboru – přesně 6 číslic YYMMDD (YY 20–99) nebo přesně 8 číslic DDMMYYYY / YYYYMMDD (YYYY 2020–2099)
+  for(const r of String(name||'').match(/\d+/g)||[]){
+   if(r.length===6){const y=2000+ +r.slice(0,2),m=+r.slice(2,4),d=+r.slice(4,6);if(+r.slice(0,2)>=20&&ymdOk(y,m,d))return ymdText(y,m,d);}
+   else if(r.length===8){   // 1.970: DDMMYYYY i YYYYMMDD – rok 2020–2099 určí, která čtveřice je rok
+    const a=(()=>{const y=+r.slice(4),m=+r.slice(2,4),d=+r.slice(0,2);return y>=2020&&y<=2099&&ymdOk(y,m,d)?ymdText(y,m,d):'';})();
+    if(a)return a;
+    const b=(()=>{const y=+r.slice(0,4),m=+r.slice(4,6),d=+r.slice(6,8);return y>=2020&&y<=2099&&ymdOk(y,m,d)?ymdText(y,m,d):'';})();
+    if(b)return b;
+   }
+  }
+  return '';
  }
  const epoch=(id,s=state)=>s.epochs.find(e=>e.id===id);
  const stageCode=i=>'E'+String(i).padStart(2,'0');
@@ -30309,6 +30335,7 @@ const Monitoring=(()=>{
   $('mtLegend').innerHTML=paired?gradeLegend().map(([n,s])=>'<span class="mtValue" style="border-color:'+gradeColor(n)+'">'+E(s)+'</span>').join('')+'<span>'+(crossMarker()?'⊗ ':'○ ')+T('Chybí měření')+'</span>':'';
  }
  // Vektory v osách CAD (−Y, −X, Z), v metrech. Všechny složky mají stejný počátek.
+ const dzLevel=r=>Math.max(-1,...(r.parts||[]).map(q=>q.levels?.dz??-1));   // 1.979: stupeň meze ΔZ (0 vyhovuje, 2 překročeno, -1 bez meze)
  function arrowVectors(p,spatial){
   const r=p.row,s=magOf()/1000;
   const y=state.scope==='z'?0:-(r.dy??0)*s,x=state.scope==='z'?0:-(r.dx??0)*s;
@@ -30317,10 +30344,10 @@ const Monitoring=(()=>{
   const no=k=>isOff(r.dk,k);
   if(kind==='axes'){
    const parts=state.scope==='z'?[]:compVectors(p);
-   if(z&&!no('dz'))parts.push([0,0,z]);
+   if(z&&!no('dz'))parts.push(Object.assign([0,0,z],{k:'dz',v:r.dz,l:dzLevel(r)}));   // 1.979: ΔZ barvená podle meze výšky
    return parts;
   }
-  if(kind==='split')return [no('h')?null:[y,x,0],no('dz')?null:[0,0,z]].filter(v=>v?.some(Boolean));
+  if(kind==='split')return [no('h')?null:[y,x,0],no('dz')?null:Object.assign([0,0,z],{k:'dz',v:r.dz,l:dzLevel(r)})].filter(v=>v?.some(Boolean));
   return no(state.scope==='xy'?'h':state.scope==='z'?'dz':'d')||!(y||x||z)?[]:[[y,x,z]];
  }
  // Polohové odchylky zapínají jen čísla. Výběr bodu ani aktivní pohled nesmí měnit geometrii exportu.
@@ -30348,10 +30375,21 @@ const Monitoring=(()=>{
   }else{const q=r.parts.find(t=>t.keys.includes('dy'))||r.parts[0];if(!q?.offK?.has('dy'))add(r.dy,0,'dy',q);if(!q?.offK?.has('dx'))add(0,r.dx,'dx',q);}   // 1.935: bez odškrtnutých
   return out;
  }
+ let paperArrowLen=null;
+ function paperArrow(){   // 1.974: PDF – šipky stejně dlouhé bez ohledu na velikost odchylky (jako v ZSS), délka podle rozestupu bodů a posuvníku Šipky
+  if(paperArrowLen&&paperArrowLen.k===camera.k&&paperArrowLen.n===positioned.length&&paperArrowLen.m===magOf()&&paperArrowLen.f===sizeOf('mtFont'))return paperArrowLen.v;
+  const font=sizeOf('mtFont')*.12*INK,nns=[],pts=positioned.filter(shownPt).slice(0,1500);
+  for(const a of pts){let m=Infinity;for(const b of pts)if(a!==b){const d=Math.hypot(a.y-b.y,a.x-b.x);if(d>1e-6&&d<m)m=d;}if(m<Infinity)nns.push(m);}
+  nns.sort((a,b)=>a-b);
+  const gap=nns.length?nns[nns.length>>1]*camera.k:0,base=Math.min(5*font,Math.max(2.2*font,1.2*gap)),v=base*magOf()/100;
+  paperArrowLen={k:camera.k,n:positioned.length,m:magOf(),f:sizeOf('mtFont'),v};return v;
+ }
  function arrowOffsets(p){
+  const L=printing?paperArrow():0;
   return arrowVectors(p,V.active).map(v=>{
    const q=V.active||gmPlanAngle(V)?gmCameraRotate(mpAxes(),...v):{x:v[0],y:v[1]};
-   return Object.assign([q.x*camera.k,-q.y*camera.k],v.k?{k:v.k,v:v.v,l:v.l}:{});
+   const f=L?L/(Math.hypot(q.x,q.y)||1):camera.k;   // v PDF jednotková délka, na obrazovce skutečné zvětšení
+   return Object.assign(L&&Math.hypot(q.x,q.y)<1e-12?[0,0]:[q.x*f,-q.y*f],v.k?{k:v.k,v:v.v,l:v.l}:{});
   }).filter(v=>Math.hypot(v[0],v[1])>.01);
  }
  function trailOffsets(p,spatial){   // 1.937: polohy zaškrtnutých mezilehlých etap a aktuální etapy (stejné zvětšení jako šipky)
@@ -30397,13 +30435,18 @@ const Monitoring=(()=>{
    const text=mm(Math.abs(o.v??0),false),tw=ctx.measureText(text).width+2*PAD,len=Math.hypot(o[0],o[1]),u=o[0]/len,v=o[1]/len,bx=x+o[0],by=y+o[1];
    const at=(cx,cy)=>({x:cx-tw/2,y:cy-textH/2,w:tw,h:textH});
    const cand=[at(bx+u*(tw/2+3),by+v*(textH/2+3)),at(bx-v*(tw/2+3),by+u*(textH/2+3)),at(bx+v*(tw/2+3),by-u*(textH/2+3)),at(bx+u*(tw/2+3)-v*(tw/2+3),by+v*(textH/2+3)+u*(textH/2+3)),at(bx+u*(tw/2+3)+v*(tw/2+3),by+v*(textH/2+3)-u*(textH/2+3))];
-   let box=cand.find(b=>!occ.hit(b));if(!box&&on)box=cand[0];if(!box)continue;
+   if(printing)for(const k of [1.6,2.4]){const g=k*3;cand.push(at(bx+u*(tw/2+g),by+v*(textH/2+g)),at(bx-v*(tw/2+g),by+u*(textH/2+g)),at(bx+v*(tw/2+g),by-u*(textH/2+g)),at(bx+u*(tw/2+g)-v*(tw/2+g),by+v*(textH/2+g)+u*(textH/2+g)),at(bx+u*(tw/2+g)+v*(tw/2+g),by+v*(textH/2+g)-u*(textH/2+g)));}   // 1.977: v PDF další polohy
+   let box=cand.find(b=>!occ.hit(b));if(!box&&(on||printing))box=cand[0];if(!box)continue;   // 1.977: v PDF se hodnota u šipky nikdy nevynechá
    occ.add(box);values.push({box,text,c:gradeColor(o.l??-1)});
   }
   const trails=[];   // 1.937: dráha bodu přes zaškrtnuté etapy
-  if(trailEps.length>1&&(state.scope!=='z'||V.active))for(const {a,p,on} of display){
+  if($('mpTrail').checked&&trailEps.length>1&&(state.scope!=='z'||V.active))for(const {a,p,on} of display){
    const pts=trailOffsets(p,V.active).map(t=>{const q=V.active||gmPlanAngle(V)?gmCameraRotate(mpAxes(),...t.v):{x:t.v[0],y:t.v[1]};return {e:t.e,s:[a[0]+q.x*camera.k,a[1]-q.y*camera.k]};});
    if(pts.length<2)continue;
+   if(printing){   // 1.975: v PDF má šipka jednotnou délku, dráha se přeškáluje stejným poměrem
+    const last=pts.at(-1).s,cur=Math.hypot(last[0]-a[0],last[1]-a[1]),f=cur>1e-9?paperArrow()/cur:0;
+    for(const t of pts)t.s=[a[0]+(t.s[0]-a[0])*f,a[1]+(t.s[1]-a[1])*f];
+   }
    trails.push(()=>{
     let prev=a;for(const t of pts){line(prev,t.s,'#8a97a6',on?1.6:1);prev=t.s;}
     for(const t of pts.slice(0,-1)){ctx.beginPath();ctx.arc(t.s[0],t.s[1],on?3.2:2.4,0,Math.PI*2);ctx.fillStyle='#8a97a6';ctx.fill();
@@ -30440,7 +30483,7 @@ const Monitoring=(()=>{
    const dz=paired&&z&&!isOff(r.dk,'dz')?'ΔZ '+planText('dz',r.dz):'';
    const heightLabel=$('mpHeight').checked&&(dots||on)?'Z '+(Number.isFinite(p.z)?gmDec(p.z.toFixed(3)):'—'):'';
    const codeLabel=$('mpCode').checked&&(dots||on)?pointCode(p):'';   // 1.918: Kódy
-   const head=[[name,LC.id],[heightLabel,LC.z],[codeLabel,LC.code],[dz,fg]].filter(([t])=>t);
+   const head=[[name,LC.id],[heightLabel,LC.z],[codeLabel,LC.code],[dz,dzLevel(r)>=0?gradeColor(dzLevel(r)):fg]].filter(([t])=>t);
    const pieces=[];
    if(head.length)pieces.push({parts:head.flatMap((q,i)=>i?[[' / ',GC.gray],q]:[q])});
    for(const {part,text} of horizontalLabels(r,V.active)){
@@ -30458,8 +30501,9 @@ const Monitoring=(()=>{
    for(const [ax,ty,al] of opts){
     const sh=shape(ax,ty,al);if(!sh.every(inside))continue;
     if(!sh.some(r=>occ.hit(r))){boxes=sh;break;}
-    if(on){const o=sh.reduce((n,r)=>n+occ.overlap(r,least),0);if(o<least){least=o;boxes=sh;}}   // vybraný bod má popisek vždy
+    if(on||printing){const o=sh.reduce((n,r)=>n+occ.overlap(r,least),0);if(o<least){least=o;boxes=sh;}}   // vybraný bod má popisek vždy, v PDF každý bod (nejméně překrytá poloha)
    }
+   if(!boxes&&printing)boxes=shape(...opts[0]);   // 1.978: v PDF se popisek nikdy nevynechá
    if(!boxes)continue;   // jako ostatní moduly: bez místa se popisek vynechá, přiblížením se zobrazí
    boxes.forEach(r=>occ.add(r));
    const all={x:Math.min(...boxes.map(r=>r.x)),y:boxes[0].y,w:0,h:H};all.w=Math.max(...boxes.map(r=>r.x+r.w))-all.x;
@@ -30937,7 +30981,7 @@ const Monitoring=(()=>{
  $('mePDF3').onclick=()=>gmPlanExport('PDF',()=>download(fileStem()+'_3D.pdf',spatialPDF(),false,'application/pdf'));
  $('meDXF3').onclick=()=>gmPlanExport('DXF',()=>download(fileStem()+'_3D.dxf',dxfText(true),false,'application/dxf'));
 
- for(const id of ['mpGrid','mpHeight','mpCode','mpScale','mpLegend','mpHeader','mpLogo','mpPts'])$(id).onchange=drawSoon;
+ for(const id of ['mpGrid','mpHeight','mpCode','mpTrail','mpScale','mpLegend','mpHeader','mpLogo','mpPts'])$(id).onchange=drawSoon;
  $('mpPts').addEventListener('change',()=>exportUI());
  $('mpMarker').onchange=()=>{planLegend();defSync();drawSoon();};
  for(const id of ['mgNames','mpHeight','mpCode'])$(id).addEventListener('change',e=>{if(e.target.checked&&$('mpPts').value==='none'){$('mpPts').value='used';exportUI();}});   // 1.918: jako ZSS zápor – popisek zapne Použité
@@ -30971,7 +31015,7 @@ const Monitoring=(()=>{
  // Jen úseky dráhy, pro které existují polohy po filtraci bodů.
  const trailCache=new WeakMap();
  function trailCodes(spatial,dxf=false){
-  if(trailEps.length<2||(!spatial&&state.scope==='z'))return [];
+  if(!$('mpTrail').checked||trailEps.length<2||(!spatial&&state.scope==='z'))return [];
   const key=[spatial,dxf,ptsMode()].join('/');
   let memo=trailCache.get(positioned);
   if(!memo){memo=new Map();trailCache.set(positioned,memo);}
@@ -31022,8 +31066,8 @@ const Monitoring=(()=>{
    while(subtitle&&pdfWidth(pdfTxt(subtitle+'…'),11*hs)>width*.96)subtitle=subtitle.slice(0,-1);
    subtitle+='…';
   }
-  const details=epochCaption(printing?width:Math.max(108,width-116),11*hs,V.active);
-  const captionY=(36+(subtitle?16:0)+details.length*15)*hs;
+  const details=epochCaption(printing?width:Math.max(108,width-116),11*hs,V.active).slice(0,printing?1:99);   // 1.974: PDF bez řádku Mezilehlé etapy
+  const captionY=(36+(subtitle?16:0)+details.length*15-(printing?12:0))*hs;
   const top=Math.max(84,Math.ceil(captionY+4+9+axs*.75))+Math.ceil(axs+8);
   const band=($('mpHeader').checked?16:0)+($('mpLogo').checked?LOGO_BAND:0)+(FOOT?12:0);   // 1.917: v protokolu místo pro číslo strany
   return {x,y:top,w:width,h:Math.max(50,h-top-leg.h-band),leg,hs,axs,subtitle,details,captionY};
@@ -31038,7 +31082,7 @@ const Monitoring=(()=>{
   for(const [i,s] of pl.details.entries()){
    fr.push({t:'text',x:pl.x,y,s,size:11*hs,c:i?GC.gray:GC.txt,a:'start'});y+=15*hs;
   }
-  fr.push({t:'text',x:pl.x,y:pl.captionY,s:drawingCaption({mag:magOf()}),size:10*hs,c:GC.gray,a:'start'});
+  if(!printing)fr.push({t:'text',x:pl.x,y:pl.captionY,s:drawingCaption({mag:magOf()}),size:10*hs,c:GC.gray,a:'start'});   // 1.974: PDF bez údaje o zvětšení šipek
   if(!V.active&&$('mpScale').checked)fr.push(...planScaleItems(pl,camera.k,Math.min(1.2,Math.max(.6,hs))));
   if(leg.LG.length){
    const {ls,lsz,LG,mw,colW,cols,rowH}=leg,yb=pl.y+pl.h;
@@ -31469,8 +31513,8 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
  new ResizeObserver(drawSoon).observe(C);
  // The manifest holds references, never the source observations or CAD bytes.
  const reportKey='geomat.mon.protocol.v1';
- const checks=['mpHeight','mpCode','mpScale','mpGrid','mpLegend','mgNames','mgPD','mgFace','mgDXF','mgSnap','mtZ','mtLocal','mpHeader','mpLogo'];
- const checkOff=new Set(['mpHeight','mpCode','mpHeader','mpLogo']);   // 1.934: Polohové odchylky výchozí zapnuté (jako Odchylky v ZSS SK)   // 1.918: Kódy výchozí vypnuté   // 1.911: výchozí vypnuté volby
+ const checks=['mpHeight','mpCode','mpTrail','mpScale','mpGrid','mpLegend','mgNames','mgPD','mgFace','mgDXF','mgSnap','mtZ','mtLocal','mpHeader','mpLogo'];
+ const checkOff=new Set(['mpHeight','mpCode','mpTrail','mpHeader','mpLogo']);   // 1.934: Polohové odchylky výchozí zapnuté (jako Odchylky v ZSS SK)   // 1.918: Kódy výchozí vypnuté   // 1.911: výchozí vypnuté volby
  function reportFields(o){
   const values={};
   if(o&&typeof o==='object')for(const [k,v] of Object.entries(o)){
@@ -31909,7 +31953,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
     if(vector.k&&tipLabels(spatial)&&$('mtLocal').checked)items.push({layer:'SLOZKY',a:end,tip:vector,text:mm(Math.abs(vector.v??0),false),n:vector.l??-1});
    }
    items.push({layer:'BODY',a,p,n,dot:dots});
-   if(trailEps.length>1&&(state.scope!=='z'||spatial)){let prev=a;for(const t of trailOffsets(p,spatial)){const q=a.map((v,i)=>v+t.v[i]);add('DRAHA',prev,q,-1);prev=q;}}   // 1.937: dráha etap
+   if($('mpTrail').checked&&trailEps.length>1&&(state.scope!=='z'||spatial)){let prev=a;for(const t of trailOffsets(p,spatial)){const q=a.map((v,i)=>v+t.v[i]);add('DRAHA',prev,q,-1);prev=q;}}   // 1.937: dráha etap
   }
   const span=Math.max(.5,x1-x0,y1-y0),size=span/82*sizeOf('mtFont')/100;
   const label=(layer,a,text,n=-1)=>items.push({layer,a,text,n});
@@ -32070,12 +32114,13 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
  }
  function openForm(target){
   if(!active()||!ready||busy||D.open)return false;
-  $('moChoices').oninput=null;applyDialog=null;$('moError').textContent='';$('moEdit').hidden=!!target;$('moChoices').hidden=!target;
+  $('moChoices').oninput=null;applyDialog=null;$('moError').textContent='';$('moEdit').hidden=!!target;$('moChoices').hidden=!target;$('moBatch').hidden=true;batch=null;
   $('moForm').reset();draft=null;duplicate=target||null;
   return true;
  }
  function edit(ep,files){
   if(!ep&&state.epochs.length>=MAX_MON_EPOCHS){$('moStatus').textContent=epochLimit();return;}
+  if(!ep&&files&&files.length>1)return batchOpen(files);
   if(!openForm(null))return;
   const n=ep?state.epochs.indexOf(ep):state.epochs.length;
   draft=ep?{...ep,files:ep.files.slice()}:{id:uid(),name:stageCode(n),date:'',files:[],choices:[]};
@@ -32114,9 +32159,101 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
     if(session!==token||owner!==draft||!active())return;
     files.set(file.name,parseSource({id:uid(),name:file.name,text,format:files.get(file.name)?.format||$('moFormat').value}));
    }
-   draft.files=[...files.values()];listFiles();
+   draft.files=[...files.values()];
+   if(!$('moDate').value){const d=list.map(f=>fileDate(f.name)).find(Boolean);if(d)$('moDate').value=d;}
+   listFiles();
   }catch(err){if(token===session)$('moError').textContent=err.message;}
   finally{if(token===session)lock(false);}
+ }
+ async function batchOpen(files){
+  if(!active()||!ready||busy||D.open)return;
+  if(!openForm(null))return;
+  batch={files:[],targets:[],dates:[],slots:[],one:false,oneTarget:''};
+  $('moEdit').hidden=true;$('moBatch').hidden=false;
+  $('moTitleText').textContent=T('Načtení souborů do etap');
+  $('moBatchAll').checked=false;$('moBatchOneRow').hidden=true;
+  D.showModal();
+  await batchAdd(files);
+ }
+ async function batchAdd(list){
+  if(!batch||busy||!active()||!list.length)return;
+  const token=session,owner=batch;lock(true);$('moError').textContent='';
+  try{
+   const names=new Set(),seen=new Set(state.epochs.flatMap(e=>e.files.map(f=>f.name)));
+   for(const file of list){
+    if(!EXT_OK.test(file.name))fail(T('Nepodporovaná přípona. Použijte STX, TXT nebo CSV.'));
+    if(names.has(file.name))fail(T('Soubory se stejným názvem načtěte samostatně.'));
+    names.add(file.name);
+    if(file.size>67108864)fail(T('Soubor překračuje 64 MiB.'));
+    const text=decode(await readFileBuffer(file));
+    if(session!==token||owner!==batch||!active())return;
+    const f=parseSource({id:uid(),name:file.name,text,format:$('moFormat').value});
+    batch.files.push(f);batch.targets.push(seen.has(f.name)?'':'');batch.dates.push(true);batch.slots.push(batch.files.length-1);
+   }
+   batchList();
+  }catch(err){if(token===session)$('moError').textContent=err.message;}
+  finally{if(token===session)lock(false);}
+ }
+ function batchList(){
+  if(!batch)return;
+  const used=[];batch.files.forEach((f,i)=>{if(!batch.targets[i])used.push(batch.slots[i]);});used.sort((a,b)=>a-b);   // 1.973: obsazená čísla nových etap
+  const codeOf=s=>{const u=used.includes(s)?used:[...used,s].sort((a,b)=>a-b);return stageCode(state.epochs.length+u.indexOf(s));};
+  const opts=(sel,isNew)=>(isNew?used.map(s=>opt('n'+s,codeOf(s),sel)).join(''):opt('','Nová etapa',sel))+state.epochs.map(e=>opt(e.id,cap(e),sel)).join('');
+  $('moBatchFiles').innerHTML=batch.files.map((f,i)=>{
+   const label=E(T('Etapa souboru ⟦0⟧',f.name)),fd=fileDate(f.name),isNew=!batch.targets[i],sel=isNew?'n'+batch.slots[i]:batch.targets[i];
+   return '<div class="moFile"><div class="moBar"><b>'+E(f.name)+'</b><select data-bformat="'+i+'" aria-label="'+E(T('Sloupce souboru ⟦0⟧',f.name))+'">'+Object.entries(formats()).map(([v,s])=>opt(v,s,f.format)).join('')+'</select></div>'+
+    '<div class="moBar" data-bebar="'+i+'"><label>'+T('Etapa')+' <select data-bep="'+i+'" aria-label="'+label+'">'+opts(sel,isNew)+'</select></label><button type="button" class="wi" data-bcut="'+i+'">'+T('Odebrat')+'</button></div>'+
+    '<div>'+T('Bodů: ⟦0⟧',f.rows.length)+(f.rows.length?' · '+E(f.rows[0].id)+' &nbsp; '+vals(f.rows[0]).join(' / '):'')+(fd?' · <label><input type="checkbox" data-bdate="'+i+'"'+(batch.dates[i]?' checked':'')+'> '+T('Datum z názvu: ⟦0⟧',date({date:fd}))+'</label>':'')+'</div>'+
+    (f.bad.length?'<div class="moWarn">'+T('Přeskočeno: ⟦0⟧',f.bad.length)+' · '+T('Řádky: ⟦0⟧',f.bad.slice(0,12).join(', ')+(f.bad.length>12?' …':''))+'</div>':'')+'</div>';
+  }).join('');
+  $('moBatchOne').innerHTML=opt('',batch.oneTarget?T('Nová etapa'):stageCode(state.epochs.length),batch.oneTarget||'')+state.epochs.map(e=>opt(e.id,cap(e),batch.oneTarget||'')).join('');
+  batchMode();
+ }
+ function batchMode(){
+  if(!batch)return;
+  $('moBatchOneRow').hidden=!batch.one;
+  for(const bar of $('moBatchFiles').querySelectorAll('[data-bebar]'))bar.hidden=batch.one;
+ }
+ async function saveBatch(){
+  if(!active()||busy||!batch)return;
+  try{
+   if(!batch.files.length)fail(T('Přidejte alespoň jeden soubor.'));
+   const raw=batch.files.map((f,i)=>batch.one?$('moBatchOne').value:($('moBatchFiles').querySelector('[data-bep="'+i+'"]')?.value||''));
+   const isNew=v=>!v||v[0]==='n',slotOf=v=>v&&v[0]==='n'?+v.slice(1):0,targets=raw.map(v=>isNew(v)?'':v);   // 1.973: nové etapy podle zvolených čísel
+   const order=[...batch.files.keys()].filter(i=>targets[i]),fresh=[...batch.files.keys()].filter(i=>!targets[i]).sort((a,b)=>slotOf(raw[a])-slotOf(raw[b]));
+   const previous=state.epochs,epochs=previous.map(e=>({...e,files:e.files.slice()})),created=[];
+   let shared='';
+   const assign=(ep,f)=>{
+    if(ep.files.some(x=>x.name===f.name))fail(T('Soubor ⟦0⟧ už v etapě ⟦1⟧ je.',f.name,ep.name));
+    if(ep.files.length>=MAX_MON_FILES)fail(fileLimit());
+    ep.files.push(f);
+   };
+   const dated=i=>batch.dates[i]!==false&&!!fileDate(batch.files[i].name);   // 1.972: datum z názvu podle přepínače u souboru
+   const oneDate=()=>{for(let j=0;j<batch.files.length;j++)if(dated(j))return fileDate(batch.files[j].name);return '';};
+   const create=(f,d)=>{
+    if(epochs.length>=MAX_MON_EPOCHS)fail(epochLimit());
+    const ep=index({id:uid(),name:stageCode(epochs.length),date:d||'',files:[f],choices:[]});   // 1.968: datum z názvu souboru
+    epochs.push(ep);created.push(stageCode(epochs.length-1));return ep;
+   };
+   for(const i of [...order,...fresh]){
+    const f=batch.files[i];
+    if(!f.rows.length)fail(T('Soubor ⟦0⟧ neobsahuje platné body.',f.name));
+    const id=targets[i];
+    if(id){
+     const ep=epochs.find(e=>e.id===id);
+     if(!ep)fail(T('Zvolená etapa už neexistuje.'));
+     assign(ep,f);
+    }else if(batch.one){
+     if(!shared)shared=create(f,oneDate()).id;else assign(epochs.find(e=>e.id===shared),f);   // 1.968: přepínač = všechny soubory do jedné nové etapy
+    }else create(f,dated(i)?fileDate(f.name):'');
+   }
+   let next=normalize({...state,epochs:epochs.map(e=>index(e))});   // 1.968: přepočet skupin po přiřazení souborů do etap
+   if(state.base===previous[0]?.id||!previous.length)next.base=next.epochs[0].id;
+   if(!previous.length||state.current===previous.at(-1)?.id)next.current=next.epochs.at(-1).id;
+   next=normalize(next);
+   page=0;$('moFilter').value='all';$('moSearch').value='';
+   await commit(next,created.length?T('Etapy ⟦0⟧ uloženy.',created.join(', ')):T('Soubory byly přiřazeny existujícím etapám.'));
+  }catch(err){$('moError').textContent=err.message;}
  }
  function choose(e,id){
   id=e.groups.get(id)?.point?.originalId??id;const v=e.sourceGroups.get(id);if(!v||!openForm({ep:e,id}))return;
@@ -32127,6 +32264,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
  }
  async function save(){
   if(!active()||busy)return;
+  if(batch)return saveBatch();
   try{
    if(duplicate){
     const {ep,id}=duplicate,key=D.querySelector('input[name=observation]:checked')?.value;
@@ -32233,11 +32371,22 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;
  }
  $('moFiles').onchange=e=>{const i=e.target.dataset.format;if(i===undefined)return;const f=draft.files[i];draft.files[i]=parseSource({...f,format:e.target.value});draft.choices=draft.choices.filter(([,k])=>!k.startsWith(f.id+'/'));listFiles();};
  $('moFiles').onclick=e=>{const i=e.target.dataset.cut;if(i===undefined)return;draft.files.splice(+i,1);listFiles();};
+ $('moBatchAll').onchange=()=>{if(!batch)return;batch.one=$('moBatchAll').checked;batchMode();};
+ $('moBatchOne').onchange=()=>{if(batch)batch.oneTarget=$('moBatchOne').value;};
+ $('moBatchFiles').onchange=e=>{if(!batch)return;const bf=e.target.dataset.bformat,be=e.target.dataset.bep,bd=e.target.dataset.bdate;
+  if(bd!==undefined){batch.dates[+bd]=e.target.checked;return;}   // 1.972: datum z názvu u souboru
+  if(be!==undefined){const i=+be,v=e.target.value;   // 1.973: volba kterékoli nové etapy = prohození pořadí
+   if(v&&v[0]==='n'){const s=+v.slice(1),j=batch.files.findIndex((_,k)=>k!==i&&!batch.targets[k]&&batch.slots[k]===s);
+    if(j>=0){const a=batch.slots[i];batch.slots[i]=s;batch.slots[j]=a;}else batch.slots[i]=s;batch.targets[i]='';}
+   else batch.targets[i]=v;
+   batchList();return;}
+  if(bf===undefined)return;const f=batch.files[+bf];batch.files[+bf]=parseSource({...f,format:e.target.value});batchList();};
+ $('moBatchFiles').onclick=e=>{const i=e.target.dataset.bcut;if(i===undefined||!batch)return;batch.files.splice(+i,1);batch.targets.splice(+i,1);batch.dates.splice(+i,1);batch.slots.splice(+i,1);batchList();};
  $('moForm').onsubmit=async e=>{e.preventDefault();if(busy||!active())return;try{if(applyDialog)await applyDialog();else await save();}catch(err){$('moError').textContent=err.message;}};
  $('moCancel').onclick=$('moClose').onclick=()=>{if(!busy)D.close();};
  D.oncancel=e=>{if(busy)e.preventDefault();};
  D.onclick=e=>{if(e.target===D&&!busy){const r=D.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)D.close();}};
- D.onclose=()=>{if(!D.open){applyDialog=null;draft=duplicate=null;D.classList.remove('over');$('moFiles').replaceChildren();$('moChoices').replaceChildren();}};
+ D.onclose=()=>{if(!D.open){applyDialog=null;draft=duplicate=batch=null;D.classList.remove('over');$('moFiles').replaceChildren();$('moChoices').replaceChildren();$('moBatchFiles').replaceChildren();$('moBatch').hidden=true;}};
  window.addEventListener('beforeunload',event=>{
   if(gmMonAccess()&&!globalThis.GM_FULL_RESET&&(busy||D.open||(inMemory&&state.epochs.length))){event.preventDefault();event.returnValue='';}
  });
@@ -33482,6 +33631,8 @@ gmJobResume();
  "Body a popisky": "Points and labels",
  "Body": "Points",
  "Kódy": "Codes",
+ "Dráha etap": "Epoch path",
+ "Šedá dráha bodu přes zaškrtnuté mezilehlé etapy až po aktuální etapu. Platí v plánu, PDF a DXF. Výchozí vypnuto.": "Grey path of the point through the ticked intermediate epochs up to the current epoch. Applies to the plan, PDF and DXF. Off by default.",
  "Zapnuto (výchozí): kódy ani předpony názvů neomezují body; rozsah názvů se uplatňuje samostatně. Vypnuto: použijí se jen body s kódem přesně shodným s některým vlastním kódem nebo s názvem začínajícím tímto kódem. Velikost písmen nerozhoduje.": "On (default): codes and name prefixes do not restrict points; the name range applies independently. Off: include only points whose code exactly matches one of the custom codes or whose name starts with that code. Letter case does not matter.",
  "Výšky": "Elevations",
  "Povrch": "Surface",
@@ -37720,7 +37871,7 @@ gmJobResume();
  "Líc v pomocné rovině Z = ⟦0⟧ m · vynecháno bodů bez Z: ⟦1⟧": "Face on auxiliary plane Z = ⟦0⟧ m · points omitted without Z: ⟦1⟧",
  "Body do ⟦0⟧ mm od linie líce (i za koncem úsečky) se vyhodnotí podél a kolmo k nejbližšímu úseku místo ΔY a ΔX. Ostatní body v osách Y a X. Referenční hranu bodu lze změnit v Upravit → Změnit referenční hranu.": "Points within ⟦0⟧ mm of a face line, including its extensions, use the nearest segment instead of ΔY and ΔX. Other points use Y and X. To change the reference edge, use Edit → Change reference edge.",
  "Odeberou se všechna měření. Projekt, skupiny, osy a meze zůstanou zachovány.": "All survey observations will be removed. The design, groups, axes and limits will be kept.",
- "Soubory jedné etapy vložte do zelené sekce. Kliknutím na pilulku etapy nebo souboru otevřete úpravy. Pořadí začíná E00 a lze je změnit v poli Pořadí etapy. Datum je nepovinné.": "Drop files from one epoch into the green section. Click the epoch or file chip to edit it. The sequence starts at E00. Change it in the Epoch order field. The date is optional.",
+ "Soubory jedné etapy vložte do zelené sekce. Kliknutím na pilulku etapy nebo souboru otevřete úpravy. Pořadí začíná E00 a lze je změnit v poli Pořadí etapy. Datum je nepovinné. Při vložení více souborů najednou se každý soubor apriorně uloží jako samostatná etapa; volbou u souboru jej přiřadíte existující etapě a přepínačem Vše do jedné etapy uložíte všechny soubory do jedné etapy.": "Drop files from one epoch into the green section. Click the epoch or file chip to edit it. The sequence starts at E00. Change it in the Epoch order field. The date is optional. When you drop several files at once, each file is saved as a separate epoch by default; use the choice at a file to assign it to an existing epoch and the All files in one epoch switch to put all files into one epoch.",
  "Graf zobrazuje etapy v zadaném pořadí se stejnými rozestupy. Chybějící hodnoty přerušují čáru. Klikněte do grafu nebo použijte šipky vlevo a vpravo. Nastavit jako aktuální přenese vybranou etapu do tabulky i plánu. Při výběru jedné složky se její zadané meze zobrazí čárkovaně.": "The chart shows epochs at equal intervals in the specified order. Missing values break the line. Click the chart or use the left and right arrows. Set as current applies the selected epoch to the table and plan. Select one component to show its configured thresholds as dashed lines.",
  "Změna platí pro všechny etapy (⟦0⟧). Původní měření zůstanou zachována.": "The change applies to all epochs (⟦0⟧). Original measurements are preserved.",
  "Žádné vhodné body v základní etapě.": "No eligible points in the base epoch.",
@@ -37776,7 +37927,19 @@ gmJobResume();
  "Srovnávací etapa": "Comparison epoch",
  "Pro porovnání přidejte druhou etapu.": "Add a second epoch to compare.",
  "Upravit etapu": "Edit epoch",
- "Nová etapa": "New epoch",
+  "Načtení souborů do etap": "Import files to epochs",
+ "Datum z názvu: ⟦0⟧": "Date from file name: ⟦0⟧",
+"Datum z názvu souboru": "Date from file name",
+ "Vše do jedné etapy": "All files in one epoch",
+ "Bez přepínače se každý soubor uloží jako samostatná etapa v pořadí podle seznamu; v kolonce Etapa je uvedeno její navržené číslo. Volbou u souboru jej přiřadíte existující etapě.": "Without the switch, each file is saved as a separate epoch in list order; the Epoch column shows its suggested number. Use the choice at a file to assign it to an existing epoch.",
+ "Etapa souboru ⟦0⟧": "Epoch of file ⟦0⟧",
+ "Soubor ⟦0⟧ neobsahuje platné body.": "File ⟦0⟧ contains no valid points.",
+ "Zvolená etapa už neexistuje.": "The selected epoch no longer exists.",
+ "Soubor ⟦0⟧ už v etapě ⟦1⟧ je.": "File ⟦0⟧ is already in epoch ⟦1⟧.",
+ "Přidejte alespoň jeden soubor.": "Add at least one file.",
+ "Etapy ⟦0⟧ uloženy.": "Epochs ⟦0⟧ saved.",
+ "Soubory byly přiřazeny existujícím etapám.": "Files were assigned to existing epochs.",
+"Nová etapa": "New epoch",
  "Uložením nahradíte původní soubor v této etapě.": "Saving replaces the original file in this epoch.",
  "Nejvýše ⟦0⟧ etap v jedné zakázce.": "Up to ⟦0⟧ epochs per project.",
  "Nejvýše ⟦0⟧ souborů v jedné etapě.": "Up to ⟦0⟧ files per epoch.",
