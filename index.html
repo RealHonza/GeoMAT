@@ -55,11 +55,12 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.983", APP_DATE="21. 12. 2026";
+<script>const APP_VERSION="1.984", APP_DATE="21. 12. 2026";
 // 1.970: Monitoring – datum z názvu souboru: osm číslic ve tvaru YYYYMMDD (rok 2020–2099) vedle DDMMYYYY, opraveno záměnné pořadí dne a měsíce.
 // 1.971: Monitoring – v dávkovém načtení je v kolonce Etapa navržené číslo nové etapy (E00, E01…) místo „Nová etapa“; datum z názvu souboru lze vypnout přepínačem.
 // 1.972: Monitoring – globální přepínač data z názvu zrušen, datum z názvu má vlastní přepínač u každého souboru dávky.
 // 1.982: Monitoring používá společnou tabulku klávesových zkratek.
+// 1.984: Načtení zakázky zachová výřezy a hledání ostatních modulů i rozepsané úpravy PaV a jejich historii.
 // 1.983: Překlady Monitoringu a výškových sekcí ZSS zápor, úklid starých textů slovníku.
 // 1.982: Generální reset vymaže i historii složek zakázek. Potvrzení uvádí všech sedm modulů.
 // 1.981: Při načtení jiné zakázky zachovat pohled Monitoringu do jeho další aktivace.
@@ -21038,6 +21039,7 @@ function ggLive(sc,on){ if(!sc||sc.classList.contains("gg-live")===on||ggReduced
       if(!document.body.classList.contains("mterrain"))return;
       if(gmTerrainAccess())return terrainActivate().then(()=>trModelRefresh());
     });
+    queueMicrotask(()=>gmResumeOther(m));
     document.title=gmPreviewText(TT[m]);
     if(save){ try{ writeStorage(MK,m); }catch(e){} }
     // Same empty-measurement cue on startup and every module entry. Recheck after the delay.
@@ -28511,6 +28513,81 @@ async function gmJobCommit(module,prep,state){
  try{if(gmJobPending()===journal.raw)localStorage.removeItem(GM_JOB_JOURNAL);}
  catch(error){gmDiagnostic('project.load.journal',error);}
 }
+// Jen pro jedno obnovení této karty. Do souboru .geomat se cizí moduly nepřidávají.
+const GM_OTHER_SEARCH={zss:'zsstsr',zsssk:'zssktsr',zap:'zaptsr',rov:'rvtsr',terrain:'trtsr',pav:'pavtsr'};
+const GM_PAV_FIELDS=['pvEditZ','pvEditCode','pvEditY','pvEditX','pvAddId','pvAddY','pvAddX','pvAddZ','pvAddCode'];
+const gmOtherPending=new Map();
+function gmPavSourceIds(){
+ return [...PROJECT_FILE_STATE.am.identities.values()].map(f=>f.id).sort();
+}
+function gmKeepPavEdit(){
+ const {mode,target,sel,data,undo,redo}=PAV_EDIT;
+ if(!mode)return null;
+ return {mode,target,sel,data,undo,redo,ids:gmPavSourceIds(),fields:GM_PAV_FIELDS.map(id=>$(id).value)};
+}
+function gmRestorePavEdit(edit){
+ if(!edit||!Object.hasOwn(PAV_EDIT_MODES,edit.mode)||!pvState()||PAV_EDIT.mode)return;
+ if(JSON.stringify(edit.ids)!==JSON.stringify(gmPavSourceIds())||
+    JSON.stringify(pavEditRead(edit.data))!==JSON.stringify(pavEditRead(PAV_EDIT.data)))return;
+ if(edit.target!=null&&!PAV.pts.some(p=>pavPointKey(p)===edit.target))return;
+ // Obnovit pole bez události submit a bez posunu plánu k vybranému bodu.
+ const {mode,target,sel}=edit;
+ Object.assign(PAV_EDIT,{mode,target,sel,undo:edit.undo.map(pavEditRead),redo:edit.redo.map(pavEditRead),msg:''});
+ $(PAV_EDIT_MODES[mode].button).setAttribute('aria-pressed','true');
+ $(mode==='add'?'pvAddPanel':'pvEditPanel').hidden=false;
+ GM_PAV_FIELDS.forEach((id,i)=>{$(id).value=edit.fields[i]??'';});
+ if(target!=null)PAV_TBL.sel=pavEditIndex();
+ pavEditUi();pvRequest();
+}
+function gmOtherLayout(m){
+ return m==='zss'?viewState():m==='zsssk'?kgState():m==='rov'?rgState():m==='zap'?zgState():m==='pav'?pvState():
+  TPLAN.open?(TPLAN.split?1:2):TPLAN.restoreView||0;
+}
+function gmKeepOthers(target){
+ const other={};
+ for(const [m,id] of Object.entries(GM_OTHER_SEARCH)){
+  if(m===target||!gmProjectAllowed(m))continue;
+  // Dvě zakázky otevřené po sobě před první návštěvou modulu.
+  if(gmOtherPending.has(m)){other[m]=gmOtherPending.get(m);continue;}
+  const search=$(id).value,layout=gmOtherLayout(m);
+  const edit=m==='pav'?gmKeepPavEdit():null;
+  if(!search&&!layout&&!edit&&!gmJobHasData(m))continue;
+  const view=m==='zsssk'?planHistorySnapshot(m):gmProjectView(m);
+  other[m]={search,layout,view,edit};
+ }
+ return other;
+}
+async function gmResumeOther(m){
+ const item=gmOtherPending.get(m);
+ if(!item||gmProjectModule()!==m)return;
+ try{
+  await PROJECT_FILES_READY;
+  if(m==='terrain')await terrainActivate();
+  if(gmOtherPending.get(m)!==item||gmProjectModule()!==m)return;
+  gmOtherPending.delete(m);
+  const {search,layout,view:v,edit}=item;
+  const input=$(GM_OTHER_SEARCH[m]);
+  if(search&&input.value!==search){input.value=search;input.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(!gmJobHasData(m))return;
+  if((layout===1||layout===2)&&layout!==gmOtherLayout(m)){
+   ({zss:setView,zsssk:kgSetView,zap:zgSetView,rov:rgSetView,pav:pvSetView,terrain:tpSetView})[m](layout);
+  }
+  if(m==='pav')gmRestorePavEdit(edit);
+  if(!v)return;
+  if(m==='zss'||m==='zsssk'||m==='rov'){
+   if(v.flat||v.view||v.saved||!gmPlanFlat(v))planHistoryApply(m==='rov'?'rv':m,v);
+  }else if(m==='terrain'){
+   if(!gmPlanFlat(v)&&!tp3Ensure())return;
+   tp3Stop();Object.assign(TP3,{yaw:v.yaw,pitch:v.pitch,roll:v.roll,view:v.v3});
+   TRMODEL.view=v.v2;tpHistoryUI();trDraw();
+  }else{
+   const pav=m==='pav';
+   (pav?PV:ZG).view=v.view;
+   Object.assign(pav?PV3:ZG3,{active:v.active,yaw:v.yaw,pitch:v.pitch,roll:v.roll,view:v.spatial});
+   if(pav)pvRequest();else zgRequest();
+  }
+ }catch(error){gmDiagnostic('project.restore.other.'+m,error);}
+}
 async function gmJobApply(){
  const job=GM_JOB;if(!job||job.terrainChecking||GM_JOB_APPLYING)return;const p=job.project,m=p.module;
  if(!gmProjectAllowed(m)){gmProjectDenied(m);return;}
@@ -28527,19 +28604,25 @@ async function gmJobApply(){
  catch(e){gmDiagnostic('project.load.prepare',e);toast(gmPreviewText("Zakázku se nepodařilo načíst: ⟦0⟧",[e?.message||String(e)]));return;}
  if(Monitoring.temporary()&&!confirm(gmJobTempWarning()+'\n\n'+zprtL('Chcete pokračovat a zahodit dočasné etapy? Pro návrat bez ztráty zvolte Zrušit.','Continue and discard the temporary epochs? Choose Cancel to keep them.')))return;
  GM_JOB_APPLYING=true;gmJobRender();
+ // Ověřit místo ještě před přepsáním cílové zakázky.
+ try{
+  const resume={module:m,view:p.view??null,name:job.name,monitorView:Monitoring.keepView(),others:gmKeepOthers(m)};
+  sessionStorage.setItem(GM_JOB_VIEW_K,JSON.stringify(resume));
+ }catch(error){
+  GM_JOB_APPLYING=false;gmJobRender();gmDiagnostic('project.preserve',error);
+  toast(zprtL('Zakázka nebyla načtena. Nepodařilo se uchovat rozpracované změny ostatních modulů.','The job was not loaded. Work in progress in other modules could not be preserved.'));return;
+ }
  const previousReset=globalThis.GM_FULL_RESET;
  globalThis.GM_FULL_RESET=true;   // během načítání nepřepisovat nastavení při odchodu
  try{
   await gmJobLocked(()=>gmJobCommit(m,prep,[...state,[GM_KEY('geomat.app.module.v1'),m]]));
  }catch(e){
+  try{sessionStorage.removeItem(GM_JOB_VIEW_K);}catch{}
   globalThis.GM_FULL_RESET=previousReset;
   GM_JOB_APPLYING=false;gmDiagnostic('project.load.apply',e);gmJobRender();
   toast(gmPreviewText("Zakázku se nepodařilo načíst: ⟦0⟧",[e?.message||String(e)]));return;
  }
  if(prep.files)for(const id of Object.keys(prep.files))try{projectFileCleanLegacy(id);}catch(e){gmDiagnostic('project.load.legacy',e);}
- const resume={module:m,view:p.view??null,name:job.name};
- try{sessionStorage.setItem(GM_JOB_VIEW_K,JSON.stringify({...resume,monitorView:Monitoring.keepView()}));}
- catch(e){try{sessionStorage.setItem(GM_JOB_VIEW_K,JSON.stringify(resume));}catch{}}
  location.reload();
 }
 // Po obnovení stránky: počká na obnovu souborů modulu a použije uloženou podobu plánu
@@ -28549,6 +28632,10 @@ async function gmJobResume(){
  try{sessionStorage.removeItem(GM_JOB_VIEW_K);}catch(e){}
  if(pend.module==='mon')return;
  Monitoring.deferView(pend.monitorView);
+ for(const m of Object.keys(GM_OTHER_SEARCH)){
+  if(m!==pend.module&&pend.others?.[m]&&gmProjectAllowed(m))gmOtherPending.set(m,pend.others[m]);
+ }
+ gmResumeOther(gmProjectModule());
  const m=pend.module,until=Date.now()+30000;
  try{await PROJECT_FILES_READY;}catch(e){}
  while(Date.now()<until&&(gmProjectBusy(m)||m==='terrain'&&!TERRAIN.restored))await new Promise(r=>setTimeout(r,150));
@@ -30741,7 +30828,7 @@ const Monitoring=(()=>{
   const active=[v.yaw,v.pitch,v.roll].every(t=>Number.isFinite(t)&&Math.abs(t)<100);
   Object.assign(V,{active,yaw:active?v.yaw:0,pitch:active?v.pitch:0,roll:active?v.roll:0,hoverFaces:[]});
   V.active=active&&!gmPlanFlat(V);camera=validCam(v.camera);flat=V.active?validCam(v.flat):null;
-  if(active&&camera&&!Number.isFinite(camera.z))camera.z=plane;
+  if(V.active&&camera&&!Number.isFinite(camera.z))camera.z=plane;
  }
  function remember(){back.push(nav());if(back.length>60)back.shift();forward=[];}
  function historyMove(redo=false){
