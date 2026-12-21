@@ -55,11 +55,12 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="1.984", APP_DATE="21. 12. 2026";
+<script>const APP_VERSION="1.985", APP_DATE="21. 12. 2026";
 // 1.970: Monitoring – datum z názvu souboru: osm číslic ve tvaru YYYYMMDD (rok 2020–2099) vedle DDMMYYYY, opraveno záměnné pořadí dne a měsíce.
 // 1.971: Monitoring – v dávkovém načtení je v kolonce Etapa navržené číslo nové etapy (E00, E01…) místo „Nová etapa“; datum z názvu souboru lze vypnout přepínačem.
 // 1.972: Monitoring – globální přepínač data z názvu zrušen, datum z názvu má vlastní přepínač u každého souboru dávky.
 // 1.982: Monitoring používá společnou tabulku klávesových zkratek.
+// 1.985: Zachování konceptů DMT při přepnutí, rozpracovaných bodů ZSS a Rovinnosti a úprav sítí při obnově zakázky jiného modulu.
 // 1.984: Načtení zakázky zachová výřezy a hledání ostatních modulů i rozepsané úpravy PaV a jejich historii.
 // 1.983: Překlady Monitoringu a výškových sekcí ZSS zápor, úklid starých textů slovníku.
 // 1.982: Generální reset vymaže i historii složek zakázek. Potvrzení uvádí všech sedm modulů.
@@ -21034,7 +21035,7 @@ function ggLive(sc,on){ if(!sc||sc.classList.contains("gg-live")===on||ggReduced
     document.body.classList.toggle("mzap",m==="zap");   // 1.698
     if(m==="pav"&&PV_PLAN_READY)pvPlanSync();
     if(typeof ZG_PLAN_READY!=="undefined"&&ZG_PLAN_READY){ zgPlanSync();  }   // 1.716
-    if(typeof TERRAIN_PLAN_READY!=="undefined"&&TERRAIN_PLAN_READY&&m!=="terrain"){trVolumePickClose();TPLAN.restoreView=TPLAN.open?(TPLAN.split?1:2):TPLAN.restoreView;tpPlanClose(false);}
+    if(typeof TERRAIN_PLAN_READY!=="undefined"&&TERRAIN_PLAN_READY&&m!=="terrain"){trVolumePickClose();TPLAN.restoreView=TPLAN.open?(TPLAN.split?1:2):TPLAN.restoreView;tpPlanClose(false,true);}
     if(m==="terrain")Promise.resolve().then(()=>{
       if(!document.body.classList.contains("mterrain"))return;
       if(gmTerrainAccess())return terrainActivate().then(()=>trModelRefresh());
@@ -24224,7 +24225,10 @@ if(!ready)$('trOpen').classList.remove('shine');
 }
 function tpSetView(state){if(state===0){tpPlanClose();return;}TPLAN.split=state===1;tpPlanOpen();tpSavePrefs();}
 function tpPlanOpen(){if(!terrainCanView()||TERRAIN.busy)return;trModelRefresh();$('tpm').hidden=false;TPLAN.open=true;TPLAN.restoreView=0;tpSplitUI();tpSavePrefs();trDraw();$('tpCanvas').focus({preventScroll:true});}
-function tpPlanClose(remember=true){TP_SECTION.open=false;TP_SECTION.selection=-1;TP_SECTION.values=TP_SECTION.chart=null;tpSectionEnd();tpTinCancel(false);tpSourcesClose();if(TPLAN.breakDraft)tpBreakCancel(false);if(TPLAN.domainDraft)tpDomainCancel(false);tp3Stop();TPLAN.drag=null;TPLAN.gesture=false;TPLAN.open=false;$('tpm').hidden=true;$('tptip').hidden=true;document.body.classList.remove('trsplit');$('trOpenSplit').classList.remove('p');$('tpsp').firstElementChild.innerHTML=$('trOpenSplit').firstElementChild.innerHTML=icSplit();if(remember){TPLAN.restoreView=0;tpSavePrefs();}if(gmTerrainAccess()&&document.body.classList.contains('mterrain'))$('trOpen').focus({preventScroll:true});}
+function tpPlanClose(remember=true,suspend=false){TP_SECTION.open=false;TP_SECTION.selection=-1;TP_SECTION.values=TP_SECTION.chart=null;tpSectionEnd();tpSourcesClose();
+ // Při odchodu do jiného modulu se skryje plán, rozpracovaný nástroj zůstane živý.
+ if(!suspend){tpTinCancel(false);if(TPLAN.breakDraft)tpBreakCancel(false);if(TPLAN.domainDraft)tpDomainCancel(false);}
+ tp3Stop();TPLAN.drag=null;TPLAN.gesture=false;TPLAN.open=false;$('tpm').hidden=true;$('tptip').hidden=true;document.body.classList.remove('trsplit');$('trOpenSplit').classList.remove('p');$('tpsp').firstElementChild.innerHTML=$('trOpenSplit').firstElementChild.innerHTML=icSplit();if(remember){TPLAN.restoreView=0;tpSavePrefs();}if(gmTerrainAccess()&&document.body.classList.contains('mterrain'))$('trOpen').focus({preventScroll:true});}
 function tpSplitUI(){const show=tp3State();$('tpm').classList.toggle('split',TPLAN.split);document.body.classList.toggle('trsplit',show&&TPLAN.split);document.documentElement.style.setProperty('--tpsp',TPLAN.ratio);const state=show?(TPLAN.split?1:2):0;
  planViewButtons([$('tpsp'),$('trOpenSplit')],state);$('tpsp').title=gmPreviewText(VT[state]);tpLaunchUI();}
 function planIsTyping(target){const tag=target?.tagName;return tag==='SELECT'||tag==='TEXTAREA'||tag==='INPUT'&&!/^(checkbox|radio|range|button|file)$/.test(target.type)||!!target?.isContentEditable||!!target?.closest?.('[contenteditable="true"]');}
@@ -28539,6 +28543,94 @@ function gmRestorePavEdit(edit){
  if(target!=null)PAV_TBL.sel=pavEditIndex();
  pavEditUi();pvRequest();
 }
+// Pouze pro jednorázovou obnovu po načtení jiné zakázky. Text polí není potvrzená souřadnice.
+function gmTerrainDraftBase(key){
+ const {tinCuts,tinFlips,tinPoints,breaks,domain,balanceArea,maxEdge,minAngle}=trPrefs(TERRAIN[key].model);
+ return JSON.stringify([tpTinTargets().filter(t=>t.key===key).map(t=>[t.scope,t.filter]),tinCuts,tinFlips,tinPoints,breaks,domain,balanceArea,maxEdge,minAngle]);
+}
+function gmKeepTerrainDraft(){
+ const {tinDraft:t,breakDraft:b,domainDraft:d}=TPLAN;
+ if(!t&&!b&&!d)return null;
+ const {key,future}=t||b||d,target=t||b?.target||d?.target;
+ const common={key,base:gmTerrainDraftBase(key),id:target?.id,scope:target?.scope,future};
+ if(t){
+  const pack=s=>({...s,marked:s.marked.map(([k,v])=>[k,{f:v.f}])});
+  return {...common,type:'tin',snap:pack(tpTinSnap(t)),history:t.history.map(pack),future:t.future.map(pack),
+   tool:TPLAN.tinTool,mode:TPLAN.tinMode,ptMode:TPLAN.tinPtMode,fields:[...'YXZ'].map(k=>$('tpTinPt'+k).value)};
+ }
+ if(b)return {...common,type:'break',index:b.index,refs:b.refs,name:$('tpBreakName').value,closed:$('tpBreakClosed').checked};
+ return {...common,type:'domain',index:d.index,kind:d.kind,points:d.points,y:$('tpDomainY').value,x:$('tpDomainX').value};
+}
+function gmRestoreTerrainDraft(e){
+ const {key,id,future}=e;
+ if(!TPLAN.open||gmTerrainDraftBase(key)!==e.base)return;
+ const target=tpTinTargets().find(t=>t.key===key&&t.id===id&&t.scope===e.scope);
+ if(id!=null&&!target)return;
+ if(e.type==='tin'){
+  if(!target)return;
+  tpTinStart(id);
+  const d=TPLAN.tinDraft;if(!d||d.scope!==e.scope)return;
+  Object.assign(TPLAN,{tinTool:e.tool,tinMode:e.mode,tinPtMode:e.ptMode});
+  tpTinLoad(d,e.snap);Object.assign(d,{history:e.history,future});
+  [...'YXZ'].forEach((k,i)=>$('tpTinPt'+k).value=e.fields[i]);tpTinUI();
+ }else if(e.type==='break'){
+  tpBreakStart(key,e.index,id);if(!TPLAN.breakDraft)return;
+  Object.assign(TPLAN.breakDraft,{refs:e.refs,future});
+  $('tpBreakName').value=e.name;$('tpBreakClosed').checked=e.closed;tpBreakUI();
+ }else if(e.type==='domain'){
+  tpDomainStart(key,e.kind,e.index,target||null);if(!TPLAN.domainDraft)return;
+  Object.assign(TPLAN.domainDraft,{points:e.points,future});
+  $('tpDomainY').value=e.y;$('tpDomainX').value=e.x;tpDomainUI();
+ }
+ trDraw();
+}
+function gmDraftBase(m){
+ const ids=projectFileModuleIds(m).map(id=>[...PROJECT_FILE_STATE[id].identities.values()].map(f=>f.id).sort());
+ const data=m==='zsssk'?kgEditRead(KG_EDIT.data):m==='zap'?zgReadEdits(ZG_EDIT.data):
+  (m==='zss'?ZSS_ADD:RVADD).list.map(p=>[p.id,p.y,p.x,p.z]);
+ return JSON.stringify([ids,data,m==='rov'?[RV.plane,rvTinSig(rvTinEdits())]:null]);
+}
+function gmKeepDraft(m){
+ if(m==='terrain')return gmKeepTerrainDraft();
+ const prefix={zss:'g',zsssk:'kg',zap:'zapg',rov:'rv'}[m];
+ if(!prefix||!(m==='zss'?ZSS_ADD.on:m==='zsssk'?KG_EDIT.mode==='add':m==='zap'?ZG_EDIT.mode==='add':RGTE.open&&RGTE.draft))return null;
+ const a={zss:ZSS_ADD,zsssk:KG_EDIT,zap:ZG_EDIT,rov:RVADD}[m];
+ const edit={base:gmDraftBase(m),sel:m==='zsssk'?KG_ADD.sel:m==='zap'?a.addId:a.sel,
+  hist:a.hist||a.undo,fut:a.fut||a.redo,fields:[...'YXZ'].map(k=>$(prefix+'Add'+k).value)};
+ if(m==='rov'){
+  const {tool,mode,ring,tnPrev,draft:d}=RGTE;
+  const pack=s=>({cuts:[...s.cuts],flips:s.flips,domain:s.domain});
+  edit.tin={tool,mode,ring,tnPrev,snap:pack(d),hist:d.hist.map(pack),fut:d.fut.map(pack)};
+ }
+ return edit;
+}
+function gmRestoreDraft(m,e){
+ if(m==='terrain')return gmRestoreTerrainDraft(e);
+ if(e.base!==gmDraftBase(m))return;
+ const fill=prefix=>[...'YXZ'].forEach((k,i)=>$(prefix+'Add'+k).value=e.fields[i]);
+ if(m==='zss'){
+  zssAddOpen();if(!ZSS_ADD.on)return;
+  Object.assign(ZSS_ADD,{hist:e.hist,fut:e.fut});
+  zssAddSelect(e.sel,false);fill('g');zssAddUI();gRequestRender();
+ }else if(m==='zsssk'){
+  kgEditOpen('add');if(KG_EDIT.mode!=='add')return;
+  KG_EDIT.undo=e.hist.map(kgEditRead);KG_EDIT.redo=e.fut.map(kgEditRead);
+  kgAddSelect(e.sel,false);fill('kg');kgEditUi();kgRender();
+ }else if(m==='zap'){
+  zgEditOpen('add');if(ZG_EDIT.mode!=='add')return;
+  ZG_EDIT.undo=e.hist.map(zgReadEdits);ZG_EDIT.redo=e.fut.map(zgReadEdits);
+  zgEditSelectPoint(e.sel,false);fill('zapg');zgEditUi();zgRequest();
+ }else if(m==='rov'){
+  const t=e.tin;
+  rgTinOpen();if(!RGTE.open)return;
+  Object.assign(RGTE.draft,rgTinSnap(t.snap),{hist:t.hist.map(rgTinSnap),fut:t.fut.map(rgTinSnap)});
+  rgTinSetTool(t.tool);
+  Object.assign(RGTE,{mode:t.mode,ring:t.ring,tnPrev:t.tnPrev,index:null,net:null});
+  Object.assign(RVADD,{hist:e.hist,fut:e.fut});
+  if(t.tool==='pts'){rvAddSelect(e.sel,false);fill('rv');rvAddUI();}
+  rgTinChanged('');rgRequestRender();
+ }
+}
 function gmOtherLayout(m){
  return m==='zss'?viewState():m==='zsssk'?kgState():m==='rov'?rgState():m==='zap'?zgState():m==='pav'?pvState():
   TPLAN.open?(TPLAN.split?1:2):TPLAN.restoreView||0;
@@ -28550,7 +28642,7 @@ function gmKeepOthers(target){
   // Dvě zakázky otevřené po sobě před první návštěvou modulu.
   if(gmOtherPending.has(m)){other[m]=gmOtherPending.get(m);continue;}
   const search=$(id).value,layout=gmOtherLayout(m);
-  const edit=m==='pav'?gmKeepPavEdit():null;
+  const edit=m==='pav'?gmKeepPavEdit():gmKeepDraft(m);
   if(!search&&!layout&&!edit&&!gmJobHasData(m))continue;
   const view=m==='zsssk'?planHistorySnapshot(m):gmProjectView(m);
   other[m]={search,layout,view,edit};
@@ -28572,7 +28664,10 @@ async function gmResumeOther(m){
   if((layout===1||layout===2)&&layout!==gmOtherLayout(m)){
    ({zss:setView,zsssk:kgSetView,zap:zgSetView,rov:rgSetView,pav:pvSetView,terrain:tpSetView})[m](layout);
   }
-  if(m==='pav')gmRestorePavEdit(edit);
+  try{
+   if(m==='pav')gmRestorePavEdit(edit);
+   else if(edit)gmRestoreDraft(m,edit);
+  }catch(error){gmDiagnostic('project.restore.editor.'+m,error);}
   if(!v)return;
   if(m==='zss'||m==='zsssk'||m==='rov'){
    if(v.flat||v.view||v.saved||!gmPlanFlat(v))planHistoryApply(m==='rov'?'rv':m,v);
