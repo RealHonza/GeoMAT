@@ -55,7 +55,9 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="2.001", APP_DATE="22. 12. 2026";
+<script>const APP_VERSION="2.003", APP_DATE="22. 12. 2026";
+// 2.003: Protokol – nabídky Měřil, Zpracoval a Ověřil AZI mají celá křestní jména, do Měřil a Zpracoval přibyl Ing. Matouš Nedoma. Dříve uložená jména s iniciálou (Nastavení → Údaje protokolu, rozpracované protokoly, zakázky .geomat) se při načtení převedou na celá; Ing. M. Nedoma = Martin.
+// 2.002: Když se aplikace ze serveru nestáhne celá, hláška „Aplikaci se nepodařilo načíst, obnovte stránku.“ se ukáže přes celé okno i při zapamatovaném přihlášení a po přihlašovací animaci (dřív ji skrylo skryté přihlašovací okno).
 // 2.001: Monitoring – výchozí souřadnice základní etapy v PDF a DOCX mají stejné řádkování, písmo a šířku sloupců jako ostatní etapy; druhý sloupec se plní, až když je první (22 řádků) plný.
 // 2.000: Protokol – Enter v poli Číslo zakázky udělá totéž co klik na tlačítko IS (dřív spustil uložení PDF).
 // 1.999: Protokol – pole vyplněná tlačítkem IS se zvýrazní: kolem pole oběhne po směru hodinových ručiček fialová záře do ztracena a fialová výplň se prolne do zelené (2,7 s, všechna pole najednou); pod číslem zakázky je počet načtených údajů. Mimo server nedomareznik hláška a bublina tlačítka říkají, proč se údaje nenačetly; výsledek z IS se změnou jazyka nepřepíše. Při omezení pohybu se mění jen výplň.
@@ -358,11 +360,14 @@ const ZPRT_VER_K="geomat.report.version.v1";
 function zprtLightAllowed(){return window.GeoMATHasUser?.()!==true||window.GeoMATIsAdmin?.()===true||window.GeoMATIsTester?.()===true;}
 // 1.865: výchozí jména protokolu z Nastavení → Údaje protokolu; jeden záznam pro všechny účty v tomto prohlížeči
 const ZPRT_NAMES_K="geomat.report.names.v1";
+// 2.003: jména z dřívějších nabídek (s iniciálou) → celá jména; převádí se jen přesná shoda, ručně psaná jména zůstávají
+const ZPRT_FULL_NAMES={"Ing. D. Ambrož":"Ing. David Ambrož","Ing. J. Bartůněk":"Ing. Jan Bartůněk","Ing. P. Jašek, Ph.D.":"Ing. Petr Jašek, Ph.D.","Ing. A. Kotyk":"Ing. Adam Kotyk","Ing. T. Kulík":"Ing. Tomáš Kulík","Ing. J. Mikeš":"Ing. Jakub Mikeš","Ing. M. Nedoma":"Ing. Martin Nedoma","Ing. D. Solovjev":"Ing. Dmitrij Solovjev","E. Kripnerová":"Eliška Kripnerová","I. Marek":"Ivan Marek","P. Štěpán":"Petr Štěpán","Ing. Z. Řezník":"Ing. Zbyněk Řezník","Ing. Z. Tábor":"Ing. Zdeněk Tábor"};
+function zprtFullName(v){ return typeof v==="string"?v.split(/(\s*[;\n]\s*)/).map(s=>Object.hasOwn(ZPRT_FULL_NAMES,s.trim())?ZPRT_FULL_NAMES[s.trim()]:s).join(""):v; }
 function zprtNames(){
   const clean=v=>typeof v==="string"?v.replace(/\s+/g," ").trim():"";
   try{ const o=JSON.parse(localStorage.getItem(ZPRT_NAMES_K)||"{}")||{};
     const list=v=>[...new Set((Array.isArray(v)?v:[]).map(clean).filter(Boolean))];
-    return {meril:list(o.meril),zprac:clean(o.zprac),azi:clean(o.azi),pristroj:list(o.pristroj),sys:clean(o.sys),vys:clean(o.vys)}; }
+    return {meril:[...new Set(list(o.meril).map(zprtFullName))],zprac:zprtFullName(clean(o.zprac)),azi:zprtFullName(clean(o.azi)),pristroj:list(o.pristroj),sys:clean(o.sys),vys:clean(o.vys)}; }
   catch(e){ return {meril:[],zprac:"",azi:"",pristroj:[],sys:"",vys:""}; }
 }
 function zprtNamesSave(n){ try{ localStorage.setItem(ZPRT_NAMES_K,JSON.stringify({schema:1,meril:n.meril,zprac:n.zprac,azi:n.azi,pristroj:n.pristroj,sys:n.sys,vys:n.vys})); return true; }catch(e){ return false; } }
@@ -1347,6 +1352,7 @@ body.mmon:has(#mod-mon:not([hidden]) #moPlan:not([hidden],.mtNoXY) #mtDrawing:no
 :is(#gmAuthSubmit,#gmAuthLogout):hover{background:#256c49}#gmAuthSubmit:disabled{opacity:.6;cursor:wait}
 :is(#gmAuthGate,#gmAuthAccount) .gm-auth-hint{font-size:var(--fs-4);line-height:1.5;color:#77877d;margin:12px 0 0}
 #gmAuthError{font-size:var(--fs-4);line-height:1.4;color:#ad352e;margin:12px 0 0}
+#gmAuthGate.gm-core-failed :is(#gmAuthPrompt,.gm-auth-entry,.gm-auth-hint){display:none}#gmAuthGate.gm-core-failed #gmAuthError{margin:0;font-size:var(--fs-8)}
 :is(#gmAuthGate,#gmAuthAccount) .gm-auth-footer{margin:25px 0 0;padding-top:15px;border-top:1px solid var(--c-login-line);color:#89968d;font-size:10.5px;line-height:1.7}
 :is(#gmAuthGate,#gmAuthAccount) .gm-auth-footer > span{display:block}
 #gmAuthSession{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-width:0}
@@ -4091,24 +4097,25 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
   <option value="Geodetická kancelář Nedoma &amp; Řezník, s.r.o."></option>
 </datalist>
 <datalist id="zp_azi_options">
-  <option value="Ing. P. Jašek, Ph.D."></option>
-  <option value="Ing. T. Kulík"></option>
-  <option value="Ing. M. Nedoma"></option>
-  <option value="Ing. Z. Řezník"></option>
-  <option value="Ing. Z. Tábor"></option>
+  <option value="Ing. Petr Jašek, Ph.D."></option>
+  <option value="Ing. Tomáš Kulík"></option>
+  <option value="Ing. Martin Nedoma"></option>
+  <option value="Ing. Zbyněk Řezník"></option>
+  <option value="Ing. Zdeněk Tábor"></option>
 </datalist>
 <datalist id="zp_person_options">
-  <option value="Ing. D. Ambrož"></option>
-  <option value="Ing. J. Bartůněk"></option>
-  <option value="Ing. P. Jašek, Ph.D."></option>
-  <option value="Ing. A. Kotyk"></option>
-  <option value="Ing. T. Kulík"></option>
-  <option value="Ing. J. Mikeš"></option>
-  <option value="Ing. M. Nedoma"></option>
-  <option value="Ing. D. Solovjev"></option>
-  <option value="E. Kripnerová"></option>
-  <option value="I. Marek"></option>
-  <option value="P. Štěpán"></option>
+  <option value="Ing. David Ambrož"></option>
+  <option value="Ing. Jan Bartůněk"></option>
+  <option value="Ing. Petr Jašek, Ph.D."></option>
+  <option value="Ing. Adam Kotyk"></option>
+  <option value="Ing. Tomáš Kulík"></option>
+  <option value="Ing. Jakub Mikeš"></option>
+  <option value="Ing. Martin Nedoma"></option>
+  <option value="Ing. Matouš Nedoma"></option>
+  <option value="Ing. Dmitrij Solovjev"></option>
+  <option value="Eliška Kripnerová"></option>
+  <option value="Ivan Marek"></option>
+  <option value="Petr Štěpán"></option>
 </datalist>
 <div class="rmb"><button type="button" id="zprtReset" class="wi io" aria-label="Vymazat všechna pole protokolu" title="Vymazat všechna pole protokolu (vrátit lze Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" id="zprtTab" title="Uloží popisové pole výkresu do DXF.">Uložit popisové pole DXF</button><button type="button" id="zprtWord" title="Uloží editovatelnou úvodní část protokolu do Wordu.">Uložit protokol DOCX</button><button type="submit" id="zprtGo" class="p">Uložit protokol PDF</button></div>
 </form>
@@ -10288,6 +10295,7 @@ zprtJobField.addEventListener("paste",event=>{
 });
 
 function zprtLoad(){ let o={}; try{ o=JSON.parse(localStorage.getItem(zprtM().key)||"{}")||{}; }catch(e){ o={}; }
+  if(o.fullNames!==1)for(const k of ["meril","zprac","azi"])o[k]=zprtFullName(o[k]);   // 2.003: jen protokoly uložené před verzí 2.003
   zprtTask=zprtTaskAllowed(o.task)?o.task:zprtTaskDefault();
   zprtTaskName=zprtMode==="general"&&zprtTask==="custom"?(typeof o.taskName==="string"?o.taskName:zprtLegacyCustomSubject(o)||typeof o.nazev!=="string"?"":o.nazev):"";   // 1.761: dřívější vlastní úloha měla název jen v Předmětu
   $("zprtTaskInput").removeAttribute("aria-invalid");
@@ -10347,7 +10355,7 @@ function zprtValues(){ const o={}; ZPRT_F.forEach(([k])=>{ o[k]=zprtFieldValue(k
  for(const key of ['sxy','sz'])if(/^[-–—−]$/.test(o[key]))o[key]='-';
  for(const key of Object.keys(zprtLists))o[key]=o[key].split("\n").join("; "); return o; }
 function zprtResetSync(){ gmResetIdle($("zprtReset"),zprtTask===zprtTaskDefault()&&!zprtTaskName&&ZPRT_F.every(([k])=>{ const v=zprtFieldValue(k); if(k==="datum"&&zprtMode==="general")return !zprtDateEdited&&v===zprtDateDefault; if(zprtLists[k])return v===(k==="meril"||k==="pristroj"?zprtDef(k)??"":""); const dv=zprtDef(k); return dv!==undefined?v===dv:v===""; }),"Všechna pole protokolu už jsou prázdná, není co mazat."); }
-function zprtSave(){ const o=zprtMode==="general"?{task:zprtTask,datumEdited:zprtDateEdited,customSubject:zprtTask==="custom",taskName:zprtTask==="custom"?zprtTaskName:"",defaults:ZPRT_GENERAL_DEFAULTS}:zprtMode==="pav"?{task:zprtTask}:{}; o.names=1; ZPRT_F.forEach(([k])=>{ o[k]=zprtFieldValue(k); }); writeStorage(zprtM().key,JSON.stringify(o)); zprtResetSync(); zprtHistCommit(); }
+function zprtSave(){ const o=zprtMode==="general"?{task:zprtTask,datumEdited:zprtDateEdited,customSubject:zprtTask==="custom",taskName:zprtTask==="custom"?zprtTaskName:"",defaults:ZPRT_GENERAL_DEFAULTS}:zprtMode==="pav"?{task:zprtTask}:{}; o.names=1; o.fullNames=1; ZPRT_F.forEach(([k])=>{ o[k]=zprtFieldValue(k); }); writeStorage(zprtM().key,JSON.stringify(o)); zprtResetSync(); zprtHistCommit(); }
 let zprtOpener=null;
 function zprtOpen(mode){ zprtMode=Object.hasOwn(ZPRT_MODES,mode)?mode:"zss"; if(!zprtM().can()){ const why=zprtM().issue?.(); if(why) toast(why); return; }   // 1.601: nedostupný protokol hlásí důvod toastem ve všech modulech
   zprtOpener=document.activeElement; zprtTaskLocalize(); zprtLoad(); zprtResetSync(); zprtHistFill(); zprtClrSync();
@@ -28683,7 +28691,7 @@ function gmProjectHomeEmpty(o){
   if(k==='datum')return o.datumEdited!==true;
   if(k==='nazev'&&zprtLegacyCustomSubject(o))return true;
   if(ZPRT_TASK_FIELDS.includes(k))return zprtTaskMatches(v,task,k);
-  if(k==='sw')return /^GeoMAT \d+\.\d+$/.test(v.trim());if(k==='prohl')return ZPRT_PROHL.includes(v.trim());if(k==='zhot')return v===ZPRT_COMPANY;if(ZPRT_NAME_F.includes(k)&&v===(zprtDef(k)??''))return true;
+  if(k==='sw')return /^GeoMAT \d+\.\d+$/.test(v.trim());if(k==='prohl')return ZPRT_PROHL.includes(v.trim());if(k==='zhot')return v===ZPRT_COMPANY;if(ZPRT_NAME_F.includes(k)&&(o.fullNames===1?v:zprtFullName(v))===(zprtDef(k)??''))return true;
   return v.trim()===d;});
 }
 async function gmProjectBuild(m){
@@ -39356,8 +39364,8 @@ function gmPreviewText(message,params=[]){
  function showUser(user,notify=true){const admin=user?.role==='admin',icon=$('gmAuthAdmin'),tab=$('terrainTab');if(icon)icon.hidden=!admin;$('gmAuthAccountCrown').hidden=!admin;const tester=user?.role==='tester',canPav=admin||tester;$('gmAuthAccountUserIcon').hidden=!user||admin||tester;$('gmAuthAccountTesterIcon').hidden=!tester;$('gmAuthUser').hidden=!user||admin;const ub=$('gmAuthUser'),label=admin?gmPreviewText("administrátor"):tester?'tester':gmPreviewText("uživatel");ub.textContent=tester?'T':'U';ub.title=tester?'tester':gmPreviewText("uživatel");ub.setAttribute('aria-label',gmPreviewText("Účet: ")+(tester?'tester':gmPreviewText("uživatel")));if(!user)closeAccount(false);else $('gmAuthAccountRole').textContent=label;if(typeof logoSync==='function'&&!account.hidden)logoSync();if(tab){tab.hidden=!user;tab.classList.remove('mod-off');tab.removeAttribute('aria-disabled');tab.title=gmPreviewText('Modul DMT: digitální model terénu ze zaměřených bodů a TIN sítí, porovnání povrchů a kubatury. Zkratka Shift+5.');}const zsssk=$('zssSkTab');if(zsssk)zsssk.hidden=!user;const pav=$('pavTab');if(pav){pav.hidden=!user;pav.classList.toggle('mod-off',!canPav);if(!canPav){pav.setAttribute('aria-disabled','true');pav.title=gmPreviewText('PaV – modul může otevřít administrátor nebo tester.');}else{pav.removeAttribute('aria-disabled');pav.title=gmPreviewText('Modul PaV: polohopis a výškopis, kresba podle kódů zaměřených bodů. Dostupný pro administrátora a testera. Zkratka Shift+6.');}}
   const zap=$('zssZapTab');if(zap)zap.hidden=!user;syncMonitoring(admin,user);
   if(!user&&$('mod-zap')&&!$('mod-zap').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(!canPav&&$('mod-pav')&&!$('mod-pav').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(!user&&$('mod-zsssk')&&!$('mod-zsssk').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(typeof gmHomeSync==='function')gmHomeSync();const role=user?.role??null,roleChanged=terrainRole!==role;terrainRole=role;if((roleChanged||!user)&&$('mod-terrain')&&!$('mod-terrain').hidden&&typeof window.GeoMATSetModule==='function')window.GeoMATSetModule('zss',false);if(notify)window.dispatchEvent(new Event('geomat-auth-change'));}
- function lock(text=''){unlockEnd();password.removeAttribute('aria-invalid');showUser(null);locked=true;app.hidden=true;gate.hidden=false;password.value='';message(text);password.focus();}
- let coreReady;
+ function lock(text=''){if(coreFailed)return;unlockEnd();password.removeAttribute('aria-invalid');showUser(null);locked=true;app.hidden=true;gate.hidden=false;password.value='';message(text);password.focus();}
+ let coreReady,coreFailed=false;
  function startCore(){
   if(started)return coreReady;
   const loads=[];
@@ -39370,6 +39378,8 @@ function gmPreviewText(message,params=[]){
   started=true;
   return coreReady=loads.length?Promise.all(loads):null;
  }
+ // 2.002: jádro se ze serveru nestáhlo – místo nefunkční aplikace zůstane okno jen s hláškou, bez zadání hesla
+ function coreFail(){coreFailed=true;closeAccount(false);unlockEnd();locked=true;app.hidden=true;gate.classList.add('gm-core-failed');gate.hidden=false;message('Aplikaci se nepodařilo načíst, obnovte stránku.');}
  let recoveringJob=false;
  function open(user,keep){
   if(recoveringJob)return;
@@ -39384,11 +39394,11 @@ function gmPreviewText(message,params=[]){
    });
    return;
   }
-  locked=false;showUser(user);gate.hidden=!keep;app.hidden=false;password.value='';if(keep)status(error.hidden?'':"Heslo ověřeno.");else message('');const ready=startCore(),done=()=>{window.dispatchEvent(new Event('resize'));focusStart(user);};ready?ready.then(done,()=>message('Aplikaci se nepodařilo načíst, obnovte stránku.')):done();}
+  locked=false;showUser(user);gate.hidden=!keep;app.hidden=false;password.value='';if(keep)status(error.hidden?'':"Heslo ověřeno.");else message('');const ready=startCore(),done=()=>{window.dispatchEvent(new Event('resize'));focusStart(user);};ready?ready.then(done,coreFail):done();}
  // 1.377: po přihlášení / F5 fokus na aktivní modul; na úvodní stránce GeoMAT nikam (dřív zůstal na tlačítku účtu)
  function focusStart(user){const t=$('mods').querySelector('button.mod.act');if(t){t.focus({preventScroll:true});return;}if($('gmHomeBtn')?.classList.contains('act')){if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();return;}(user.role==='admin'?$('gmAuthAdmin'):$('gmAuthUser')).focus({preventScroll:true});}
  function check(){
-  if(!config||recoveringJob)return;const saved=A.read(config);if(saved){memory=saved.ticket;storedKind=saved.kind;if(locked)open(saved.user);else showUser(saved.user);return;}
+  if(!config||recoveringJob||coreFailed)return;const saved=A.read(config);if(saved){memory=saved.ticket;storedKind=saved.kind;if(locked)open(saved.user);else showUser(saved.user);return;}
   if(memory&&storedKind==='memory'){const user=A.ticketUser(config,memory);if(user){if(locked)open(user);else showUser(user);return;}}
   if(!locked){memory=null;storedKind=null;lock("Přihlášení skončilo. Zadejte platné heslo.");}
  }
