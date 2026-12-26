@@ -55,7 +55,12 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="2.091", APP_DATE="26. 12. 2026";
+<script>const APP_VERSION="2.096", APP_DATE="26. 12. 2026";
+// 2.096: Monitoring – v prohlížeči se pamatují všechny volby plánu (písmo, značky, šipky, výběr bodů a zaškrtávátka), jako ve Vytyčení. Načtená zakázka má přednost, Výchozí hodnoty plánu a Reset je vrátí.
+// 2.095: Monitoring – značka bodů a její velikost se pamatují v prohlížeči (po F5), jako ve Vytyčení. Načtená zakázka má přednost, Výchozí hodnoty plánu a Reset je vrátí.
+// 2.094: Monitoring – značky bodů puntíky (výchozí), křížky, terčíky a kolíky jako ve Vytyčení. Platí pro plán 2D i 3D, legendu, PDF a protokol. Bod bez měření v porovnávané etapě má u křížku, terčíku a kolíku kolem značky kroužek, puntík je prázdný. V DXF jsou terčíky a kolíky body CAD jako křížky.
+// 2.093: Vytyčení – výběr značky měřených bodů v plánu: křížky (výchozí), puntíky, terčíky a kolíky (čtvereček s hřebíkem). Platí pro plán 2D i 3D, legendu, PDF a protokol; v DXF zůstávají body CAD jako v Rovinnosti. Body PD jsou dál šedé křížky. Monitoring: volba kolečka se jmenuje puntíky, kreslení ani uložené zakázky se nemění.
+// 2.092: Vytyčení – v liště plánu je mezi Písmem a Šipkami posuvník Značky (25–300 %) jako v Rovinnosti a PaV: velikost křížků a koleček měřených bodů a křížků bodů PD v plánu 2D i 3D, v PDF, v protokolu a v DXF ($PDSIZE). Velikost značek už nezávisí na posuvníku Písmo.
 // 2.091: Výběr oblasti je ve všech modulech v Nástrojích plánu vedle Měření a k tomu Alt + tažení (dosud jen Monitoring), s Ctrl nebo Shift přidává k označeným. DMT označí zdroje ležící v obdélníku celé. Svislost: v Zařadit body se obdélník táhne s Alt místo Shift. Společný kód GM_BOX pro všechny plány včetně Monitoringu.
 // 2.090: DMT – označení zdroje je propojené mezi tabulkou a plánem jako v ostatních modulech: klik na řádek zvýrazní zdroj v plánu (2D i 3D), klik na zdroj v plánu označí řádek, Ctrl a Shift + klik i v plánu, klávesy ↑ ↓ posouvají označení.
 // 2.089: Monitoring – Výběr oblasti je přímo v Nástrojích plánu vedle Měření (dřív v nabídce Upravit). Alt + tažení vybere oblast i bez zapnutí nástroje, s Ctrl nebo Shift body přidá.
@@ -3215,7 +3220,7 @@ button.tl-name{cursor:pointer}button.tl-name:hover,button.tl-name[aria-expanded=
 <label title="Velikost šipek posunů v plánu. Dvojklik na posuvník vrátí výchozí velikost."><span>Šipky</span><input type="range" min="0" max="100" step="any" value="50" aria-valuetext="100 %" id="mtScale" title="Velikost šipek. Dvojklik = výchozí velikost (střed)."><input type="number" min="25" max="300" step="1" value="100" id="mtScaleNum" title="Velikost šipek v procentech. Lze zadat číslem, posuvník se přizpůsobí. Klik na „%“ vrátí 100 %."><span class="pctr" role="button" tabindex="0" id="mtScaleUnit" title="Obnovit výchozí hodnotu">%</span></label>
 </div></div>
 <span id="mpchk"><span id="mpopt">
-<div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi"><label title="Které body se v plánu zobrazí. Použité: body s určeným posunem. Všechny: také body bez posunu (chybí měření v některé etapě). Volba Žádné ponechá v půdorysu šipky a zapnuté hodnoty posunů. Platí i pro PDF a DXF."><svg class="gic" viewbox="-8 -8 16 16" aria-hidden="true"><circle r="4" fill="#73859a"></circle></svg><select id="mpPts" aria-label="Měřené body"><option value="none">žádné</option><option value="used">použité</option><option value="all" selected>všechny</option></select></label><label title="Značky bodů"><svg class="gic" viewBox="-8 -8 16 16" aria-hidden="true"><path d="M-4 -4L4 4M-4 4L4 -4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg><select id="mpMarker" aria-label="Značky bodů"><option value="o" selected>kolečka</option><option value="x">křížky</option></select></label></span>
+<div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi"><label title="Které body se v plánu zobrazí. Použité: body s určeným posunem. Všechny: také body bez posunu (chybí měření v některé etapě). Volba Žádné ponechá v půdorysu šipky a zapnuté hodnoty posunů. Platí i pro PDF a DXF."><svg class="gic" viewbox="-8 -8 16 16" aria-hidden="true"><circle r="4" fill="#73859a"></circle></svg><select id="mpPts" aria-label="Měřené body"><option value="none">žádné</option><option value="used">použité</option><option value="all" selected>všechny</option></select></label><label title="Značky bodů v plánu, legendě, PDF a protokolu: puntíky (výchozí), křížky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem uprostřed). Bod, kterému chybí měření, má prázdný puntík, u ostatních značek kroužek kolem značky. V DXF jsou puntíky kroužky, ostatní značky body CAD."><svg class="gic" id="mpMarkerIcon" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="3.2" fill="currentColor"/></svg><select id="mpMarker" aria-label="Značky bodů"><option value="o" selected>puntíky</option><option value="x">křížky</option><option value="t">terčíky</option><option value="s">kolíky</option></select></label></span>
 <span class="gi"><label title="Zobrazí projektové body ze souborů STX, TXT a CSV. Platí i pro PDF a DXF. Bez projektových bodů je volba šedá."><input type="checkbox" id="mgPD" checked> Body PD</label><label title="Popíše body názvem. Pokud se body nezobrazují, zapne režim Použité. Při nedostatku místa pomůže přiblížení."><input type="checkbox" id="mgNames" checked> Názvy</label><label title="Zobrazí výšky Z měřených bodů v metrech na tři desetinná místa. Pokud se body nezobrazují, zapne režim Použité. Výšky lze kombinovat s názvy bodů."><input type="checkbox" id="mpHeight"> Výšky</label><label title="Popíše body kódem z vyhodnocované etapy (sloupec Kód v tabulce). Pokud se body nezobrazují, zapne režim Použité."><input type="checkbox" id="mpCode"> Kódy</label><label title="Šedá dráha bodu přes zaškrtnuté mezilehlé etapy až po aktuální etapu. Platí v plánu, PDF a DXF. Výchozí vypnuto."><input type="checkbox" id="mpTrail"> Dráha etap</label><label title="Popíše jednotlivé polohy dráhy číslem etapy (E01 a další). Platí v plánu, PDF a DXF. Přednost mají odchylky a názvy bodů. Popisek bez místa se v plánu vynechá, v PDF 2D se odsune."><input type="checkbox" id="mpTrailLab" checked disabled> Popisky etap</label><label title="Zobrazí výškový posun ΔZ v plánu, PDF a DXF."><input type="checkbox" id="mtZ" checked> <span id="moZCaption">ΔZ [mm]</span></label><label title="Zobrazí hodnoty polohových složek v plánu, PDF a DXF. Typ šipek nastavíte ve Vyhodnocení."><input type="checkbox" id="mtLocal" checked> <span id="moLocalCaption">Polohové odchylky [mm]</span></label></span></div>
 <div class="plan-opt-group"><span class="gk">Výkres</span><span class="gi"><label title="Zobrazí podklad z výkresu DXF. Platí i pro PDF a DXF. Bez načteného výkresu je volba šedá."><input type="checkbox" id="mgDXF" checked> Projekt DXF</label><label title="Zobrazí linie ručního líce (fialová čerchovaná čára) v plánu, PDF a DXF. Bez zadaného ručního líce je volba šedá."><input type="checkbox" id="mgFace" checked> Ruční líc</label><label title="Zobrazí souřadnicovou mřížku. Hodnoty na osách v 2D zůstanou viditelné i bez mřížky."><input type="checkbox" id="mpGrid" checked> Mřížka</label><label title="Zobrazí legendu pod výkresem."><input type="checkbox" id="mpLegend" checked> Legenda</label><label title="Zobrazí grafickou lištu měřítka u dolního okraje výkresu v 2D. Platí i pro PDF 2D."><input type="checkbox" id="mpScale" checked> Měřítko</label><label title="Zobrazí doplňující údaje o měření a autorovi výkresu."><input type="checkbox" id="mpHeader"> Hlavička</label><label title="Zobrazí logo firmy vpravo dole pod výkresem."><input type="checkbox" id="mpLogo"> Logo</label></span></div>
 </span></span></div></div></div>
@@ -3874,10 +3879,11 @@ button.tl-name{cursor:pointer}button.tl-name:hover,button.tl-name[aria-expanded=
     </span></div>
     <div class="gsl">
     <label title="Velikost popisků v plánu (názvy bodů, odchylky, souřadnice os). Dvojklik na posuvník vrátí výchozí velikost."><span style="min-width:3.4em">Písmo</span> <small style="color:var(--mut)">25 %</small> <input type="range" id="vytgt" min="0" max="100" step="any" value="50" style="width:160px" title="Velikost písma popisků. Dvojklik = výchozí velikost (střed)."> <small style="color:var(--mut)">300 %</small> <input type="number" id="vytgtn" min="25" max="300" step="5" value="100" style="width:68px" title="Velikost písma v procentech. Lze zadat číslem, posuvník se přizpůsobí. Klik na „%“ vrátí 100 %."> <span id="vytgtp" class="pctr" role="button" tabindex="0" title="Klik vrátí velikost na výchozích 100 %.">%</span></label>
+    <label title="Velikost značek bodů (také odškrtnutých a Body PD) v plánu a v exportech (PDF, DXF), nezávisle na písmu. Dvojklik na posuvník vrátí výchozí velikost."><span style="min-width:3.4em">Značky</span> <small style="color:var(--mut)">25 %</small> <input type="range" id="vytgk" min="0" max="100" step="any" value="50" style="width:160px" title="Velikost značek bodů. Dvojklik = výchozí velikost (střed)."> <small style="color:var(--mut)">300 %</small> <input type="number" id="vytgkn" min="25" max="300" step="5" value="100" style="width:68px" title="Velikost značek bodů v procentech. Lze zadat číslem, posuvník se přizpůsobí. Klik na „%“ vrátí 100 %."> <span id="vytgkp" class="pctr" role="button" tabindex="0" title="Klik vrátí velikost na výchozích 100 %.">%</span></label>
     <label title="Velikost šipek odchylek v plánu. Dvojklik na posuvník vrátí výchozí velikost."><span style="min-width:3.4em">Šipky</span> <small style="color:var(--mut)">25 %</small> <input type="range" id="vytga" min="0" max="100" step="any" value="50" style="width:160px" title="Velikost šipek. Dvojklik = výchozí velikost (střed)."> <small style="color:var(--mut)">300 %</small> <input type="number" id="vytgan" min="25" max="300" step="5" value="100" style="width:68px" title="Velikost šipek v procentech. Lze zadat číslem, posuvník se přizpůsobí. Klik na „%“ vrátí 100 %."> <span id="vytgap" class="pctr" role="button" tabindex="0" title="Klik vrátí velikost na výchozích 100 %.">%</span></label>
     </div></div>
     <span id="vytgchk"><span id="vytgopt">
-    <div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi"><label title="Které měřené body se v plánu zobrazí. Použité: body zahrnuté do vyhodnocení. Všechny: také vyřazené body. Volba Žádné ponechá v půdorysu zapnuté odchylky a odsazení."><svg class="gic" viewbox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5-4.5L4.5 4.5M-4.5 4.5L4.5-4.5" stroke="#7c3aed" stroke-width="1.8" fill="none"></path></svg><select id="vytgpm" aria-label="Měřené body"><option value="none">žádné</option><option value="used" selected>použité</option><option value="all">všechny</option></select></label><label title="Zobrazí oranžově i body, ke kterým se v projektu nenašel bod PD ani hrana. Výchozí zapnuto."><input type="checkbox" id="vytgnp" checked> Bez protějšku</label><label title="Zobrazí / skryje v plánu projektové body ze souborů STX, TXT a CSV (šedý křížek s názvem). Výchozí vypnuto. Platí i pro PDF a DXF (vrstva BODY_PD); při vypnutí zmizí i z legendy a z rozsahu výkresu. Bez projektových bodů je volba šedá."><input type="checkbox" id="vytgref"> <svg class="gic" viewbox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5-4.5L4.5 4.5M-4.5 4.5L4.5-4.5" stroke="#8a8f98" stroke-width="1.8" fill="none"></path></svg>Body PD</label></span>
+    <div class="plan-opt-group"><span class="gk">Body a popisky</span><span class="gi"><label title="Které měřené body se v plánu zobrazí. Použité: body zahrnuté do vyhodnocení. Všechny: také vyřazené body. Volba Žádné ponechá v půdorysu zapnuté odchylky a odsazení."><svg class="gic" id="vytgmki" viewbox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5-4.5L4.5 4.5M-4.5 4.5L4.5-4.5" stroke="#7c3aed" stroke-width="1.8" fill="none"></path></svg><select id="vytgpm" aria-label="Měřené body"><option value="none">žádné</option><option value="used" selected>použité</option><option value="all">všechny</option></select></label><label title="Značky měřených bodů v plánu, legendě, PDF a protokolu: křížky (výchozí), puntíky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem uprostřed). Odškrtnuté body zůstávají šedá kolečka a Body PD šedé křížky. V DXF jsou body vždy body CAD."><select id="vytgmk" aria-label="Značky bodů"><option value="x" selected>křížky</option><option value="d">puntíky</option><option value="t">terčíky</option><option value="s">kolíky</option></select></label><label title="Zobrazí oranžově i body, ke kterým se v projektu nenašel bod PD ani hrana. Výchozí zapnuto."><input type="checkbox" id="vytgnp" checked> Bez protějšku</label><label title="Zobrazí / skryje v plánu projektové body ze souborů STX, TXT a CSV (šedý křížek s názvem). Výchozí vypnuto. Platí i pro PDF a DXF (vrstva BODY_PD); při vypnutí zmizí i z legendy a z rozsahu výkresu. Bez projektových bodů je volba šedá."><input type="checkbox" id="vytgref"> <svg class="gic" viewbox="-8 -8 16 16" aria-hidden="true"><path d="M-4.5-4.5L4.5 4.5M-4.5 4.5L4.5-4.5" stroke="#8a8f98" stroke-width="1.8" fill="none"></path></svg>Body PD</label></span>
     <span class="gi"><label title="Popíše body označením dle projektu: přímo vytyčený bod číslem PD, odsazený bod číslem z řady O_01, O_02 atd., bod bez protějšku číslem z měření. Pokud se body nezobrazují, zapne režim Použité."><input type="checkbox" id="vytgnm" checked> Čísla dle PD</label><label title="Doplní k bodům název ze souboru měření v závorce. Pokud se body nezobrazují, zapne režim Použité. Výchozí vypnuto."><input type="checkbox" id="vytgmn"> Čísla z měření</label><label title="Zobrazí výšky Z měřených bodů v metrech na tři desetinná místa. Pokud se body nezobrazují, zapne režim Použité. Výšky lze kombinovat s názvy bodů."><input type="checkbox" id="vytgheight"> Výšky</label><label title="Zobrazí šipky odchylek s hodnotou v mm (bez znaménka, směr ukazuje šipka). Vypnutím zmizí šipky i hodnoty, body a odsazení zůstanou. Když u šipky není místo, hodnota se odsune a spojí ji čárkovaná čára. Platí i pro PDF a DXF. Výchozí vypnuto."><input type="checkbox" id="vytgdv"> Odchylky</label><label id="vytghzl" hidden title="Připíše k číslu bodu rozdíl výšek podle Nastavení: ΔZ v mm v barvě hodnocení, nebo výšku projektu od hlavy kolíku v metrech oranžově. Když u bodu není na obrazovce místo, zůstane jen číslo; v PDF 2D je vždy. Platí i pro DXF (vrstva VYSKA_PD). Výchozí zapnuto."><input type="checkbox" id="vytghz" checked> Rozdíl výšek</label><label title="Zobrazí odsazení: modrou šipku s hrotem v místě přesného odsazení, která míří k bodu PD, rohu nebo líci, tečkovanou čáru mezi nimi a hodnotu v mm podél šipky. Bod odsazený od dvou líců má dvě šipky. Platí i pro PDF a DXF (vrstva ODSAZENI). Na obrazovce se při velkém oddálení šipka a hodnota vynechají, v PDF 2D jsou vždy. Výchozí zapnuto."><input type="checkbox" id="vytgoff" checked> Odsazení</label></span></div>
     <div class="plan-opt-group" id="vytgdrawing" data-plan-drawing="vytg" data-grid="vytggr" data-legend="vytgll" data-header="vytghd" data-logo="vytglogo"></div>
     </span></span>
@@ -5015,7 +5021,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Výběr oblasti v Nástrojích plánu (vedle Měření, v užším okně jen ikona) označí body v obdélníku, který v plánu natáhnete levým tlačítkem, v půdorysu i ve 3D. Bez zapnutí nástroje totéž udělá Alt + tažení (na Macu Option + tažení). Držíte-li při puštění tlačítka Ctrl nebo Shift, body se přidají k už označeným. Označí se jen body, které jsou v plánu zobrazené, tedy i na dalších stránkách tabulky. Esc během tažení obdélník zruší, jinak nástroj vypne. Při měření a v nástrojích Upravit se Alt + tažení nepoužije.</p>
 <p>Popisky bodů se v plánu skládají jako v ostatních modulech: název, Z a ΔZ jsou na jednom řádku (ve 3D pod nimi místní složky, v půdorysu jsou polohové odchylky u šipek), a blok zabírá jen skutečnou šířku textu. Šipky a linie líce popisky nepřekrývají. Když na obrazovce není místo, popisek se vynechá; přiblížením se zobrazí další. V PDF 2D se popisky nevynechávají: když není místo, popisek se odsune a s bodem ho spojí čára, na hustém výkresu se zmenší písmo. Vybraný bod má popisek vždy.</p>
 <p>PDF 2D tiskne stejnou kresbu jako plán na obrazovce (rám, souřadnice, měřítko, legenda, popisky; jen šipky mají jednotnou délku) ve formátu A4 až A0 podle volby v Nastavení. Tlačítko PDF 2D v plánu uloží výřez z obrazovky, tlačítko v sekci Export celý výkres. V protokolu je plán poslední stranou.</p>
-<p>Skupina Body a popisky má jako ZSS zápor dva řádky. Body určují, které body se kreslí: všechny (výchozí, i body bez posunu jako prázdné kolečko), použité (jen body s určeným posunem) nebo žádné (zůstanou šipky a zapnuté hodnoty ΔZ a místních složek). Popisky Názvy, Výšky a Kódy (kód z vyhodnocované etapy) při Body = žádné přepnou na použité. Volby platí i pro PDF a DXF a ukládají se do zakázky.</p>
+<p>Skupina Body a popisky má jako ZSS zápor dva řádky. Body určují, které body se kreslí: všechny (výchozí, i body bez posunu), použité (jen body s určeným posunem) nebo žádné (zůstanou šipky a zapnuté hodnoty ΔZ a místních složek). Značky bodů jsou puntíky (výchozí), křížky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem); přesné místo bodu je vždy ve středu značky. Bod, kterému v porovnání chybí měření, má prázdný puntík, u ostatních značek kroužek kolem značky. V DXF jsou puntíky kroužky, ostatní značky body CAD. Popisky Názvy, Výšky a Kódy (kód z vyhodnocované etapy) při Body = žádné přepnou na použité. Volby platí i pro PDF a DXF a ukládají se do zakázky. Všechny volby plánu včetně velikosti písma, značek a šipek se pamatují v prohlížeči, výchozí je vrátí tlačítko v záhlaví plánu.</p>
 <p>Kliknutím na název DXF znovu otevřete nastavení importu. Křížek odebere jeden soubor, koš v záhlaví všechny soubory projektu. Etapy měření a linie líce zůstanou zachované.</p><p>Projekt přijímá DXF a body PD (název, Y, X, volitelně Z a kód). Kolečko přibližuje, tažení posouvá.</p>
 <p>Okno importu DXF potvrdí také Enter. Při načtení více výkresů najednou lze zaškrtnout Použít stejné nastavení pro další soubory tohoto načtení: další výkresy se načtou bez okna, znovu se ukáže jen u výkresu s upozorněním, které první neměl.</p>
 <p>Když se některý z vybraných souborů nenačte, okno Výsledek importu napíše důvod, i když se ostatní načetly.</p>
@@ -5173,7 +5179,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <p>Plán ukazuje body podle filtru tabulky výsledků. Klik na bod, šipku nebo hodnotu odchylky označí řádek v tabulce, zobrazení plánu se nemění. Klik na řádek označí bod v plánu; šipky nahoru a dolů posouvají označení. Nástroj Měření (M) změří vzdálenost dvou bodů.</p>
 <p>V nabídce Upravit můžete ve 2D plánu přesunout popisek odchylky; dvojklik vrátí automatickou polohu. Opravit odchylky otevře po dvojkliku na hodnotu nebo šipku zadání v milimetrech a přepočítá polohu bodu. Změnit referenční hranu: klikněte na bod, šipku nebo popisek, oranžově se zvýrazní aktuální hrana a modře čárkovaně ostatní možnosti v dosahu; klikem do plánu nebo v seznamu vyberete jinou. V poli Odsazení lze zadat projektované odsazení bodu (0 až 10000 mm), modrá šipka ukáže novou odchylku a Použít hranu ji uloží (Vrátit automatický výběr ji zruší). Volba platí pro tabulku, plán i exporty. Přidat bod doplní měření klikem do plánu nebo zadáním Y, X a volitelně Z.</p>
 <p>Ruční líc doplní hranu, která ve výkresu není, například spojnici bodů PD, od které jsou body odsazené. V plánu otevřete Upravit → Ruční líc (L) a klikejte postupně na body PD nebo vrcholy DXF; nabízené body jsou označené oranžovými kroužky. Vrchol se přichytí jen k bodu načteného projektu, klik mimo něj nic nepřidá. Bod PD lze přidat i podle názvu. Linii dokončíte tlačítkem Dokončit linii, Enterem nebo dvojklikem, klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii, Ctrl+Z / Ctrl+Y vrátí nebo obnoví krok. Linií může být více, v seznamu je lze odebrat. Hrany DXF platí dál, ruční líc se k nim přidá. Linie se zobrazí fialovou čerchovanou čarou (volba Ruční líc ve skupině Výkres), jdou do PDF 2D a DXF 2D (vrstva LIC_rucni) a pamatují se v prohlížeči.</p>
-<p>Volby Výkres (Projekt DXF, Ruční líc, mřížka, legenda, měřítko, hlavička, logo), písmo a šipky platí i pro export. Tlačítko PDF 2D v plánu uloží půdorys ve formátu z Nastavení se stejným středem a přiblížením jako na obrazovce, PDF 3D aktuální prostorový pohled na A3. DXF 2D a DXF 3D (Shift+D) uloží výkres v metrech s body, odchylkami, odsazením (vrstva ODSAZENI), rozdílem výšek (vrstva VYSKA_PD), body PD (vrstva BODY_PD) a rozsvíceným podkladem DXF.</p>
+<p>Volby Výkres (Projekt DXF, Ruční líc, mřížka, legenda, měřítko, hlavička, logo), písmo, značky a šipky platí i pro export. Posuvník Značky (25 až 300 %) mění velikost značek bodů včetně Bodů PD v plánu 2D i 3D, v PDF, v plánu protokolu a v DXF, nezávisle na písmu; velikost v legendě zůstává stejná. Tvar značky měřených bodů se volí ve skupině Body a popisky vedle volby Použité: křížky (výchozí), puntíky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem). Přesné místo bodu je vždy ve středu značky. Tvar platí pro plán, legendu, PDF i protokol; v DXF jsou body vždy body CAD. Tlačítko PDF 2D v plánu uloží půdorys ve formátu z Nastavení se stejným středem a přiblížením jako na obrazovce, PDF 3D aktuální prostorový pohled na A3. DXF 2D a DXF 3D (Shift+D) uloží výkres v metrech s body, odchylkami, odsazením (vrstva ODSAZENI), rozdílem výšek (vrstva VYSKA_PD), body PD (vrstva BODY_PD) a rozsvíceným podkladem DXF.</p>
 <h3>Maximalizace plánu</h3>
 <p>Ikona s rohy v záhlaví plánu nebo klávesy Shift+V zvětší výkres přes celé okno, z celého plánu i z rozdělené obrazovky. Shift+V funguje i při zavřeném plánu. Nadpis, rám, legenda, hlavička a logo se skryjí, souřadnice a malé měřítko zůstanou u okrajů uvnitř výkresu a ovládací krychle vpravo nahoře. Výkres se ovládá stejně; PDF a DXF mají dál nadpis, rám i legendu podle voleb plánu.</p>
 <ul>
@@ -6876,7 +6882,7 @@ function gmRememberNumeric(field){
   field._gmPrevious=field.value;
  },true);
 }
-for(const id of ['zsskSmoothAngle','kgtn','kgan','zapgtn','zapgan','vytgtn','vytgan','svigtn','svigan','pvtn','pvks']){
+for(const id of ['zsskSmoothAngle','kgtn','kgan','zapgtn','zapgan','vytgtn','vytgkn','vytgan','svigtn','svigan','pvtn','pvks']){
  gmRememberNumeric(document.getElementById(id));
 }
 function gmNumericBind(input,opt={}){
@@ -26602,7 +26608,7 @@ function projectCADCompleteDXF(text,module,spatial,extra=null){
  const surveyPoints=tables.get('LAYER')?.entries.some(r=>get(r,2,'').toUpperCase()==='GKNR_00_BOD');
  const trueColour=module==='rv'&&canonical.get('ENTITIES').some(r=>r.tags.some(([c])=>c===420));
  const lines=CAD_R2000_TEMPLATE.replace(/\r/g,'').split('\n'),start=lines.findIndex((v,i)=>v==='HEADER'&&i>0&&Number(lines[i-1])===2),header=[];for(let i=start+1;i+1<lines.length;i+=2){const c=Number(lines[i]),v=lines[i+1];if(c===0&&v==='ENDSEC')break;header.push([c,v]);}
- for(let i=0;i<header.length;i++)if(header[i][0]===9){const key=header[i][1];if(trueColour&&key==='$ACADVER')header[i+1]=[1,'AC1018'];if(key==='$HANDSEED')header[i+1]=[5,(maxHandle+1).toString(16).toUpperCase()];if(key==='$INSUNITS')header[i+1]=[70,'6'];if(surveyPoints&&key==='$PDMODE')header[i+1]=[70,'3'];if(surveyPoints&&key==='$PDSIZE')header[i+1]=[40,String(module==='pav'?PAV_SET.ps:module==='mon'?Monitoring.pointSize():module==='rv'?+(.05*rgMkPct()/100).toFixed(4):.05)];if(key==='$EXTMIN'||key==='$EXTMAX'){const p=key==='$EXTMIN'?bounds.min:bounds.max;for(let k=0;k<3;k++)header[i+1+k]=[10+10*k,String(p[k])];}if(key==='$LIMMIN'||key==='$LIMMAX'){const p=key==='$LIMMIN'?bounds.min:bounds.max;header[i+1]=[10,String(p[0])];header[i+2]=[20,String(p[1])];}}
+ for(let i=0;i<header.length;i++)if(header[i][0]===9){const key=header[i][1];if(trueColour&&key==='$ACADVER')header[i+1]=[1,'AC1018'];if(key==='$HANDSEED')header[i+1]=[5,(maxHandle+1).toString(16).toUpperCase()];if(key==='$INSUNITS')header[i+1]=[70,'6'];if(surveyPoints&&key==='$PDMODE')header[i+1]=[70,'3'];if(surveyPoints&&key==='$PDSIZE')header[i+1]=[40,String(module==='pav'?PAV_SET.ps:module==='mon'?Monitoring.pointSize():module==='rv'?+(.05*rgMkPct()/100).toFixed(4):module==='vyt'?+(.05*ygMarkPct()/100).toFixed(4):.05)];if(key==='$EXTMIN'||key==='$EXTMAX'){const p=key==='$EXTMIN'?bounds.min:bounds.max;for(let k=0;k<3;k++)header[i+1+k]=[10+10*k,String(p[k])];}if(key==='$LIMMIN'||key==='$LIMMAX'){const p=key==='$LIMMIN'?bounds.min:bounds.max;header[i+1]=[10,String(p[0])];header[i+2]=[20,String(p[1])];}}
  put(0,'SECTION');put(2,'HEADER');for(const [c,v] of header)put(c,v);put(0,'ENDSEC');
  for(const name of ['CLASSES','TABLES','BLOCKS','ENTITIES','OBJECTS']){put(0,'SECTION');put(2,name);for(const r of canonical.get(name)||[]){put(0,r.type);for(const [c,v] of r.tags)put(c,v);}put(0,'ENDSEC');}put(0,'EOF');return projectCADNormalizeDXF(out.join('\n')+'\n',{},module==='pav');
 }
@@ -32716,6 +32722,7 @@ const YG3={active:false,yaw:0,pitch:0,roll:0,view:null,hoverFaces:[]};
 const YG={view:null,scene:null,size:"",pending:true,back:[],forward:[],wheelUntil:0,sel:null};
 const YG_KEYS={view:GM_KEY("geomat.vyt.view.v1"),split:GM_KEY("geomat.vyt.split.v1"),options:GM_KEY("geomat.vyt.plan.v1")};
 const YG_OPTIONS={vytgnp:true,vytgref:false,vytgface:true,vytgnm:true,vytgmn:false,vytgheight:false,vytgdv:false,vytghz:true,vytgoff:true,vytggr:true,vytgll:true,vytgscale:true,vytghd:false,vytglogo:false};
+const YG_MARKS={x:'<path d="M-4.5-4.5L4.5 4.5M-4.5 4.5L4.5-4.5"/>',d:'<circle r="3.2" fill="#7c3aed" stroke="none"/>',t:'<circle r="5.4"/><path d="M-5.4 0H5.4M0-5.4V5.4"/>',s:'<path d="M-4.6-4.6H4.6V4.6H-4.6Z"/><circle r="1.3" fill="#7c3aed" stroke="none"/>'};   // značky měřených bodů a jejich ikona u volby
 const YG_POINT_DEFAULT="used";   // vytyčovací plán: body i s názvy
 /* Plán → Upravit → Ruční líc: linie naklikané po bodech PD a vrcholech DXF se přidají k hranám DXF pro odsazené body (např. spojnice bodů PD).
    Vrchol linie lze vložit jen přichycením k projektu; linie se ukládají s nastavením modulu (geomat.vyt.face.v1). Vrchol, který už v projektu není, linii zneplatní. */
@@ -32859,7 +32866,7 @@ function yfUi(){
 }
 const ygState=()=>planViewState($("vytgm"));
 const ygCan=()=>VYT_RES.rows.length>0||projectCADGeometries("vyt").length>0||vytDesign().points.length>0;
-const ygFont=()=>kgNum("vytgtn"), ygArrowPct=()=>kgNum("vytgan");
+const ygFont=()=>kgNum("vytgtn"), ygMarkPct=()=>kgNum("vytgkn"), ygArrowPct=()=>kgNum("vytgan");
 const ygAxes=(yaw=YG3.yaw,pitch=YG3.pitch,roll=YG3.roll)=>gmCameraAxes(yaw,pitch,roll);
 const ygCube=()=>gmCubeControl("vytg");
 function ygUsed(r){return !VYT_RES.off.has(r.key)&&!r.duplicateOf;}
@@ -32968,20 +32975,22 @@ function ygTurn(dx,dy,anchor=gmOrbitCapture("vytg"),constraint=null){if(constrai
 }
 // volby plánu (obdoba kgOptSync): bez zobrazených bodů nejsou popisky bodů ani volba Bez protějšku
 function ygOptions(save=false){
-  for(const [r,n] of [["vytgt","vytgtn"],["vytga","vytgan"]]){ if(document.activeElement!==$(n)) $(n).value=Math.round(kgNum(n)); $(r).value=slv(kgNum(n)); }
-  const points=$("vytgpm").value;
+  for(const [r,n] of [["vytgt","vytgtn"],["vytgk","vytgkn"],["vytga","vytgan"]]){ if(document.activeElement!==$(n)) $(n).value=Math.round(kgNum(n)); $(r).value=slv(kgNum(n)); }
+  const points=$("vytgpm").value,mark=$("vytgmk").value;
+  $("vytgmk").disabled=points==="none";
+  if($("vytgmki").dataset.k!==mark){$("vytgmki").dataset.k=mark;$("vytgmki").innerHTML='<g fill="none" stroke="#7c3aed" stroke-width="1.8">'+YG_MARKS[mark]+"</g>";}
   $("vytgnp").disabled=points==="none";
   $("vytgref").disabled=!vytDesign().points.length; // body PD jako v ZSS pilot
   $("vytgface").disabled=!YF.lines.length;
   $("vytghz").disabled=$("vytghzl").hidden=!VYT_EVAL.hz;
   if(points==="none")$("vytgnm").checked=$("vytgmn").checked=$("vytgheight").checked=false;
-  const defaults=points===YG_POINT_DEFAULT&&Math.round(ygFont())===100&&Math.round(ygArrowPct())===100&&Object.entries(YG_OPTIONS).every(([id,value])=>$(id).checked===value)&&($("vytgproject").disabled||$("vytgproject").checked);
-  gmResetIdle($("vytgdef"),defaults,"Volby plánu, velikost písma i šipek už jsou na výchozích hodnotách, není co vracet.");
-  if(save)writeStorage(YG_KEYS.options,JSON.stringify({...Object.fromEntries(Object.keys(YG_OPTIONS).map(id=>[id,$(id).checked])),pointMode:points,font:ygFont(),arrow:ygArrowPct()}));
+  const defaults=points===YG_POINT_DEFAULT&&mark==="x"&&Math.round(ygFont())===100&&Math.round(ygMarkPct())===100&&Math.round(ygArrowPct())===100&&Object.entries(YG_OPTIONS).every(([id,value])=>$(id).checked===value)&&($("vytgproject").disabled||$("vytgproject").checked);
+  gmResetIdle($("vytgdef"),defaults,"Volby plánu a velikost písma, značek i šipek už jsou na výchozích hodnotách, není co vracet.");
+  if(save)writeStorage(YG_KEYS.options,JSON.stringify({...Object.fromEntries(Object.keys(YG_OPTIONS).map(id=>[id,$(id).checked])),pointMode:points,symbol:mark,font:ygFont(),mark:ygMarkPct(),arrow:ygArrowPct()}));
 }
 function ygDefaults(save=true){
   for(const [id,value] of Object.entries(YG_OPTIONS))$(id).checked=value;
-  $("vytgpm").value=YG_POINT_DEFAULT;$("vytgtn").value=100;$("vytgan").value=100;
+  $("vytgpm").value=YG_POINT_DEFAULT;$("vytgmk").value="x";$("vytgtn").value=100;$("vytgkn").value=100;$("vytgan").value=100;
   const project=$("vytgproject");
   if(!project.disabled&&!project.checked){project.checked=true;project.dispatchEvent(new Event("change"));}
   ygOptions(save);try{ygPlanSync();}catch(e){}ygRequest();
@@ -33082,6 +33091,15 @@ function ygPlanHead2(){   // obdoba kgPlanHead2
 }
 function ygScene(W,H,opt={}){ return ygScene0(W,H,opt); }
 const ygScene0=gmLabelBudget(ygScene1,(W,H,opt={})=>!(opt.screen&&!opt.printPointLabels));
+// značka měřeného bodu: d = polovina křížku, přesné místo je vždy ve středu
+function ygMarkItems(x,y,d,c,sw){
+  const k=$("vytgmk").value,out=[],line=(a,b,e,f)=>out.push({t:"line",x1:x+a*d,y1:y+b*d,x2:x+e*d,y2:y+f*d,c,sw});
+  if(k==="d")out.push({t:"circ",x,y,r:.62*d,fill:c});
+  else if(k==="t"){out.push({t:"circ",x,y,r:1.15*d,c,sw});line(-1.15,0,1.15,0);line(0,-1.15,0,1.15);}
+  else if(k==="s"){for(const q of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])line(...q.map(v=>v*.95));out.push({t:"circ",x,y,r:.2*d,fill:c});}
+  else{line(-1,-1,1,1);line(-1,1,1,-1);}
+  return out;
+}
 function ygScene1(W,H,opt={}){
   const spatial=YG3.active,exporting=!!opt.exporting,rows=ygPlanRows(),lim=VYT_EVAL.lim;
   if(opt.autoPaper){ const b=ygBounds(false,rows); if(b) ({W,H}=planPdfPage(opt.autoPaper,b.hi[0]-b.lo[0]>=b.hi[1]-b.lo[1])); }
@@ -33105,7 +33123,7 @@ function ygScene1(W,H,opt={}){
       if(g[0]==="excluded") frame.push({t:"circ",x:cx,y:cy,r:4.5*ls,fill:"#fff",c:GC.gray,sw:1.5*ls});
       else if(g[0]==="off"){ frame.push({t:"line",x1:cx-9*ls,y1:cy,x2:cx-3*ls,y2:cy,c:VYT_OFF_COLOR,sw:1.1*ls,dash:[1.4*ls,2*ls]},{t:"line",x1:cx-3*ls,y1:cy,x2:cx+9*ls,y2:cy,c:VYT_OFF_COLOR,sw:1.1*ls}); for(const d of [0.45,-0.45]) frame.push({t:"line",x1:cx-3*ls,y1:cy,x2:cx-3*ls+6*ls*Math.cos(d),y2:cy-6*ls*Math.sin(d),c:VYT_OFF_COLOR,sw:1.1*ls}); }
       else if(g[0]==="hz") frame.push({t:"text",x:cx,y:cy+.35*lsz,s:vytPeg()?"±":"ΔZ",size:vytPeg()?lsz*1.5:lsz,c:vytPeg()?VYT_PEG_COLOR:GC.ok,a:"middle"});
-      else if(g[0]==="pt"||g[0]==="unp"||g[0]==="pd") cross(cx,cy,g[0]==="pd"?GC.gray:GC[g[0]]); else if(g[0]==="face") frame.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c:YF_COLOR,sw:1.7*ls,dash:[5*ls,2*ls,1.5*ls,2*ls]}); else { const c=GC[g[0]]; frame.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c,sw:1.7*ls}); for(const d of [0.45,-0.45]) frame.push({t:"line",x1:cx+8*ls,y1:cy,x2:cx+8*ls-7*ls*Math.cos(d),y2:cy-7*ls*Math.sin(d),c,sw:1.7*ls}); }
+      else if(g[0]==="pt"||g[0]==="unp") frame.push(...ygMarkItems(cx,cy,4.5*ls,GC[g[0]],1.5*ls)); else if(g[0]==="pd") cross(cx,cy,GC.gray); else if(g[0]==="face") frame.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c:YF_COLOR,sw:1.7*ls,dash:[5*ls,2*ls,1.5*ls,2*ls]}); else { const c=GC[g[0]]; frame.push({t:"line",x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c,sw:1.7*ls}); for(const d of [0.45,-0.45]) frame.push({t:"line",x1:cx+8*ls,y1:cy,x2:cx+8*ls-7*ls*Math.cos(d),y2:cy-7*ls*Math.sin(d),c,sw:1.7*ls}); }
       frame.push({t:"text",x:x+mw,y:cy+0.35*lsz,s:g[1],size:lsz,c:GC.txt,a:"start"}); });
     const sepY=Math.max(yb+17*ls+(nrows-1)*rowH+11*ls,H-14-12*ls-8*ls-ygLogoBand());
     frame.push({t:"line",x1:layout.x,y1:sepY,x2:layout.x+layout.w,y2:sepY,c:GC.grid,sw:0.8});
@@ -33143,7 +33161,7 @@ function ygScene1(W,H,opt={}){
   gmAppend(items,projectCADScene("vyt",spatial,project,pl,v.s,exporting));
   // body, šipky a popisky (šablona ZSS SK)
   const occ=labelGrid(32),near=(x,y,m)=>x>=pl.x-m&&x<=pl.x+pl.w+m&&y>=pl.y-m&&y<=pl.y+pl.h+m,inPl=b=>b.x>=pl.x&&b.y>=pl.y&&b.x+b.w<=pl.x+pl.w&&b.y+b.h<=Math.min(pl.y+pl.h,scaleTop);
-  const tw=(t,sz)=>pdfWidth(pdfTxt(t),sz)*1.04,cd=exporting?2.5*ygFont()/100:Math.max(4,4*fs),AL=(exporting?9:Math.max(14,24*fb))*ax,sw=(exporting?.6:1.25*fb)*Math.sqrt(ax);
+  const tw=(t,sz)=>pdfWidth(pdfTxt(t),sz)*1.04,mk=ygMarkPct()/100,cd=Math.max(exporting?.6:1.5,(exporting?2.5:Math.max(4,4*fb))*mk),markW=(pdf,screen)=>Math.max(exporting?.3:.5,(exporting?pdf:screen*fb)*Math.min(1,mk)),AL=(exporting?9:Math.max(14,24*fb))*ax,sw=(exporting?.6:1.25*fb)*Math.sqrt(ax);
   const clearance=exporting?1:2,padded=b=>({...b,x:b.x-clearance,y:b.y-clearance,w:b.w+2*clearance,h:b.h+2*clearance});
   const arrow=(x1,y1,x2,y2,c,head=0)=>{ const first=items.length; items.push({t:"line",x1,y1,x2,y2,c,sw});
     const L=Math.hypot(x2-x1,y2-y1); if(L>=3){ const a=Math.atan2(y2-y1,x2-x1),h=Math.min(head||(exporting?2.6:6*fb)*ax,L*.38),open=head?.36:.45;
@@ -33159,8 +33177,8 @@ function ygScene1(W,H,opt={}){
   if(opt.screen&&!spatial&&YF.open)yfEditorItems(items,project,fb);
   for(const q of ygProjectPoints(spatial)){ // body PD (šedý křížek, název se umístí až po měřených bodech jako v ZSS pilot)
     const p=project([q.y,q.x,spatial?q.z:0]);if(![p.x,p.y].every(Number.isFinite)||!near(p.x,p.y,30))continue;
-    items.push({t:"line",x1:p.x-cd,y1:p.y-cd,x2:p.x+cd,y2:p.y+cd,c:GC.gray,sw:(exporting?.5:1.2*fs),k:"PD_body"});
-    items.push({t:"line",x1:p.x-cd,y1:p.y+cd,x2:p.x+cd,y2:p.y-cd,c:GC.gray,sw:(exporting?.5:1.2*fs),k:"PD_body"});
+    items.push({t:"line",x1:p.x-cd,y1:p.y-cd,x2:p.x+cd,y2:p.y+cd,c:GC.gray,sw:markW(.5,1.2),k:"PD_body"});
+    items.push({t:"line",x1:p.x-cd,y1:p.y+cd,x2:p.x+cd,y2:p.y-cd,c:GC.gray,sw:markW(.5,1.2),k:"PD_body"});
     occ.add({x:p.x-cd-2,y:p.y-cd-2,w:2*cd+4,h:2*cd+4});refs.push({s:String(q.id),px:p.x,py:p.y});
   }
   const offs=[],full=exporting&&!spatial,texts=labelGrid(32),withOffset=new Map();   // full = PDF 2D a protokol: číslo bodu ani odsazení se nevynechá
@@ -33181,8 +33199,8 @@ function ygScene1(W,H,opt={}){
     if(![px,py].every(Number.isFinite)||!near(px,py,AL+60))continue;
     if(point){
       const col=ygPointColor(r);
-      if(!ygUsed(r))items.push({t:"circ",x:px,y:py,r:cd,fill:"#fff",c:col,sw:exporting?.6:1.5});
-      else{ const csw=exporting?.6:1.3*fs; line(px-cd,py-cd,px+cd,py+cd,col,csw); line(px-cd,py+cd,px+cd,py-cd,col,csw); }
+      if(!ygUsed(r))items.push({t:"circ",x:px,y:py,r:cd,fill:"#fff",c:col,sw:exporting?markW(.6):Math.max(.5,1.5*Math.min(1,mk))});
+      else{ const csw=markW(.6,1.3); items.push(...ygMarkItems(px,py,cd,col,csw)); }
       occ.add({x:px-cd-2,y:py-cd-2,w:2*cd+4,h:2*cd+4});
       points.push({r,i,px,py,rad:Math.max(6,cd+2),depth:p.depth});
     }
@@ -33452,19 +33470,21 @@ for(const id of Object.keys(YG_OPTIONS))$(id).addEventListener("change",()=>{
   if(["vytgnm","vytgmn","vytgheight","vytghz"].includes(id)&&$(id).checked&&$("vytgpm").value==="none")$("vytgpm").value="used";   // popisky bodů zapnou zobrazení použitých bodů (jako ZSS SK)
   ygOptions(true);ygPlanSync();ygRequest();
 });
-$("vytgpm").addEventListener("change",()=>{ygOptions(true);ygPlanSync();ygRequest();});
-for(const [r,n] of [["vytgt","vytgtn"],["vytga","vytgan"]]){
+for(const id of ["vytgpm","vytgmk"])$(id).addEventListener("change",()=>{ygOptions(true);ygPlanSync();ygRequest();});
+for(const [r,n] of [["vytgt","vytgtn"],["vytgk","vytgkn"],["vytga","vytgan"]]){
   $(r).oninput=()=>{$(n).value=Math.round(pct(r));ygOptions(true);ygRequest();};
   $(n).onchange=()=>{$(n).value=Math.round(kgNum(n));ygOptions(true);ygRequest();};
   $(r).ondblclick=()=>{$(n).value=100;ygOptions(true);ygRequest();};
 }
 $("vytgtp").onclick=()=>{$("vytgtn").value=100;ygOptions(true);ygRequest();};
+$("vytgkp").onclick=()=>{$("vytgkn").value=100;ygOptions(true);ygRequest();};
 $("vytgap").onclick=()=>{$("vytgan").value=100;ygOptions(true);ygRequest();};
 {
   const draft=ygRead(YG_KEYS.options);
   if(draft){for(const id of Object.keys(YG_OPTIONS))if(typeof draft[id]==="boolean")$(id).checked=draft[id];
     if(["none","used","all"].includes(draft.pointMode))$("vytgpm").value=draft.pointMode;
-    $("vytgtn").value=draft.font??100;$("vytgan").value=draft.arrow??100;}
+    $("vytgmk").value=Object.hasOwn(YG_MARKS,draft.symbol)?draft.symbol:"x";
+    $("vytgtn").value=draft.font??100;$("vytgkn").value=draft.mark??100;$("vytgan").value=draft.arrow??100;}
   ygOptions();ygSetSplit(ygRead(YG_KEYS.split)||50);
   const box=$("vytgsvg"),divider=$("vytgsplit");
   let drag=null;
@@ -36605,7 +36625,7 @@ const Monitoring=(()=>{
   }catch{
    if(token!==session)return;
    warning=()=>T('Obnova z úložiště selhala. Zkuste ji znovu nebo pracujte dočasně bez ukládání.');
-  }finally{if(token===session){tx=null;lock(false);render();if(!forJob){resumeView();cue();}}}
+  }finally{if(token===session){tx=null;loadOptions();lock(false);render();if(!forJob){resumeView();cue();}}}
  }
  async function commit(s,message=''){
   if(!ready||busy||!gmMonAccess())return false;
@@ -38027,12 +38047,29 @@ const Monitoring=(()=>{
   num.onchange=()=>{if(Number.isFinite(num.valueAsNumber))setSize(id,num.valueAsNumber);updateTools();};
  }
  $('mtZ').onchange=$('mtLocal').onchange=drawSoon;
+ // 2.095 značka a její velikost, 2.096 všechny volby plánu v prohlížeči; výchozí hodnoty se neukládají
+ const optionsKey=GM_KEY('geomat.mon.plan.v1');
+ function saveOptions(){
+  if(!ready)return;
+  if(planOptionsDefault())removeStorage(optionsKey);
+  else writeStorage(optionsKey,JSON.stringify({marker:$('mpMarker').value,size:sizeOf('mtSize'),font:sizeOf('mtFont'),arrow:sizeOf('mtScale'),pts:$('mpPts').value,checks:Object.fromEntries(checks.map(id=>[id,$(id).checked]))}));
+ }
+ function loadOptions(){
+  let v=null;try{v=JSON.parse(localStorage.getItem(optionsKey)||'null');}catch{}
+  if(!v||typeof v!=='object')return;
+  $('mpMarker').value=['x','t','s'].includes(v.marker)?v.marker:'o';
+  $('mpPts').value=['none','used'].includes(v.pts)?v.pts:'all';
+  for(const [id,n] of [['mtSize',v.size],['mtFont',v.font],['mtScale',v.arrow]])if(Number.isFinite(n))setSize(id,n);
+  for(const id of checks)$(id).checked=typeof v.checks?.[id]==='boolean'?v.checks[id]:!checkOff.has(id);
+  trailUI();planLegend();updateTools();defSync();exportUI();
+ }
  function planLegend(){
+  markerIcon();
   const paired=!!pair(state)[0],z=state.scope!=='xy',horizontal=state.scope!=='z';
   $('mtScale').parentElement.hidden=(!horizontal&&!V.active)||!paired;
   $('mtZ').parentElement.hidden=!z||!paired;
   $('mtLocal').parentElement.hidden=!horizontal||!paired;
-  $('mtLegend').innerHTML=paired?gradeLegend().map(([n,s])=>'<span class="mtValue" style="border-color:'+gradeColor(n)+'">'+E(s)+'</span>').join('')+'<span>'+(crossMarker()?'⊗ ':'○ ')+T('Chybí měření')+'</span>':'';
+  $('mtLegend').innerHTML=paired?gradeLegend().map(([n,s])=>'<span class="mtValue" style="border-color:'+gradeColor(n)+'">'+E(s)+'</span>').join('')+'<span>'+({x:'⊗ ',t:'◎ ',s:'▣ '}[$('mpMarker').value]||'○ ')+T('Chybí měření')+'</span>':'';
  }
  // Vektory v osách CAD (−Y, −X, Z), v metrech. Všechny složky mají stejný počátek.
  const dzLevel=r=>Math.max(-1,...(r.parts||[]).map(q=>q.levels?.dz??-1));   // 1.979: stupeň meze ΔZ (0 vyhovuje, 2 překročeno, -1 bez meze)
@@ -38100,9 +38137,9 @@ const Monitoring=(()=>{
   const z=V.active&&out.find(v=>v.k==='dz'),unit=v=>{const n=Math.hypot(v[0],v[1]);return [v[0]/n,v[1]/n];};
   if(z){   // 1.994: ve 3D se ΔZ promítá i do směru polohové šipky (naklonění plánu: ΔX) – pak se kreslí vedle ní; stejně tak šipka kratší než značka bodu
    const [u,v]=unit(z),rest=out.filter(o=>o!==z).map(unit);
-   if(Math.hypot(z[0],z[1])<(sizeOf('mtSize')*.04+4)*INK||rest.some(([a,b])=>a*u+b*v>0&&Math.abs(a*v-b*u)<.45)){
+   if(Math.hypot(z[0],z[1])<(sizeOf('mtSize')*.04*markExt()+4)*INK||rest.some(([a,b])=>a*u+b*v>0&&Math.abs(a*v-b*u)<.45)){
     const right=v>0||v===0&&u<0?[v,-u]:[-v,u],load=t=>rest.reduce((n,[a,b])=>n+Math.max(0,a*t*right[0]+b*t*right[1]),0);
-    const t=load(1)<=load(-1)+.3?1:-1,d=(sizeOf('mtSize')*.04+5)*INK;z.ofs=[t*right[0]*d,t*right[1]*d];
+    const t=load(1)<=load(-1)+.3?1:-1,d=(sizeOf('mtSize')*.04*markExt()+5)*INK;z.ofs=[t*right[0]*d,t*right[1]*d];
    }
   }
   return out;
@@ -38118,10 +38155,14 @@ const Monitoring=(()=>{
   return out;
  }
  const monitoringPointSize=()=>+(.05*sizeOf('mtSize')/100).toFixed(5);
- const crossMarker=()=>$('mpMarker').value==='x';
+ const crossMarker=()=>$('mpMarker').value==='x',dotMarker=()=>$('mpMarker').value==='o';
+ // 2.094: terčík a kolík v násobcích poloměru puntíku; ext = dosah značky, miss = kroužek bodu bez měření; přesné místo je vždy ve středu
+ const MON_MARKS={t:{ext:1.3,miss:1.9,ring:1.3,lines:[[-1.3,0,1.3,0],[0,-1.3,0,1.3]]},s:{ext:1.1,miss:1.95,dot:.32,lines:[[-1.1,-1.1,1.1,-1.1],[1.1,-1.1,1.1,1.1],[1.1,1.1,-1.1,1.1],[-1.1,1.1,-1.1,-1.1]]}};
+ const markShape=()=>MON_MARKS[$('mpMarker').value]||null,markExt=()=>markShape()?.ext||1;
+ function markerIcon(){const k=$('mpMarker').value;$('mpMarkerIcon').innerHTML='<g fill="none" stroke="currentColor" stroke-width="1.8">'+YG_MARKS[k==='o'?'d':k].replaceAll('#7c3aed','currentColor')+'</g>';}
  function drawResults(ctx,fg,ac,line,mark,w,h){
-  const crosses=crossMarker();
-  const radius=sizeOf('mtSize')*.04*INK,font=Math.max(printing?Math.min(PDF_MIN_PT,sizeOf('mtFont')*.12*INK):0,sizeOf('mtFont')*.12*INK*(printing?FIT:1));
+  const crosses=crossMarker(),msh=markShape();
+  const radius=sizeOf('mtSize')*.04*INK,reach=p=>radius*(!msh?1:pair(state)[0]&&!available(p.row)?msh.miss:msh.ext),font=Math.max(printing?Math.min(PDF_MIN_PT,sizeOf('mtFont')*.12*INK):0,sizeOf('mtFont')*.12*INK*(printing?FIT:1));
   const textH=Math.ceil(font*1.25),paired=!!pair(state)[0],horizontal=state.scope!=='z',z=state.scope!=='xy'&&$('mtZ').checked;
   const paper=printing?'#ffffff':getComputedStyle(C).backgroundColor||'#fff',later=[];
   const series=new Map(faceGroups.map(g=>[g.id,ZF_COLOR]));
@@ -38139,7 +38180,7 @@ const Monitoring=(()=>{
    if(!shownPt(p)&&!(!printing&&selected(p.id)))continue;   // 1.918: Použité/Žádné – body bez posunu se nekreslí
    const on=!printing&&selected(p.id),r=p.row,offsets=arrowOffsets(p);
    display.push({a,p,on,r,offsets,depth:V.active?relative(pt(p)).depth:0});
-   if(dots||on)marks.add({x:x-radius-2,y:y-radius-2,w:2*radius+4,h:2*radius+4});
+   const q=reach(p);if(dots||on)marks.add({x:x-q-2,y:y-q-2,w:2*q+4,h:2*q+4});
    for(const offset of offsets){const len=Math.hypot(...offset),end=Math.min(len,Math.hypot(w,h)),n=Math.ceil(end/6),[sx,sy]=offset.ofs||[0,0];for(let j=1;j<=n;j++)marks.add({x:x+sx+offset[0]*j/n*end/len-3,y:y+sy+offset[1]*j/n*end/len-3,w:6,h:6});}   // šipka je překážka po celé délce
   }
   if(!printing&&C.clientWidth===$('mpStage').clientWidth&&!$('mpcubeui').hidden)marks.add({x:w-153,y:0,w:153,h:158});
@@ -38213,7 +38254,7 @@ const Monitoring=(()=>{
     line(s,b,c,on?3:2);
     for(const side of [-1,1])line(b,[b[0]-u*l+side*v*l*.45,b[1]-v*l-side*u*l*.45],c,2);
    }
-   if(on){ctx.beginPath();ctx.arc(x,y,radius+4,0,Math.PI*2);ctx.strokeStyle='#e8a41c';ctx.lineWidth=2;ctx.stroke();}
+   if(on){ctx.beginPath();ctx.arc(x,y,reach(p)+4,0,Math.PI*2);ctx.strokeStyle='#e8a41c';ctx.lineWidth=2;ctx.stroke();}
    if(!dots&&!on)return;   // 1.918: Body = žádné – jen šipky a hodnoty
    const missing=paired&&!available(r);
    if(crosses){
@@ -38221,6 +38262,12 @@ const Monitoring=(()=>{
     if(missing)mark(a,paper,radius);
     for(const sign of [-1,1])line([x-d,y-d*sign],[x+d,y+d*sign],ink,sw);
     if(missing){ctx.beginPath();ctx.arc(x,y,radius*1.25,0,Math.PI*2);ctx.strokeStyle=ink;ctx.lineWidth=sw*.7;ctx.stroke();}
+   }else if(msh){
+    const sw=Math.max(.6*INK,Math.min(radius*.4,(on?2.2:1.5)*INK)),ring=q=>{ctx.beginPath();ctx.arc(x,y,radius*q,0,Math.PI*2);ctx.strokeStyle=ink;ctx.lineWidth=sw;ctx.stroke();};
+    if(missing){mark(a,paper,radius*msh.miss);ring(msh.miss);}
+    if(msh.ring)ring(msh.ring);
+    for(const [p,q,u,v] of msh.lines)line([x+p*radius,y+q*radius],[x+u*radius,y+v*radius],ink,sw);
+    if(msh.dot)mark(a,ink,radius*msh.dot);
    }else{
     mark(a,ink,radius);
     if(missing)mark(a,paper,radius*.65);
@@ -38239,7 +38286,7 @@ const Monitoring=(()=>{
    if(!pieces.length)continue;
    // blok bodu drží pohromadě, ale zabírá jen skutečnou šířku každého řádku (bez prázdného místa); řádky se zarovnají k bodu
    for(const piece of pieces){for(const q of piece.parts)q.w=ctx.measureText(q[0]).width;piece.bar=piece.gid?(piece.active?6:4):0;piece.w=piece.bar+piece.parts.reduce((n,q)=>n+q.w,0)+2*PAD;}
-   const gap=radius+3,H=pieces.length*textH,maxW=Math.max(...pieces.map(v=>v.w));
+   const gap=reach(p)+3,H=pieces.length*textH,maxW=Math.max(...pieces.map(v=>v.w));
    const shape=(ax,ty,al)=>pieces.map((v,i)=>({x:al==='l'?ax:al==='r'?ax-v.w:ax-v.w/2,y:ty+i*textH,w:v.w,h:textH}));
    const opts=[[x+gap,y-gap-H,'l'],[x-gap,y-gap-H,'r'],[x+gap,y+gap,'l'],[x-gap,y+gap,'r'],[x+gap,y-H/2,'l'],[x-gap,y-H/2,'r'],[x,y-gap-H,'c'],[x,y+gap,'c']];
    if(display.length<800)for(let d=1;d<=6;d++)for(const side of [-1,1]){const ty=side<0?y-gap-H-d*textH:y+gap+d*textH;opts.push([x+gap,ty,'l'],[x-gap,ty,'r'],[x,ty,'c']);for(const k of [1,2])opts.push([x+gap+k*maxW*.5,ty,'l'],[x-gap-k*maxW*.5,ty,'r']);}
@@ -38641,12 +38688,12 @@ const Monitoring=(()=>{
  function resetPlanOptions(){
   for(const id of checks)$(id).checked=!checkOff.has(id);
   $('mpPts').value='all';$('mpMarker').value='o';
-  resetTools();planLegend();defSync();exportUI();
+  resetTools();planLegend();defSync();saveOptions();exportUI();
  }
  $('mpdef').onclick=resetPlanOptions;
  // 1.908: jako ostatní moduly – na výchozích hodnotách je reset neaktivní
  function planOptionsDefault(){
-  return $('mpPts').value==='all'&&!crossMarker()&&checks.every(id=>$(id).checked===!checkOff.has(id))&&Object.keys(sizes).every(id=>sizeOf(id)===sizes[id]);
+  return $('mpPts').value==='all'&&dotMarker()&&checks.every(id=>$(id).checked===!checkOff.has(id))&&Object.keys(sizes).every(id=>sizeOf(id)===sizes[id]);
  }
  function defSync(){gmResetIdle($('mpdef'),planOptionsDefault(),"Volby plánu, velikost písma i šipek už jsou na výchozích hodnotách, není co vracet.");}
  const divider=$('mpDivider');
@@ -38909,8 +38956,13 @@ const Monitoring=(()=>{
     if(g[0]==='face')fr.push({t:'line',x1:cx-8*ls,y1:cy,x2:cx+8*ls,y2:cy,c:ZF_COLOR,sw:1.7*ls,dash:[5*ls,2*ls,1.5*ls,2*ls]});
     else{
      const miss=g[0]==='miss',c=miss?'#73859a':gradeColor(g[0]),mx=miss?cx:cx-6*ls;
-     if(miss)fr.push({t:'circ',x:mx,y:cy,r:crossMarker()?r*1.25:r,fill:'#fff',c,sw:1.3*ls});
-     if(crossMarker()){
+     const shape=markShape(),m=shape&&miss?.8*r:r;   // 2.094: s kroužkem o něco menší, aby se vešla do řádku
+     if(miss)fr.push({t:'circ',x:mx,y:cy,r:shape?m*shape.miss:crossMarker()?r*1.25:r,fill:'#fff',c,sw:(shape?1:1.3)*ls});
+     if(shape){
+      if(shape.ring)fr.push({t:'circ',x:mx,y:cy,r:m*shape.ring,c,sw:1.1*ls});
+      for(const [p,q,u,v] of shape.lines)fr.push({t:'line',x1:mx+p*m,y1:cy+q*m,x2:mx+u*m,y2:cy+v*m,c,sw:1.1*ls});
+      if(shape.dot)fr.push({t:'circ',x:mx,y:cy,r:m*shape.dot,fill:c});
+     }else if(crossMarker()){
       const a=.85*r;
       for(const sign of [-1,1])fr.push({t:'line',x1:mx-a,y1:cy-a*sign,x2:mx+a,y2:cy+a*sign,c,sw:1.6*ls});
      }else if(!miss)fr.push({t:'circ',x:mx,y:cy,r,fill:c});
@@ -39281,7 +39333,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;$('mpRefUndo').o
  $('mpFaceReset').onclick=()=>{if(busy)return;if(tracks.length){tracks=[];future=[];faceMsg='';toolUI();}if(state.faces.length)removeFaces(state.faces.map(f=>f.id));};
  tool.onchange=()=>{const v=tool.value;if(measure)measuring(false);if(v==='draw')home();cancelTool();tool.value=v;toolUI();C.focus({preventScroll:true});};
  $('mgNames').onchange=$('mgPD').onchange=$('mgFace').onchange=drawSoon;
- $('mgDXF').onchange=()=>{toolUI();};
+ $('mgDXF').onchange=()=>{toolUI();saveOptions();};
  $('mgHatch').onchange=e=>commit({...state,hatch:e.target.checked});
  // 1.910: sdílený panel hladin; Odfiltrovat šrafy se přesune do něj; 1.919: výběr hladiny klikem v plánu jako ostatní moduly
  {const pop=$('mpLayPanel'),hatch=$('mgHatch').closest('label');
@@ -39377,6 +39429,10 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;$('mpRefUndo').o
  const reportKey='geomat.mon.protocol.v1';
  const checks=['mpHeight','mpCode','mpTrail','mpTrailLab','mpScale','mpGrid','mpLegend','mgNames','mgPD','mgFace','mgDXF','mgSnap','mtZ','mtLocal','mpHeader','mpLogo'];
  const checkOff=new Set(['mpHeight','mpCode','mpTrail','mpHeader','mpLogo']);   // 1.934: Polohové odchylky výchozí zapnuté (jako Odchylky v ZSS SK)   // 1.918: Kódy výchozí vypnuté   // 1.911: výchozí vypnuté volby
+ // 2.096: až po obslužných funkcích voleb, aby se uložil výsledný stav
+ for(const id of [...checks,'mpPts','mpMarker',...Object.keys(sizes).flatMap(id=>[id,id+'Num'])])$(id).addEventListener('change',saveOptions);
+ for(const id in sizes){$(id).addEventListener('dblclick',saveOptions);for(const type of ['click','keydown'])$(id+'Unit').addEventListener(type,saveOptions);}
+ $('mpall').addEventListener('click',saveOptions);
  function reportFields(o){
   const values={};
   if(o&&typeof o==='object')for(const [k,v] of Object.entries(o)){
@@ -39396,7 +39452,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;$('mpRefUndo').o
  function applyView(v={}){
   clearSelection();cancelTool();resetTools();syncPaper();
   for(const id of checks)$(id).checked=typeof v.checks?.[id]==='boolean'?v.checks[id]:!checkOff.has(id);
-  trailUI();$('mpMarker').value=v.marker==='x'?'x':'o';
+  trailUI();$('mpMarker').value=['x','t','s'].includes(v.marker)?v.marker:'o';markerIcon();
   $('mpPts').value=['none','used','all'].includes(v.pts)?v.pts:'all';   // 1.918
   for(const id in sizes){
    let n=v.sizes?.[id];if(!Number.isFinite(n))continue;
@@ -39415,7 +39471,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;$('mpRefUndo').o
   if(Array.isArray(v.selection))for(const id of v.selection)if(typeof id==='string')ms.keys.add(id);
   ms.anchor=currentId;
   restoreNav(v);setMode([0,1,2].includes(v.layout)?v.layout:1);if(v.layersOpen&&!$('mplay').disabled)gmLayerPopOpen('mon');
-  updateTools();table();
+  updateTools();saveOptions();table();
  }
  async function buildJob(){
   if(state.epochs.length>MAX_MON_EPOCHS)fail(epochLimit());
@@ -39937,7 +39993,7 @@ $('mpRefApply').onclick=refApply;$('mpRefAuto').onclick=refAuto;$('mpRefUndo').o
   const coord=(c,a)=>{emit(c,num(a[0]));emit(c+10,num(a[1]));emit(c+20,spatial&&Number.isFinite(a[2])?num(a[2]):'0');};
   const list=[(spatial?'Monitoring 3D · ':'Monitoring · ')+pairName(),...epochCaption(340,10,spatial,true).slice(1),...(spatial&&state.faces.length?[T('Líc v pomocné rovině Z = ⟦0⟧ m · vynecháno bodů bez Z: ⟦1⟧',gmDec(plane.toFixed(3)),positioned.filter(p=>!Number.isFinite(p.z)).length)]:[]),zprtPlanAction('mon'),drawingCaption(d),'S-JTSK  X = -Y, Y = -X',...d.groups.map(g=>g.name+' · '+axisText(g)+' · '+limitText(g,keys4(effectiveMode(g),state.scope)))].filter(Boolean);
   list.forEach((t,i)=>d.items.push({layer:'LEGENDA',a:[d.x0,d.y1+(list.length-i+4)*d.size*1.8,spatial?plane:0],text:t,n:-1}));
-  const crosses=crossMarker()&&d.items.some(i=>i.layer==='BODY'&&i.dot);
+  const crosses=!dotMarker()&&d.items.some(i=>i.layer==='BODY'&&i.dot);
   const layerName=i=>crosses&&i.layer==='BODY'?'GKNR_00_bod':'MON_'+i.layer;
   emit(999,'GeoMAT Monitoring');emit(0,'SECTION');emit(2,'HEADER');emit(9,'$ACADVER');emit(1,'AC1009');
   if(crosses){emit(9,'$PDMODE');emit(70,3);emit(9,'$PDSIZE');emit(40,num(monitoringPointSize()));}
@@ -41227,7 +41283,6 @@ gmJobResume();
  "Plán ukazuje body podle filtru tabulky výsledků. Klik na bod, šipku nebo hodnotu odchylky označí řádek v tabulce, zobrazení plánu se nemění. Klik na řádek označí bod v plánu; šipky nahoru a dolů posouvají označení. Nástroj Měření (M) změří vzdálenost dvou bodů.": "The plan shows points according to the results table filter. Clicking a point, an arrow or a deviation value highlights the table row; the plan view does not change. Clicking a row highlights the point in the plan; the up and down arrows move the highlight. The Measure tool (M) measures the distance between two points.",
  "V nabídce Upravit můžete ve 2D plánu přesunout popisek odchylky; dvojklik vrátí automatickou polohu. Opravit odchylky otevře po dvojkliku na hodnotu nebo šipku zadání v milimetrech a přepočítá polohu bodu. Změnit referenční hranu: klikněte na bod, šipku nebo popisek, oranžově se zvýrazní aktuální hrana a modře čárkovaně ostatní možnosti v dosahu; klikem do plánu nebo v seznamu vyberete jinou. V poli Odsazení lze zadat projektované odsazení bodu (0 až 10000 mm), modrá šipka ukáže novou odchylku a Použít hranu ji uloží (Vrátit automatický výběr ji zruší). Volba platí pro tabulku, plán i exporty. Přidat bod doplní měření klikem do plánu nebo zadáním Y, X a volitelně Z.": "In the Edit menu you can move a deviation label in the 2D plan; a double-click restores its automatic position. Correct deviations opens an entry in millimetres after a double-click on a value or arrow and recalculates the position of the point. Change reference edge: click a point, arrow or label; the current edge is highlighted in orange and the other options within reach in dashed blue; choose another one by clicking in the plan or in the list. The design offset of the point can be entered in the Offset field (0 to 10000 mm); a blue arrow previews the new deviation and Use edge saves it (Restore automatic selection cancels it). The choice applies to the table, plan and exports. Add point adds a measurement by clicking in the plan or entering Y, X and optionally Z.",
  "Ruční líc doplní hranu, která ve výkresu není, například spojnici bodů PD, od které jsou body odsazené. V plánu otevřete Upravit → Ruční líc (L) a klikejte postupně na body PD nebo vrcholy DXF; nabízené body jsou označené oranžovými kroužky. Vrchol se přichytí jen k bodu načteného projektu, klik mimo něj nic nepřidá. Bod PD lze přidat i podle názvu. Linii dokončíte tlačítkem Dokončit linii, Enterem nebo dvojklikem, klik na první vrchol linii uzavře. Escape zruší rozpracovanou linii, Ctrl+Z / Ctrl+Y vrátí nebo obnoví krok. Linií může být více, v seznamu je lze odebrat. Hrany DXF platí dál, ruční líc se k nim přidá. Linie se zobrazí fialovou čerchovanou čarou (volba Ruční líc ve skupině Výkres), jdou do PDF 2D a DXF 2D (vrstva LIC_rucni) a pamatují se v prohlížeči.": "The manual face adds an edge that is not in the drawing, for example a line between design points from which points are offset. In the plan open Edit → Manual face (L) and click design points or DXF vertices one after another; the available points are marked with orange circles. A vertex snaps only to a point of the loaded design; a click elsewhere adds nothing. A design point can also be added by name. Finish the line with Finish line, Enter or a double-click; clicking the first vertex closes the line. Escape cancels the line in progress, Ctrl+Z / Ctrl+Y undo or redo a step. There can be several lines; remove them in the list. The DXF edges remain valid and the manual face is added to them. The lines are shown as a purple dash-dot line (Manual face option in the Drawing group), go to PDF 2D and DXF 2D (layer LIC_rucni) and are remembered in the browser.",
- "Volby Výkres (Projekt DXF, Ruční líc, mřížka, legenda, měřítko, hlavička, logo), písmo a šipky platí i pro export. Tlačítko PDF 2D v plánu uloží půdorys ve formátu z Nastavení se stejným středem a přiblížením jako na obrazovce, PDF 3D aktuální prostorový pohled na A3. DXF 2D a DXF 3D (Shift+D) uloží výkres v metrech s body, odchylkami, odsazením (vrstva ODSAZENI), rozdílem výšek (vrstva VYSKA_PD), body PD (vrstva BODY_PD) a rozsvíceným podkladem DXF.": "The Drawing options (Design DXF, Manual face, grid, legend, scale, header, logo), font and arrow sizes also apply to the export. The PDF 2D button in the plan saves the plan in the format from Settings with the same centre and zoom as on screen, PDF 3D the current 3D view on A3. DXF 2D and DXF 3D (Shift+D) save the drawing in metres with points, deviations, offsets (layer ODSAZENI), height differences (layer VYSKA_PD), design points (layer BODY_PD) and the DXF background layers that are on.",
  "jen přímo vytyčené": "directly set out only",
  "jen odsazené": "offset only",
  "jen bez protějšku": "no match only",
@@ -41693,6 +41748,15 @@ gmJobResume();
  "Ve Svislosti výběr oblasti označí výšky, ke kterým body v obdélníku patří. Při zapnutém nástroji Zařadit body vybere přímo body.": "In Plumbness, area selection marks the heights to which the points in the rectangle belong. With the Assign points tool on, it selects the points themselves.",
  "Výběr oblasti v Nástrojích plánu (vedle Měření, v užším okně jen ikona) označí zdroje, které leží celé v obdélníku nataženém v plánu levým tlačítkem, v půdorysu i ve 3D. Zdroj, který obdélník jen protne, se neoznačí. Bez zapnutí nástroje totéž udělá Alt + tažení (na Macu Option + tažení). Držíte-li při puštění tlačítka Ctrl nebo Shift, zdroje se přidají k už označeným. Esc během tažení obdélník zruší, jinak nástroj vypne. Při měření, řezech a úpravách TIN se Alt + tažení nepoužije.": "Area selection in the plan Tools (next to Measure, icon only in a narrower window) marks the sources lying entirely inside a rectangle dragged in the plan with the left button, in the plan view and in 3D. A source that the rectangle only crosses is not marked. Without turning the tool on, Alt + drag (Option + drag on a Mac) does the same. If you hold Ctrl or Shift when releasing the button, the sources are added to those already marked. Esc while dragging cancels the rectangle, otherwise it turns the tool off. While measuring, in sections and in the TIN edits, Alt + drag is not used.",
  "Označí body (v DMT celé zdroje) v obdélníku v plánu, s Ctrl nebo Shift je přidá (na Macu Option + tažení)": "Marks the points (in DTM whole sources) in a rectangle in the plan; with Ctrl or Shift adds them (Option + drag on a Mac)",
+ "Volby plánu a velikost písma, značek i šipek už jsou na výchozích hodnotách, není co vracet.": "Plan options, font size, symbol size and arrow size are already at their defaults.",
+ "Značky měřených bodů v plánu, legendě, PDF a protokolu: křížky (výchozí), puntíky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem uprostřed). Odškrtnuté body zůstávají šedá kolečka a Body PD šedé křížky. V DXF jsou body vždy body CAD.": "Symbols of surveyed points in the plan, legend, PDF and report: crosses (default), dots, targets (circle with a cross) or pegs (square with a nail in the centre). Unticked points stay grey circles and design points grey crosses. In DXF, points are always CAD points.",
+ "puntíky": "dots",
+ "terčíky": "targets",
+ "kolíky": "pegs",
+ "Velikost značek bodů (také odškrtnutých a Body PD) v plánu a v exportech (PDF, DXF), nezávisle na písmu. Dvojklik na posuvník vrátí výchozí velikost.": "Size of point symbols (including unticked and design points) in the plan and in exports (PDF, DXF), independent of the text size. Double-click the slider to restore the default size.",
+ "Volby Výkres (Projekt DXF, Ruční líc, mřížka, legenda, měřítko, hlavička, logo), písmo, značky a šipky platí i pro export. Posuvník Značky (25 až 300 %) mění velikost značek bodů včetně Bodů PD v plánu 2D i 3D, v PDF, v plánu protokolu a v DXF, nezávisle na písmu; velikost v legendě zůstává stejná. Tvar značky měřených bodů se volí ve skupině Body a popisky vedle volby Použité: křížky (výchozí), puntíky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem). Přesné místo bodu je vždy ve středu značky. Tvar platí pro plán, legendu, PDF i protokol; v DXF jsou body vždy body CAD. Tlačítko PDF 2D v plánu uloží půdorys ve formátu z Nastavení se stejným středem a přiblížením jako na obrazovce, PDF 3D aktuální prostorový pohled na A3. DXF 2D a DXF 3D (Shift+D) uloží výkres v metrech s body, odchylkami, odsazením (vrstva ODSAZENI), rozdílem výšek (vrstva VYSKA_PD), body PD (vrstva BODY_PD) a rozsvíceným podkladem DXF.": "The Drawing options (Design DXF, Manual face, grid, legend, scale, header, logo), font, symbol and arrow sizes also apply to the export. The Symbols slider (25 to 300%) changes the size of point symbols, including design points, in the 2D and 3D plan, PDF, the protocol plan and DXF, independently of the text size; the size in the legend stays the same. The symbol of surveyed points is chosen in the Points and labels group next to the Used option: crosses (default), dots, targets (circle with a cross) or pegs (square with a nail). The exact position is always in the centre of the symbol. The choice applies to the plan, legend, PDF and report; in DXF, points are always CAD points. The PDF 2D button in the plan saves the plan in the format from Settings with the same centre and zoom as on screen, PDF 3D the current 3D view on A3. DXF 2D and DXF 3D (Shift+D) save the drawing in metres with points, deviations, offsets (layer ODSAZENI), height differences (layer VYSKA_PD), design points (layer BODY_PD) and the DXF background layers that are on.",
+ "Značky bodů v plánu, legendě, PDF a protokolu: puntíky (výchozí), křížky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem uprostřed). Bod, kterému chybí měření, má prázdný puntík, u ostatních značek kroužek kolem značky. V DXF jsou puntíky kroužky, ostatní značky body CAD.": "Point symbols in the plan, legend, PDF and report: dots (default), crosses, targets (circle with a cross) or pegs (square with a nail in the centre). A point with a missing observation has a hollow dot; the other symbols have a ring around them. In DXF, dots are circles and the other symbols are CAD points.",
+ "Skupina Body a popisky má jako ZSS zápor dva řádky. Body určují, které body se kreslí: všechny (výchozí, i body bez posunu), použité (jen body s určeným posunem) nebo žádné (zůstanou šipky a zapnuté hodnoty ΔZ a místních složek). Značky bodů jsou puntíky (výchozí), křížky, terčíky (kolečko s křížem) nebo kolíky (čtvereček s hřebíkem); přesné místo bodu je vždy ve středu značky. Bod, kterému v porovnání chybí měření, má prázdný puntík, u ostatních značek kroužek kolem značky. V DXF jsou puntíky kroužky, ostatní značky body CAD. Popisky Názvy, Výšky a Kódy (kód z vyhodnocované etapy) při Body = žádné přepnou na použité. Volby platí i pro PDF a DXF a ukládají se do zakázky. Všechny volby plánu včetně velikosti písma, značek a šipek se pamatují v prohlížeči, výchozí je vrátí tlačítko v záhlaví plánu.": "Like in ABS soldier pile walls, the Points and labels group has two rows. Points sets which points are drawn: all (default, including points without displacement), used (only points with a determined displacement) or none (arrows and the enabled ΔZ and local component values remain). The point symbols are dots (default), crosses, targets (circle with a cross) or pegs (square with a nail); the exact position is always in the centre of the symbol. A point with an observation missing from the comparison has a hollow dot; the other symbols have a ring around them. In DXF, dots are circles and the other symbols are CAD points. The Names, Elevations and Codes labels (code from the evaluated epoch) switch Points from none to used. The options also apply to PDF and DXF and are saved with the job. All plan options, including the text, symbol and arrow sizes, are remembered in the browser; the button in the plan header restores the defaults.",
  "Výběr oblasti": "Area selection",
  "Odfiltrovat šrafy": "Filter hatching",
  "Přichytávat": "Snap",
@@ -46931,7 +46995,6 @@ gmJobResume();
  "Bod ⟦0⟧ v základní etapě ani v PD není.": "Point ⟦0⟧ is neither in the base epoch nor in the design points.",
  "Linie vrácena: ⟦0⟧.": "Line restored: ⟦0⟧.",
  "Linie odebrána: ⟦0⟧.": "Line removed: ⟦0⟧.",
- "Skupina Body a popisky má jako ZSS zápor dva řádky. Body určují, které body se kreslí: všechny (výchozí, i body bez posunu jako prázdné kolečko), použité (jen body s určeným posunem) nebo žádné (zůstanou šipky a zapnuté hodnoty ΔZ a místních složek). Popisky Názvy, Výšky a Kódy (kód z vyhodnocované etapy) při Body = žádné přepnou na použité. Volby platí i pro PDF a DXF a ukládají se do zakázky.": "Like in ABS soldier pile walls, the Points and labels group has two rows. Points sets which points are drawn: all (default, including points without displacement as an empty circle), used (only points with a determined displacement) or none (arrows and the enabled ΔZ and local component values remain). The Names, Elevations and Codes labels (code from the evaluated epoch) switch Points from none to used. The options also apply to PDF and DXF and are saved with the job.",
  "Které body se v plánu zobrazí. Použité: body s určeným posunem. Všechny: také body bez posunu (chybí měření v některé etapě). Volba Žádné ponechá v půdorysu šipky a zapnuté hodnoty posunů. Platí i pro PDF a DXF.": "Which points are shown in the plan. Used: points with a determined displacement. All: also points without displacement (a measurement is missing in an epoch). None keeps the arrows and the enabled displacement values in the top view. Also applies to PDF and DXF.",
  "Popíše body kódem z vyhodnocované etapy (sloupec Kód v tabulce). Pokud se body nezobrazují, zapne režim Použité.": "Labels points with the code from the evaluated epoch (Code column in the table). If points are hidden, switches to Used.",
  "líc L1": "face L1",
