@@ -55,7 +55,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="2.151", APP_DATE="29. 12. 2026";
+<script>const APP_VERSION="2.152", APP_DATE="29. 12. 2026";
+// 2.152: okno Informace – vedle YouTube odkaz na vzorová data, jen když GeoMAT_Vzorova_data.zip leží ve složce s index.html
 // 2.151: Všechny moduly mohou používat všichni přihlášení, nově i PaV a Svislost v účtu uživatele (modul, protokol, uložení a načtení zakázky). Světlou verzi protokolu dál volí jen administrátor nebo tester. Nápověda CZ a EN.
 // 2.150: okno Informace – odkaz na instruktážní videa na YouTube, logo SVG vložené v souboru
 // 2.149: Svislost – do polí Výška patra (nejmenší i největší) jde napsat jen kladné číslo; mínus, písmena a druhá desetinná čárka se nenapíšou, největší musí být aspoň o 0,1 m větší než nejmenší
@@ -1479,19 +1480,25 @@ body.mmon:has(#mod-mon:not([hidden]) #moPlan:not([hidden],.mtNoXY) #mtDrawing:no
 #homeInfo h2{margin:0 0 4px;font-size:var(--fs-10)}#homeInfo h3{margin:16px 0 4px;font-size:var(--fs-7);color:var(--ac)}
 #homeInfo p,#homeInfo li{margin:3px 0;font-size:var(--fs-6)}#homeInfo ul{margin:4px 0;padding-left:20px}
 /* 2.150: odkaz na kanál YouTube – logo zelené jako ikony GeoMATu, červené po najetí myší nebo při fokusu z klávesnice */
-#homeInfoYT{display:flex;align-items:center;gap:14px;box-sizing:border-box;margin:10px 0 4px;padding:9px 14px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);text-decoration:none}
-#homeInfoYT svg{display:block;flex:none}
+#homeInfoLinks{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+#homeInfoLinks>a{flex:1 1 250px;min-width:0}
+#homeInfoLinks>a[hidden]{display:none}
+#homeInfoLinks>a{display:flex;align-items:center;gap:14px;box-sizing:border-box;padding:9px 14px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);text-decoration:none}
+#homeInfoLinks svg{display:block;flex:none}
 #homeInfoYT .yt{width:42px;height:30.7px}
 #homeInfoYT .yt path{transition:fill .15s,stroke .15s}
 #homeInfoYT .yt-b{fill:transparent;stroke:var(--ac);stroke-width:1.2}
 #homeInfoYT .yt-t{fill:var(--ac)}
-#homeInfoYT b{display:block;font-size:var(--fs-7)}
-#homeInfoYT small{display:block;margin-top:1px;color:var(--mut);font-size:var(--fs-4)}
-#homeInfoYT .go{width:18px;height:18px;margin-left:auto;color:var(--mut)}
-#homeInfoYT:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#homeInfoLinks b{display:block;font-size:var(--fs-7)}
+#homeInfoLinks small{display:block;margin-top:1px;color:var(--mut);font-size:var(--fs-4)}
+#homeInfoLinks .go{width:18px;height:18px;margin-left:auto;color:var(--mut)}
+#homeInfoLinks>a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #homeInfoYT:focus-visible .yt-b{fill:#f03;stroke:#f03}
 #homeInfoYT:focus-visible .yt-t{fill:#fff}
-@media (hover:hover){#homeInfoYT:hover{border-color:var(--ac)}#homeInfoYT:hover .go{color:var(--ac)}#homeInfoYT:hover .yt-b{fill:#f03;stroke:#f03}#homeInfoYT:hover .yt-t{fill:#fff}}
+#homeInfoZip .zp{width:36px;height:31.8px;margin:0 3px;color:var(--ac)}
+#homeInfoZip .zp path{transition:fill .15s,stroke .15s}
+#homeInfoZip:focus-visible .zp-b{fill:var(--ac)}#homeInfoZip:focus-visible .zp-a{stroke:var(--acfg)}
+@media (hover:hover){#homeInfoZip:hover .zp-b{fill:var(--ac)}#homeInfoZip:hover .zp-a{stroke:var(--acfg)}#homeInfoLinks>a:hover{border-color:var(--ac)}#homeInfoLinks>a:hover .go{color:var(--ac)}#homeInfoYT:hover .yt-b{fill:#f03;stroke:#f03}#homeInfoYT:hover .yt-t{fill:#fff}}
 #homeInfo .info-title{display:flex;align-items:center;gap:.4em;min-width:0}#homeInfo .app-favicon{width:1em;height:1em;flex:0 0 1em;object-fit:contain}
 :is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo,#vytInfo,#sviInfo) .gm-keys{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:var(--fs-6);border:1px solid var(--bd);border-radius:6px}
 :is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo,#vytInfo,#sviInfo) .gm-keys th,:is(#homeInfo,#zssInfo,#rvInfo,#trInfo,#zsskInfo,#pavInfo,#zapInfo,#monInfo,#vytInfo,#sviInfo) .gm-keys td{position:static;padding:5px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;white-space:normal}
@@ -5795,7 +5802,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div class="row" style="margin:8px 0 0"><input type="search" id="homeInfoSearch" placeholder="Hledat v popisu…" autocomplete="off" aria-label="Hledat v popisu" title="Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání."><span id="homeInfoCount" aria-live="polite"></span></div></div>
 <div id="homeInfoBody">
 <p style="color:var(--mut)">GeoMAT verze <span class="ver"></span> · Autor: Jan Bartůněk · aplikace se vyvíjí od října 2026.</p>
-<a id="homeInfoYT" href="https://www.youtube.com/@BartunekGeoMAT" target="_blank" rel="noopener noreferrer" title="Instruktážní videa ke GeoMATu. Otevře kanál YouTube @BartunekGeoMAT v nové kartě, potřebuje připojení k internetu."><svg class="yt" viewBox="-1 2.5 26 19" aria-hidden="true"><path class="yt-b" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path class="yt-t" d="M9.545 15.568V8.432L15.818 12z"/></svg><span><b>Instruktážní videa</b><small>YouTube kanál @BartunekGeoMAT</small></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+<div id="homeInfoLinks"><a id="homeInfoYT" href="https://www.youtube.com/@BartunekGeoMAT" target="_blank" rel="noopener noreferrer" title="Instruktážní videa ke GeoMATu. Otevře kanál YouTube @BartunekGeoMAT v nové kartě, potřebuje připojení k internetu."><svg class="yt" viewBox="-1 2.5 26 19" aria-hidden="true"><path class="yt-b" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><path class="yt-t" d="M9.545 15.568V8.432L15.818 12z"/></svg><span><b>Instruktážní videa</b><small>YouTube kanál @BartunekGeoMAT</small></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><a id="homeInfoZip" href="GeoMAT_Vzorova_data.zip" download hidden title="Vzorová data k vyzkoušení GeoMATu. Stáhne soubor GeoMAT_Vzorova_data.zip, před načtením do GeoMATu ho rozbalte."><svg class="zp" viewBox="0 0 34 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="zp-b" d="M2 6.5a3 3 0 0 1 3-3h7.2l3.6 3.8H29a3 3 0 0 1 3 3v13.2a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z"/><path class="zp-a" d="M17 11.5v9M13 17l4 4 4-4"/></svg><span><b>Vzorová data</b><small>Soubor ZIP k vyzkoušení</small></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/></svg></a></div>
 <h3>O programu</h3>
 <p>GeoMAT je sada nástrojů pro vyhodnocení geodetického zaměření staveb. Načte zaměřené body, porovná je s projektem nebo s požadovaným tvarem, odchylky ukáže v tabulce a v plánu a připraví výstupy. Výpočty i ukládání probíhají místně v prohlížeči, data se nikam neodesílají.</p>
 <ul><li><b>ZSS pilot</b> – středy pilot ze zaměřených bodů a porovnání s projektem.</li>
@@ -26647,6 +26654,14 @@ $("homeInfoSearch").addEventListener("keydown",e=>{
   if(e.key==="Enter"){ e.preventDefault(); if(!im0Hits.length) im0Search(); else im0Go(im0Cur+(e.shiftKey?-1:1)); }
   else if(e.key==="Tab"&&im0Hits.length){ e.preventDefault(); im0Go(im0Cur+(e.shiftKey?-1:1)); }
   else if(e.key==="Escape"&&$("homeInfoSearch").value){ e.preventDefault(); e.stopPropagation(); $("homeInfoSearch").value=""; im0Search(); } });   // první Esc smaže hledání, další zavře okno
+// Vzorová data: odkaz se ukáže, jen když GeoMAT_Vzorova_data.zip leží ve stejné složce jako index.html.
+// Z disku (file://) prohlížeč obsah nevydá, no-cors ale rozliší existující soubor (opaque) od chybějícího (výjimka). Ověřuje se při každém otevření okna.
+function gmSampleDataCheck(){
+ const a=$('homeInfoZip');
+ fetch(a.getAttribute('href'),{method:'HEAD',mode:'no-cors',cache:'no-store'})
+  .then(x=>x.type==='opaque'||(x.ok&&!x.redirected&&!/html/i.test(x.headers.get('content-type')||'')),()=>false).then(ok=>{a.hidden=!ok;});
+}
+new MutationObserver(()=>{if(!$('homeInfo').hidden)gmSampleDataCheck();}).observe($('homeInfo'),{attributes:true,attributeFilter:['hidden']});
 $('homeInfoButton').onclick=()=>gmInfoOpen('homeInfo');$('homeInfoClose').onclick=()=>gmInfoClose();
 $('homeInfo').addEventListener('click',e=>{if(e.target===$('homeInfo'))gmInfoClose();});
 // zkratky I a Shift+R na úvodní stránce (v modulech mají vlastní)
@@ -44092,6 +44107,9 @@ gmJobResume();
  "Zavře informace o programu (stejně jako klávesa Esc).": "Close program information (Esc).",
  "O programu": "About the program",
  "Instruktážní videa": "Tutorial videos",
+ "Vzorová data": "Sample data",
+ "Soubor ZIP k vyzkoušení": "ZIP file to try out",
+ "Vzorová data k vyzkoušení GeoMATu. Stáhne soubor GeoMAT_Vzorova_data.zip, před načtením do GeoMATu ho rozbalte.": "Sample data for trying out GeoMAT. Downloads GeoMAT_Vzorova_data.zip; extract it before loading into GeoMAT.",
  "YouTube kanál @BartunekGeoMAT": "YouTube channel @BartunekGeoMAT",
  "Instruktážní videa ke GeoMATu. Otevře kanál YouTube @BartunekGeoMAT v nové kartě, potřebuje připojení k internetu.": "GeoMAT tutorial videos. Opens the YouTube channel @BartunekGeoMAT in a new tab, internet connection required.",
  "– středy pilot ze zaměřených bodů a porovnání s projektem.": "– pile centres from surveyed points and comparison with the design.",
