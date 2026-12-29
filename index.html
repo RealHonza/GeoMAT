@@ -55,7 +55,8 @@ Postup:
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoMAT</title>
-<script>const APP_VERSION="2.152", APP_DATE="29. 12. 2026";
+<script>const APP_VERSION="2.153", APP_DATE="29. 12. 2026";
+// 2.153: Svislost – okno Informace má v nadpisu stejnou ikonu GeoMATu jako ostatní okna
 // 2.152: okno Informace – vedle YouTube odkaz na vzorová data, jen když GeoMAT_Vzorova_data.zip leží ve složce s index.html
 // 2.151: Všechny moduly mohou používat všichni přihlášení, nově i PaV a Svislost v účtu uživatele (modul, protokol, uložení a načtení zakázky). Světlou verzi protokolu dál volí jen administrátor nebo tester. Nápověda CZ a EN.
 // 2.150: okno Informace – odkaz na instruktážní videa na YouTube, logo SVG vložené v souboru
@@ -5272,7 +5273,7 @@ U více zdrojů jde o součet; překrývající se zdroje se započítají více
 <div class="gm-keys-slot"></div>
 </div></div></div>
 <div id="sviInfo" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="sviInfoTitle">
-<div id="sviInfoHead"><div class="row" style="margin:0"><h2 id="sviInfoTitle" class="info-title"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M6%204v16M10%204h8M14%204v8M14%2012l3%203-3%205-3-5z%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span>Svislost – co modul dělá</span></h2><button id="sviInfoClose" style="margin-left:auto" title="Zavře popis modulu (stejně jako klávesa Esc)." aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div id="sviInfoHead"><div class="row" style="margin:0"><h2 id="sviInfoTitle" class="info-title"><img class="app-favicon" src="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%3Crect%20width=%2224%22%20height=%2224%22%20rx=%225%22%20fill=%22%23fff%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%232f855a%22%20stroke-width=%222.08%22%20stroke-linecap=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%225.2%22/%3E%3Cpath%20d=%22M12%204v4.8M12%2015.2V20M4%2012h4.8M15.2%2012H20%22/%3E%3C/g%3E%3C/svg%3E" alt="GeoMat" title="GeoMat" width="18" height="18"><span>Svislost – co modul dělá</span></h2><button id="sviInfoClose" style="margin-left:auto" title="Zavře popis modulu (stejně jako klávesa Esc)." aria-label="Zavřít"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 <div class="row" style="margin:8px 0 0"><input type="search" id="sviInfoSearch" placeholder="Hledat v popisu…" autocomplete="off" aria-label="Hledat v popisu" title="Hledá bez ohledu na diakritiku a velikost písmen, nalezené zvýrazní zeleně. Enter nebo Tab = další nález, Shift+Enter nebo Shift+Tab = předchozí, Esc = smaže hledání."><span id="sviInfoCount" aria-live="polite"></span></div></div>
 <div id="sviInfoBody">
 <h3>K čemu slouží</h3>
